@@ -7,15 +7,29 @@ import {
   DialoguePack,
   DialogueLesson,
   DialogueProgressMap,
-  LessonProgress,
 } from "@renderer/lib/dialogue-service";
 import {
   getPhonemeMasteryMap,
   subscribePhonemeMastery,
   ALL_39_PHONEMES,
 } from "@renderer/lib/phoneme-data";
-import { mapDialogueLevel } from "@renderer/lib/level-registry";
+import {
+  CLEAR_COUNTS_EVENT,
+  getClearCounts,
+  medalTierFor,
+  MEDAL_EMOJI,
+} from "@renderer/lib/clear-counts";
 import { useCardStagger } from "@renderer/lib/motion";
+import {
+  DIALOGUE_LEGEND_TEXT,
+  DIALOGUE_LEVEL_GROUPS,
+  DialogueLevelKey,
+  estimateDialogueMinutes,
+  findContinueLearningTarget,
+  formatDialoguePartLabel,
+  getThemeIcon,
+  groupLessonsByLevel,
+} from "@renderer/pages/dialogues/dialogue-list-helpers";
 
 // 12 课静态基础清单（dialogue-pack-kids-ok.json 单一真实来源兜底，绝不编造）
 const DEFAULT_LESSONS: DialogueLesson[] = [
@@ -43,6 +57,9 @@ export const DesktopDialogues: React.FC = () => {
   const [progress, setProgress] = useState<DialogueProgressMap>(() =>
     getDialogueProgress()
   );
+
+  // 响应式奖牌/通关次数
+  const [clearCounts, setClearCounts] = useState(() => getClearCounts());
 
   // 响应式 39 音标掌握状态
   const [phonemeMastery, setPhonemeMastery] = useState<Record<string, boolean>>(() =>
@@ -73,10 +90,20 @@ export const DesktopDialogues: React.FC = () => {
       }
     });
 
+    const refreshClearCounts = () => {
+      if (mounted) {
+        setClearCounts(getClearCounts());
+      }
+    };
+    window.addEventListener(CLEAR_COUNTS_EVENT, refreshClearCounts);
+    window.addEventListener("storage", refreshClearCounts);
+
     return () => {
       mounted = false;
       unsubProgress();
       unsubMastery();
+      window.removeEventListener(CLEAR_COUNTS_EVENT, refreshClearCounts);
+      window.removeEventListener("storage", refreshClearCounts);
     };
   }, []);
 
@@ -106,19 +133,13 @@ export const DesktopDialogues: React.FC = () => {
 
   // 3. 课表按级别分组（A1 / A2 / B1）
   const groupedLessons = useMemo(() => {
-    const a1: DialogueLesson[] = [];
-    const a2: DialogueLesson[] = [];
-    const b1: DialogueLesson[] = [];
-
-    for (const l of allLessons) {
-      const lvl = mapDialogueLevel(l.level);
-      if (lvl === "a1") a1.push(l);
-      else if (lvl === "a2") a2.push(l);
-      else if (lvl === "b1") b1.push(l);
-    }
-
-    return { a1, a2, b1 };
+    return groupLessonsByLevel(allLessons);
   }, [allLessons]);
+
+  // 4. 最近有进度且未完成的课（「继续学习」卡数据源）
+  const continueTarget = useMemo(() => {
+    return findContinueLearningTarget(allLessons, progress);
+  }, [allLessons, progress]);
 
   const renderStars = (starCount: number) => {
     return [1, 2, 3].map((idx) => {
@@ -141,22 +162,37 @@ export const DesktopDialogues: React.FC = () => {
     });
   };
 
-  const getStatusText = (prog?: LessonProgress) => {
-    if (!prog || prog.stars === 0) return "未开始";
-    if (prog.stars === 3) return "已完成";
-    return "已完成";
-  };
-
-  const renderLessonCard = (lesson: DialogueLesson, levelKey: "a1" | "a2" | "b1") => {
+  const renderLessonCard = (lesson: DialogueLesson, levelKey: DialogueLevelKey) => {
     const prog = progress[lesson.lessonId];
     const stars = prog?.stars || 0;
-    const statusText = getStatusText(prog);
-    const partLabel =
-      lesson.parts && lesson.parts > 1
-        ? lesson.part === 1
-          ? "（上）"
-          : "（下）"
-        : "";
+    const isCompleted = stars > 0;
+    const practiced = prog ? Object.keys(prog.bestScores || {}).length : 0;
+    const totalLines = lesson.lines.length;
+    const practicedForBar = isCompleted ? totalLines : practiced;
+    const progressPct =
+      totalLines > 0
+        ? Math.min(100, Math.round((practicedForBar / totalLines) * 100))
+        : 0;
+    const estMinutes = estimateDialogueMinutes(totalLines);
+    const partLabel = formatDialoguePartLabel(lesson);
+    const ccount = clearCounts.dialogues[lesson.lessonId] || 0;
+    const ctier = medalTierFor(ccount);
+
+    const statusText = isCompleted
+      ? "已完成"
+      : practiced > 0
+      ? "进行中"
+      : "未开始";
+    const statusClass = isCompleted
+      ? "is-done"
+      : practiced > 0
+      ? "is-doing"
+      : "";
+    const ctaLabel = isCompleted
+      ? "复习巩固"
+      : practiced > 0
+      ? "继续学习"
+      : "开始学习";
 
     return (
       <Link
@@ -164,21 +200,70 @@ export const DesktopDialogues: React.FC = () => {
         to={`/dialogues/${lesson.lessonId}`}
         className="card lesson"
       >
-        <div className="lesson-top">
-          <span className="theme">{lesson.theme}主题</span>
-          <span className={`pill pill-${levelKey}`}>
-            <span className={`dot dot-${levelKey}`}></span>
-            {levelKey.toUpperCase()}
-          </span>
+        <div>
+          <div className="lesson-top">
+            <span className="theme">
+              <span aria-hidden="true">{getThemeIcon(lesson.theme)}</span>
+              <span>{lesson.theme}主题</span>
+            </span>
+            <div className="top-right">
+              {partLabel && (
+                <span className="pill pill-a1">{partLabel}</span>
+              )}
+              <span className={`pill pill-${levelKey}`}>
+                <span className={`dot dot-${levelKey}`}></span>
+                {levelKey.toUpperCase()}
+              </span>
+            </div>
+          </div>
+
+          <h3>
+            {lesson.sceneZh}
+            {partLabel ? `（${partLabel}）` : ""}
+          </h3>
+          <p className="scene-en">{lesson.scene}</p>
+
+          <div className="lesson-progress">
+            <div className="lesson-progress-row">
+              <span>
+                {totalLines > 0
+                  ? `已练 ${practicedForBar}/${totalLines} 句`
+                  : "准备中"}
+              </span>
+              <span className="tabular-nums">{progressPct}%</span>
+            </div>
+            <progress
+              className={`sb-progress ${isCompleted ? "is-done" : ""}`}
+              value={practicedForBar}
+              max={Math.max(1, totalLines)}
+              aria-label={`${lesson.sceneZh} 练习进度`}
+            />
+          </div>
+
+          <div className="lesson-meta">
+            <span className="lesson-specs">
+              {totalLines > 0
+                ? `${totalLines} 句会话 · 约 ${estMinutes} 分钟`
+                : "加载中…"}
+            </span>
+            <span className="stars" aria-label={`获得 ${stars} 星`}>
+              {renderStars(stars)}
+            </span>
+          </div>
         </div>
-        <h3>
-          {lesson.sceneZh}
-          {partLabel}
-        </h3>
-        <div className="lesson-meta">
-          <span className="stars">{renderStars(stars)}</span>
+
+        <div className="lesson-foot">
+          <div className="lesson-foot-left">
+            <span className={`status-tag ${statusClass}`}>{statusText}</span>
+            {ccount > 0 && (
+              <span className={`clear-tag ${ctier !== "none" ? "has-medal" : ""}`}>
+                {ctier !== "none" ? `${MEDAL_EMOJI[ctier]} ` : ""}
+                已完成 {ccount} 次
+              </span>
+            )}
+          </div>
+          <span className="cta-text">{ctaLabel} →</span>
         </div>
-        <div className="status">{statusText}</div>
       </Link>
     );
   };
@@ -203,29 +288,77 @@ export const DesktopDialogues: React.FC = () => {
         </div>
 
         {/* 数据行 */}
-        <div className="card stats">
-          <div className="stat">
-            <div className="k">已掌握音素</div>
-            <div className="v tabular-nums">
-              {masteredCount} <small>/ 39</small>
+        <div>
+          <div className="card stats">
+            <div className="stat">
+              <div className="k">已掌握音素</div>
+              <div className="v tabular-nums">
+                {masteredCount} <small>/ 39</small>
+              </div>
+              <div className="mt-0.5 text-[11px] font-medium text-[#4E6B69]">
+                39 个音素
+              </div>
             </div>
-            <div className="mt-0.5 text-[11px] font-medium text-[#4E6B69]">
-              39 个音素
+            <div className="stat">
+              <div className="k">获得</div>
+              <div className="v tabular-nums">
+                {totalStars} <span className="star">☆</span>
+              </div>
+            </div>
+            <div className="stat">
+              <div className="k">已完成课数</div>
+              <div className="v tabular-nums">
+                {completedCount} <small>/ {allLessons.length}</small>
+              </div>
             </div>
           </div>
-          <div className="stat">
-            <div className="k">获得</div>
-            <div className="v tabular-nums">
-              {totalStars} <span className="star">☆</span>
-            </div>
-          </div>
-          <div className="stat">
-            <div className="k">已完成课数</div>
-            <div className="v tabular-nums">
-              {completedCount} <small>/ {allLessons.length}</small>
-            </div>
-          </div>
+          <p className="stats-legend" data-testid="dialogue-stats-legend">
+            {DIALOGUE_LEGEND_TEXT}
+          </p>
         </div>
+
+        {/* 继续学习卡（Hero 下、筛选上；无进行中课时不渲染、不占位） */}
+        {continueTarget && (() => {
+          const partLabel = formatDialoguePartLabel(continueTarget.lesson);
+          return (
+            <Link
+              to={`/dialogues/${continueTarget.lesson.lessonId}`}
+              className="continue-card"
+              data-testid="dialogue-continue-card"
+            >
+              <div className="continue-icon" aria-hidden="true">
+                {getThemeIcon(continueTarget.lesson.theme)}
+              </div>
+              <div className="continue-body">
+                <div className="continue-eyebrow">继续学习</div>
+                <div className="continue-title-row">
+                  <h2>
+                    {continueTarget.lesson.sceneZh}
+                    {partLabel ? `（${partLabel}）` : ""}
+                  </h2>
+                  <span className={`pill pill-${continueTarget.levelKey}`}>
+                    <span className={`dot dot-${continueTarget.levelKey}`}></span>
+                    {continueTarget.levelKey.toUpperCase()}
+                  </span>
+                </div>
+                <div className="continue-meta">
+                  <span>{continueTarget.lesson.scene}</span>
+                  <span>·</span>
+                  <span className="tabular-nums">
+                    已练 {continueTarget.practiced}/{continueTarget.totalLines} 句
+                  </span>
+                </div>
+                <progress
+                  className="sb-progress"
+                  value={continueTarget.practiced}
+                  max={continueTarget.totalLines}
+                  aria-label="继续学习进度"
+                />
+              </div>
+              <span className="continue-btn">继续</span>
+            </Link>
+          );
+        })()}
 
         {/* 级别筛选 */}
         <div className="filters">
@@ -263,44 +396,22 @@ export const DesktopDialogues: React.FC = () => {
           </button>
         </div>
 
-        {/* A1 初级分组 */}
-        {(selectedFilter === "all" || selectedFilter === "a1") && (
-          <>
+        {/* 按级别分区（A1 初级 / A2 中级 / B1 高级） */}
+        {DIALOGUE_LEVEL_GROUPS.filter(
+          (g) => selectedFilter === "all" || selectedFilter === g.key
+        ).map((group) => (
+          <React.Fragment key={group.key}>
             <div className="group-head">
-              <span className="dot dot-a1"></span>
-              <h2>A1 初级</h2>
+              <span className={`dot dot-${group.key}`}></span>
+              <h2>{group.label}</h2>
             </div>
             <div className="grid">
-              {groupedLessons.a1.map((l) => renderLessonCard(l, "a1"))}
+              {groupedLessons[group.key].map((l) =>
+                renderLessonCard(l, group.key)
+              )}
             </div>
-          </>
-        )}
-
-        {/* A2 中级分组 */}
-        {(selectedFilter === "all" || selectedFilter === "a2") && (
-          <>
-            <div className="group-head">
-              <span className="dot dot-a2"></span>
-              <h2>A2 中级</h2>
-            </div>
-            <div className="grid">
-              {groupedLessons.a2.map((l) => renderLessonCard(l, "a2"))}
-            </div>
-          </>
-        )}
-
-        {/* B1 高级分组 */}
-        {(selectedFilter === "all" || selectedFilter === "b1") && (
-          <>
-            <div className="group-head">
-              <span className="dot dot-b1"></span>
-              <h2>B1 高级</h2>
-            </div>
-            <div className="grid">
-              {groupedLessons.b1.map((l) => renderLessonCard(l, "b1"))}
-            </div>
-          </>
-        )}
+          </React.Fragment>
+        ))}
 
         {/* 诊断测卡（移至课程分组之后，不占首屏第一位；只测不锁，筹备中） */}
         {(selectedFilter === "all" || selectedFilter === "a1") && (

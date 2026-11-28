@@ -1042,6 +1042,134 @@
     font-size: 18px;
   }
 
+  /* 统计区下方一行口径图例 */
+  .sb-dialogues .stats-legend {
+    margin-top: 10px;
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #4E6B69;
+  }
+
+  /* 继续学习卡（Hero 下、筛选上） */
+  .sb-dialogues .continue-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 24px;
+    background: #fff;
+    border: 1px solid #D3E4DE;
+    border-radius: 20px;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
+  }
+  .sb-dialogues .continue-card:hover {
+    border-color: #0F7B7A;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(18, 59, 60, 0.08);
+  }
+  .sb-dialogues .continue-card:active {
+    transform: scale(0.99);
+  }
+  .sb-dialogues .continue-icon {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    border-radius: 16px;
+    background: #E7F2EF;
+    border: 1px solid #D3E4DE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+  .sb-dialogues .continue-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .sb-dialogues .continue-eyebrow {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0F7B7A;
+    letter-spacing: 0.02em;
+  }
+  .sb-dialogues .continue-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .sb-dialogues .continue-title-row h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #123B3C;
+  }
+  .sb-dialogues .continue-meta {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4E6B69;
+  }
+  .sb-dialogues .continue-card .sb-progress {
+    margin-top: 8px;
+    max-width: 340px;
+  }
+  .sb-dialogues .continue-btn {
+    flex: none;
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 14px;
+    background: #F2A93B;
+    color: #123B3C;
+    font-size: 14.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 150ms ease-out;
+  }
+  .sb-dialogues .continue-card:hover .continue-btn {
+    background: #D69128;
+  }
+
+  /* 原生 progress 海洋青样式 */
+  .sb-dialogues .sb-progress {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 7px;
+    border: 0 solid;
+    border-radius: 999px;
+    background: #E7F2EF;
+    overflow: clip;
+  }
+  .sb-dialogues .sb-progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  .sb-dialogues .sb-progress::-webkit-progress-value {
+    background: #0F7B7A;
+    border-radius: 999px;
+    transition: inline-size 0.3s;
+  }
+  .sb-dialogues .sb-progress::-moz-progress-bar {
+    background: #0F7B7A;
+    border-radius: 999px;
+    transition: inline-size 0.3s;
+  }
+  .sb-dialogues .sb-progress.is-done::-webkit-progress-value {
+    background: #3FA46A;
+  }
+  .sb-dialogues .sb-progress.is-done::-moz-progress-bar {
+    background: #3FA46A;
+  }
+
   /* 级别筛选 */
   .sb-dialogues .filters {
     display: flex;
@@ -1120,7 +1248,10 @@
     margin-top: 14px;
   }
   .sb-dialogues .lesson {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
     text-decoration: none;
     color: inherit;
     background: #fff;
@@ -1129,9 +1260,10 @@
     padding: 20px 22px;
     cursor: pointer;
     box-sizing: border-box;
-    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+    transition: transform 200ms ease-out, border-color 200ms ease-out, box-shadow 200ms ease-out;
   }
   .sb-dialogues .lesson:hover {
+    border-color: #0F7B7A;
     transform: translateY(-3px);
     box-shadow: 0 4px 12px rgba(18, 59, 60, 0.08), 0 16px 32px rgba(18, 59, 60, 0.12);
   }
@@ -1142,11 +1274,20 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
   }
   .sb-dialogues .lesson-top .theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-size: 13px;
     color: #4E6B69;
     font-weight: 600;
+  }
+  .sb-dialogues .lesson-top .top-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .sb-dialogues .pill {
     display: inline-flex;
@@ -1172,32 +1313,104 @@
   .sb-dialogues .dot-b1 { background: #7C6BD9; }
 
   .sb-dialogues .lesson h3 {
-    margin-top: 13px;
+    margin-top: 12px;
     font-size: 18px;
     font-weight: 800;
     color: #123B3C;
     margin-bottom: 0;
   }
+  .sb-dialogues .lesson .scene-en {
+    margin-top: 3px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4E6B69;
+    margin-bottom: 0;
+  }
+  .sb-dialogues .lesson-progress {
+    margin-top: 12px;
+  }
+  .sb-dialogues .lesson-progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #4E6B69;
+  }
   .sb-dialogues .lesson-meta {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 16px;
+    gap: 8px;
+    margin-top: 12px;
   }
-  .sb-dialogues .lesson-meta .age {
-    font-size: 13.5px;
+  .sb-dialogues .lesson-meta .lesson-specs {
+    font-size: 12.5px;
     color: #4E6B69;
-    font-weight: 500;
+    font-weight: 600;
   }
   .sb-dialogues .lesson-meta .stars {
     display: flex;
     gap: 3px;
+    flex: none;
   }
-  .sb-dialogues .lesson .status {
-    margin-top: 14px;
-    font-size: 13.5px;
+  .sb-dialogues .lesson-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #D3E4DE;
+    font-size: 12.5px;
+  }
+  .sb-dialogues .lesson-foot-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .sb-dialogues .lesson .status-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid #D3E4DE;
+    background: #F3FAF8;
     color: #4E6B69;
-    font-weight: 500;
+  }
+  .sb-dialogues .lesson .status-tag.is-doing {
+    background: #E7F2EF;
+    color: #0F7B7A;
+    border-color: rgba(15, 123, 122, 0.3);
+  }
+  .sb-dialogues .lesson .status-tag.is-done {
+    background: #E7F2EF;
+    color: #0A5E5D;
+    border-color: #D3E4DE;
+  }
+  .sb-dialogues .lesson .clear-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid #D3E4DE;
+    background: #F3FAF8;
+    color: #4E6B69;
+  }
+  .sb-dialogues .lesson .clear-tag.has-medal {
+    border-color: var(--wood-ink, #123B3C);
+    background: var(--parchment-gold, #FEF3C7);
+    color: var(--wood-ink, #123B3C);
+  }
+  .sb-dialogues .lesson .cta-text {
+    font-weight: 800;
+    color: #0F7B7A;
+    white-space: nowrap;
   }
 
   /* 页脚 */

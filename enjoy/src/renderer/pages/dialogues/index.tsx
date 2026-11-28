@@ -2,7 +2,7 @@ import { useIsDesktop } from "@renderer/hooks";
 import { DesktopDialogues } from "@renderer/components/desktop";
 import { DiagnosticTestCard } from "@renderer/components/levels/diagnostic-test-card";
 import React, { useEffect, useState, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@renderer/components/ui";
 import { useCardStagger } from "@renderer/lib/motion";
 import {
@@ -11,30 +11,31 @@ import {
   StarIcon,
   ChevronRightIcon,
   MessageCircleIcon,
-  SmileIcon,
+  ClockIcon,
 } from "lucide-react";
 import {
   getDialoguePack,
   getDialogueProgress,
   subscribeDialogueProgress,
   DialoguePack,
-  DialogueLesson,
   DialogueProgressMap,
 } from "@renderer/lib/dialogue-service";
-import { getClearCounts, medalTierFor, MEDAL_EMOJI } from "@renderer/lib/clear-counts";
+import {
+  CLEAR_COUNTS_EVENT,
+  getClearCounts,
+  medalTierFor,
+  MEDAL_EMOJI,
+} from "@renderer/lib/clear-counts";
 import { mapDialogueLevel } from "@renderer/lib/level-registry";
-
-const THEME_ICONS: Record<string, string> = {
-  家庭: "🏡",
-  朋友: "🎈",
-  物品与动物: "🐾",
-  旅行: "✈️",
-  食物: "🥪",
-  描述: "🎨",
-  数字与字母: "🔢",
-  时间: "⏰",
-  自然: "🌊",
-};
+import {
+  DIALOGUE_LEGEND_TEXT,
+  DIALOGUE_LEVEL_GROUPS,
+  estimateDialogueMinutes,
+  findContinueLearningTarget,
+  formatDialoguePartLabel,
+  getThemeIcon,
+  groupLessonsByLevel,
+} from "./dialogue-list-helpers";
 
 export default function DialoguesIndex() {
   const isDesktop = useIsDesktop();
@@ -42,7 +43,7 @@ export default function DialoguesIndex() {
   const [pack, setPack] = useState<DialoguePack | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [clearCounts] = useState(() => getClearCounts());
+  const [clearCounts, setClearCounts] = useState(() => getClearCounts());
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [progress, setProgress] = useState<DialogueProgressMap>(() =>
     getDialogueProgress()
@@ -72,36 +73,47 @@ export default function DialoguesIndex() {
       }
     });
 
+    const refreshClearCounts = () => {
+      if (mounted) {
+        setClearCounts(getClearCounts());
+      }
+    };
+    window.addEventListener(CLEAR_COUNTS_EVENT, refreshClearCounts);
+    window.addEventListener("storage", refreshClearCounts);
+
     return () => {
       mounted = false;
       unsub();
+      window.removeEventListener(CLEAR_COUNTS_EVENT, refreshClearCounts);
+      window.removeEventListener("storage", refreshClearCounts);
     };
   }, []);
 
-  // 按等级过滤并按 theme 分组 12 课 (L1/1+ -> A1, L2/2+ -> A2, L3 -> B1)
+  // 统一按级别分组（A1 初级 / A2 中级 / B1 高级）；主题信息保留在课卡上
   const groupedLessons = useMemo(() => {
     if (!pack?.lessons) return [];
-    const filtered = pack.lessons.filter((l) => {
-      if (selectedLevel === "all") return true;
-      const lvl = mapDialogueLevel(l.level);
-      return lvl === selectedLevel;
-    });
-    const map = new Map<string, DialogueLesson[]>();
-    for (const lesson of filtered) {
-      const theme = lesson.theme || "综合场景";
-      if (!map.has(theme)) {
-        map.set(theme, []);
-      }
-      map.get(theme)!.push(lesson);
-    }
-    return Array.from(map.entries()).map(([theme, lessons]) => ({
-      theme,
-      icon: THEME_ICONS[theme] || "💬",
-      lessons,
-    }));
+    const byLevel = groupLessonsByLevel(pack.lessons);
+    return DIALOGUE_LEVEL_GROUPS.filter(
+      (g) => selectedLevel === "all" || selectedLevel === g.key
+    )
+      .map((g) => ({
+        ...g,
+        lessons: byLevel[g.key],
+      }))
+      .filter((g) => g.lessons.length > 0);
   }, [pack, selectedLevel]);
 
-  useCardStagger(lessonsContainerRef, ".dialogue-lesson-card", [loading, groupedLessons.length]);
+  // 最近有进度且未完成的课（「继续学习」卡数据源）
+  const continueTarget = useMemo(() => {
+    if (!pack?.lessons) return null;
+    return findContinueLearningTarget(pack.lessons, progress);
+  }, [pack, progress]);
+
+  useCardStagger(lessonsContainerRef, ".dialogue-lesson-card", [
+    loading,
+    selectedLevel,
+    groupedLessons.length,
+  ]);
 
   // 统计已通关数与总星数
   const stats = useMemo(() => {
@@ -213,47 +225,98 @@ export default function DialoguesIndex() {
           </div>
         )}
 
+        {/* 继续学习卡（Hero 下、筛选上；无进行中课时不显示、不占位） */}
+        {!loading && !error && continueTarget && (() => {
+          const partLabel = formatDialoguePartLabel(continueTarget.lesson);
+          return (
+            <Link
+              to={`/dialogues/${continueTarget.lesson.lessonId}`}
+              data-testid="dialogue-continue-card"
+              className="group flex items-center gap-3.5 rounded-[20px] border border-[#D3E4DE] bg-white p-4 sm:p-5 transition-all hover:border-[#0F7B7A] hover:shadow-sm"
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[#D3E4DE] bg-[#E7F2EF] text-2xl"
+              >
+                {getThemeIcon(continueTarget.lesson.theme)}
+              </span>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-black text-[#0F7B7A]">
+                    继续学习
+                  </span>
+                  <span className="text-[11px] font-bold text-[#4E6B69] tabular-nums">
+                    已练 {continueTarget.practiced}/{continueTarget.totalLines} 句
+                  </span>
+                </div>
+                <div className="truncate text-sm sm:text-base font-black text-[#123B3C] group-hover:text-[#0F7B7A] transition-colors">
+                  {continueTarget.lesson.sceneZh}
+                  {partLabel ? `（${partLabel}）` : ""}
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-[#E7F2EF]">
+                  <div
+                    className="h-full rounded-full bg-[#0F7B7A]"
+                    style={{ width: `${continueTarget.progressPct}%` }}
+                  />
+                </div>
+              </div>
+              <span className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-[#F2A93B] px-3.5 text-xs font-black text-[#123B3C] transition-colors group-hover:bg-[#D69128]">
+                <span>继续</span>
+                <ChevronRightIcon className="size-3.5" />
+              </span>
+            </Link>
+          );
+        })()}
+
         {/* 版块内分级切换：只留 A1 初级 · N 课 口径，去掉内部代号 */}
         {!loading && !error && (
-          <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-[#D3E4DE]">
-            <span className="text-xs font-black text-[#4E6B69] mr-1">级别筛选：</span>
-            {[
-              { id: "all", label: `全部（${levelCounts.all} 课）` },
-              { id: "a1", label: `A1 初级 · ${levelCounts.a1} 课` },
-              { id: "a2", label: `A2 中级 · ${levelCounts.a2} 课` },
-              { id: "b1", label: `B1 高级 · ${levelCounts.b1} 课` },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setSelectedLevel(tab.id)}
-                className={`px-3 py-1 rounded-xl text-xs font-black transition-all ${
-                  selectedLevel === tab.id
-                    ? "bg-[#0F7B7A] text-white shadow-xs"
-                    : "text-[#4E6B69] hover:text-[#123B3C] hover:bg-[#E7F2EF]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-[#D3E4DE]">
+              <span className="text-xs font-black text-[#4E6B69] mr-1">级别筛选：</span>
+              {[
+                { id: "all", label: `全部（${levelCounts.all} 课）` },
+                { id: "a1", label: `A1 初级 · ${levelCounts.a1} 课` },
+                { id: "a2", label: `A2 中级 · ${levelCounts.a2} 课` },
+                { id: "b1", label: `B1 高级 · ${levelCounts.b1} 课` },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setSelectedLevel(tab.id)}
+                  className={`px-3 py-1 rounded-xl text-xs font-black transition-all ${
+                    selectedLevel === tab.id
+                      ? "bg-[#0F7B7A] text-white shadow-xs"
+                      : "text-[#4E6B69] hover:text-[#123B3C] hover:bg-[#E7F2EF]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <p
+              className="px-1 text-[11px] font-medium leading-relaxed text-[#4E6B69]"
+              data-testid="dialogue-stats-legend"
+            >
+              {DIALOGUE_LEGEND_TEXT}
+            </p>
           </div>
         )}
 
-        {/* 主体按 Theme 分组陈列 */}
+        {/* 主体按级别分组（A1 初级 / A2 中级 / B1 高级）；主题信息保留在课卡上 */}
         <div ref={lessonsContainerRef} className="space-y-6">
-          {!loading && !error && groupedLessons.map(({ theme, icon, lessons }) => (
-            <div key={theme} className="space-y-3">
+          {!loading && !error && groupedLessons.map((group) => (
+            <div key={group.key} className="space-y-3">
               <div className="flex items-center gap-2 px-1">
-                <span className="text-xl">{icon}</span>
+                <span className={`size-2.5 rounded-full shrink-0 ${group.dotClass}`} />
                 <h2 className="text-base font-black text-[#123B3C] tracking-wide">
-                  {theme} 主题
+                  {group.label}
                 </h2>
                 <span className="text-xs font-bold text-[#4E6B69]">
-                  ({lessons.length} 课)
+                  ({group.lessons.length} 课)
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {lessons.map((lesson) => {
+                {group.lessons.map((lesson) => {
                   const prog = progress[lesson.lessonId];
                   const stars = prog?.stars || 0;
                   const isCompleted = stars > 0;
@@ -261,6 +324,7 @@ export default function DialoguesIndex() {
                     ? Object.keys(prog.bestScores || {}).length
                     : 0;
                   const totalLines = lesson.lines.length;
+                  const estMinutes = estimateDialogueMinutes(totalLines);
                   const progressPct =
                     totalLines > 0
                       ? Math.min(
@@ -286,14 +350,7 @@ export default function DialoguesIndex() {
                         text: "未开始",
                         cls: "bg-[#F3FAF8] text-[#4E6B69] border-[#D3E4DE]",
                       };
-                  const partLabel =
-                    lesson.parts > 1
-                      ? lesson.part === 1
-                        ? "上篇"
-                        : lesson.part === 2
-                        ? "下篇"
-                        : `第${lesson.part}部分`
-                      : null;
+                  const partLabel = formatDialoguePartLabel(lesson);
 
                   return (
                     <div
@@ -326,6 +383,7 @@ export default function DialoguesIndex() {
                                     : "border-[#D3E4DE] bg-[#F3FAF8] text-[#4E6B69]"
                                 }`}
                               >
+                                {ctier !== "none" ? `${MEDAL_EMOJI[ctier]} ` : ""}
                                 已完成 {ccount} 次
                               </span>
                             ) : null;
@@ -333,7 +391,7 @@ export default function DialoguesIndex() {
                         </div>
 
                         {/* 星级徽章 */}
-                        <div className="flex items-center gap-0.5">
+                        <div className="flex items-center gap-0.5 shrink-0">
                           {[1, 2, 3].map((starIdx) => (
                             <StarIcon
                               key={starIdx}
@@ -347,17 +405,20 @@ export default function DialoguesIndex() {
                         </div>
                       </div>
 
-                      {/* 课名与场景（主题图标块作封面锚点） */}
+                      {/* 课名与场景（主题图标块＋主题文字保留在课卡上） */}
                       <div className="flex items-start gap-3">
                         <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] text-xl">
-                          {THEME_ICONS[lesson.theme] || "💬"}
+                          {getThemeIcon(lesson.theme)}
                         </span>
                         <div className="min-w-0">
+                          <div className="text-[11px] font-bold text-[#4E6B69]">
+                            {lesson.theme}主题
+                          </div>
                           <h3 className="text-base font-black text-[#123B3C] group-hover:text-[#0F7B7A] transition-colors">
                             {lesson.sceneZh}
                             {partLabel ? `（${partLabel}）` : ""}
                           </h3>
-                          <p className="text-xs font-semibold text-[#4E6B69] mt-1 line-clamp-1">
+                          <p className="text-xs font-semibold text-[#4E6B69] mt-0.5 line-clamp-1">
                             {lesson.scene}
                           </p>
                         </div>
@@ -383,14 +444,20 @@ export default function DialoguesIndex() {
                       </div>
                     </div>
 
-                    {/* 卡片底部 */}
+                    {/* 卡片底部：句数 + 预计时长 + 入口 */}
                     <div className="mt-4 flex items-center justify-between border-t border-[#D3E4DE] pt-3 text-xs font-bold">
-                      <span className="flex items-center gap-1 text-[#4E6B69]">
-                        <MessageCircleIcon className="size-3.5 text-[#0F7B7A]" />
-                        <span>{lesson.lines.length} 句会话</span>
+                      <span className="flex items-center gap-2 text-[#4E6B69]">
+                        <span className="inline-flex items-center gap-1">
+                          <MessageCircleIcon className="size-3.5 text-[#0F7B7A]" />
+                          <span>{totalLines} 句会话</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <ClockIcon className="size-3.5 text-[#0F7B7A]" />
+                          <span>约 {estMinutes} 分钟</span>
+                        </span>
                       </span>
 
-                      <div className="flex items-center gap-1 text-[#0F7B7A] font-black group-hover:translate-x-0.5 transition-transform">
+                      <div className="flex items-center gap-1 text-[#0F7B7A] font-black group-hover:translate-x-0.5 transition-transform shrink-0">
                         <span>
                           {isCompleted
                             ? "复习巩固"
