@@ -41,6 +41,16 @@ import { playStandardTts } from "@renderer/lib/phonetics-coach";
 import { animateHighlightFollow, ChapterCelebration } from "@renderer/lib/motion";
 import { saveRecentListening } from "@renderer/lib/desktop-data";
 import {
+  fetchCloudVoaShadowedMap,
+  formatVoaChapterPosition,
+  formatVoaTierLabel,
+  getLocalVoaShadowedForChapter,
+  getVoaLevelDotClass,
+  recordVoaShadowSentence,
+  VOA_SHADOW_UPDATED_EVENT,
+  writeVoaLastVisit,
+} from "@renderer/lib/voa-progress";
+import {
   fetchWordDictionary,
   getCachedWordDictionary,
   resolvePhonetic,
@@ -406,6 +416,7 @@ export default function ListeningPlayer() {
 
   const [isDone, setIsDone] = useState(false);
   const [showCompletionCard, setShowCompletionCard] = useState(false);
+  const [voaShadowedSet, setVoaShadowedSet] = useState<Set<string>>(() => new Set());
   const [, forceUpdate] = useState(0);
 
   // 高亮底衬 ref 与完成庆祝状态
@@ -851,11 +862,79 @@ export default function ListeningPlayer() {
     }, 0);
   }, []);
 
-  const bookTitle = (book && catalogBooks[book]) || (chapterData?.book && catalogBooks[chapterData.book]) || chapterData?.book || book || "";
+  const isVoa = book === "voa" || chapterData?.book === "voa";
+  const rawBookTitle =
+    (book && catalogBooks[book]) ||
+    (chapterData?.book && catalogBooks[chapterData.book]) ||
+    chapterData?.book ||
+    book ||
+    "";
+  const bookTitle = isVoa ? "VOA 听力" : rawBookTitle;
   const { chapterPosition, totalChapters, nextChapter } = React.useMemo(
     () => resolveBookChapterNav(catalogData, book || "", chapter || ""),
     [catalogData, book, chapter]
   );
+
+  const voaCatalogEntry = React.useMemo(() => {
+    if (!isVoa || !catalogData || !chapter) return undefined;
+    const voaBook = catalogData.books?.find((b) => b.book === "voa");
+    return (
+      voaBook?.chapters?.find((c) => c.chapter === chapter) ||
+      catalogData.chapters?.find((c) => c.book === "voa" && c.chapter === chapter)
+    );
+  }, [isVoa, catalogData, chapter]);
+
+  const voaLevel = (voaCatalogEntry?.level || chapterData?.level || "").trim().toLowerCase();
+  const voaTierLabel = formatVoaTierLabel(voaLevel);
+  const voaTitleZh = voaCatalogEntry?.title_zh?.trim() || chapterData?.title_zh?.trim() || "";
+  const voaPositionLabel = isVoa
+    ? formatVoaChapterPosition(voaLevel, chapterPosition, totalChapters)
+    : null;
+
+  // 进入 VOA 章节时写入续听记录 sunnybridge_voa_last_visit_v1
+  useEffect(() => {
+    if (!isVoa || !chapterData || !chapter) return;
+    writeVoaLastVisit({
+      chapter,
+      title_en: voaCatalogEntry?.title_en || chapterData.title || "",
+      title_zh: voaTitleZh,
+      level: voaLevel,
+      at: Date.now(),
+    });
+  }, [isVoa, chapter, chapterData, voaCatalogEntry, voaTitleZh, voaLevel]);
+
+  // 聚合 VOA 当前课已跟读句数（本地 + 云端历史）
+  useEffect(() => {
+    if (!isVoa || !chapter) {
+      setVoaShadowedSet(new Set());
+      return;
+    }
+    let mounted = true;
+    setVoaShadowedSet(getLocalVoaShadowedForChapter(chapter));
+
+    fetchCloudVoaShadowedMap().then((cloudMap) => {
+      if (!mounted) return;
+      const cloudSet = cloudMap[chapter];
+      if (cloudSet && cloudSet.size > 0) {
+        setVoaShadowedSet((prev) => {
+          const merged = new Set(prev);
+          cloudSet.forEach((s) => merged.add(s));
+          return merged;
+        });
+      }
+    });
+
+    const onUpdated = () => {
+      if (mounted) {
+        setVoaShadowedSet(getLocalVoaShadowedForChapter(chapter));
+      }
+    };
+    window.addEventListener(VOA_SHADOW_UPDATED_EVENT, onUpdated);
+    return () => {
+      mounted = false;
+      window.removeEventListener(VOA_SHADOW_UPDATED_EVENT, onUpdated);
+    };
+  }, [isVoa, chapter]);
 
   // A3: 当前句打开纠错舱跟读
   const handleShadowSentence = useCallback(
@@ -872,6 +951,7 @@ export default function ListeningPlayer() {
       if (audioRef.current && !audioRef.current.paused) {
         audioRef.current.pause();
       }
+      const sentRef = sent.i ?? idx + 1;
       openAssessment({
         referenceText: sent.text,
         audioUrl: sentenceAudioUrl,
@@ -882,11 +962,23 @@ export default function ListeningPlayer() {
         contextTitle: `${bookTitle} · ${chapterData.title}`,
         archiveContext: {
           source: "listening",
-          contextRef: `${book}/${chapter}/${sent.i ?? idx + 1}`,
+          contextRef: `${book}/${chapter}/${sentRef}`,
         },
+        ...(isVoa
+          ? {
+              onSuccess: () => {
+                recordVoaShadowSentence(chapter, sentRef);
+                setVoaShadowedSet((prev) => {
+                  const next = new Set(prev);
+                  next.add(String(sentRef));
+                  return next;
+                });
+              },
+            }
+          : {}),
       });
     },
-    [book, chapter, bookTitle, chapterData, openAssessment]
+    [book, chapter, bookTitle, chapterData, isVoa, openAssessment]
   );
 
   // 打印文稿
@@ -1007,25 +1099,47 @@ ${chapterData.sentences
 
       {/* 面包屑 + 章节位置感 */}
       <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
-        <Link to="/listening" className="hover:text-foreground flex items-center gap-1 shrink-0 min-h-[44px] py-2">
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>书架</span>
-        </Link>
-        <span>/</span>
-        <Link
-          to={`/listening/${chapterData.book}`}
-          className="hover:text-foreground shrink-0 min-h-[44px] inline-flex items-center py-2"
-        >
-          {bookTitle}
-        </Link>
-        <span>/</span>
-        <span className="text-foreground font-medium truncate">{chapterData.title}</span>
-        {chapterPosition !== null && totalChapters > 0 && (
+        {isVoa ? (
+          <>
+            <Link to="/voa" className="hover:text-foreground flex items-center gap-1 shrink-0 min-h-[44px] py-2 font-medium">
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>VOA 听力</span>
+            </Link>
+            <span>/</span>
+            <span className="text-foreground font-medium truncate">{chapterData.title}</span>
+          </>
+        ) : (
+          <>
+            <Link to="/listening" className="hover:text-foreground flex items-center gap-1 shrink-0 min-h-[44px] py-2">
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>书架</span>
+            </Link>
+            <span>/</span>
+            <Link
+              to={`/listening/${chapterData.book}`}
+              className="hover:text-foreground shrink-0 min-h-[44px] inline-flex items-center py-2"
+            >
+              {bookTitle}
+            </Link>
+            <span>/</span>
+            <span className="text-foreground font-medium truncate">{chapterData.title}</span>
+          </>
+        )}
+        {(voaPositionLabel || (chapterPosition !== null && totalChapters > 0)) && (
           <span
             data-testid="chapter-position-badge"
             className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#E7F2EF] text-[#0F7B7A] text-xs font-bold tabular-nums shrink-0 whitespace-nowrap"
           >
-            第 {chapterPosition} 章 / 共 {totalChapters} 章
+            {voaPositionLabel || `第 ${chapterPosition} 章 / 共 ${totalChapters} 章`}
+          </span>
+        )}
+        {isVoa && (
+          <span
+            data-testid="voa-shadow-progress-badge"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E7F2EF] text-[#123B3C] border border-[#D3E4DE] text-xs font-bold tabular-nums shrink-0 whitespace-nowrap"
+          >
+            <Mic className="w-3 h-3 text-[#0F7B7A]" aria-hidden="true" />
+            <span>已跟读 {voaShadowedSet.size}/{chapterData.sentences.length} 句</span>
           </span>
         )}
       </div>
@@ -1112,9 +1226,35 @@ ${chapterData.sentences
 
       {/* 主体：左图右文 */}
       <div className="flex flex-col md:flex-row gap-6">
-        {/* 左：封面图 */}
+        {/* 左：封面图（VOA 用海洋青排版封面，不显示空白占位框） */}
         <div className="md:w-48 flex-shrink-0">
-          {coverUrl ? (
+          {isVoa ? (
+            <div
+              data-testid="voa-typographic-cover"
+              className="w-full md:w-48 min-h-[112px] md:h-64 rounded-xl bg-gradient-to-br from-[#0F7B7A] to-[#0A5E5D] text-white p-4 flex flex-col justify-between shadow-sm"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-white">
+                  <span
+                    className={`size-2 rounded-full ${getVoaLevelDotClass(voaLevel)}`}
+                    aria-hidden="true"
+                  />
+                  <span>{voaTierLabel}</span>
+                </span>
+                <span className="text-[11px] font-semibold text-white/80">VOA 听力</span>
+              </div>
+              <div className="space-y-1 mt-3">
+                <div className="font-serif text-base md:text-lg font-bold leading-snug line-clamp-2 text-white">
+                  {chapterData.title}
+                </div>
+                {voaTitleZh && (
+                  <div className="text-xs font-medium text-white/85 line-clamp-1">
+                    {voaTitleZh}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : coverUrl ? (
             <img
               src={coverUrl}
               alt={chapterData.title}
@@ -1145,6 +1285,7 @@ ${chapterData.sentences
             const isPast = idx < currentSentIdx;
             const favSent = isSentenceFaved(book!, chapter!, idx);
             const isZhVisible = !!sent.zh && (showZh || expandedSents.has(idx));
+            const isSentShadowed = isVoa && voaShadowedSet.has(String(sent.i ?? idx + 1));
 
             return (
               <div
@@ -1252,8 +1393,17 @@ ${chapterData.sentences
                   )}
                 </div>
 
-                {/* 行尾：逐句「译」开关 + 收藏句 */}
+                {/* 行尾：已跟读标记 + 逐句「译」开关 + 收藏句 */}
                 <div className="flex items-center gap-1.5 pt-0.5 flex-shrink-0">
+                  {isSentShadowed && (
+                    <span
+                      data-testid={`voa-sent-shadowed-${idx}`}
+                      className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E7F2EF] text-[#0F7B7A] border border-[#D3E4DE] shrink-0"
+                    >
+                      <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
+                      <span>已跟读</span>
+                    </span>
+                  )}
                   {sent.zh && (
                     <button
                       type="button"
@@ -1503,12 +1653,14 @@ ${chapterData.sentences
         chapterTitle={chapterData.title}
         chapterPosition={chapterPosition}
         totalChapters={totalChapters}
+        positionLabel={voaPositionLabel}
+        backShelfLabel={isVoa ? "回 VOA 列表" : "回书架"}
         vocab={chapterData.vocab || []}
         sentences={chapterData.sentences || []}
         nextChapter={nextChapter}
         onShadowSentence={handleShadowSentence}
         onNavigateNext={(nextCh) => navigate(`/listening/${book}/${nextCh}`)}
-        onNavigateShelf={() => navigate("/listening")}
+        onNavigateShelf={() => navigate(isVoa ? "/voa" : "/listening")}
         onClose={() => setShowCompletionCard(false)}
       />
     </div>

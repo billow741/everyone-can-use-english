@@ -72,6 +72,9 @@ export const PlatformHeader = () => {
     if (pathname.startsWith("/dialogues")) {
       return { domain: "七大版块", page: "情景对话", color: "text-amber-600 dark:text-amber-400" };
     }
+    if (pathname.startsWith("/voa") || pathname.startsWith("/listening/voa")) {
+      return { domain: "七大版块", page: "VOA 听力", color: "text-[#0F7B7A]" };
+    }
     if (pathname.startsWith("/conversations")) {
       return { domain: "开口工具", page: "AI 英文对话", color: "text-emerald-500" };
     }

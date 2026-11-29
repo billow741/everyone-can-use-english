@@ -11,6 +11,7 @@ import {
   getFavWordsLocal,
   isChapterFinished,
 } from "@renderer/lib/listening-sync";
+import { compareVoaChapters } from "@renderer/lib/voa-progress";
 import { useCardStagger } from "@renderer/lib/motion";
 
 export const STORY_EXCLUDED_BOOKS = new Set(["world", "fables", "voa"]);
@@ -162,6 +163,7 @@ export interface BookChapterNavInfo {
 
 /**
  * 解析当前章节在所属书目中的序号位置（1-based）及按章号排序的下一章
+ * VOA 按档位（l1 / l2 / anna）独立过滤排序计数，不改变其他书的全局排序行为
  */
 export function resolveBookChapterNav(
   catalog: { books?: BookMeta[]; chapters?: CatalogEntry[] } | null,
@@ -179,6 +181,22 @@ export function resolveBookChapterNav(
   if (rawChapters.length === 0) {
     return { chapterPosition: null, totalChapters: 0, nextChapter: null };
   }
+
+  if (book === "voa") {
+    const currentEntry = rawChapters.find((c) => c.chapter === chapter);
+    const currentLevel = String(currentEntry?.level || "").trim().toLowerCase();
+    const tierChapters = currentLevel
+      ? rawChapters.filter((c) => String(c.level || "").trim().toLowerCase() === currentLevel)
+      : rawChapters;
+    const sorted = [...tierChapters].sort(compareVoaChapters);
+    const idx = sorted.findIndex((c) => c.chapter === chapter);
+    return {
+      chapterPosition: idx >= 0 ? idx + 1 : null,
+      totalChapters: sorted.length,
+      nextChapter: idx >= 0 && idx + 1 < sorted.length ? sorted[idx + 1] : null,
+    };
+  }
+
   const sorted = [...rawChapters].sort(compareChaptersByNumber);
   const idx = sorted.findIndex((c) => c.chapter === chapter);
   return {
