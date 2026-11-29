@@ -348,12 +348,19 @@ export default function DialogueShow() {
   }, [lessonId]);
 
   const [rolePlayInitialSeq, setRolePlayInitialSeq] = useState<number | null>(null);
+  const [studyInitialSeq, setStudyInitialSeq] = useState<number | null>(null);
 
   // 步骤切换与解锁
-  const goToStep = (step: number, options?: { keepRolePlaySeq?: boolean }) => {
+  const goToStep = (
+    step: number,
+    options?: { keepRolePlaySeq?: boolean; keepStudySeq?: boolean }
+  ) => {
     stopActiveAudio();
     if (!options?.keepRolePlaySeq) {
       setRolePlayInitialSeq(null);
+    }
+    if (!options?.keepStudySeq) {
+      setStudyInitialSeq(null);
     }
     setStreakRetryHint(false);
     setCurrentStep(step);
@@ -363,6 +370,11 @@ export default function DialogueShow() {
   const jumpToRolePlayLine = (seq: number) => {
     setRolePlayInitialSeq(seq);
     goToStep(4, { keepRolePlaySeq: true });
+  };
+
+  const handleRetryLine = (seq: number) => {
+    setStudyInitialSeq(seq);
+    goToStep(3, { keepStudySeq: true });
   };
 
   // P0 连击（纯荣誉，不参与任何计分）与投降标记（投降后本课不计奖牌）
@@ -519,6 +531,7 @@ export default function DialogueShow() {
         {currentStep === 3 && (
           <Step3Study
             lesson={lesson}
+            initialSeq={studyInitialSeq}
             playAudioFile={playAudioFile}
             stopActiveAudio={stopActiveAudio}
             bestScores={bestScores}
@@ -555,6 +568,7 @@ export default function DialogueShow() {
             assisted={assisted}
             onReplay={() => goToStep(1)}
             onContinueRolePlay={() => goToStep(4)}
+            onRetryLine={handleRetryLine}
             onBack={() => navigate("/dialogues")}
           />
         )}
@@ -2369,6 +2383,7 @@ function Step3DictationCard({
 
 function Step3Study({
   lesson,
+  initialSeq,
   playAudioFile,
   stopActiveAudio,
   bestScores,
@@ -2380,6 +2395,7 @@ function Step3Study({
   streakRetryHint,
 }: {
   lesson: DialogueLesson;
+  initialSeq?: number | null;
   playAudioFile: (filename: string) => Promise<void>;
   stopActiveAudio: () => void;
   bestScores: Record<number, number>;
@@ -2407,7 +2423,13 @@ function Step3Study({
     [lesson]
   );
 
-  const [activeIdx, setActiveIdx] = useState<number>(0);
+  const [activeIdx, setActiveIdx] = useState<number>(() => {
+    if (typeof initialSeq === "number") {
+      const idx = studyLines.findIndex((l) => l.seq === initialSeq);
+      if (idx >= 0) return idx;
+    }
+    return 0;
+  });
   const [showChineseMap, setShowChineseMap] = useState<Record<number, boolean>>({});
   const [mode, setMode] = useState<"study" | "dictation">("study");
   const [dictDoneMap, setDictDoneMap] = useState<Record<number, boolean>>({});
@@ -3187,6 +3209,7 @@ function Step5Summary({
   onReplay,
   onBack,
   onContinueRolePlay,
+  onRetryLine,
 }: {
   lesson: DialogueLesson;
   bestScores: Record<number, number>;
@@ -3195,6 +3218,7 @@ function Step5Summary({
   onReplay: () => void;
   onBack: () => void;
   onContinueRolePlay?: () => void;
+  onRetryLine?: (seq: number) => void;
 }) {
   // 角色扮演各 B 行最好分
   const bLines = useMemo(
@@ -3208,6 +3232,70 @@ function Step5Summary({
   );
   const answeredCount = answeredLines.length;
   const isAllAnswered = bLines.length > 0 ? answeredCount === bLines.length : true;
+
+  // 低分句回炉：已作答且最好分 < 75 的 B 行（未作答不列入）
+  const lowScoreLines = useMemo(
+    () => answeredLines.filter((l) => (bestScores[l.seq] as number) < 75),
+    [answeredLines, bestScores]
+  );
+
+  // 本课生词：与第 1 步「先认几个词」一致（若关键词/词汇字段附带中文释义则一并展示）
+  const vocabEntries = useMemo(() => {
+    type VocabObj = { word?: string; zh?: string; meaning?: string; translation?: string };
+    const meaningMap = new Map<string, string>();
+    const collectMeanings = (items: unknown) => {
+      if (!Array.isArray(items)) return;
+      for (const item of items) {
+        if (item && typeof item === "object") {
+          const obj = item as VocabObj;
+          const w = (obj.word || "").trim().toLowerCase();
+          const m = (obj.zh || obj.meaning || obj.translation || "").trim();
+          if (w && m && !meaningMap.has(w)) {
+            meaningMap.set(w, m);
+          }
+        }
+      }
+    };
+
+    const lessonExtra = lesson as DialogueLesson & {
+      vocabulary?: unknown;
+      vocab?: unknown;
+      keywords?: unknown;
+    };
+    collectMeanings(lessonExtra.vocabulary);
+    collectMeanings(lessonExtra.vocab);
+    collectMeanings(lessonExtra.keywords);
+    for (const rawLine of lesson.lines) {
+      const lineExtra = rawLine as LineWithOptionalKeywords;
+      collectMeanings(lineExtra.keywords);
+      collectMeanings(lineExtra.keyWords);
+    }
+
+    return extractWarmupWords(lesson).map((word) => ({
+      word,
+      meaning: meaningMap.get(word.toLowerCase()) || "",
+    }));
+  }, [lesson]);
+
+  const [favedWords, setFavedWords] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const next: Record<string, boolean> = {};
+    for (const item of vocabEntries) {
+      next[item.word] = isWordFaved("dialogues", lesson.lessonId, item.word);
+    }
+    setFavedWords(next);
+  }, [lesson.lessonId, vocabEntries]);
+
+  const handleToggleVocabFav = (word: string) => {
+    const nextFaved = toggleFavWord("dialogues", lesson.lessonId, word);
+    setFavedWords((prev) => ({ ...prev, [word]: nextFaved }));
+    if (nextFaved) {
+      toast.success(`已将 "${word}" 加入生词本`);
+    } else {
+      toast.info(`已将 "${word}" 移出生词本`);
+    }
+  };
 
   const { avgScore, stars } = useMemo(() => {
     if (!isAllAnswered) return { avgScore: 0, stars: 0 };
@@ -3420,6 +3508,134 @@ function Step5Summary({
           </Button>
         </div>
       </div>
+
+      {/* 低分句回炉区：再练一练 */}
+      <div className="rounded-[20px] border border-[#D3E4DE] bg-white p-5 sm:p-7 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <RotateCcwIcon aria-hidden="true" className="size-4 text-[#0F7B7A] shrink-0" />
+            <h3 className="text-base font-black text-[#123B3C]">再练一练</h3>
+          </div>
+          {lowScoreLines.length > 0 && (
+            <span className="text-xs font-bold text-[#4E6B69]">
+              {lowScoreLines.length} 句低于 75 分，点击重练回到逐句精学
+            </span>
+          )}
+        </div>
+
+        {lowScoreLines.length > 0 ? (
+          <div className="space-y-2.5">
+            {lowScoreLines.map((line) => {
+              const score = bestScores[line.seq] as number;
+              return (
+                <div
+                  key={line.seq}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-3.5"
+                >
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="text-sm font-black text-[#123B3C] font-serif break-words">
+                      {line.text}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center text-xs font-black px-2.5 py-0.5 rounded-lg border tabular-nums ${
+                          score >= 60
+                            ? "bg-[#E7F2EF] text-[#0A5E5D] border-[#0F7B7A]/30"
+                            : "bg-amber-50 text-amber-900 border-amber-300"
+                        }`}
+                      >
+                        {score} 分
+                      </span>
+                    </div>
+                  </div>
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => onRetryLine?.(line.seq)}
+                    className="w-full sm:w-auto shrink-0 rounded-xl bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white font-black min-h-[44px] sm:min-h-[36px] px-4 flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <RotateCcwIcon aria-hidden="true" className="size-3.5" />
+                    <span>重练</span>
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        ) : isAllAnswered ? (
+          <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm font-bold text-emerald-800">
+            <CheckCircle2Icon aria-hidden="true" className="size-4 text-emerald-600 shrink-0" />
+            <span>本课句子全部达标（≥75）</span>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] px-4 py-3 text-sm font-bold text-[#4E6B69]">
+            {answeredCount > 0
+              ? `已作答的 ${answeredCount} 句均已达标（≥75），完成全部台词后可完整结算。`
+              : "暂无已作答的台词，完成角色扮演后低于 75 分的句子会列在这里。"}
+          </div>
+        )}
+      </div>
+
+      {/* 本课生词区 */}
+      {vocabEntries.length > 0 && (
+        <div className="rounded-[20px] border border-[#D3E4DE] bg-white p-5 sm:p-7 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <BookOpenIcon aria-hidden="true" className="size-4 text-[#0F7B7A] shrink-0" />
+              <h3 className="text-base font-black text-[#123B3C]">本课生词</h3>
+            </div>
+            <span className="text-xs font-bold text-[#4E6B69]">
+              共 {vocabEntries.length} 词 · 可直接收进生词本复习
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {vocabEntries.map(({ word, meaning }) => {
+              const isFaved = !!favedWords[word];
+              return (
+                <div
+                  key={word}
+                  className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition-colors ${
+                    isFaved
+                      ? "border-[#F2A93B] bg-[#F3FAF8]"
+                      : "border-[#D3E4DE] bg-[#F3FAF8]/60"
+                  }`}
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="text-sm font-black text-[#123B3C] break-words">
+                      {word}
+                    </div>
+                    {meaning && (
+                      <div className="text-xs font-medium text-[#4E6B69] break-words">
+                        {meaning}
+                      </div>
+                    )}
+                  </div>
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={isFaved ? "outline" : "default"}
+                    aria-pressed={isFaved}
+                    onClick={() => handleToggleVocabFav(word)}
+                    className={`shrink-0 rounded-xl font-black text-xs min-h-[44px] sm:min-h-[36px] px-3 flex items-center gap-1.5 cursor-pointer ${
+                      isFaved
+                        ? "border-[#F2A93B] bg-[#F2A93B]/15 text-[#96690A] hover:bg-[#F2A93B]/25"
+                        : "bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white"
+                    }`}
+                  >
+                    <StarIcon
+                      aria-hidden="true"
+                      className={`size-3.5 ${isFaved ? "fill-[#F2A93B] text-[#F2A93B]" : ""}`}
+                    />
+                    <span>{isFaved ? "已加入" : "加入生词本"}</span>
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
