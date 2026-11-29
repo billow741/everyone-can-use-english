@@ -1,10 +1,11 @@
-// VOA 听力版块共享工具：档位元信息、档内计数导航、续听记录与跟读进度聚合
+// VOA 听力版块共享工具：档位元信息、档内计数导航、续听记录、跟读进度聚合、主题与理解检验
 import type { CatalogEntry } from "@renderer/pages/listening/types";
-import { getApiBase, getPhonemeAuthHeaders, getPhonemeUserId } from "./phoneme-cloud-sync";
+import { getApiBase, getPhonemeAuthHeaders, getPhonemeUserId, getScopedKey } from "./phoneme-cloud-sync";
 
 export const VOA_LAST_VISIT_KEY = "sunnybridge_voa_last_visit_v1";
 export const VOA_SHADOW_STORAGE_KEY = "sunnybridge_voa_shadow_v1";
 export const VOA_SHADOW_UPDATED_EVENT = "sb-voa-shadow-updated";
+export const VOA_QUIZ_STORAGE_KEY = "sunnybridge_voa_quiz_v1";
 
 export type VoaTierId = "l1" | "l2" | "anna";
 
@@ -322,4 +323,126 @@ export async function fetchCloudVoaShadowedMap(): Promise<Record<string, Set<str
     // 离线或接口异常静默
   }
   return result;
+}
+
+// ---- 主题分组（12 个主题 + /assets/voa-themes.json） ----
+
+export const VOA_THEMES = [
+  "日常交际",
+  "家庭与社区",
+  "校园",
+  "朋友",
+  "食物",
+  "运动游戏",
+  "自然",
+  "旅行",
+  "文化",
+  "健康",
+  "生活",
+  "故事",
+] as const;
+
+export type VoaThemesMap = Record<string, string>;
+
+let cachedVoaThemes: VoaThemesMap | null = null;
+
+export async function loadVoaThemes(): Promise<VoaThemesMap> {
+  if (cachedVoaThemes) return cachedVoaThemes;
+  if (typeof window === "undefined") return {};
+  try {
+    const res = await fetch("/assets/voa-themes.json");
+    if (!res.ok) return {};
+    const data = await res.json();
+    if (!data || typeof data !== "object" || Array.isArray(data)) return {};
+    cachedVoaThemes = data as VoaThemesMap;
+    return cachedVoaThemes;
+  } catch {
+    return {};
+  }
+}
+
+// ---- 理解检验小测（/assets/voa-quiz.json + sunnybridge_voa_quiz_v1） ----
+
+export interface VoaQuizQuestion {
+  q: string;
+  options: string[];
+  answer: number;
+  kind?: string;
+}
+
+export type VoaQuizMap = Record<string, VoaQuizQuestion[]>;
+
+export interface VoaQuizCompletionRecord {
+  correct: number;
+  at: number;
+}
+
+let cachedVoaQuizMap: VoaQuizMap | null = null;
+
+export async function loadVoaQuizForChapter(chapter: string): Promise<VoaQuizQuestion[] | null> {
+  if (!chapter || typeof window === "undefined") return null;
+  try {
+    if (!cachedVoaQuizMap) {
+      const res = await fetch("/assets/voa-quiz.json");
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+      cachedVoaQuizMap = data as VoaQuizMap;
+    }
+    const items = cachedVoaQuizMap[chapter];
+    if (!Array.isArray(items) || items.length === 0) return null;
+    const valid = items.filter(
+      (item) =>
+        item &&
+        typeof item.q === "string" &&
+        Array.isArray(item.options) &&
+        item.options.length >= 2 &&
+        typeof item.answer === "number"
+    );
+    return valid.length > 0 ? valid : null;
+  } catch {
+    return null;
+  }
+}
+
+export function readVoaQuizMap(userId?: string): Record<string, VoaQuizCompletionRecord> {
+  if (typeof window === "undefined") return {};
+  const uid = userId ?? getPhonemeUserId();
+  try {
+    const raw = localStorage.getItem(getScopedKey(VOA_QUIZ_STORAGE_KEY, uid));
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getVoaQuizCompletion(
+  chapter: string,
+  userId?: string
+): VoaQuizCompletionRecord | null {
+  if (!chapter) return null;
+  const map = readVoaQuizMap(userId);
+  const rec = map[chapter];
+  if (!rec || typeof rec.correct !== "number") return null;
+  return rec;
+}
+
+export function saveVoaQuizCompletion(
+  chapter: string,
+  correct: number,
+  userId?: string
+): VoaQuizCompletionRecord {
+  const rec: VoaQuizCompletionRecord = { correct, at: Date.now() };
+  if (typeof window === "undefined" || !chapter) return rec;
+  const uid = userId ?? getPhonemeUserId();
+  try {
+    const map = readVoaQuizMap(uid);
+    map[chapter] = rec;
+    localStorage.setItem(getScopedKey(VOA_QUIZ_STORAGE_KEY, uid), JSON.stringify(map));
+  } catch {
+    // 忽略存储配额错误
+  }
+  return rec;
 }

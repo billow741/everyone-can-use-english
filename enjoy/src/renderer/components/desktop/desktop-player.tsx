@@ -62,6 +62,13 @@ import {
   VOA_SHADOW_UPDATED_EVENT,
   writeVoaLastVisit,
 } from "@renderer/lib/voa-progress";
+import {
+  VoaBlindModePanel,
+  VoaListenModeToggle,
+  VoaQuizPanel,
+  VoaWarmupVocab,
+  type VoaListenMode,
+} from "@renderer/components/voa/voa-lesson-panels";
 
 function fmt(sec: number): string {
   if (!sec || isNaN(sec) || sec < 0) return "0:00";
@@ -384,6 +391,9 @@ export const DesktopPlayer: React.FC = () => {
   const [playMode, setPlayMode] = useState<"continuous" | "single">("continuous");
   const [isFinished, setIsFinished] = useState(false);
   const [showCompletionCard, setShowCompletionCard] = useState(false);
+  const [voaListenMode, setVoaListenMode] = useState<VoaListenMode>(() =>
+    book === "voa" ? (isChapterFinished(book, chapter) ? "intensive" : "blind") : "intensive"
+  );
 
   // 中文翻译显隐状态（存 localStorage，缺省 false：默认折叠仅显示英文，支持逐句展开）
   const [showZh, setShowZh] = useState<boolean>(() => {
@@ -486,7 +496,16 @@ export const DesktopPlayer: React.FC = () => {
     isFirstHighlightRef.current = true;
     setExpandedSents(new Set());
     setShowCompletionCard(false);
+    const finishedNow = book === "voa" ? isChapterFinished(book, chapter) : true;
+    setVoaListenMode(book === "voa" ? (finishedNow ? "intensive" : "blind") : "intensive");
   }, [book, chapter]);
+
+  const handleVoaModeChange = useCallback((nextMode: VoaListenMode) => {
+    if (nextMode === "intensive") {
+      isFirstHighlightRef.current = true;
+    }
+    setVoaListenMode(nextMode);
+  }, []);
 
   // 完成庆祝触发守卫：只在变为已听完那一刻播一次，同一章节会话内不重播
   const triggerCelebrationIfEligible = useCallback(() => {
@@ -497,6 +516,13 @@ export const DesktopPlayer: React.FC = () => {
       setShowCelebration(true);
     }
   }, [book, chapter]);
+
+  const handleVoaQuizAllCorrect = useCallback(() => {
+    if (!book || !chapter) return;
+    markChapterFinished(book, chapter, true);
+    setIsFinished(true);
+    triggerCelebrationIfEligible();
+  }, [book, chapter, triggerCelebrationIfEligible]);
 
   // 加载绘本书单（用于面包屑精准书名映射与章节位置/下一章导航）
   useEffect(() => {
@@ -526,6 +552,8 @@ export const DesktopPlayer: React.FC = () => {
         setDuration(data.duration || 0);
         const finished = isChapterFinished(book, chapter);
         setIsFinished(finished);
+        const isVoaBook = book === "voa" || data.book === "voa";
+        setVoaListenMode(isVoaBook ? (finished ? "intensive" : "blind") : "intensive");
         if (finished) {
           // 页面加载时已是已听完，记入已庆祝，不播庆祝
           celebratedChaptersRef.current.add(`${book}/${chapter}`);
@@ -547,7 +575,7 @@ export const DesktopPlayer: React.FC = () => {
     } else {
       animateHighlightFollow(highlightBackdropRef.current, targetEl);
     }
-  }, [currentSentIdx, chapterData]);
+  }, [currentSentIdx, chapterData, voaListenMode]);
 
   // 译文展开/折叠后同步高亮底衬高度，并锚定当前句位置防止跳出视口
   useLayoutEffect(() => {
@@ -813,6 +841,9 @@ export const DesktopPlayer: React.FC = () => {
       setIsPlaying(false);
       markChapterFinished(book, chapter, true);
       setIsFinished(true);
+      if (book === "voa" || chapterDataRef.current?.book === "voa") {
+        setVoaListenMode("intensive");
+      }
       setShowCompletionCard(true);
       triggerCelebrationIfEligible();
     };
@@ -1138,12 +1169,14 @@ ${chapterData.sentences
     win.print();
   }, [chapterData, book, chapter, bookTitle, vocabMap]);
 
-  // 封面与级别（scenes 按当前句切换，无 scenes 用 image_url，都没有则回落现有按书占位图；VOA 使用排版封面不回落图片）
+  // 封面与级别（scenes 按当前句切换，无 scenes 用 image_url；VOA 无图保持排版封面，不回落其他书封面）
   const fallbackCoverUrl =
     book === "velveteenduet_librivox"
       ? "/assets/covers/velveteen-cover.jpg"
       : "/assets/covers/treasury-cover.jpg";
-  const coverUrl = isVoa ? undefined : resolveChapterImage(chapterData, currentSentIdx) ?? fallbackCoverUrl;
+  const resolvedImageUrl = resolveChapterImage(chapterData, currentSentIdx);
+  const coverUrl = isVoa ? resolvedImageUrl : resolvedImageUrl ?? fallbackCoverUrl;
+  const isBlindMode = isVoa && voaListenMode === "blind";
 
   const level = (chapterData?.level || "a1").toLowerCase();
 
@@ -1233,8 +1266,16 @@ ${chapterData.sentences
           </div>
 
           <div className="right flex items-center gap-3 shrink-0">
-            {/* 中文翻译显隐开关（仅在有逐句中文译文时渲染，开＝实心＋对勾，关＝描边） */}
-            {hasZh && (
+            {/* VOA 盲听 / 精听模式切换 */}
+            {isVoa && chapterData && (
+              <VoaListenModeToggle
+                mode={voaListenMode}
+                onChange={handleVoaModeChange}
+              />
+            )}
+
+            {/* 中文翻译显隐开关（仅在有逐句中文译文且非盲听模式时渲染，开＝实心＋对勾，关＝描边） */}
+            {hasZh && !isBlindMode && (
               <button
                 type="button"
                 className={`h-10 md:h-11 px-3.5 md:px-4 border rounded-full text-xs md:text-sm font-semibold flex items-center gap-1.5 transition-all shadow-sm whitespace-nowrap shrink-0 active:scale-95 ${
@@ -1313,7 +1354,7 @@ ${chapterData.sentences
               <div className="sb-stack">
                 {/* 封面卡 */}
                 <div className="sb-card sb-cover-card">
-                  {isVoa ? (
+                  {isVoa && !coverUrl ? (
                     <div
                       data-testid="voa-typographic-cover"
                       className="cover bg-gradient-to-br from-[#0F7B7A] to-[#0A5E5D] text-white p-5 flex flex-col justify-between text-left"
@@ -1468,9 +1509,19 @@ ${chapterData.sentences
               </div>
             </div>
 
-            {/* 右栏：文稿与逐句高亮 + 点词查词 + 行尾收藏 */}
+            {/* 右栏：盲听模式显示提示卡；精听模式显示生词预热 + 逐句文稿 + 理解检验小测 */}
             <div className="sb-col-mid flex-1 min-w-0 w-full">
-              <div className="sb-card sb-transcript">
+              {isBlindMode ? (
+                <VoaBlindModePanel
+                  onSwitchToIntensive={() => handleVoaModeChange("intensive")}
+                />
+              ) : (
+                <div className="space-y-4">
+                  {isVoa && (
+                    <VoaWarmupVocab key={chapter} vocab={chapterData.vocab} />
+                  )}
+
+                  <div className="sb-card sb-transcript">
                 <div ref={transcriptScrollRef} className="sb-transcript-lines relative overscroll-contain">
                   {/* 高亮底衬 (Motion Prompt #057 / #060) */}
                   <div
@@ -1636,6 +1687,16 @@ ${chapterData.sentences
                   })}
                 </div>
               </div>
+
+                  {isVoa && chapter && (
+                    <VoaQuizPanel
+                      key={chapter}
+                      chapter={chapter}
+                      onAllCorrect={handleVoaQuizAllCorrect}
+                    />
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )}

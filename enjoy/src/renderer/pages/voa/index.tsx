@@ -14,6 +14,7 @@ import {
   PlayIcon,
   RadioIcon,
   SearchIcon,
+  TagIcon,
   XIcon,
   ChevronRightIcon,
 } from "lucide-react";
@@ -21,6 +22,7 @@ import { Button } from "@renderer/components/ui";
 import { loadCatalog, isChapterFinished } from "@renderer/lib/listening-sync";
 import { getRecentListening } from "@renderer/lib/desktop-data";
 import {
+  VOA_THEMES,
   VOA_TIERS,
   VOA_SHADOW_UPDATED_EVENT,
   compareVoaChapters,
@@ -28,8 +30,10 @@ import {
   formatVoaTierLabel,
   getLocalVoaShadowedMap,
   getVoaLevelDotClass,
+  loadVoaThemes,
   readVoaLastVisit,
   type VoaLastVisitRecord,
+  type VoaThemesMap,
 } from "@renderer/lib/voa-progress";
 import type { CatalogEntry } from "@renderer/pages/listening/types";
 import { useCardStagger } from "@renderer/lib/motion";
@@ -50,9 +54,11 @@ export default function VoaIndex() {
   const navigate = useNavigate();
   const searchInputId = useId();
   const [selectedTier, setSelectedTier] = useState<string>("all");
+  const [selectedTheme, setSelectedTheme] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [onlyUnfinished, setOnlyUnfinished] = useState<boolean>(false);
   const [chapters, setChapters] = useState<CatalogEntry[]>([]);
+  const [themeMap, setThemeMap] = useState<VoaThemesMap>({});
   const [loading, setLoading] = useState(true);
   const [lastVisit, setLastVisit] = useState<VoaLastVisitRecord | null>(() => readVoaLastVisit());
   const [shadowedMap, setShadowedMap] = useState<Record<string, Set<string>>>(() =>
@@ -78,6 +84,12 @@ export default function VoaIndex() {
       setLastVisit(readVoaLastVisit());
       setShadowedMap(getLocalVoaShadowedMap());
       setLoading(false);
+    });
+
+    loadVoaThemes().then((themes) => {
+      if (mounted) {
+        setThemeMap(themes);
+      }
     });
 
     fetchCloudVoaShadowedMap().then((cloudMap) => {
@@ -168,6 +180,9 @@ export default function VoaIndex() {
         if (onlyUnfinished && isChapterFinished("voa", ch.chapter)) {
           return false;
         }
+        if (selectedTheme !== "all" && themeMap[ch.chapter] !== selectedTheme) {
+          return false;
+        }
         if (normalizedQuery) {
           const en = (ch.title_en || "").toLowerCase();
           const zh = (ch.title_zh || "").toLowerCase();
@@ -179,7 +194,7 @@ export default function VoaIndex() {
       });
       return { tier, allInTier, filtered };
     });
-  }, [selectedTier, chaptersByTier, onlyUnfinished, normalizedQuery]);
+  }, [selectedTier, selectedTheme, themeMap, chaptersByTier, onlyUnfinished, normalizedQuery]);
 
   const visibleResultCount = useMemo(
     () => displayedTiers.reduce((sum, group) => sum + group.filtered.length, 0),
@@ -187,10 +202,14 @@ export default function VoaIndex() {
   );
 
   const hasActiveFilters =
-    selectedTier !== "all" || onlyUnfinished || normalizedQuery.length > 0;
+    selectedTier !== "all" ||
+    selectedTheme !== "all" ||
+    onlyUnfinished ||
+    normalizedQuery.length > 0;
 
   const handleResetFilters = () => {
     setSelectedTier("all");
+    setSelectedTheme("all");
     setOnlyUnfinished(false);
     setSearchQuery("");
   };
@@ -385,52 +404,98 @@ export default function VoaIndex() {
           </span>
         </div>
 
-        {/* 档位筛选 pills（选中用 accent #F2A93B 底 + ink #123B3C 字） */}
-        <div
-          role="group"
-          aria-label="档位筛选"
-          className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none"
-        >
-          <span className="text-xs font-bold text-ink-muted mr-0.5 inline-flex items-center gap-1 shrink-0">
-            <LayersIcon className="size-3.5 text-primary" aria-hidden="true" />
-            <span>档位：</span>
-          </span>
-          <button
-            type="button"
-            aria-pressed={selectedTier === "all"}
-            onClick={() => setSelectedTier("all")}
-            data-testid="voa-tier-pill-all"
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
-              selectedTier === "all"
-                ? "bg-accent text-ink shadow-xs"
-                : "text-ink-muted hover:text-ink hover:bg-primary/10"
-            }`}
+        {/* 档位筛选 pills + 主题筛选 pills */}
+        <div className="flex flex-col xl:flex-row xl:items-center gap-2 xl:gap-4">
+          <div
+            role="group"
+            aria-label="档位筛选"
+            className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none shrink-0"
           >
-            全部档位 (3 档)
-          </button>
-          {VOA_TIERS.map((t) => {
-            const active = selectedTier === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSelectedTier(t.id)}
-                data-testid={`voa-tier-pill-${t.id}`}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
-                  active
-                    ? "bg-accent text-ink shadow-xs"
-                    : "text-ink-muted hover:text-ink hover:bg-primary/10"
-                }`}
-              >
-                <span
-                  className={`size-2 rounded-full shrink-0 ${t.dotClass}`}
-                  aria-hidden="true"
-                />
-                <span>{t.code}</span>
-              </button>
-            );
-          })}
+            <span className="text-xs font-bold text-ink-muted mr-0.5 inline-flex items-center gap-1 shrink-0">
+              <LayersIcon className="size-3.5 text-primary" aria-hidden="true" />
+              <span>档位：</span>
+            </span>
+            <button
+              type="button"
+              aria-pressed={selectedTier === "all"}
+              onClick={() => setSelectedTier("all")}
+              data-testid="voa-tier-pill-all"
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                selectedTier === "all"
+                  ? "bg-accent text-ink shadow-xs"
+                  : "text-ink-muted hover:text-ink hover:bg-primary/10"
+              }`}
+            >
+              全部档位 (3 档)
+            </button>
+            {VOA_TIERS.map((t) => {
+              const active = selectedTier === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedTier(t.id)}
+                  data-testid={`voa-tier-pill-${t.id}`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                    active
+                      ? "bg-accent text-ink shadow-xs"
+                      : "text-ink-muted hover:text-ink hover:bg-primary/10"
+                  }`}
+                >
+                  <span
+                    className={`size-2 rounded-full shrink-0 ${t.dotClass}`}
+                    aria-hidden="true"
+                  />
+                  <span>{t.code}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            role="group"
+            aria-label="主题筛选"
+            data-testid="voa-theme-filter"
+            className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none flex-1 min-w-0"
+          >
+            <span className="text-xs font-bold text-ink-muted mr-0.5 inline-flex items-center gap-1 shrink-0">
+              <TagIcon className="size-3.5 text-primary" aria-hidden="true" />
+              <span>主题：</span>
+            </span>
+            <button
+              type="button"
+              aria-pressed={selectedTheme === "all"}
+              onClick={() => setSelectedTheme("all")}
+              data-testid="voa-theme-pill-all"
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                selectedTheme === "all"
+                  ? "bg-primary text-white shadow-xs"
+                  : "text-ink-muted hover:text-ink hover:bg-primary/10"
+              }`}
+            >
+              全部主题
+            </button>
+            {VOA_THEMES.map((theme) => {
+              const active = selectedTheme === theme;
+              return (
+                <button
+                  key={theme}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedTheme(theme)}
+                  data-testid={`voa-theme-pill-${theme}`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                    active
+                      ? "bg-primary text-white shadow-xs"
+                      : "text-ink-muted hover:text-ink hover:bg-primary/10"
+                  }`}
+                >
+                  {theme}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -611,6 +676,14 @@ export default function VoaIndex() {
                                 {shadowCount > 0 && (
                                   <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-surface-muted text-ink text-[10px] font-bold">
                                     已跟读 {shadowCount}/{ch.sentence_count}
+                                  </span>
+                                )}
+                                {themeMap[ch.chapter] && (
+                                  <span
+                                    data-testid={`voa-theme-badge-${ch.chapter}`}
+                                    className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-surface-muted border border-hairline text-ink text-[10px] font-semibold"
+                                  >
+                                    {themeMap[ch.chapter]}
                                   </span>
                                 )}
                                 {status === "unstarted" && (

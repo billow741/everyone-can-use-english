@@ -51,6 +51,13 @@ import {
   writeVoaLastVisit,
 } from "@renderer/lib/voa-progress";
 import {
+  VoaBlindModePanel,
+  VoaListenModeToggle,
+  VoaQuizPanel,
+  VoaWarmupVocab,
+  type VoaListenMode,
+} from "@renderer/components/voa/voa-lesson-panels";
+import {
   fetchWordDictionary,
   getCachedWordDictionary,
   resolvePhonetic,
@@ -417,6 +424,9 @@ export default function ListeningPlayer() {
   const [isDone, setIsDone] = useState(false);
   const [showCompletionCard, setShowCompletionCard] = useState(false);
   const [voaShadowedSet, setVoaShadowedSet] = useState<Set<string>>(() => new Set());
+  const [voaListenMode, setVoaListenMode] = useState<VoaListenMode>(() =>
+    book === "voa" && chapter ? (isChapterFinished(book, chapter) ? "intensive" : "blind") : "intensive"
+  );
   const [, forceUpdate] = useState(0);
 
   // 高亮底衬 ref 与完成庆祝状态
@@ -502,7 +512,16 @@ export default function ListeningPlayer() {
     isFirstHighlightRef.current = true;
     setExpandedSents(new Set());
     setShowCompletionCard(false);
+    const doneNow = book === "voa" && chapter ? isChapterFinished(book, chapter) : true;
+    setVoaListenMode(book === "voa" ? (doneNow ? "intensive" : "blind") : "intensive");
   }, [book, chapter]);
+
+  const handleVoaModeChange = useCallback((nextMode: VoaListenMode) => {
+    if (nextMode === "intensive") {
+      isFirstHighlightRef.current = true;
+    }
+    setVoaListenMode(nextMode);
+  }, []);
 
   // 加载绘本书单（用于面包屑精准书名映射与章节位置/下一章导航）
   useEffect(() => {
@@ -534,6 +553,8 @@ export default function ListeningPlayer() {
         setChapterData(data);
         const done = isChapterFinished(book, chapter);
         setIsDone(done);
+        const isVoaBook = book === "voa" || data.book === "voa";
+        setVoaListenMode(isVoaBook ? (done ? "intensive" : "blind") : "intensive");
         if (done) {
           // 页面加载时已是已听完，记入已庆祝，不播庆祝
           celebratedChaptersRef.current.add(`${book}/${chapter}`);
@@ -555,7 +576,7 @@ export default function ListeningPlayer() {
     } else {
       animateHighlightFollow(highlightBackdropRef.current, targetEl);
     }
-  }, [currentSentIdx, chapterData]);
+  }, [currentSentIdx, chapterData, voaListenMode]);
 
   // 译文展开/折叠后同步高亮底衬高度，并锚定当前句位置防止跳出视口
   useLayoutEffect(() => {
@@ -675,6 +696,9 @@ export default function ListeningPlayer() {
       if (book && chapter) {
         markChapterFinished(book, chapter, true);
         setIsDone(true);
+        if (book === "voa" || chapterDataRef.current?.book === "voa") {
+          setVoaListenMode("intensive");
+        }
         setShowCompletionCard(true);
         const key = `${book}/${chapter}`;
         if (!celebratedChaptersRef.current.has(key)) {
@@ -823,6 +847,18 @@ export default function ListeningPlayer() {
       setShowCelebration(true);
     }
   }, [book, chapter, isDone]);
+
+  const handleVoaQuizAllCorrect = useCallback(() => {
+    if (!book || !chapter) return;
+    markChapterFinished(book, chapter, true);
+    setIsDone(true);
+    forceUpdate((n) => n + 1);
+    const key = `${book}/${chapter}`;
+    if (!celebratedChaptersRef.current.has(key)) {
+      celebratedChaptersRef.current.add(key);
+      setShowCelebration(true);
+    }
+  }, [book, chapter]);
 
   // 构建 vocabMap
   const vocabMap = React.useMemo(() => {
@@ -1086,6 +1122,7 @@ ${chapterData.sentences
   const hasOverview = !!(chapterData.summary_zh || chapterData.zh_full);
   const isWorld = chapterData.book === "world";
   const coverUrl = resolveChapterImage(chapterData, currentSentIdx);
+  const isBlindMode = isVoa && voaListenMode === "blind";
 
   const currentSent = chapterData.sentences[currentSentIdx];
   const sentPhrasesRaw = currentSent
@@ -1153,7 +1190,14 @@ ${chapterData.sentences
           )}
         </div>
         <div className="flex items-center gap-2 flex-wrap shrink-0">
-          {hasZh && (
+          {isVoa && (
+            <VoaListenModeToggle
+              mode={voaListenMode}
+              onChange={handleVoaModeChange}
+              compact
+            />
+          )}
+          {hasZh && !isBlindMode && (
             <button
               type="button"
               className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] py-1.5 bg-transparent border-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-2 rounded-full shrink-0"
@@ -1226,9 +1270,15 @@ ${chapterData.sentences
 
       {/* 主体：左图右文 */}
       <div className="flex flex-col md:flex-row gap-6">
-        {/* 左：封面图（VOA 用海洋青排版封面，不显示空白占位框） */}
+        {/* 左：封面图（有 image_url/scenes 优先显示真图；VOA 无图用海洋青排版封面，其他书无图用占位框） */}
         <div className="md:w-48 flex-shrink-0">
-          {isVoa ? (
+          {coverUrl ? (
+            <img
+              src={coverUrl}
+              alt={chapterData.title}
+              className="w-full md:w-48 h-36 md:h-64 object-cover rounded-xl shadow"
+            />
+          ) : isVoa ? (
             <div
               data-testid="voa-typographic-cover"
               className="w-full md:w-48 min-h-[112px] md:h-64 rounded-xl bg-gradient-to-br from-[#0F7B7A] to-[#0A5E5D] text-white p-4 flex flex-col justify-between shadow-sm"
@@ -1254,12 +1304,6 @@ ${chapterData.sentences
                 )}
               </div>
             </div>
-          ) : coverUrl ? (
-            <img
-              src={coverUrl}
-              alt={chapterData.title}
-              className="w-full md:w-48 h-36 md:h-64 object-cover rounded-xl shadow"
-            />
           ) : (
             <div className="w-full md:w-48 h-36 md:h-64 bg-muted rounded-xl flex items-center justify-center">
               <BookOpen className="w-12 h-12 text-muted-foreground/30" aria-hidden="true" />
@@ -1267,8 +1311,20 @@ ${chapterData.sentences
           )}
         </div>
 
-        {/* 右：句子列表（随页面主区自然滚动，避免内层截断与底栏遮挡） */}
-        <div className="flex-1 space-y-1.5 relative">
+        {/* 右：盲听模式显示提示卡；精听模式显示生词预热 + 句子列表 + 理解检验小测 */}
+        {isBlindMode ? (
+          <div className="flex-1">
+            <VoaBlindModePanel
+              onSwitchToIntensive={() => handleVoaModeChange("intensive")}
+            />
+          </div>
+        ) : (
+          <div className="flex-1 space-y-4">
+            {isVoa && (
+              <VoaWarmupVocab key={chapter} vocab={chapterData.vocab} />
+            )}
+
+            <div className="space-y-1.5 relative">
           {/* 高亮滑动底衬 (Motion Prompt #057 / #060) */}
           <div
             ref={highlightBackdropRef}
@@ -1463,7 +1519,17 @@ ${chapterData.sentences
               </div>
             );
           })}
-        </div>
+            </div>
+
+            {isVoa && chapter && (
+              <VoaQuizPanel
+                key={chapter}
+                chapter={chapter}
+                onAllCorrect={handleVoaQuizAllCorrect}
+              />
+            )}
+          </div>
+        )}
       </div>
 
       {/* 固定底部播放控制坞：置于 MobileTabBar 之上，留 ≥12px 分隔与独立背景层级，播放键不跨层压线 */}
