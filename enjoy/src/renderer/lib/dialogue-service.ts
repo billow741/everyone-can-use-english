@@ -14,6 +14,7 @@ export interface DialogueLine {
   text: string;
   translation: string;
   audio: string;
+  image?: string;
   variants: DialogueVariant[];
 }
 

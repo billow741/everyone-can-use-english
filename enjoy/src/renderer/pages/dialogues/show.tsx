@@ -1509,6 +1509,9 @@ function Step2Listen({
   };
 
   const progressPct = Math.round(((currentIndex + 1) / Math.max(1, lines.length)) * 100);
+  const currentPlayingLine =
+    (replayingSeq !== null ? lines.find((l) => l.seq === replayingSeq) : undefined) ??
+    lines[currentIndex];
 
   return (
     <div className="space-y-4">
@@ -1717,6 +1720,15 @@ function Step2Listen({
         <div className="rounded-2xl border border-[#0F7B7A]/40 bg-[#E7F2EF] p-4 text-center text-sm font-black text-[#123B3C] shadow-sm animate-bounce">
           场景旁白：{narrationSubtitle}
         </div>
+      )}
+
+      {/* 当前播放行转场图（16:9，无图时不占位、不闪烁） */}
+      {currentPlayingLine?.image && (
+        <img
+          src={currentPlayingLine.image}
+          alt={currentPlayingLine.translation || lesson.sceneZh}
+          className="w-full aspect-video rounded-2xl object-cover border border-[#D3E4DE]"
+        />
       )}
 
       {/* 对话行列表（高亮当前行，译文开关默认关） */}
