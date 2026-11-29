@@ -35,14 +35,14 @@ import {
 const DEFAULT_LESSONS: DialogueLesson[] = [
   { lessonId: "dlg-D004-M01-003", dialogueId: "dlg-D004-M01-003", part: 1, parts: 1, level: "Level 1", unit: 1, scene: "The Family", sceneZh: "一家人", theme: "家庭", pool: "kids-ok", ageBand: "5-8", lines: [] },
   { lessonId: "dlg-D004-M01-004", dialogueId: "dlg-D004-M01-004", part: 1, parts: 1, level: "Level 1", unit: 1, scene: "A Party", sceneZh: "派对上", theme: "朋友", pool: "kids-ok", ageBand: "5-8", lines: [] },
-  { lessonId: "dlg-D004-M01-005-1", dialogueId: "dlg-D004-M01-005", part: 1, parts: 2, level: "Level 1", unit: 1, scene: "Objects & Animals", sceneZh: "物品和动物", theme: "物品与动物", pool: "kids-ok", ageBand: "5-8", lines: [] },
-  { lessonId: "dlg-D004-M01-005-2", dialogueId: "dlg-D004-M01-005", part: 2, parts: 2, level: "Level 1", unit: 1, scene: "Objects & Animals", sceneZh: "物品和动物", theme: "物品与动物", pool: "kids-ok", ageBand: "5-8", lines: [] },
+  { lessonId: "dlg-D004-M01-005-1", dialogueId: "dlg-D004-M01-005", part: 1, parts: 1, level: "Level 1", unit: 1, scene: "Everyday Objects", sceneZh: "日常物品", theme: "物品与动物", pool: "kids-ok", ageBand: "5-8", lines: [] },
+  { lessonId: "dlg-D004-M01-005-2", dialogueId: "dlg-D004-M01-005", part: 1, parts: 1, level: "Level 1", unit: 1, scene: "Animals", sceneZh: "动物世界", theme: "物品与动物", pool: "kids-ok", ageBand: "5-8", lines: [] },
   { lessonId: "dlg-D004-M11-002", dialogueId: "dlg-D004-M11-002", part: 1, parts: 1, level: "Level 1+", unit: 2, scene: "Going on Vacation", sceneZh: "去度假", theme: "旅行", pool: "kids-ok", ageBand: "5-8", lines: [] },
   { lessonId: "dlg-D004-M11-005", dialogueId: "dlg-D004-M11-005", part: 1, parts: 1, level: "Level 1+", unit: 2, scene: "Brunch with a Friend", sceneZh: "和朋友吃早午餐", theme: "食物", pool: "kids-ok", ageBand: "5-8", lines: [] },
   { lessonId: "dlg-D004-M02-002", dialogueId: "dlg-D004-M02-002", part: 1, parts: 1, level: "Level 2", unit: 3, scene: "Adjectives", sceneZh: "形容词", theme: "描述", pool: "kids-ok", ageBand: "5-8", lines: [] },
   { lessonId: "dlg-D004-M02-003", dialogueId: "dlg-D004-M02-003", part: 1, parts: 1, level: "Level 2", unit: 3, scene: "Numbers & Letters", sceneZh: "数字和字母", theme: "数字与字母", pool: "kids-ok", ageBand: "5-8", lines: [] },
-  { lessonId: "dlg-D004-M02-004-1", dialogueId: "dlg-D004-M02-004", part: 1, parts: 2, level: "Level 2", unit: 3, scene: "Dates & Times", sceneZh: "日期和时间", theme: "时间", pool: "kids-ok", ageBand: "5-8", lines: [] },
-  { lessonId: "dlg-D004-M02-004-2", dialogueId: "dlg-D004-M02-004", part: 2, parts: 2, level: "Level 2", unit: 3, scene: "Dates & Times", sceneZh: "日期和时间", theme: "时间", pool: "kids-ok", ageBand: "5-8", lines: [] },
+  { lessonId: "dlg-D004-M02-004-1", dialogueId: "dlg-D004-M02-004", part: 1, parts: 1, level: "Level 2", unit: 3, scene: "Dates & Weekdays", sceneZh: "日期和星期", theme: "时间", pool: "kids-ok", ageBand: "5-8", lines: [] },
+  { lessonId: "dlg-D004-M02-004-2", dialogueId: "dlg-D004-M02-004", part: 1, parts: 1, level: "Level 2", unit: 3, scene: "What Time Is It", sceneZh: "几点钟", theme: "时间", pool: "kids-ok", ageBand: "5-8", lines: [] },
   { lessonId: "dlg-D004-M12-003", dialogueId: "dlg-D004-M12-003", part: 1, parts: 1, level: "Level 2+", unit: 4, scene: "A City Tour", sceneZh: "城市游览", theme: "旅行", pool: "kids-ok", ageBand: "8-12", lines: [] },
   { lessonId: "dlg-D004-M03-005", dialogueId: "dlg-D004-M03-005", part: 1, parts: 1, level: "Level 3", unit: 5, scene: "At the Shore", sceneZh: "在海边", theme: "自然", pool: "kids-ok", ageBand: "5-8", lines: [] },
 ];
