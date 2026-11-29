@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useMemo, useContext } from "react";
+import React, { useEffect, useLayoutEffect, useState, useRef, useMemo, useContext } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAudioRecorder } from "react-audio-voice-recorder";
 import { AppSettingsProviderContext } from "@renderer/context";
@@ -1366,6 +1366,84 @@ function Step2Listen({
   const replayAudioRef = useRef<HTMLAudioElement | null>(null);
   const replayTokenRef = useRef<number>(0);
   const resumeSeqIndexRef = useRef<number | null>(null);
+  const controlsWrapperRef = useRef<HTMLDivElement | null>(null);
+  const lineRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const followTargetIndexRef = useRef<number>(0);
+  const [followScrollSeq, setFollowScrollSeq] = useState<number>(0);
+  const [stickyTop, setStickyTop] = useState<number>(102);
+  const [controlsHeight, setControlsHeight] = useState<number>(120);
+
+  const triggerFollowScroll = (index: number) => {
+    followTargetIndexRef.current = index;
+    setFollowScrollSeq((prev) => prev + 1);
+  };
+
+  useLayoutEffect(() => {
+    const controlsEl = controlsWrapperRef.current;
+    if (!controlsEl) return;
+
+    const stepContainer = controlsEl.parentElement?.parentElement;
+    const dialogueHeaderEl = stepContainer?.previousElementSibling as HTMLElement | null;
+    const scrollContainer = controlsEl.closest("#main-panel-content") as HTMLElement | null;
+    const platformHeaderEl = scrollContainer?.querySelector(":scope > header") as HTMLElement | null;
+
+    const updateMetrics = () => {
+      const dialogueHeaderHeight = dialogueHeaderEl
+        ? dialogueHeaderEl.getBoundingClientRect().height
+        : 0;
+      const platformHeaderHeight = platformHeaderEl
+        ? platformHeaderEl.getBoundingClientRect().height
+        : 0;
+      const nextStickyTop = Math.max(
+        0,
+        Math.floor(Math.max(dialogueHeaderHeight, platformHeaderHeight))
+      );
+      if (nextStickyTop > 0) {
+        setStickyTop(nextStickyTop);
+      }
+      const nextControlsHeight = Math.ceil(controlsEl.getBoundingClientRect().height);
+      if (nextControlsHeight > 0) {
+        setControlsHeight(nextControlsHeight);
+      }
+    };
+
+    updateMetrics();
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(updateMetrics);
+      ro.observe(controlsEl);
+      if (dialogueHeaderEl) ro.observe(dialogueHeaderEl);
+      if (platformHeaderEl) ro.observe(platformHeaderEl);
+      return () => ro.disconnect();
+    }
+
+    window.addEventListener("resize", updateMetrics);
+    return () => window.removeEventListener("resize", updateMetrics);
+  }, []);
+
+  useEffect(() => {
+    if (followScrollSeq === 0) return;
+    // 仅在连播进行中且未处于单行重播时追随滚动，避免用户手动阅读或重播本行时抢夺焦点
+    if (!isPlayingRef.current || replayingSeq !== null) return;
+
+    const el = lineRefs.current[followTargetIndexRef.current];
+    if (!el) return;
+
+    const scrollParent = el.closest("#main-panel-content") as HTMLElement | null;
+    const containerHeight = scrollParent ? scrollParent.clientHeight : window.innerHeight;
+    const elHeight = el.getBoundingClientRect().height;
+    const isDesktopViewport = window.innerWidth >= 1280;
+    const safeTopOffset = stickyTop + controlsHeight + 12;
+    const safeBottomOffset = isDesktopViewport ? 16 : 72;
+    const canCenterSafely =
+      containerHeight / 2 - elHeight / 2 >= safeTopOffset &&
+      containerHeight / 2 + elHeight / 2 <= containerHeight - safeBottomOffset;
+
+    el.scrollIntoView({
+      behavior: "smooth",
+      block: canCenterSafely ? "center" : "nearest",
+    });
+  }, [followScrollSeq]);
 
   const stopSingleLineReplay = () => {
     replayTokenRef.current += 1;
@@ -1380,7 +1458,10 @@ function Step2Listen({
     setReplayingSeq(null);
   };
 
-  const playSequenceFrom = async (startIndex: number) => {
+  const playSequenceFrom = async (
+    startIndex: number,
+    options?: { scrollOnStart?: boolean }
+  ) => {
     const runId = ++playRunIdRef.current;
     isPlayingRef.current = true;
     setIsPlaying(true);
@@ -1389,6 +1470,9 @@ function Step2Listen({
     for (let i = startIndex; i < lines.length; i++) {
       if (!isPlayingRef.current || playRunIdRef.current !== runId) break;
       setCurrentIndex(i);
+      if (i > startIndex || options?.scrollOnStart) {
+        triggerFollowScroll(i);
+      }
       const line = lines[i];
 
       if (line.lineType === "narration") {
@@ -1420,6 +1504,12 @@ function Step2Listen({
   };
 
   useEffect(() => {
+    const scrollContainer = controlsWrapperRef.current?.closest(
+      "#main-panel-content"
+    ) as HTMLElement | null;
+    if (scrollContainer && scrollContainer.scrollTop > 0) {
+      scrollContainer.scrollTo({ top: 0 });
+    }
     playSequenceFrom(0);
     return () => {
       playRunIdRef.current += 1;
@@ -1440,7 +1530,7 @@ function Step2Listen({
       stopActiveAudio();
     } else {
       stopSingleLineReplay();
-      playSequenceFrom(currentIndex);
+      playSequenceFrom(currentIndex, { scrollOnStart: true });
     }
   };
 
@@ -1451,7 +1541,7 @@ function Step2Listen({
     stopSingleLineReplay();
     stopActiveAudio();
     setCurrentIndex(0);
-    playSequenceFrom(0);
+    playSequenceFrom(0, { scrollOnStart: true });
   };
 
   // 重播单行：不破坏整段播放状态管理，若当前正在连播则暂停后播完本行再恢复
@@ -1529,9 +1619,14 @@ function Step2Listen({
 
   return (
     <div className="space-y-4">
-      {/* 顶部控制栏 */}
-      <div className="rounded-2xl border border-[#D3E4DE] bg-white p-4 shadow-2xs space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* 顶部控制栏（吸顶） */}
+      <div
+        ref={controlsWrapperRef}
+        style={{ top: `${stickyTop}px` }}
+        className="sticky z-10 -mx-4 px-4 sm:-mx-6 sm:px-6 pt-2 pb-2.5 -mt-2 bg-canvas border-b border-[#D3E4DE] shadow-[0_2px_8px_rgba(18,59,60,0.05)]"
+      >
+        <div className="rounded-2xl border border-[#D3E4DE] bg-white p-3 sm:p-4 shadow-2xs space-y-2 sm:space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center whitespace-nowrap shrink-0 text-xs font-black text-[#0A5E5D] bg-[#E7F2EF] px-2.5 py-0.5 rounded-full border border-[#D3E4DE] tabular-nums">
               第二步 · 听对话 ({currentIndex + 1}/{lines.length})
@@ -1613,17 +1708,18 @@ function Step2Listen({
           </div>
         </div>
 
-        {/* 播放进度条（含移动端清晰可见的百分比/行数进度） */}
-        <div className="flex items-center gap-2.5">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E7F2EF]">
-            <div
-              className="h-full rounded-full bg-[#0F7B7A] transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
-            />
+          {/* 播放进度条（含移动端清晰可见的百分比/行数进度） */}
+          <div className="flex items-center gap-2.5">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E7F2EF]">
+              <div
+                className="h-full rounded-full bg-[#0F7B7A] transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <span className="shrink-0 text-[11px] font-bold text-[#4E6B69] tabular-nums">
+              {currentIndex + 1}/{lines.length}
+            </span>
           </div>
-          <span className="shrink-0 text-[11px] font-bold text-[#4E6B69] tabular-nums">
-            {currentIndex + 1}/{lines.length}
-          </span>
         </div>
       </div>
 
@@ -1751,11 +1847,19 @@ function Step2Listen({
           const isActive = idx === currentIndex;
           const isA = line.speaker === "A";
           const isReplayingLine = replayingSeq === line.seq;
+          const lineScrollStyle: React.CSSProperties = {
+            scrollMarginTop: `${stickyTop + controlsHeight + 16}px`,
+            scrollMarginBottom: "84px",
+          };
 
           if (line.lineType === "narration") {
             return (
               <div
                 key={line.seq}
+                ref={(el) => {
+                  lineRefs.current[idx] = el;
+                }}
+                style={lineScrollStyle}
                 className={`rounded-2xl p-3 text-center text-xs font-bold transition-all ${
                   isActive
                     ? "bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE] border-l-4 border-l-[#0F7B7A]"
@@ -1775,6 +1879,10 @@ function Step2Listen({
           return (
             <div
               key={line.seq}
+              ref={(el) => {
+                lineRefs.current[idx] = el;
+              }}
+              style={lineScrollStyle}
               className={`flex items-start gap-3 rounded-2xl p-4 transition-all duration-300 ${
                 isActive
                   ? "bg-[#E7F2EF] border border-[#D3E4DE] border-l-4 border-l-[#0F7B7A] shadow-xs"
