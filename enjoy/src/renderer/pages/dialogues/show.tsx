@@ -142,6 +142,20 @@ interface ListenQuizQuestion {
   correctIndex: number;
 }
 
+// 获取本课角色的真实显示名（缺失时回退 "角色 A" / "角色 B"）
+function getCharacterName(lesson: DialogueLesson, speaker: string): string {
+  if (speaker === "A") return lesson.characters?.A?.trim() || "角色 A";
+  if (speaker === "B") return lesson.characters?.B?.trim() || "角色 B";
+  return `角色 ${speaker}`;
+}
+
+// 获取头像徽章首字母（缺失时回退 "A" / "B"）
+function getCharacterInitial(lesson: DialogueLesson, speaker: "A" | "B"): string {
+  const customName = lesson.characters?.[speaker]?.trim();
+  if (customName) return customName.charAt(0).toUpperCase();
+  return speaker;
+}
+
 // 听对话播完后的 1–2 道理解小检验（纯课内即时练习，不计分、不入档）
 function generateListenQuiz(lesson: DialogueLesson): ListenQuizQuestion[] {
   const spoken = lesson.lines
@@ -171,7 +185,7 @@ function generateListenQuiz(lesson: DialogueLesson): ListenQuizQuestion[] {
     id: `${lesson.lessonId}-who-${q1Line.seq}`,
     prompt: "下面这句话是谁说的？",
     quote: q1Line.en,
-    options: ["角色 A（敢敢）", "角色 B（我）"],
+    options: [getCharacterName(lesson, "A"), getCharacterName(lesson, "B")],
     correctIndex: q1Line.speaker === "A" ? 0 : 1,
   });
 
@@ -1771,11 +1785,11 @@ function Step2Listen({
               <div className="shrink-0">
                 {isA ? (
                   <div className="size-10 rounded-2xl bg-[#E7F2EF] border border-[#0F7B7A]/30 flex items-center justify-center font-black text-xs text-[#0A5E5D] shadow-2xs">
-                    敢敢
+                    {getCharacterInitial(lesson, "A")}
                   </div>
                 ) : (
                   <div className="size-10 rounded-2xl bg-slate-100 border border-slate-300 flex items-center justify-center font-black text-xs text-[#123B3C] shadow-2xs">
-                    我
+                    {getCharacterInitial(lesson, "B")}
                   </div>
                 )}
               </div>
@@ -1785,7 +1799,7 @@ function Step2Listen({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-black text-[#4E6B69]">
-                      {isA ? "角色 A (敢敢)" : "角色 B (学生)"}
+                      {getCharacterName(lesson, line.speaker)}
                     </span>
                     {isActive && (
                       <span className="flex items-center gap-1 text-[10px] font-black text-white bg-[#0F7B7A] px-2 py-0.5 rounded-full">
@@ -2030,7 +2044,7 @@ function Step3DictationCard({
       <div className="flex items-center justify-between border-b border-sky-100 pb-4">
         <div className="flex items-center gap-2.5">
           <span className="rounded-xl border border-sky-200 bg-sky-100 px-2.5 py-1 text-xs font-black text-sky-900">
-            {line.speaker === "A" ? "角色 A · 敢敢" : "角色 B · 学生"}
+            {getCharacterName(lesson, line.speaker)}
           </span>
           <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-black text-sky-800">
             ✎ 听写中
@@ -2481,7 +2495,7 @@ function Step3Study({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D3E4DE] pb-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center whitespace-nowrap shrink-0 rounded-xl bg-[#E7F2EF] px-2.5 py-1 text-xs font-black text-[#0A5E5D] border border-[#D3E4DE]">
-                {currentLine.speaker === "A" ? "角色 A · 敢敢" : "角色 B · 学生"}
+                {getCharacterName(lesson, currentLine.speaker)}
               </span>
 
               {typeof currentBest === "number" && currentBest > 0 ? (
@@ -2805,7 +2819,7 @@ function Step4RolePlay({
             第四步 · 角色扮演
           </span>
           <span className="text-xs font-bold text-[#4E6B69]">
-            你扮演角色 B (学生) · 进度 {currentIndex + 1}/{lines.length}
+            你扮演 {getCharacterName(lesson, "B")} · 进度 {currentIndex + 1}/{lines.length}
           </span>
           {streakRetryHint && (
             <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
@@ -2878,11 +2892,11 @@ function Step4RolePlay({
                 />
                 <div>
                   <span className="inline-flex items-center whitespace-nowrap shrink-0 text-xs font-black text-[#0A5E5D] bg-[#E7F2EF] px-2.5 py-0.5 rounded-full border border-[#D3E4DE]">
-                    敢敢正在说话…
+                    {getCharacterName(lesson, "A")} 正在说话…
                   </span>
                   <div className="flex items-center gap-1.5 text-xs text-[#4E6B69] font-bold mt-0.5">
                     <Volume2Icon className="size-3.5 text-[#0F7B7A] animate-pulse" />
-                    <span>听敢敢的台词</span>
+                    <span>听 {getCharacterName(lesson, "A")} 的台词</span>
                   </div>
                 </div>
               </div>
@@ -2913,11 +2927,11 @@ function Step4RolePlay({
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D3E4DE] pb-4">
                 <div className="flex items-center gap-3">
                   <div className="size-12 shrink-0 rounded-2xl bg-slate-100 border border-slate-300 text-[#123B3C] flex items-center justify-center font-black text-base shadow-2xs">
-                    我
+                    {getCharacterInitial(lesson, "B")}
                   </div>
                   <div>
                     <span className="inline-flex items-center whitespace-nowrap shrink-0 text-xs font-black text-[#123B3C] bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-300">
-                      轮到你了！扮演角色 B
+                      轮到你了！扮演 {getCharacterName(lesson, "B")}
                     </span>
                     <p className="text-xs font-bold text-[#4E6B69] mt-0.5">
                       跟读下面这句，读出 ≥ 60 分即可继续（≥ 75 分发音达标）。

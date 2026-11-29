@@ -32,6 +32,7 @@ export interface DialogueLesson {
   ageBand: string;
   introZh?: string;
   coverImage?: string;
+  characters?: { A: string; B: string };
   lines: DialogueLine[];
 }
 

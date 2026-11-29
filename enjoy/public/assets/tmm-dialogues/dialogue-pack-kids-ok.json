@@ -199,7 +199,11 @@
      "audio": "sb-m01-003-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-D004-M01-004",
@@ -397,7 +401,11 @@
      "audio": "sb-m01-004-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-D004-M01-005-1",
@@ -595,7 +603,11 @@
      "audio": "sb-m01-005-1-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-D004-M01-005-2",
@@ -793,7 +805,11 @@
      "audio": "sb-m01-005-2-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-D004-M11-002",
@@ -991,7 +1007,11 @@
      "audio": "sb-m11-002-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-D004-M11-005",
@@ -1189,7 +1209,11 @@
      "audio": "sb-m11-005-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-D004-M02-002",
@@ -1387,7 +1411,11 @@
      "audio": "sb-m02-002-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-D004-M02-003",
@@ -1657,7 +1685,11 @@
      "audio": "sb-m02-003-28.mp3",
      "variants": []
     }
-   ]
+   ],
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-D004-M02-004-1",
@@ -1819,7 +1851,11 @@
      "variants": [],
      "image": "/assets/tmm-dialogues/images/trans-09-tennis.webp"
     }
-   ]
+   ],
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-D004-M02-004-2",
@@ -1981,7 +2017,11 @@
      "audio": "sb-m02-004-2-16.mp3",
      "variants": []
     }
-   ]
+   ],
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-D004-M12-003",
@@ -2179,7 +2219,11 @@
      "audio": "sb-m12-003-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "characters": {
+    "A": "Guide",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-D004-M03-005",
@@ -2467,7 +2511,11 @@
      "audio": "sb-m03-005-30.mp3",
      "variants": []
     }
-   ]
+   ],
+   "characters": {
+    "A": "Mia",
+    "B": "Dad"
+   }
   },
   {
    "lessonId": "dlg-SB-B1-001",
@@ -2665,7 +2713,11 @@
     }
    ],
    "introZh": "新学期开始啦！Leo 找不到展示用的提示卡，Mia 来帮忙。英语课、数学练习、校车和词汇测验——校园的一天忙忙碌碌，跟着他们一起出发吧！",
-   "coverImage": "/assets/tmm-dialogues/images/cover-13-school.webp"
+   "coverImage": "/assets/tmm-dialogues/images/cover-13-school.webp",
+   "characters": {
+    "A": "Mia",
+    "B": "Leo"
+   }
   },
   {
    "lessonId": "dlg-SB-B1-002",
@@ -2863,7 +2915,11 @@
     }
    ],
    "introZh": "妈妈的生日快到了，Mia 拉上 Leo 去商场挑礼物。鲜花还是菜谱？预算够不够？一起算算账，选一份最贴心的礼物。",
-   "coverImage": "/assets/tmm-dialogues/images/cover-14-shopping.webp"
+   "coverImage": "/assets/tmm-dialogues/images/cover-14-shopping.webp",
+   "characters": {
+    "A": "Mia",
+    "B": "Leo"
+   }
   },
   {
    "lessonId": "dlg-SB-B1-003",
@@ -3061,7 +3117,11 @@
     }
    ],
    "introZh": "Mia 头疼又喉咙疼，去看医生啦。医生会怎么检查、开什么药？学学怎么用英语说清哪里不舒服。",
-   "coverImage": "/assets/tmm-dialogues/images/cover-15-doctor.webp"
+   "coverImage": "/assets/tmm-dialogues/images/cover-15-doctor.webp",
+   "characters": {
+    "A": "Doctor",
+    "B": "Mia"
+   }
   },
   {
    "lessonId": "dlg-SB-B1-004",
@@ -3259,7 +3319,11 @@
     }
    ],
    "introZh": "Mia 的生日派对要来啦！双层蛋糕、十一根蜡烛，还有后院寻宝游戏。Leo 想知道她许什么愿——可惜，这是秘密！",
-   "coverImage": "/assets/tmm-dialogues/images/cover-16-birthday.webp"
+   "coverImage": "/assets/tmm-dialogues/images/cover-16-birthday.webp",
+   "characters": {
+    "A": "Mia",
+    "B": "Leo"
+   }
   }
  ]
 }
