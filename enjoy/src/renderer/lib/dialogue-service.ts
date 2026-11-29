@@ -29,6 +29,8 @@ export interface DialogueLesson {
   theme: string;
   pool: string;
   ageBand: string;
+  introZh?: string;
+  coverImage?: string;
   lines: DialogueLine[];
 }
 

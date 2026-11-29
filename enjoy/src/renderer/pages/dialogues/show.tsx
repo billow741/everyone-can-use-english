@@ -1048,8 +1048,11 @@ function Step1Intro({
     setFavedWords(next);
   }, [lesson.lessonId, warmupWords]);
 
-  // 本课全部 narration 行中文译文，没有 narration 时用第一句 A 行译文兜底
+  // 导语文本优先用 lesson.introZh，没有再走 narration / 第一句 A 行译文兜底
   const introText = useMemo(() => {
+    if (lesson.introZh?.trim()) {
+      return lesson.introZh.trim();
+    }
     const narrationLines = lesson.lines.filter((l) => l.lineType === "narration");
     if (narrationLines.length > 0) {
       return narrationLines.map((l) => l.translation).join(" ");
@@ -1188,6 +1191,15 @@ function Step1Intro({
             </Button>
           </div>
         </div>
+
+        {/* 封面图（16:9，无图时不占位） */}
+        {lesson.coverImage && (
+          <img
+            src={lesson.coverImage}
+            alt={lesson.sceneZh}
+            className="w-full aspect-video rounded-2xl object-cover border border-[#D3E4DE]"
+          />
+        )}
 
         {/* 导入文案卡片 */}
         <div className="rounded-2xl border border-[#D3E4DE] bg-[#E7F2EF] p-5 sm:p-7 space-y-3">

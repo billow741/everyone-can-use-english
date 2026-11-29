@@ -1258,9 +1258,18 @@
     border: 1px solid #D3E4DE;
     border-radius: 20px;
     padding: 20px 22px;
+    overflow: hidden;
     cursor: pointer;
     box-sizing: border-box;
     transition: transform 200ms ease-out, border-color 200ms ease-out, box-shadow 200ms ease-out;
+  }
+  .sb-dialogues .lesson-cover {
+    display: block;
+    width: calc(100% + 44px);
+    height: 112px;
+    margin: -20px -22px 14px;
+    object-fit: cover;
+    border-radius: 19px 19px 0 0;
   }
   .sb-dialogues .lesson:hover {
     border-color: #0F7B7A;

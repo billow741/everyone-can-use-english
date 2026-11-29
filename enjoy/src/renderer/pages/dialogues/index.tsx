@@ -356,9 +356,17 @@ export default function DialoguesIndex() {
                     <div
                       key={lesson.lessonId}
                       onClick={() => navigate(`/dialogues/${lesson.lessonId}`)}
-                      className="dialogue-lesson-card group relative flex flex-col justify-between rounded-[20px] border border-[#D3E4DE] bg-white p-5 shadow-none transition-all duration-200 hover:-translate-y-1 hover:border-[#0F7B7A] hover:shadow-md cursor-pointer card-hover-lift"
+                      className="dialogue-lesson-card group relative flex flex-col justify-between overflow-hidden rounded-[20px] border border-[#D3E4DE] bg-white shadow-none transition-all duration-200 hover:-translate-y-1 hover:border-[#0F7B7A] hover:shadow-md cursor-pointer card-hover-lift"
                     >
-                    <div>
+                      {lesson.coverImage && (
+                        <img
+                          src={lesson.coverImage}
+                          alt={lesson.sceneZh}
+                          className="h-28 w-full shrink-0 object-cover rounded-t-[19px]"
+                        />
+                      )}
+                      <div className="flex flex-1 flex-col justify-between p-5">
+                      <div>
                       {/* 卡片头部标签 */}
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -467,6 +475,7 @@ export default function DialoguesIndex() {
                         </span>
                         <ChevronRightIcon className="size-4" />
                       </div>
+                    </div>
                     </div>
                   </div>
                 );

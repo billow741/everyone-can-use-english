@@ -201,6 +201,13 @@ export const DesktopDialogues: React.FC = () => {
         className="card lesson"
       >
         <div>
+          {lesson.coverImage && (
+            <img
+              src={lesson.coverImage}
+              alt={lesson.sceneZh}
+              className="lesson-cover"
+            />
+          )}
           <div className="lesson-top">
             <span className="theme">
               <span aria-hidden="true">{getThemeIcon(lesson.theme)}</span>

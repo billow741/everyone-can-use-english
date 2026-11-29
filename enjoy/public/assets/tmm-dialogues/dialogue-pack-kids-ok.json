@@ -15,6 +15,8 @@
    "theme": "家庭",
    "pool": "kids-ok",
    "ageBand": "5-8",
+   "introZh": "今天我们去一位朋友的新家做客。客厅的墙上挂满了照片，里面有他的爸爸妈妈、表姐，还有爷爷奶奶。一边看照片，一边学着介绍自己的家人吧！",
+   "coverImage": "/assets/tmm-dialogues/images/cover-01-family.webp",
    "lines": [
     {
      "seq": 1,
@@ -340,6 +342,8 @@
    "theme": "朋友",
    "pool": "kids-ok",
    "ageBand": "5-8",
+   "introZh": "派对开始啦！音乐很好听，大家都在跳舞。你会认识新朋友 David 和 Larry，还会交换电话号码。准备好一起热闹一下了吗？",
+   "coverImage": "/assets/tmm-dialogues/images/cover-02-party.webp",
    "lines": [
     {
      "seq": 1,
@@ -665,6 +669,8 @@
    "theme": "物品与动物",
    "pool": "kids-ok",
    "ageBand": "5-8",
+   "introZh": "桌子上摆满了文具和小东西：铅笔、剪刀、尺子、订书机……它们分别放在哪里？你需要什么，就大声说出来吧！",
+   "coverImage": "/assets/tmm-dialogues/images/cover-03-objects.webp",
    "lines": [
     {
      "seq": 1,
@@ -990,6 +996,8 @@
    "theme": "物品与动物",
    "pool": "kids-ok",
    "ageBand": "5-8",
+   "introZh": "小动物们来啦！有小狗、小猫、猴子，还有蝴蝶和长颈鹿。这一课我们一起认动物，说说你最喜欢哪一种。",
+   "coverImage": "/assets/tmm-dialogues/images/cover-04-animals.webp",
    "lines": [
     {
      "seq": 21,
@@ -1315,6 +1323,8 @@
    "theme": "旅行",
    "pool": "kids-ok",
    "ageBand": "5-8",
+   "introZh": "出发去度假！我们先坐地铁去机场，飞机下午一点四十五分起飞。行李箱有点重，度假计划也排满了，快跟上队伍！",
+   "coverImage": "/assets/tmm-dialogues/images/cover-05-vacation.webp",
    "lines": [
     {
      "seq": 1,
@@ -1640,6 +1650,8 @@
    "theme": "食物",
    "pool": "kids-ok",
    "ageBand": "5-8",
+   "introZh": "周末的早午餐时间到了！水果沙拉、吐司、鸡蛋和贝果摆满桌。帮朋友一起准备，顺便学学 brunch 是什么意思。",
+   "coverImage": "/assets/tmm-dialogues/images/cover-06-brunch.webp",
    "lines": [
     {
      "seq": 1,
@@ -1965,6 +1977,8 @@
    "theme": "描述",
    "pool": "kids-ok",
    "ageBand": "5-8",
+   "introZh": "这一课全是形容词大挑战：开心和难过、强壮和烫手、满的和空的……听听对话里的反义词，你能猜出每个词的意思吗？",
+   "coverImage": "/assets/tmm-dialogues/images/cover-07-adjectives.webp",
    "lines": [
     {
      "seq": 1,
@@ -2290,6 +2304,8 @@
    "theme": "数字与字母",
    "pool": "kids-ok",
    "ageBand": "5-8",
+   "introZh": "数数比赛开始！从一数到一百，再算算二十二加五等于多少。最后还要拼一拼 Thursday，看看 G 和 J 会不会弄混。",
+   "coverImage": "/assets/tmm-dialogues/images/cover-08-numbers.webp",
    "lines": [
     {
      "seq": 1,
@@ -2739,6 +2755,8 @@
    "theme": "时间",
    "pool": "kids-ok",
    "ageBand": "5-8",
+   "introZh": "你的生日在几月？一周有哪几天？这一课我们聊季节、生日和星期，看看谁记得最清楚。",
+   "coverImage": "/assets/tmm-dialogues/images/cover-09-dates.webp",
    "lines": [
     {
      "seq": 1,
@@ -3002,6 +3020,8 @@
    "theme": "时间",
    "pool": "kids-ok",
    "ageBand": "5-8",
+   "introZh": "糟糕，手表停了，眼镜也找不到了！现在到底几点？差一刻七点，还要赶去剧院。这一课学着把时间说准确。",
+   "coverImage": "/assets/tmm-dialogues/images/cover-10-time.webp",
    "lines": [
     {
      "seq": 17,
@@ -3265,6 +3285,8 @@
    "theme": "旅行",
    "pool": "kids-ok",
    "ageBand": "8-12",
+   "introZh": "欢迎来到圣菲！导游带我们逛市中心：博物馆、邮局、电影院、公园，还有咖啡馆。跟着走，学学怎么问路和指方向。",
+   "coverImage": "/assets/tmm-dialogues/images/cover-11-city.webp",
    "lines": [
     {
      "seq": 1,
@@ -3590,6 +3612,8 @@
    "theme": "自然",
    "pool": "kids-ok",
    "ageBand": "5-8",
+   "introZh": "终于到海边啦！戴帽子、涂防晒、捡贝壳、租小船……小心，水里有一只水母！爸爸带我们一起玩水吧。",
+   "coverImage": "/assets/tmm-dialogues/images/cover-12-shore.webp",
    "lines": [
     {
      "seq": 1,
