@@ -57,6 +57,7 @@ import {
 } from "@renderer/lib/vocab-srs";
 import { getClearCounts, medalTotals } from "@renderer/lib/clear-counts";
 import { useUserStars } from "@renderer/lib/desktop-data";
+import { CompanionSection } from "@renderer/components/companion-section";
 
 export default () => {
   const navigate = useNavigate();
@@ -418,6 +419,9 @@ export default () => {
           )}
         </button>
       </div>
+
+      {/* 1.6 外教课绑定与真实课单 */}
+      <CompanionSection />
 
       {/* 2. Key Learning Achievements Metrics */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

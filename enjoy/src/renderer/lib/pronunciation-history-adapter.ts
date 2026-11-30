@@ -48,6 +48,8 @@ export const getPronunciationSourceLabel = (source?: string): string => {
       return "听故事";
     case "world":
       return "环球漫游";
+    case "companion":
+      return "外教课";
     default:
       return source;
   }

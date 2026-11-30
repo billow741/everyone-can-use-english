@@ -1,5 +1,6 @@
 import React, { useContext, useState, useMemo, useEffect, useRef } from "react";
 import { SunnyBridgeDailySentence } from "../sunnybridge-daily-sentence";
+import { CompanionHomeBanner } from "../companion-home-banner";
 import { Link } from "react-router-dom";
 import dayjs from "dayjs";
 import {
@@ -190,6 +191,8 @@ export const DesktopHome: React.FC = () => {
                   <img src="/assets/gangan/gangan_avatar240.png" alt="敢敢" />
                 </div>
               </div>
+
+              <CompanionHomeBanner />
 
               {/* 金句棚 (G-HOME-03)：每日魔法金句跟读棚 */}
               <div id="daily-sentence-studio">

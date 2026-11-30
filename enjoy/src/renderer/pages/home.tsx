@@ -1,5 +1,5 @@
 import { useIsDesktop } from "@renderer/hooks";
-import { DesktopHome, SunnyBridgeDailySentence } from "@renderer/components";
+import { DesktopHome, SunnyBridgeDailySentence, CompanionHomeBanner } from "@renderer/components";
 import React, { useContext, useState, useEffect, useMemo } from "react";
 import { AppSettingsProviderContext, usePronunciationCoach } from "@renderer/context";
 import { Button } from "@renderer/components/ui";
@@ -184,6 +184,8 @@ export default function Home() {
 
           </div>
         </div>
+
+        <CompanionHomeBanner />
 
         {/* ========================================================================= */}
         {/* 2. 【继续学】：接着上次的地方，一键续学（全部来自真实进度源） */}

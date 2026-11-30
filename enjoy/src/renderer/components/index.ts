@@ -23,3 +23,5 @@ export * from "./login";
 export * from "./layouts";
 export * from "./desktop";
 export * from "./sunnybridge-daily-sentence";
+export * from "./companion-section";
+export * from "./companion-home-banner";

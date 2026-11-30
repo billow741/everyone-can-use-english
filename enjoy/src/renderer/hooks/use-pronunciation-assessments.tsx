@@ -83,7 +83,7 @@ const generateClientEventId = (): string => {
   );
 };
 
-export type PronunciationArchiveSource = "dialogue" | "quote" | "correction" | "family" | "listening" | "world";
+export type PronunciationArchiveSource = "dialogue" | "quote" | "correction" | "family" | "listening" | "world" | "companion";
 
 export interface PronunciationArchiveContext {
   source: PronunciationArchiveSource;

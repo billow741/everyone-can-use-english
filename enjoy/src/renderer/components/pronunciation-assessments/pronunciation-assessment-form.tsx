@@ -168,7 +168,7 @@ export const PronunciationAssessmentForm = (props?: {
   source?: string;
   contextTitle?: string;
   archiveContext?: {
-    source: "dialogue" | "quote" | "correction" | "family" | "listening" | "world";
+    source: "dialogue" | "quote" | "correction" | "family" | "listening" | "world" | "companion";
     contextRef: string;
   };
   bookMeta?: {

@@ -450,6 +450,8 @@ export default function PronunciationAssessmentShow() {
       ? `/stories?bookId=${encodeURIComponent(bookId)}`
       : sourceParam === "phonics"
       ? "/phonemes"
+      : sourceParam === "companion"
+      ? "/profile"
       : "/pronunciation_assessments";
 
   const returnLabel =
@@ -459,6 +461,8 @@ export default function PronunciationAssessmentShow() {
         : "返回绘本页面 →"
       : sourceParam === "phonics"
       ? "返回自然拼读 →"
+      : sourceParam === "companion"
+      ? "返回外教课 →"
       : "返回发音纠错 →";
 
   return (
