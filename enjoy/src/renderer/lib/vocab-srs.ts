@@ -19,6 +19,8 @@ export interface SrsEntry {
   ease: number; // 难度系数 EF（初始 2.5，范围 [1.3, 2.8]）
   lastGrade: SrsGrade | null;
   updatedAt: string;
+  source?: string;
+  crmClassId?: number;
 }
 
 export const DEFAULT_EASE = 2.5;
@@ -379,6 +381,8 @@ export function gradeMeaning(
     ease,
     lastGrade: grade,
     updatedAt: new Date(now).toISOString(),
+    ...(prev?.source !== undefined ? { source: prev.source } : {}),
+    ...(prev?.crmClassId !== undefined ? { crmClassId: prev.crmClassId } : {}),
   };
   if (!prev) {
     recordTodayNewWord(meaning.id, now);

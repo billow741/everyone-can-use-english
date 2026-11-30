@@ -12,9 +12,13 @@ import {
 import { PhonicsWordBlendingModal } from "@renderer/components/phonics/phonics-word-blending-modal";
 import { LayersIcon, SparklesIcon } from "lucide-react";
 
-export const MeaningMemorizingCard = (props: { meaning: MeaningType }) => {
+export const MeaningMemorizingCard = (props: {
+  meaning: MeaningType;
+  onSideChange?: (side: "front" | "back") => void;
+}) => {
   const {
-    meaning: { word, lookups },
+    meaning: { id, word, lookups },
+    onSideChange,
   } = props;
   const { currentHotkeys, enabled } = useContext(
     HotKeysSettingsProviderContext
@@ -22,9 +26,16 @@ export const MeaningMemorizingCard = (props: { meaning: MeaningType }) => {
   const [side, setSide] = useState<"front" | "back">("front");
   const [phonicsWord, setPhonicsWord] = useState<PhonicsWord | null>(null);
   const [isBlendingOpen, setIsBlendingOpen] = useState(false);
+  const onSideChangeRef = useRef(onSideChange);
+  onSideChangeRef.current = onSideChange;
+
+  const updateSide = (nextSide: "front" | "back") => {
+    setSide(nextSide);
+    onSideChangeRef.current?.(nextSide);
+  };
 
   useEffect(() => {
-    setSide("front");
+    updateSide("front");
     let mounted = true;
     findPhonicsWord(word).then((res) => {
       if (mounted) setPhonicsWord(res);
@@ -32,12 +43,12 @@ export const MeaningMemorizingCard = (props: { meaning: MeaningType }) => {
     return () => {
       mounted = false;
     };
-  }, [word]);
+  }, [id, word]);
 
   useHotkeys(
     [currentHotkeys.PlayOrPause],
     () => {
-      document.getElementById("vocabulary-toggle-side-button").click();
+      document.getElementById("vocabulary-toggle-side-button")?.click();
     },
     {
       preventDefault: true,
@@ -53,14 +64,14 @@ export const MeaningMemorizingCard = (props: { meaning: MeaningType }) => {
           lookups={lookups}
           phonicsWord={phonicsWord}
           onOpenBlending={() => setIsBlendingOpen(true)}
-          onFlip={() => setSide("back")}
+          onFlip={() => updateSide("back")}
         />
       ) : (
         <BackSide
           meaning={props.meaning}
           phonicsWord={phonicsWord}
           onOpenBlending={() => setIsBlendingOpen(true)}
-          onFlip={() => setSide("front")}
+          onFlip={() => updateSide("front")}
         />
       )}
 

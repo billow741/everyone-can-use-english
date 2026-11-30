@@ -79,6 +79,7 @@ export default function VocabRush({
   const bestStreakRef = useRef(0);
   const correctRef = useRef(0);
   const gradedRef = useRef<Set<string>>(new Set());
+  const wrongGradedRef = useRef<Set<string>>(new Set());
   const finishedRef = useRef(false);
 
   const current: MeaningType | undefined =
@@ -134,6 +135,7 @@ export default function VocabRush({
     bestStreakRef.current = 0;
     correctRef.current = 0;
     gradedRef.current = new Set();
+    wrongGradedRef.current = new Set();
     finishedRef.current = false;
     setScore(0);
     setStreak(0);
@@ -182,6 +184,15 @@ export default function VocabRush({
     } else {
       setWrongId(tile.id);
       setTimeout(() => setWrongId(null), 300);
+      if (current) {
+        const key = meaningKey(current);
+        if (!wrongGradedRef.current.has(key)) {
+          wrongGradedRef.current.add(key);
+          try {
+            gradeMeaning(current, "again");
+          } catch {}
+        }
+      }
     }
   };
 
