@@ -100,8 +100,8 @@ const FrontSide = (props: {
   }, [word, ref]);
 
   return (
-    <div className="flex flex-col h-full">
-      <ScrollArea className="flex-1">
+    <div className="flex flex-col h-full min-h-0 overflow-hidden">
+      <ScrollArea className="flex-1 min-h-0">
         <h2 className="pt-8 pb-3 text-4xl font-bold font-serif text-center">
           {word}
         </h2>
@@ -139,7 +139,7 @@ const FrontSide = (props: {
           </div>
         </div>
       </ScrollArea>
-      <div className="mt-4 flex items-center justify-center">
+      <div className="mt-4 flex items-center justify-center shrink-0">
         <Button
           id="vocabulary-toggle-side-button"
           variant="default"
@@ -192,8 +192,8 @@ const BackSide = (props: {
   }, [id, ref]);
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <ScrollArea className="flex-1">
+    <div className="flex flex-col h-full min-h-0 overflow-hidden">
+      <ScrollArea className="flex-1 min-h-0">
         <h2 className="pt-8 pb-3 text-4xl font-bold font-serif text-center">
           {word}
         </h2>
@@ -257,7 +257,7 @@ const BackSide = (props: {
         </div>
       </ScrollArea>
 
-      <div className="mt-4 flex items-center justify-center">
+      <div className="mt-4 flex items-center justify-center shrink-0">
         <Button
           id="vocabulary-toggle-side-button"
           variant="secondary"
