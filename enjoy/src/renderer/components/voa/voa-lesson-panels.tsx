@@ -6,10 +6,12 @@ import {
   ChevronDown,
   Headphones,
   Sparkles,
+  Star,
   Volume2,
   XCircle,
 } from "lucide-react";
 import { playStandardTts } from "@renderer/lib/phonetics-coach";
+import { isWordFaved, toggleFavWord } from "@renderer/lib/listening-sync";
 import { normalizeVocabDict, type VocabEntry } from "@renderer/pages/listening/types";
 import {
   getVoaQuizCompletion,
@@ -117,11 +119,34 @@ function truncateDefCn(text: string, maxLen = 20): string {
 
 interface VoaWarmupVocabProps {
   vocab?: VocabEntry[];
+  book?: string;
+  chapter?: string;
+  enableFav?: boolean;
+  testIdPrefix?: string;
+  favVersion?: number;
+  onFavChange?: () => void;
 }
 
-export const VoaWarmupVocab: React.FC<VoaWarmupVocabProps> = ({ vocab }) => {
+export const VoaWarmupVocab: React.FC<VoaWarmupVocabProps> = ({
+  vocab,
+  book,
+  chapter,
+  enableFav = false,
+  testIdPrefix = "voa",
+  favVersion,
+  onFavChange,
+}) => {
   const [isOpen, setIsOpen] = useState(true);
   const [playingWord, setPlayingWord] = useState<string | null>(null);
+  const [, setLocalFavTick] = useState(0);
+  const canFav = Boolean(enableFav && book && chapter);
+
+  // 订阅外部 favVersion 变化以保持与查词卡收藏状态同步
+  useEffect(() => {
+    if (favVersion !== undefined) {
+      setLocalFavTick((n) => n + 1);
+    }
+  }, [favVersion]);
 
   const items = useMemo(() => {
     if (!Array.isArray(vocab) || vocab.length === 0) return [];
@@ -150,9 +175,16 @@ export const VoaWarmupVocab: React.FC<VoaWarmupVocabProps> = ({ vocab }) => {
     });
   };
 
+  const handleToggleFav = (word: string) => {
+    if (!book || !chapter) return;
+    toggleFavWord(book, chapter, word);
+    setLocalFavTick((n) => n + 1);
+    onFavChange?.();
+  };
+
   return (
     <div
-      data-testid="voa-warmup-vocab"
+      data-testid={`${testIdPrefix}-warmup-vocab`}
       className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 shadow-2xs"
     >
       <details
@@ -171,50 +203,72 @@ export const VoaWarmupVocab: React.FC<VoaWarmupVocabProps> = ({ vocab }) => {
             <span>先认几个词</span>
           </span>
           <span className="text-[11px] font-semibold text-[#4E6B69]">
-            前 {items.length} 词 · 点词听发音
+            {canFav ? `前 ${items.length} 词 · 点词发音可收藏` : `前 ${items.length} 词 · 点词听发音`}
           </span>
         </summary>
 
         <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           {items.map((item, idx) => {
             const isSpeaking = playingWord === item.word;
+            const faved = canFav ? isWordFaved(book!, chapter!, item.word) : false;
             return (
-              <button
-                key={`${item.word}-${idx}`}
-                type="button"
-                data-testid={`voa-warmup-word-${idx}`}
-                onClick={() => handleSpeak(item.word)}
-                aria-label={`朗读生词 ${item.word}`}
-                className={`text-left min-h-[44px] rounded-xl border px-3 py-2.5 transition-colors cursor-pointer ${
-                  isSpeaking
-                    ? "border-[#0F7B7A] bg-[#E7F2EF]"
-                    : "border-[#D3E4DE] bg-white hover:border-[#0F7B7A] hover:bg-white/90"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-baseline gap-1.5 min-w-0 flex-wrap">
-                    <span className="text-sm font-extrabold text-[#123B3C] truncate">
-                      {item.word}
-                    </span>
-                    {item.ipa && (
-                      <span className="text-[11px] font-mono text-[#0F7B7A] shrink-0">
-                        {item.ipa}
+              <div key={`${item.word}-${idx}`} className="relative">
+                <button
+                  type="button"
+                  data-testid={`${testIdPrefix}-warmup-word-${idx}`}
+                  onClick={() => handleSpeak(item.word)}
+                  aria-label={`朗读生词 ${item.word}`}
+                  className={`w-full text-left min-h-[44px] rounded-xl border px-3 py-2.5 transition-colors cursor-pointer ${
+                    canFav ? "pr-11" : ""
+                  } ${
+                    isSpeaking
+                      ? "border-[#0F7B7A] bg-[#E7F2EF]"
+                      : "border-[#D3E4DE] bg-white hover:border-[#0F7B7A] hover:bg-white/90"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-baseline gap-1.5 min-w-0 flex-wrap">
+                      <span className="text-sm font-extrabold text-[#123B3C] truncate">
+                        {item.word}
                       </span>
-                    )}
+                      {item.ipa && (
+                        <span className="text-[11px] font-mono text-[#0F7B7A] shrink-0">
+                          {item.ipa}
+                        </span>
+                      )}
+                    </div>
+                    <Volume2
+                      className={`size-3.5 shrink-0 ${
+                        isSpeaking ? "text-[#0F7B7A] animate-pulse" : "text-[#4E6B69]"
+                      }`}
+                      aria-hidden="true"
+                    />
                   </div>
-                  <Volume2
-                    className={`size-3.5 shrink-0 ${
-                      isSpeaking ? "text-[#0F7B7A] animate-pulse" : "text-[#4E6B69]"
-                    }`}
-                    aria-hidden="true"
-                  />
-                </div>
-                {item.defCn && (
-                  <p className="mt-1 text-xs text-[#4E6B69] truncate">
-                    {item.defCn}
-                  </p>
+                  {item.defCn && (
+                    <p className="mt-1 text-xs text-[#4E6B69] truncate">
+                      {item.defCn}
+                    </p>
+                  )}
+                </button>
+                {canFav && (
+                  <button
+                    type="button"
+                    data-testid={`${testIdPrefix}-warmup-fav-${idx}`}
+                    onClick={() => handleToggleFav(item.word)}
+                    aria-label={faved ? `取消收藏生词 ${item.word}` : `收藏生词 ${item.word}`}
+                    aria-pressed={faved}
+                    title={faved ? "取消收藏生词" : "收藏生词"}
+                    className="absolute top-1.5 right-1.5 size-8 rounded-full inline-flex items-center justify-center hover:bg-[#E7F2EF] transition-colors cursor-pointer"
+                  >
+                    <Star
+                      className={`size-4 ${
+                        faved ? "text-amber-500 fill-amber-400" : "text-[#4E6B69]"
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
                 )}
-              </button>
+              </div>
             );
           })}
         </div>

@@ -4,14 +4,26 @@
 
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { BookOpenIcon, SparklesIcon, CalendarIcon, HeadphonesIcon, ChevronRightIcon } from "lucide-react";
-import { loadCatalog, loadChapterData } from "@renderer/lib/listening-sync";
+import {
+  BookOpenIcon,
+  SparklesIcon,
+  CalendarIcon,
+  HeadphonesIcon,
+  ChevronRightIcon,
+  Lightbulb,
+  CheckCircle2Icon,
+  ClockIcon,
+} from "lucide-react";
+import { isChapterFinished, loadCatalog, loadChapterData } from "@renderer/lib/listening-sync";
+import { LEVEL_DOT_CLASS, formatMmSs } from "@renderer/pages/listening/shelf-section";
 
 export interface DailyFableItem {
   id: string;
   dateKey: string; // 'YYYY-MM-DD'
   titleEn: string;
   titleZh: string;
+  level?: string;
+  sentenceCount?: number;
   moralZh?: string;
   audioUrl?: string;
   coverUrl?: string;
@@ -20,6 +32,18 @@ export interface DailyFableItem {
 
 export interface DailyFableDataSource {
   getFableByDate: (date: Date) => Promise<DailyFableItem | null>;
+}
+
+/**
+ * 每日选则（写死，不可改）：当年 1 月 1 日为第 1 天，index = (dayOfYear - 1) % 143
+ */
+export function getDailyFableIndex(date: Date = new Date()): number {
+  const startOfYear = new Date(date.getFullYear(), 0, 1);
+  const diffMs =
+    new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() -
+    startOfYear.getTime();
+  const dayOfYear = Math.floor(diffMs / 86400000) + 1;
+  return ((dayOfYear - 1) % 143 + 143) % 143;
 }
 
 /**
@@ -37,11 +61,7 @@ export const defaultDailyFableDataSource: DailyFableDataSource = {
         return null;
       }
 
-      // 选则（写死，不可改）：当年 1 月 1 日为第 1 天，index = (dayOfYear - 1) % 143
-      const startOfYear = new Date(date.getFullYear(), 0, 1);
-      const diffMs = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() - startOfYear.getTime();
-      const dayOfYear = Math.floor(diffMs / 86400000) + 1;
-      const index = ((dayOfYear - 1) % 143 + 143) % 143;
+      const index = getDailyFableIndex(date);
       const targetChapter = fablesBook.chapters[index];
       if (!targetChapter) return null;
 
@@ -63,6 +83,8 @@ export const defaultDailyFableDataSource: DailyFableDataSource = {
         dateKey,
         titleEn: targetChapter.title_en,
         titleZh: targetChapter.title_zh,
+        level: targetChapter.level,
+        sentenceCount: targetChapter.sentence_count,
         moralZh,
         audioUrl: targetChapter.audio_url,
         duration: targetChapter.duration,
@@ -114,55 +136,96 @@ export const DailyFableCard: React.FC<DailyFableCardProps> = ({
     weekday: "short",
   }).format(new Date());
 
+  const isDone = fable ? isChapterFinished("fables", fable.id) : false;
+  const fableLevel = (fable?.level || "").trim().toLowerCase();
+
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`space-y-2 sm:space-y-3 ${className}`}>
       <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-2.5">
-          <span className="size-3 rounded-full bg-amber-500 shadow-xs" />
-          <h2 className="text-base font-black tracking-wide text-foreground">
+        <div className="flex items-center gap-2">
+          <span className="size-2.5 rounded-full bg-accent shadow-2xs" />
+          <h2 className="text-sm sm:text-base font-black tracking-wide text-foreground">
             伊索寓言 · 每日一则
           </h2>
         </div>
         <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-          <CalendarIcon className="size-3.5 text-amber-500" />
+          <CalendarIcon className="size-3.5 text-accent-text" aria-hidden="true" />
           <span>{todayStr}</span>
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-[14px] border border-dashed border-sand-border dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-none card-hover-lift">
+      <div className="relative overflow-hidden rounded-[14px] border border-dashed border-hairline dark:border-slate-800 bg-surface dark:bg-slate-900 p-3.5 sm:p-5 shadow-none card-hover-lift">
         {loading ? (
-          <div className="flex items-center justify-center py-6 text-xs text-muted-foreground font-bold">
+          <div className="flex items-center justify-center py-5 text-xs text-muted-foreground font-bold">
             <span>加载每日寓言中…</span>
           </div>
         ) : fable ? (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-1">
-            <div className="space-y-1">
-              <span className="text-[11px] font-black text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
-                今日故事
-              </span>
-              <h3 className="text-base font-black text-slate-900 dark:text-slate-100 mt-1">
-                {fable.titleZh} ({fable.titleEn})
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-[11px] font-black text-accent-text bg-accent/20 border border-accent/40 px-2 py-0.5 rounded-full">
+                  今日故事
+                </span>
+                {fableLevel && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted border border-hairline text-[11px] font-bold text-ink">
+                    <span
+                      className={`size-1.5 rounded-full ${LEVEL_DOT_CLASS[fableLevel] || "bg-primary"}`}
+                      aria-hidden="true"
+                    />
+                    <span>{fableLevel.toUpperCase()}</span>
+                  </span>
+                )}
+                {(typeof fable.duration === "number" || typeof fable.sentenceCount === "number") && (
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink-muted tabular-nums">
+                    {typeof fable.duration === "number" && (
+                      <span className="inline-flex items-center gap-1">
+                        <ClockIcon className="size-3" aria-hidden="true" />
+                        <span>{formatMmSs(fable.duration)}</span>
+                      </span>
+                    )}
+                    {typeof fable.duration === "number" && typeof fable.sentenceCount === "number" && (
+                      <span>·</span>
+                    )}
+                    {typeof fable.sentenceCount === "number" && (
+                      <span>{fable.sentenceCount} 句</span>
+                    )}
+                  </span>
+                )}
+              </div>
+              <h3 className="text-sm sm:text-base font-black text-ink dark:text-slate-100 leading-snug">
+                {fable.titleZh ? `${fable.titleZh} · ${fable.titleEn}` : fable.titleEn}
               </h3>
               {fable.moralZh && (
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                  💡 寓意：{fable.moralZh}
+                <p className="text-xs text-ink-muted dark:text-slate-300 flex items-start gap-1.5 line-clamp-1 sm:line-clamp-2">
+                  <Lightbulb className="size-3.5 shrink-0 mt-0.5 text-primary" aria-hidden="true" />
+                  <span>寓意：{fable.moralZh}</span>
                 </p>
               )}
             </div>
             <Link
               to={`/listening/fables/${fable.id}`}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-600 text-slate-950 transition-colors shadow-xs shrink-0 self-start sm:self-center"
+              data-testid="daily-fable-cta"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-accent hover:bg-accent/90 text-accent-foreground transition-colors shadow-xs shrink-0 self-start sm:self-center"
             >
-              <HeadphonesIcon className="size-3.5" />
-              <span>去听今日寓言</span>
-              <ChevronRightIcon className="size-3.5" />
+              {isDone ? (
+                <>
+                  <CheckCircle2Icon className="size-3.5" aria-hidden="true" />
+                  <span>已听完 · 再听一遍</span>
+                </>
+              ) : (
+                <>
+                  <HeadphonesIcon className="size-3.5" aria-hidden="true" />
+                  <span>去听今日寓言</span>
+                </>
+              )}
+              <ChevronRightIcon className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
         ) : (
           /* 严格执行工单规范：无数据时显示占位文案「筹备中」，不编造任何假内容 */
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-2">
             <div className="flex items-center gap-4 text-center sm:text-left">
-              <div className="size-12 rounded-lg bg-warm-paper dark:bg-slate-800 border border-sand-border text-sun-orange flex items-center justify-center shrink-0 card-img-lift">
+              <div className="size-12 rounded-lg bg-warm-paper dark:bg-slate-800 border border-sand-border text-primary flex items-center justify-center shrink-0 card-img-lift">
                 <BookOpenIcon className="size-6" />
               </div>
               <div className="space-y-1">
@@ -170,18 +233,18 @@ export const DailyFableCard: React.FC<DailyFableCardProps> = ({
                   <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100">
                     伊索寓言 · 每日一则
                   </h3>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-200/80 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-accent/25 text-accent-text dark:bg-amber-900/60 dark:text-amber-200">
                     筹备中
                   </span>
                 </div>
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-relaxed">
-                  原版双语伊索寓言正在整理上线中。
+                  分级双语伊索寓言正在整理上线中。
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs font-black text-amber-700 dark:text-amber-400 bg-white/80 dark:bg-slate-800/80 px-3.5 py-1.5 rounded-xl border border-amber-200 dark:border-slate-700 shadow-2xs">
-              <SparklesIcon className="size-3.5 text-amber-500" />
+            <div className="flex items-center gap-1.5 text-xs font-black text-accent-text dark:text-amber-400 bg-white/80 dark:bg-slate-800/80 px-3.5 py-1.5 rounded-xl border border-accent/40 dark:border-slate-700 shadow-2xs">
+              <SparklesIcon className="size-3.5 text-accent" />
               <span>敬请期待</span>
             </div>
           </div>

@@ -162,7 +162,7 @@ export const Sidebar = (props: {
           label: "听故事",
           tooltip: "[听故事] 7 本原版经典故事，逐句听读与跟读（94 章）",
           Icon: HeadphonesIcon,
-          active: activeTab === "/listening" || (activeTab.startsWith("/listening") && !activeTab.includes("world") && !activeTab.includes("voa")),
+          active: activeTab === "/listening" || (activeTab.startsWith("/listening") && !activeTab.includes("world") && !activeTab.includes("voa") && !activeTab.includes("fables")),
           testid: "sidebar-section-listening",
         },
         {
@@ -194,7 +194,7 @@ export const Sidebar = (props: {
           label: "伊索寓言",
           tooltip: "[伊索寓言] 143 则原版双语伊索寓言（A1 73 · A2 70）",
           Icon: ScrollIcon,
-          active: activeTab.startsWith("/fables"),
+          active: activeTab.startsWith("/fables") || (activeTab.startsWith("/listening") && activeTab.includes("/fables")),
           testid: "sidebar-section-fables",
         },
         {

@@ -14,6 +14,7 @@ import {
   Volume2,
   X,
   Languages,
+  Lightbulb,
   Mic,
 } from "lucide-react";
 import { usePronunciationCoach } from "@renderer/context";
@@ -50,7 +51,7 @@ import {
   type VocabEntry,
 } from "@renderer/pages/listening/types";
 import { ChapterCompletionCard } from "@renderer/pages/listening/completion-card";
-import { resolveBookChapterNav } from "@renderer/pages/listening/shelf-section";
+import { LEVEL_DOT_CLASS, resolveBookChapterNav } from "@renderer/pages/listening/shelf-section";
 import {
   fetchCloudVoaShadowedMap,
   formatVoaChapterPosition,
@@ -410,7 +411,7 @@ export const DesktopPlayer: React.FC = () => {
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const [selectedSentIdx, setSelectedSentIdx] = useState<number | null>(null);
   const [wordAnchorRect, setWordAnchorRect] = useState<WordAnchorRect | null>(null);
-  const [, setFavUpdateVer] = useState(0);
+  const [favUpdateVer, setFavUpdateVer] = useState(0);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const transcriptScrollRef = useRef<HTMLDivElement | null>(null);
@@ -634,7 +635,12 @@ export const DesktopPlayer: React.FC = () => {
   const showOverview = !hasZh && !!overviewText;
   const isWorld = book === "world" || chapterData?.book === "world";
   const isVoa = book === "voa" || chapterData?.book === "voa";
-  const bookTitle = isVoa ? "VOA 听力" : catalogBooks[book] || chapterData?.book || book;
+  const isFables = book === "fables" || chapterData?.book === "fables";
+  const bookTitle = isVoa
+    ? "VOA 听力"
+    : isFables
+    ? "伊索寓言"
+    : catalogBooks[book] || chapterData?.book || book;
   const { chapterPosition, totalChapters, nextChapter } = useMemo(
     () => resolveBookChapterNav(catalogData, book, chapter),
     [catalogData, book, chapter]
@@ -649,12 +655,29 @@ export const DesktopPlayer: React.FC = () => {
     );
   }, [isVoa, catalogData, chapter]);
 
+  const fablesCatalogEntry = useMemo(() => {
+    if (!isFables || !catalogData || !chapter) return undefined;
+    const fablesBook = catalogData.books?.find((b) => b.book === "fables");
+    return (
+      fablesBook?.chapters?.find((c) => c.chapter === chapter) ||
+      catalogData.chapters?.find((c) => c.book === "fables" && c.chapter === chapter)
+    );
+  }, [isFables, catalogData, chapter]);
+
   const voaLevel = (voaCatalogEntry?.level || chapterData?.level || "").trim().toLowerCase();
   const voaTierLabel = formatVoaTierLabel(voaLevel);
   const voaTitleZh = voaCatalogEntry?.title_zh?.trim() || chapterData?.title_zh?.trim() || "";
   const voaPositionLabel = isVoa
     ? formatVoaChapterPosition(voaLevel, chapterPosition, totalChapters)
     : null;
+
+  const fablesLevel = (fablesCatalogEntry?.level || chapterData?.level || "a1").trim().toLowerCase();
+  const fablesTitleZh = fablesCatalogEntry?.title_zh?.trim() || chapterData?.title_zh?.trim() || "";
+  const fablesPositionLabel =
+    isFables && chapterPosition !== null && totalChapters > 0
+      ? `第 ${chapterPosition} 则 / 共 ${totalChapters} 则`
+      : null;
+  const positionBadgeLabel = voaPositionLabel || fablesPositionLabel;
 
   // 进入 VOA 章节时写入续听记录 sunnybridge_voa_last_visit_v1
   useEffect(() => {
@@ -1059,6 +1082,24 @@ export const DesktopPlayer: React.FC = () => {
     [book, chapter, bookTitle, chapterData, isVoa, openAssessment]
   );
 
+  // 跟读伊索寓意
+  const handleShadowMoral = useCallback(() => {
+    if (!chapterData?.moral_en) return;
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+    }
+    openAssessment({
+      referenceText: chapterData.moral_en,
+      translation: chapterData.moral_zh,
+      source: "listening",
+      contextTitle: `${bookTitle} · ${chapterData.title} · 寓意`,
+      archiveContext: {
+        source: "listening",
+        contextRef: `${book}/${chapter}/moral`,
+      },
+    });
+  }, [book, chapter, bookTitle, chapterData, openAssessment]);
+
   // G-PLAY-01: 点词查词点击处理
   const handleWordClick = useCallback((word: string, sentIdx: number, triggerEl?: HTMLElement | null) => {
     const clean = word.replace(/[^a-zA-Z'-]/g, "");
@@ -1169,13 +1210,13 @@ ${chapterData.sentences
     win.print();
   }, [chapterData, book, chapter, bookTitle, vocabMap]);
 
-  // 封面与级别（scenes 按当前句切换，无 scenes 用 image_url；VOA 无图保持排版封面，不回落其他书封面）
+  // 封面与级别（scenes 按当前句切换，无 scenes 用 image_url；VOA 与伊索无图保持排版封面，不回落其他书封面）
   const fallbackCoverUrl =
     book === "velveteenduet_librivox"
       ? "/assets/covers/velveteen-cover.jpg"
       : "/assets/covers/treasury-cover.jpg";
   const resolvedImageUrl = resolveChapterImage(chapterData, currentSentIdx);
-  const coverUrl = isVoa ? resolvedImageUrl : resolvedImageUrl ?? fallbackCoverUrl;
+  const coverUrl = isVoa || isFables ? resolvedImageUrl : resolvedImageUrl ?? fallbackCoverUrl;
   const isBlindMode = isVoa && voaListenMode === "blind";
 
   const level = (chapterData?.level || "a1").toLowerCase();
@@ -1184,7 +1225,7 @@ ${chapterData.sentences
 
   return (
     <div className="desktop-shell">
-      <DesktopSidebar activeTab={isVoa ? "voa" : "listening"} />
+      <DesktopSidebar activeTab={isVoa ? "voa" : isFables ? "fables" : "listening"} />
 
       {/* 真实音频元素 */}
       <audio
@@ -1203,11 +1244,11 @@ ${chapterData.sentences
           <div className="left flex items-center gap-3 min-w-0 flex-1">
             <button
               className="sb-back !w-auto !rounded-full !px-3 !gap-1.5 flex items-center text-xs font-bold text-ink shrink-0"
-              onClick={() => navigate(isVoa ? "/voa" : "/listening")}
-              title={isVoa ? "返回 VOA 听力" : "返回听故事书架"}
+              onClick={() => navigate(isVoa ? "/voa" : isFables ? "/fables" : "/listening")}
+              title={isVoa ? "返回 VOA 听力" : isFables ? "返回伊索寓言" : "返回听故事书架"}
             >
               <ChevronLeft className="size-4 text-ink stroke-[2.5]" aria-hidden="true" />
-              <span>{isVoa ? "VOA 听力" : "书架"}</span>
+              <span>{isVoa ? "VOA 听力" : isFables ? "伊索寓言" : "书架"}</span>
             </button>
 
             {/* 面包屑导航 */}
@@ -1219,6 +1260,20 @@ ${chapterData.sentences
                   title="返回 VOA 听力列表"
                 >
                   VOA 听力
+                </Link>
+                <span className="text-[#D3E4DE] shrink-0">/</span>
+                <span className="text-ink font-bold truncate max-w-[160px] md:max-w-[280px] lg:max-w-[420px]" title={chapterData?.title}>
+                  {chapterData?.title || chapter}
+                </span>
+              </nav>
+            ) : isFables ? (
+              <nav className="flex items-center gap-1.5 text-xs md:text-sm text-[#4E6B69] min-w-0" aria-label="面包屑导航">
+                <Link
+                  to="/fables"
+                  className="hover:text-ink transition-colors font-semibold underline-offset-4 hover:underline shrink-0"
+                  title="返回伊索寓言列表"
+                >
+                  伊索寓言
                 </Link>
                 <span className="text-[#D3E4DE] shrink-0">/</span>
                 <span className="text-ink font-bold truncate max-w-[160px] md:max-w-[280px] lg:max-w-[420px]" title={chapterData?.title}>
@@ -1245,12 +1300,12 @@ ${chapterData.sentences
               </nav>
             )}
 
-            {(voaPositionLabel || (chapterPosition !== null && totalChapters > 0)) && (
+            {(positionBadgeLabel || (chapterPosition !== null && totalChapters > 0)) && (
               <span
                 data-testid="chapter-position-badge"
                 className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#E7F2EF] text-[#0F7B7A] text-xs font-bold tabular-nums shrink-0 whitespace-nowrap"
               >
-                {voaPositionLabel || `第 ${chapterPosition} 章 / 共 ${totalChapters} 章`}
+                {positionBadgeLabel || `第 ${chapterPosition} 章 / 共 ${totalChapters} 章`}
               </span>
             )}
 
@@ -1376,6 +1431,32 @@ ${chapterData.sentences
                         {voaTitleZh && (
                           <div className="text-xs font-medium text-white/85 line-clamp-1">
                             {voaTitleZh}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ) : isFables && !coverUrl ? (
+                    <div
+                      data-testid="fables-typographic-cover"
+                      className="cover bg-gradient-to-br from-[#0F7B7A] to-[#0A5E5D] text-white p-5 flex flex-col justify-between text-left"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-white">
+                          <span
+                            className={`size-2 rounded-full ${LEVEL_DOT_CLASS[fablesLevel] || "bg-[#4A90D9]"}`}
+                            aria-hidden="true"
+                          />
+                          <span>{fablesLevel.toUpperCase()}</span>
+                        </span>
+                        <span className="text-[11px] font-semibold text-white/80">伊索寓言</span>
+                      </div>
+                      <div className="space-y-1.5">
+                        <div className="font-serif text-xl font-bold leading-snug line-clamp-2 text-white">
+                          {chapterData.title}
+                        </div>
+                        {fablesTitleZh && (
+                          <div className="text-xs font-medium text-white/85 line-clamp-1">
+                            {fablesTitleZh}
                           </div>
                         )}
                       </div>
@@ -1520,6 +1601,18 @@ ${chapterData.sentences
                   {isVoa && (
                     <VoaWarmupVocab key={chapter} vocab={chapterData.vocab} />
                   )}
+                  {isFables && (
+                    <VoaWarmupVocab
+                      key={`fables-${chapter}`}
+                      vocab={chapterData.vocab}
+                      book={book}
+                      chapter={chapter}
+                      enableFav
+                      testIdPrefix="fables"
+                      favVersion={favUpdateVer}
+                      onFavChange={() => setFavUpdateVer((v) => v + 1)}
+                    />
+                  )}
 
                   <div className="sb-card sb-transcript">
                 <div ref={transcriptScrollRef} className="sb-transcript-lines relative overscroll-contain">
@@ -1583,7 +1676,11 @@ ${chapterData.sentences
                                     }
                                   }}
                                   className={`cursor-pointer hover:underline hover:decoration-dotted transition-colors ${
-                                    inVocab ? "text-[#0F7B7A] font-bold" : ""
+                                    inVocab
+                                      ? isFables
+                                        ? "text-[#0F7B7A] font-bold underline decoration-dashed decoration-[#0F7B7A]/60 underline-offset-4"
+                                        : "text-[#0F7B7A] font-bold"
+                                      : ""
                                   }`}
                                   title={inVocab ? "查看生词释义卡" : "查词"}
                                 >
@@ -1688,6 +1785,52 @@ ${chapterData.sentences
                 </div>
               </div>
 
+                  {isFables && (chapterData.moral_en || chapterData.moral_zh) && (
+                    isFinished ? (
+                      <section
+                        aria-label="本则寓意"
+                        data-testid="fables-moral-card"
+                        className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 sm:p-5 space-y-2.5 shadow-2xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F7B7A]">
+                            <Lightbulb className="size-4 shrink-0" aria-hidden="true" />
+                            <span>本则寓意</span>
+                          </div>
+                          {chapterData.moral_en && (
+                            <button
+                              type="button"
+                              onClick={handleShadowMoral}
+                              data-testid="fables-moral-shadow-btn"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#0F7B7A] text-white hover:bg-[#0A5E5D] active:scale-95 transition-all shadow-2xs cursor-pointer"
+                            >
+                              <Mic className="size-3.5" aria-hidden="true" />
+                              <span>跟读寓意</span>
+                            </button>
+                          )}
+                        </div>
+                        {chapterData.moral_en && (
+                          <p className="font-serif text-base font-bold text-[#123B3C] leading-relaxed">
+                            {chapterData.moral_en}
+                          </p>
+                        )}
+                        {chapterData.moral_zh && (
+                          <p className="text-sm text-[#4E6B69] leading-relaxed">
+                            {chapterData.moral_zh}
+                          </p>
+                        )}
+                      </section>
+                    ) : (
+                      <div
+                        data-testid="fables-moral-locked"
+                        className="rounded-2xl border border-dashed border-[#D3E4DE] bg-white/80 px-4 py-3 flex items-center gap-2 text-xs font-semibold text-[#4E6B69]"
+                      >
+                        <Lightbulb className="size-4 text-[#0F7B7A] shrink-0" aria-hidden="true" />
+                        <span>听完揭晓寓意</span>
+                      </div>
+                    )
+                  )}
+
                   {isVoa && chapter && (
                     <VoaQuizPanel
                       key={chapter}
@@ -1743,14 +1886,17 @@ ${chapterData.sentences
             chapterTitle={chapterData.title}
             chapterPosition={chapterPosition}
             totalChapters={totalChapters}
-            positionLabel={voaPositionLabel}
-            backShelfLabel={isVoa ? "回 VOA 列表" : "回书架"}
+            positionLabel={positionBadgeLabel}
+            backShelfLabel={isVoa ? "回 VOA 列表" : isFables ? "回伊索寓言" : "回书架"}
+            isFables={isFables}
+            moralEn={chapterData.moral_en}
+            moralZh={chapterData.moral_zh}
             vocab={chapterData.vocab || []}
             sentences={sentences}
             nextChapter={nextChapter}
             onShadowSentence={handleShadowSentence}
             onNavigateNext={(nextCh) => navigate(`/listening/${book}/${nextCh}`)}
-            onNavigateShelf={() => navigate(isVoa ? "/voa" : "/listening")}
+            onNavigateShelf={() => navigate(isVoa ? "/voa" : isFables ? "/fables" : "/listening")}
             onClose={() => setShowCompletionCard(false)}
           />
         )}

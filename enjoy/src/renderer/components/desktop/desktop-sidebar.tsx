@@ -131,7 +131,15 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     ) {
       return "phonemes";
     }
-    if (cleanPath.startsWith("/listening") && !cleanPath.includes("/world") && !cleanPath.includes("/voa")) {
+    if (cleanPath.startsWith("/fables") || (cleanPath.startsWith("/listening") && cleanPath.includes("/fables"))) {
+      return "fables";
+    }
+    if (
+      cleanPath.startsWith("/listening") &&
+      !cleanPath.includes("/world") &&
+      !cleanPath.includes("/voa") &&
+      !cleanPath.includes("/fables")
+    ) {
       return "listening";
     }
     if (cleanPath.startsWith("/world") || cleanPath.startsWith("/theater")) {
@@ -139,7 +147,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     }
     if (cleanPath.startsWith("/dialogues")) return "dialogues";
     if (cleanPath.startsWith("/voa") || (cleanPath.startsWith("/listening") && cleanPath.includes("/voa"))) return "voa";
-    if (cleanPath.startsWith("/fables")) return "fables";
     if (cleanPath.startsWith("/stories")) return "stories";
     if (cleanPath.startsWith("/pronunciation_assessments")) return "pronunciation";
     if (cleanPath.startsWith("/vocabulary")) return "vocabulary";

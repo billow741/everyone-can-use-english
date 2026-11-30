@@ -79,6 +79,8 @@ export interface ListeningChapter {
   assess?: Record<string, unknown>;
   summary_zh?: string;
   zh_full?: string;
+  moral_en?: string;
+  moral_zh?: string;
 }
 
 /**

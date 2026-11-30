@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Lightbulb,
   Mic,
   RotateCw,
   Volume2,
@@ -39,6 +40,9 @@ export interface ChapterCompletionCardProps {
   totalChapters: number;
   positionLabel?: string | null;
   backShelfLabel?: string;
+  isFables?: boolean;
+  moralEn?: string;
+  moralZh?: string;
   vocab: VocabEntry[];
   sentences: ListeningSentence[];
   nextChapter: CatalogEntry | null;
@@ -142,6 +146,9 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
   totalChapters,
   positionLabel,
   backShelfLabel = "回书架",
+  isFables = false,
+  moralEn,
+  moralZh,
   vocab,
   sentences,
   nextChapter,
@@ -304,6 +311,30 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
+
+        {/* 0. 本则寓意（仅伊索寓言） */}
+        {isFables && (moralEn || moralZh) && (
+          <section
+            aria-label="本则寓意"
+            data-testid="completion-moral-section"
+            className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-3.5 space-y-1.5"
+          >
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F7B7A]">
+              <Lightbulb className="size-4 shrink-0" aria-hidden="true" />
+              <span>本则寓意</span>
+            </div>
+            {moralEn && (
+              <p className="font-serif text-sm font-bold text-[#123B3C] leading-relaxed">
+                {moralEn}
+              </p>
+            )}
+            {moralZh && (
+              <p className="text-xs sm:text-sm text-[#4E6B69] leading-relaxed">
+                {moralZh}
+              </p>
+            )}
+          </section>
+        )}
 
         {/* 1. 本章生词快闪回顾（无 vocab 时不渲染） */}
         {currentCard && (
