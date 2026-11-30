@@ -16,6 +16,7 @@ import {
   Languages,
   Lightbulb,
   Mic,
+  Sparkles,
 } from "lucide-react";
 import { usePronunciationCoach } from "@renderer/context";
 import { DesktopSidebar } from "./desktop-sidebar";
@@ -64,12 +65,21 @@ import {
   writeVoaLastVisit,
 } from "@renderer/lib/voa-progress";
 import {
+  FablesQuizPanel,
   VoaBlindModePanel,
   VoaListenModeToggle,
   VoaQuizPanel,
   VoaWarmupVocab,
   type VoaListenMode,
 } from "@renderer/components/voa/voa-lesson-panels";
+import {
+  FABLES_SHADOW_UPDATED_EVENT,
+  fetchCloudFablesShadowedMap,
+  findFableKeySentenceIndex,
+  getLocalFablesShadowedForChapter,
+  recordFablesShadowSentence,
+  writeFablesLastVisit,
+} from "@renderer/lib/fables-progress";
 
 function fmt(sec: number): string {
   if (!sec || isNaN(sec) || sec < 0) return "0:00";
@@ -393,7 +403,11 @@ export const DesktopPlayer: React.FC = () => {
   const [isFinished, setIsFinished] = useState(false);
   const [showCompletionCard, setShowCompletionCard] = useState(false);
   const [voaListenMode, setVoaListenMode] = useState<VoaListenMode>(() =>
-    book === "voa" ? (isChapterFinished(book, chapter) ? "intensive" : "blind") : "intensive"
+    book === "voa" || book === "fables"
+      ? isChapterFinished(book, chapter)
+        ? "intensive"
+        : "blind"
+      : "intensive"
   );
 
   // 中文翻译显隐状态（存 localStorage，缺省 false：默认折叠仅显示英文，支持逐句展开）
@@ -425,6 +439,7 @@ export const DesktopPlayer: React.FC = () => {
   const [showCelebration, setShowCelebration] = useState(false);
   const celebratedChaptersRef = useRef<Set<string>>(new Set());
   const [voaShadowedSet, setVoaShadowedSet] = useState<Set<string>>(() => new Set());
+  const [fablesShadowedSet, setFablesShadowedSet] = useState<Set<string>>(() => new Set());
 
   const playModeRef = useRef(playMode);
   playModeRef.current = playMode;
@@ -470,9 +485,13 @@ export const DesktopPlayer: React.FC = () => {
     });
   }, [captureScrollAnchor]);
 
+  const isBlindModeActiveRef = useRef(false);
+  isBlindModeActiveRef.current =
+    (book === "voa" || book === "fables") && voaListenMode === "blind";
+
   const handleToggleSentenceZh = useCallback(
     (idx: number) => {
-      if (showZh) return;
+      if (showZh && !isBlindModeActiveRef.current) return;
       captureScrollAnchor();
       setExpandedSents((prev) => {
         const next = new Set(prev);
@@ -497,8 +516,9 @@ export const DesktopPlayer: React.FC = () => {
     isFirstHighlightRef.current = true;
     setExpandedSents(new Set());
     setShowCompletionCard(false);
-    const finishedNow = book === "voa" ? isChapterFinished(book, chapter) : true;
-    setVoaListenMode(book === "voa" ? (finishedNow ? "intensive" : "blind") : "intensive");
+    const supportsBlind = book === "voa" || book === "fables";
+    const finishedNow = supportsBlind ? isChapterFinished(book, chapter) : true;
+    setVoaListenMode(supportsBlind ? (finishedNow ? "intensive" : "blind") : "intensive");
   }, [book, chapter]);
 
   const handleVoaModeChange = useCallback((nextMode: VoaListenMode) => {
@@ -553,8 +573,9 @@ export const DesktopPlayer: React.FC = () => {
         setDuration(data.duration || 0);
         const finished = isChapterFinished(book, chapter);
         setIsFinished(finished);
-        const isVoaBook = book === "voa" || data.book === "voa";
-        setVoaListenMode(isVoaBook ? (finished ? "intensive" : "blind") : "intensive");
+        const supportsBlind =
+          book === "voa" || data.book === "voa" || book === "fables" || data.book === "fables";
+        setVoaListenMode(supportsBlind ? (finished ? "intensive" : "blind") : "intensive");
         if (finished) {
           // 页面加载时已是已听完，记入已庆祝，不播庆祝
           celebratedChaptersRef.current.add(`${book}/${chapter}`);
@@ -724,6 +745,51 @@ export const DesktopPlayer: React.FC = () => {
     };
   }, [isVoa, chapter]);
 
+  // 进入伊索章节时写入续听记录 sunnybridge_fables_last_visit_v1
+  useEffect(() => {
+    if (!isFables || !chapterData || !chapter) return;
+    writeFablesLastVisit({
+      chapter,
+      title_en: fablesCatalogEntry?.title_en || chapterData.title || "",
+      title_zh: fablesTitleZh,
+      level: fablesLevel,
+      at: Date.now(),
+    });
+  }, [isFables, chapter, chapterData, fablesCatalogEntry, fablesTitleZh, fablesLevel]);
+
+  // 聚合伊索当前则已跟读句数（本地 + 云端历史）
+  useEffect(() => {
+    if (!isFables || !chapter) {
+      setFablesShadowedSet(new Set());
+      return;
+    }
+    let mounted = true;
+    setFablesShadowedSet(getLocalFablesShadowedForChapter(chapter));
+
+    fetchCloudFablesShadowedMap().then((cloudMap) => {
+      if (!mounted) return;
+      const cloudSet = cloudMap[chapter];
+      if (cloudSet && cloudSet.size > 0) {
+        setFablesShadowedSet((prev) => {
+          const merged = new Set(prev);
+          cloudSet.forEach((s) => merged.add(s));
+          return merged;
+        });
+      }
+    });
+
+    const onUpdated = () => {
+      if (mounted) {
+        setFablesShadowedSet(getLocalFablesShadowedForChapter(chapter));
+      }
+    };
+    window.addEventListener(FABLES_SHADOW_UPDATED_EVENT, onUpdated);
+    return () => {
+      mounted = false;
+      window.removeEventListener(FABLES_SHADOW_UPDATED_EVENT, onUpdated);
+    };
+  }, [isFables, chapter]);
+
   // 音频事件监听
   useEffect(() => {
     const audio = audioRef.current;
@@ -864,7 +930,12 @@ export const DesktopPlayer: React.FC = () => {
       setIsPlaying(false);
       markChapterFinished(book, chapter, true);
       setIsFinished(true);
-      if (book === "voa" || chapterDataRef.current?.book === "voa") {
+      if (
+        book === "voa" ||
+        chapterDataRef.current?.book === "voa" ||
+        book === "fables" ||
+        chapterDataRef.current?.book === "fables"
+      ) {
         setVoaListenMode("intensive");
       }
       setShowCompletionCard(true);
@@ -1033,6 +1104,14 @@ export const DesktopPlayer: React.FC = () => {
     if (isFinished) return;
     markChapterFinished(book, chapter, true);
     setIsFinished(true);
+    if (
+      book === "voa" ||
+      chapterDataRef.current?.book === "voa" ||
+      book === "fables" ||
+      chapterDataRef.current?.book === "fables"
+    ) {
+      setVoaListenMode("intensive");
+    }
     setShowCompletionCard(true);
     triggerCelebrationIfEligible();
   };
@@ -1076,10 +1155,21 @@ export const DesktopPlayer: React.FC = () => {
                 });
               },
             }
+          : isFables
+          ? {
+              onSuccess: () => {
+                recordFablesShadowSentence(chapter, sentRef);
+                setFablesShadowedSet((prev) => {
+                  const next = new Set(prev);
+                  next.add(String(sentRef));
+                  return next;
+                });
+              },
+            }
           : {}),
       });
     },
-    [book, chapter, bookTitle, chapterData, isVoa, openAssessment]
+    [book, chapter, bookTitle, chapterData, isVoa, isFables, openAssessment]
   );
 
   // 跟读伊索寓意
@@ -1217,7 +1307,15 @@ ${chapterData.sentences
       : "/assets/covers/treasury-cover.jpg";
   const resolvedImageUrl = resolveChapterImage(chapterData, currentSentIdx);
   const coverUrl = isVoa || isFables ? resolvedImageUrl : resolvedImageUrl ?? fallbackCoverUrl;
-  const isBlindMode = isVoa && voaListenMode === "blind";
+  const isVoaBlindMode = isVoa && voaListenMode === "blind";
+  const isFablesBlindMode = isFables && voaListenMode === "blind";
+  const isBlindMode = isVoaBlindMode || isFablesBlindMode;
+  const keySentenceIdx = useMemo(
+    () => (isFables ? findFableKeySentenceIndex(sentences, chapterData?.vocab) : null),
+    [isFables, sentences, chapterData]
+  );
+  const fablesShadowedCount = Math.min(sentences.length, fablesShadowedSet.size);
+  const currentSent = sentences[currentSentIdx];
 
   const level = (chapterData?.level || "a1").toLowerCase();
 
@@ -1321,11 +1419,18 @@ ${chapterData.sentences
           </div>
 
           <div className="right flex items-center gap-3 shrink-0">
-            {/* VOA 盲听 / 精听模式切换 */}
+            {/* VOA / 伊索 盲听 / 精听模式切换 */}
             {isVoa && chapterData && (
               <VoaListenModeToggle
                 mode={voaListenMode}
                 onChange={handleVoaModeChange}
+              />
+            )}
+            {isFables && chapterData && (
+              <VoaListenModeToggle
+                mode={voaListenMode}
+                onChange={handleVoaModeChange}
+                testIdPrefix="fables"
               />
             )}
 
@@ -1375,6 +1480,22 @@ ${chapterData.sentences
             </button>
           </div>
         </div>
+
+        {/* 伊索寓言轻量任务路径提示（不做打卡/连听天数） */}
+        {isFables && chapterData && (
+          <div
+            data-testid="fables-task-hint"
+            className="mb-4 rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#123B3C]"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="size-3.5 text-[#0F7B7A] shrink-0" aria-hidden="true" />
+              <span>先听一遍 → 跟读重点句 → 看寓意</span>
+            </span>
+            <span className="text-[11px] text-[#0F7B7A] font-bold tabular-nums shrink-0">
+              已跟读 {fablesShadowedCount}/{sentences.length} 句
+            </span>
+          </div>
+        )}
 
         {/* G-PLAY-04: B1/world 梗概卡（无逐句 zh 时在页顶展示；有 zh 的不显示） */}
         {showOverview && (
@@ -1590,18 +1711,31 @@ ${chapterData.sentences
               </div>
             </div>
 
-            {/* 右栏：盲听模式显示提示卡；精听模式显示生词预热 + 逐句文稿 + 理解检验小测 */}
+            {/* 右栏：VOA 盲听显示提示卡；伊索盲听隐藏原文保留音频/跟读/折叠译文；精听显示生词预热 + 逐句文稿 + 理解检验小测 */}
             <div className="sb-col-mid flex-1 min-w-0 w-full">
-              {isBlindMode ? (
+              {isVoaBlindMode ? (
                 <VoaBlindModePanel
                   onSwitchToIntensive={() => handleVoaModeChange("intensive")}
                 />
               ) : (
                 <div className="space-y-4">
+                  {isFablesBlindMode && (
+                    <VoaBlindModePanel
+                      testIdPrefix="fables"
+                      description="当前隐藏英文原文，专注用耳朵听懂故事大意。译文默认折叠，点句跟读不受影响，播完或随时切至精听。"
+                      onSwitchToIntensive={() => handleVoaModeChange("intensive")}
+                      onShadowCurrent={
+                        currentSent
+                          ? () => handleShadowSentence(currentSent, currentSentIdx)
+                          : undefined
+                      }
+                      shadowCurrentLabel="跟读当前句"
+                    />
+                  )}
                   {isVoa && (
                     <VoaWarmupVocab key={chapter} vocab={chapterData.vocab} />
                   )}
-                  {isFables && (
+                  {isFables && !isFablesBlindMode && (
                     <VoaWarmupVocab
                       key={`fables-${chapter}`}
                       vocab={chapterData.vocab}
@@ -1630,14 +1764,21 @@ ${chapterData.sentences
                   {sentences.map((sent, i) => {
                     const isNow = currentSentIdx === i;
                     const isSentFaved = isSentenceFaved(book, chapter, i);
-                    const isZhVisible = !!sent.zh && (showZh || expandedSents.has(i));
-                    const isSentShadowed = isVoa && voaShadowedSet.has(String(sent.i ?? i + 1));
+                    const isZhVisible = isFablesBlindMode
+                      ? !!sent.zh && expandedSents.has(i)
+                      : !!sent.zh && (showZh || expandedSents.has(i));
+                    const sentRefKey = String(sent.i ?? i + 1);
+                    const isSentShadowed =
+                      (isVoa && voaShadowedSet.has(sentRefKey)) ||
+                      (isFables && fablesShadowedSet.has(sentRefKey));
+                    const isKeySentence = isFables && keySentenceIdx === i;
                     return (
                       <div
                         key={i}
                         ref={(el) => {
                           lineRefs.current[i] = el;
                         }}
+                        data-testid={isKeySentence ? "fables-key-sentence" : undefined}
                         role="button"
                         tabIndex={0}
                         onKeyDown={(e) => {
@@ -1652,58 +1793,90 @@ ${chapterData.sentences
                         onClick={() => jumpToSentence(i)}
                       >
                         <div className="body flex-1 min-w-0">
-                          {/* 英文句：单词恢复可点，生词高亮 */}
-                          <div className="en">
-                            {sent.text.split(/(\s+)/).map((token, ti) => {
-                              const clean = token.replace(/[^a-zA-Z\x27-]/g, "");
-                              if (!clean) return <span key={ti}>{token}</span>;
-                              const inVocab = vocabMap.has(clean.toLowerCase());
-                              return (
-                                <span
-                                  key={ti}
-                                  role="button"
-                                  tabIndex={isNow ? 0 : -1}
-                                  aria-label={`查词：${clean}`}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleWordClick(clean, i, e.currentTarget);
-                                  }}
-                                  onKeyDown={(e) => {
-                                    if (e.key === "Enter" || e.key === " ") {
-                                      e.preventDefault();
+                          {isKeySentence && (
+                            <div className="mb-1 flex items-center gap-1.5 flex-wrap">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F2A93B]/20 text-[#9A5B00] border border-[#F2A93B]/50">
+                                重点句
+                              </span>
+                            </div>
+                          )}
+                          {/* 英文句（盲听隐藏原文；精听单词可点，生词高亮） */}
+                          {isFablesBlindMode ? (
+                            <div className="text-sm text-[#4E6B69] py-0.5">
+                              第 {i + 1} 句 · 盲听中（原文已隐藏）
+                            </div>
+                          ) : (
+                            <div className="en">
+                              {sent.text.split(/(\s+)/).map((token, ti) => {
+                                const clean = token.replace(/[^a-zA-Z\x27-]/g, "");
+                                if (!clean) return <span key={ti}>{token}</span>;
+                                const inVocab = vocabMap.has(clean.toLowerCase());
+                                return (
+                                  <span
+                                    key={ti}
+                                    role="button"
+                                    tabIndex={isNow ? 0 : -1}
+                                    aria-label={`查词：${clean}`}
+                                    onClick={(e) => {
                                       e.stopPropagation();
                                       handleWordClick(clean, i, e.currentTarget);
-                                    }
-                                  }}
-                                  className={`cursor-pointer hover:underline hover:decoration-dotted transition-colors ${
-                                    inVocab
-                                      ? isFables
-                                        ? "text-[#0F7B7A] font-bold underline decoration-dashed decoration-[#0F7B7A]/60 underline-offset-4"
-                                        : "text-[#0F7B7A] font-bold"
-                                      : ""
-                                  }`}
-                                  title={inVocab ? "查看生词释义卡" : "查词"}
-                                >
-                                  {token}
-                                </span>
-                              );
-                            })}
-                          </div>
+                                    }}
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        handleWordClick(clean, i, e.currentTarget);
+                                      }
+                                    }}
+                                    className={`cursor-pointer hover:underline hover:decoration-dotted transition-colors ${
+                                      inVocab
+                                        ? isFables
+                                          ? "text-[#0F7B7A] font-bold underline decoration-dashed decoration-[#0F7B7A]/60 underline-offset-4"
+                                          : "text-[#0F7B7A] font-bold"
+                                        : ""
+                                    }`}
+                                    title={inVocab ? "查看生词释义卡" : "查词"}
+                                  >
+                                    {token}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          )}
                           {isZhVisible && <div className="zh">{sent.zh}</div>}
                         </div>
 
-                        {/* 行尾操作区：已跟读标记 + 当前句跟读 + 逐句译文展开 + 收藏星 */}
+                        {/* 行尾操作区：已跟读标记 + 重点句跟读挑战 + 当前句跟读 + 逐句译文展开 + 收藏星 */}
                         <div className="flex items-center gap-1.5 self-start pt-0.5 shrink-0">
                           {isSentShadowed && (
                             <span
-                              data-testid={`voa-sent-shadowed-${i}`}
+                              data-testid={isVoa ? `voa-sent-shadowed-${i}` : `fables-sent-shadowed-${i}`}
                               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E7F2EF] text-[#0F7B7A] border border-[#D3E4DE] shrink-0"
                             >
                               <Check className="size-3 stroke-[2.5]" aria-hidden="true" />
                               <span>已跟读</span>
                             </span>
                           )}
-                          {isNow && (
+                          {isKeySentence && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleShadowSentence(sent, i);
+                              }}
+                              onKeyDown={(e) => {
+                                e.stopPropagation();
+                              }}
+                              title="跟读挑战重点句"
+                              aria-label="跟读挑战"
+                              data-testid="fables-key-sentence-btn"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#0F7B7A] text-white hover:bg-[#0A5E5D] active:scale-95 transition-all shrink-0 cursor-pointer"
+                            >
+                              <Mic className="size-3.5" aria-hidden="true" />
+                              <span>跟读挑战</span>
+                            </button>
+                          )}
+                          {(isNow || (isFablesBlindMode && !isKeySentence)) && (
                             <button
                               type="button"
                               onClick={(e) => {
@@ -1715,7 +1888,8 @@ ${chapterData.sentences
                               }}
                               title="跟读本句"
                               aria-label="跟读本句"
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F2A93B]/15 text-[#9A5B00] border border-[#F2A93B]/60 hover:bg-[#F2A93B] hover:text-[#123B3C] transition-colors shrink-0"
+                              data-testid={isNow ? "player-shadow-btn" : undefined}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#F2A93B]/15 text-[#9A5B00] border border-[#F2A93B]/60 hover:bg-[#F2A93B] hover:text-[#123B3C] transition-colors shrink-0 cursor-pointer"
                             >
                               <Mic className="size-3.5" aria-hidden="true" />
                               <span>跟读</span>
@@ -1724,7 +1898,7 @@ ${chapterData.sentences
                           {sent.zh && (
                             <button
                               type="button"
-                              disabled={showZh}
+                              disabled={!isFablesBlindMode && showZh}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleToggleSentenceZh(i);
@@ -1733,7 +1907,7 @@ ${chapterData.sentences
                                 e.stopPropagation();
                               }}
                               title={
-                                showZh
+                                !isFablesBlindMode && showZh
                                   ? "全局译文已开启"
                                   : expandedSents.has(i)
                                   ? "收起译文"
@@ -1742,7 +1916,7 @@ ${chapterData.sentences
                               aria-label={expandedSents.has(i) ? "收起译文" : "展开译文"}
                               aria-expanded={isZhVisible}
                               className={`px-2 py-0.5 rounded-full text-xs font-semibold border transition-colors ${
-                                showZh
+                                !isFablesBlindMode && showZh
                                   ? "border-[#0F7B7A]/30 bg-[#E7F2EF] text-[#0F7B7A]/70 cursor-default"
                                   : expandedSents.has(i)
                                   ? "border-[#0F7B7A] bg-[#0F7B7A] text-white"
@@ -1831,6 +2005,14 @@ ${chapterData.sentences
                     )
                   )}
 
+                  {isFables && chapter && (
+                    <FablesQuizPanel
+                      key={`fables-quiz-${chapter}`}
+                      chapter={chapter}
+                      onAllCorrect={handleVoaQuizAllCorrect}
+                    />
+                  )}
+
                   {isVoa && chapter && (
                     <VoaQuizPanel
                       key={chapter}
@@ -1891,6 +2073,7 @@ ${chapterData.sentences
             isFables={isFables}
             moralEn={chapterData.moral_en}
             moralZh={chapterData.moral_zh}
+            shadowedCount={isFables ? fablesShadowedCount : undefined}
             vocab={chapterData.vocab || []}
             sentences={sentences}
             nextChapter={nextChapter}

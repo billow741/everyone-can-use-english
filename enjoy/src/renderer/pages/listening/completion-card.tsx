@@ -43,6 +43,7 @@ export interface ChapterCompletionCardProps {
   isFables?: boolean;
   moralEn?: string;
   moralZh?: string;
+  shadowedCount?: number;
   vocab: VocabEntry[];
   sentences: ListeningSentence[];
   nextChapter: CatalogEntry | null;
@@ -149,6 +150,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
   isFables = false,
   moralEn,
   moralZh,
+  shadowedCount = 0,
   vocab,
   sentences,
   nextChapter,
@@ -289,7 +291,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
               id={titleId}
               className="text-lg sm:text-xl font-extrabold text-[#123B3C] leading-snug text-balance"
             >
-              本章已听完！
+              {isFables ? "本则已听完！" : "本章已听完！"}
             </h1>
             <p className="text-xs sm:text-sm text-[#4E6B69] leading-relaxed">
               《{bookTitle}》 · {chapterTitle}
@@ -333,6 +335,23 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
                 {moralZh}
               </p>
             )}
+          </section>
+        )}
+
+        {/* 0.5 本则跟读汇总（仅伊索寓言） */}
+        {isFables && sentences.length > 0 && (
+          <section
+            aria-label="本则跟读汇总"
+            data-testid="completion-shadow-summary"
+            className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8]/70 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[#123B3C]"
+          >
+            <span className="inline-flex items-center gap-1.5 text-[#4E6B69]">
+              <Mic className="size-4 text-[#0F7B7A] shrink-0" aria-hidden="true" />
+              <span>本则跟读汇总</span>
+            </span>
+            <span className="tabular-nums text-[#0F7B7A]">
+              已跟读 {Math.min(sentences.length, Math.max(0, shadowedCount))} 句 / 共 {sentences.length} 句
+            </span>
           </section>
         )}
 
@@ -484,7 +503,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
           >
             {nextChapter ? (
               <>
-                <span>下一章</span>
+                <span>{isFables ? "下一则" : "下一章"}</span>
                 <span className="text-xs font-medium text-white/85 truncate max-w-[200px]">
                   · {nextChapter.title_en}
                 </span>
