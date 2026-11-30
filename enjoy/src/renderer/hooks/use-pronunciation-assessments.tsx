@@ -625,6 +625,7 @@ export const usePronunciationAssessments = () => {
       true
     );
     pronunciationAssessmentConfig.phonemeAlphabet = "IPA";
+    pronunciationAssessmentConfig.enableProsodyAssessment = true;
 
     // setting the recognition language
     config.speechRecognitionLanguage = language;
@@ -693,6 +694,7 @@ export const usePronunciationAssessments = () => {
       true
     );
     pronunciationAssessmentConfig.phonemeAlphabet = "IPA";
+    pronunciationAssessmentConfig.enableProsodyAssessment = true;
 
     // setting the recognition language
     config.speechRecognitionLanguage = language;

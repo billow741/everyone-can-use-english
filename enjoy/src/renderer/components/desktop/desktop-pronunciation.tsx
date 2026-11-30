@@ -721,7 +721,7 @@ export const DesktopPronunciation: React.FC = () => {
 
                   <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-black/30 border border-pink-300/40 shadow-2xs space-y-1">
                     <div className="flex items-center justify-between text-xs text-pink-700 dark:text-pink-300 font-bold whitespace-nowrap">
-                      <span>语调</span>
+                      <span>韵律</span>
                       <span className="text-sm font-black font-mono">
                         {phonicsDiagnostics.dimensions.prosody !== null
                           ? `${phonicsDiagnostics.dimensions.prosody} 分`
@@ -729,7 +729,7 @@ export const DesktopPronunciation: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-[11px] text-muted-foreground whitespace-nowrap">
-                      语调自然
+                      韵律自然
                     </p>
                     <div className="w-full bg-pink-100 dark:bg-pink-950 rounded-full h-1.5 overflow-hidden">
                       <div

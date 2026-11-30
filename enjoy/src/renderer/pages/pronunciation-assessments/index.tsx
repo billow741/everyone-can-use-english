@@ -177,14 +177,14 @@ export default function PronunciationAssessmentsIndex() {
   const phonicsDiagnostics = useMemo(() => {
     if (assessments.length === 0) {
       // 无真实评测记录：不展示硬编码四维分与预设音标，
-      // 由下方空状态文案说明，网格仅显示 0 分占位
+      // 由下方空状态文案说明，网格仅显示 0 分占位（prosody 无真实数据为 null）
       return {
-        dimensions: { accuracy: 0, fluency: 0, completeness: 0, prosody: 0 },
+        dimensions: { accuracy: 0, fluency: 0, completeness: 0, prosody: null as number | null },
         weakPhonemes: [],
       };
     }
 
-    let accSum = 0, fluSum = 0, compSum = 0, prosSum = 0, count = 0;
+    let accSum = 0, fluSum = 0, compSum = 0, prosSum = 0, count = 0, prosCount = 0;
     const phonemeMap = new Map<string, { errorCount: number; scoreSum: number; totalCount: number }>();
 
     assessments.forEach((a) => {
@@ -192,8 +192,11 @@ export default function PronunciationAssessmentsIndex() {
         accSum += a.accuracyScore;
         fluSum += a.fluencyScore || a.accuracyScore;
         compSum += a.completenessScore || 100;
-        prosSum += a.prosodyScore || a.accuracyScore;
         count++;
+      }
+      if (typeof a.prosodyScore === "number" && !isNaN(a.prosodyScore)) {
+        prosSum += a.prosodyScore;
+        prosCount++;
       }
 
       const words = a.result?.words || [];
@@ -217,7 +220,7 @@ export default function PronunciationAssessmentsIndex() {
     const avgAccuracy = count > 0 ? Math.round(accSum / count) : 0;
     const avgFluency = count > 0 ? Math.round(fluSum / count) : 0;
     const avgCompleteness = count > 0 ? Math.round(compSum / count) : 0;
-    const avgProsody = count > 0 ? Math.round(prosSum / count) : 0;
+    const avgProsody = prosCount > 0 ? Math.round(prosSum / prosCount) : null;
 
     // 档案反哺规则 3（沉默）：样本 < 5 的音素绝不出现在任何「薄弱」表述里；达标且失分率>50% 才列出
     const sortedPhonemes = Array.from(phonemeMap.entries())
@@ -531,14 +534,24 @@ export default function PronunciationAssessmentsIndex() {
 
           <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-black/30 border border-pink-300/40 shadow-2xs space-y-1">
             <div className="flex items-center justify-between text-xs text-pink-700 dark:text-pink-300 font-bold">
-              <span>语调</span>
-              <span className="text-sm font-black">{phonicsDiagnostics.dimensions.prosody} 分</span>
+              <span>韵律</span>
+              <span className="text-sm font-black">
+                {phonicsDiagnostics.dimensions.prosody !== null
+                  ? `${phonicsDiagnostics.dimensions.prosody} 分`
+                  : "—"}
+              </span>
             </div>
             <p className="text-[11px] text-muted-foreground">抑扬顿挫与意群重音</p>
             <div className="w-full bg-pink-100 dark:bg-pink-950 rounded-full h-1.5 overflow-hidden">
               <div
                 className="bg-pink-500 h-1.5 rounded-full transition-all duration-500"
-                style={{ width: `${Math.min(100, phonicsDiagnostics.dimensions.prosody)}%` }}
+                style={{
+                  width: `${
+                    phonicsDiagnostics.dimensions.prosody !== null
+                      ? Math.min(100, phonicsDiagnostics.dimensions.prosody)
+                      : 0
+                  }%`,
+                }}
               />
             </div>
           </div>

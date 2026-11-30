@@ -1285,8 +1285,8 @@ export default function PronunciationAssessmentShow() {
             )}
           />
           <ScoreBarRow
-            label="语调"
-            childLabel="语调自然"
+            label="韵律"
+            childLabel="韵律自然"
             score={prosodyScore}
             explaination={t(
               "models.pronunciationAssessment.explainations.prosodyScore"
