@@ -13,8 +13,10 @@ import {
   CheckCircle2Icon,
   Loader2Icon,
   MicIcon,
+  PawPrintIcon,
   PlayIcon,
   SearchIcon,
+  TagIcon,
   XIcon,
 } from "lucide-react";
 import { Button } from "@renderer/components/ui";
@@ -29,11 +31,16 @@ import {
 import { getRecentListening } from "@renderer/lib/desktop-data";
 import {
   FABLES_SHADOW_UPDATED_EVENT,
+  FABLES_THEMES,
   fetchCloudFablesShadowedMap,
+  getFableCoverUrl,
   getLocalFablesShadowedMap,
+  getTopFableAnimals,
+  loadFablesTags,
   readFablesLastVisit,
   readFablesVisitedSet,
   type FablesLastVisitRecord,
+  type FablesTagsMap,
 } from "@renderer/lib/fables-progress";
 import { LEVEL_DOT_CLASS } from "@renderer/pages/listening/shelf-section";
 import type { CatalogEntry } from "@renderer/pages/listening/types";
@@ -62,6 +69,51 @@ const HalfProgressIcon: React.FC<{ className?: string }> = ({ className = "size-
     <path d="M8 1.75A6.25 6.25 0 0 0 8 14.25V1.75Z" fill="currentColor" />
   </svg>
 );
+
+const FableCoverThumb: React.FC<{
+  chapter: string;
+  title: string;
+  level: string;
+}> = ({ chapter, title, level }) => {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [chapter]);
+
+  if (failed) {
+    return (
+      <div
+        data-testid={`fables-cover-${chapter}`}
+        data-fallback="true"
+        className="size-12 sm:size-14 rounded-xl bg-gradient-to-br from-[#0F7B7A] to-[#0A5E5D] text-white p-1.5 flex flex-col items-center justify-center shrink-0 shadow-2xs"
+        aria-label={title}
+      >
+        <span className="inline-flex items-center gap-1 text-[10px] font-black leading-none">
+          <span
+            className={`size-1.5 rounded-full shrink-0 ${LEVEL_DOT_CLASS[level] || "bg-[#4A90D9]"}`}
+            aria-hidden="true"
+          />
+          <span>{level.toUpperCase()}</span>
+        </span>
+        <span className="mt-1 text-[9px] font-semibold text-white/85 leading-none">
+          伊索
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={getFableCoverUrl(chapter)}
+      alt={title}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      data-testid={`fables-cover-${chapter}`}
+      className="size-12 sm:size-14 rounded-xl object-cover bg-surface-muted border border-hairline shrink-0"
+    />
+  );
+};
 
 interface FableTier {
   id: "a1" | "a2";
@@ -98,9 +150,12 @@ export default function FablesIndex() {
   const navigate = useNavigate();
   const searchInputId = useId();
   const [selectedTier, setSelectedTier] = useState<string>("all");
+  const [selectedTheme, setSelectedTheme] = useState<string>("all");
+  const [selectedAnimal, setSelectedAnimal] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [onlyUnfinished, setOnlyUnfinished] = useState<boolean>(false);
   const [chapters, setChapters] = useState<CatalogEntry[]>([]);
+  const [tagsMap, setTagsMap] = useState<FablesTagsMap>({});
   const [loading, setLoading] = useState(true);
   const [lastVisit, setLastVisit] = useState<FablesLastVisitRecord | null>(() => readFablesLastVisit());
   const [visitedSet, setVisitedSet] = useState<Set<string>>(() => readFablesVisitedSet());
@@ -143,6 +198,12 @@ export default function FablesIndex() {
       setVisitedSet(readFablesVisitedSet());
       setShadowedMap(getLocalFablesShadowedMap());
       setLoading(false);
+    });
+
+    loadFablesTags().then((tags) => {
+      if (mounted) {
+        setTagsMap(tags);
+      }
     });
 
     fetchListeningProgressFromCloud()
@@ -199,6 +260,8 @@ export default function FablesIndex() {
   }, [lastVisit, chapters, syncTick]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  const hasTags = useMemo(() => Object.keys(tagsMap).length > 0, [tagsMap]);
+  const topAnimals = useMemo(() => getTopFableAnimals(tagsMap, 10), [tagsMap]);
 
   const displayedTierGroups = useMemo(() => {
     return FABLE_TIERS.filter((t) => selectedTier === "all" || t.id === selectedTier).map(
@@ -207,6 +270,17 @@ export default function FablesIndex() {
         const filtered = allInTier.filter((ch) => {
           if (onlyUnfinished && isChapterFinished("fables", ch.chapter)) {
             return false;
+          }
+          if (hasTags && selectedTheme !== "all") {
+            if (tagsMap[ch.chapter]?.theme !== selectedTheme) {
+              return false;
+            }
+          }
+          if (hasTags && selectedAnimal !== "all") {
+            const animals = tagsMap[ch.chapter]?.animals;
+            if (!Array.isArray(animals) || !animals.includes(selectedAnimal)) {
+              return false;
+            }
           }
           if (normalizedQuery) {
             const en = (ch.title_en || "").toLowerCase();
@@ -220,7 +294,17 @@ export default function FablesIndex() {
         return { tier, allInTier, filtered };
       }
     );
-  }, [chapters, selectedTier, onlyUnfinished, normalizedQuery, syncTick]);
+  }, [
+    chapters,
+    selectedTier,
+    selectedTheme,
+    selectedAnimal,
+    tagsMap,
+    hasTags,
+    onlyUnfinished,
+    normalizedQuery,
+    syncTick,
+  ]);
 
   const visibleResultCount = useMemo(
     () => displayedTierGroups.reduce((sum, g) => sum + g.filtered.length, 0),
@@ -228,10 +312,15 @@ export default function FablesIndex() {
   );
 
   const hasActiveFilters =
-    selectedTier !== "all" || onlyUnfinished || normalizedQuery.length > 0;
+    selectedTier !== "all" ||
+    (hasTags && (selectedTheme !== "all" || selectedAnimal !== "all")) ||
+    onlyUnfinished ||
+    normalizedQuery.length > 0;
 
   const handleResetFilters = () => {
     setSelectedTier("all");
+    setSelectedTheme("all");
+    setSelectedAnimal("all");
     setOnlyUnfinished(false);
     setSearchQuery("");
   };
@@ -469,6 +558,98 @@ export default function FablesIndex() {
             </button>
           ))}
         </div>
+
+        {hasTags && (
+          <div
+            role="group"
+            aria-label="主题筛选"
+            data-testid="fables-theme-filter"
+            className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none"
+          >
+            <span className="text-xs font-bold text-ink-muted mr-0.5 inline-flex items-center gap-1 shrink-0">
+              <TagIcon className="size-3.5 text-primary" aria-hidden="true" />
+              <span>主题：</span>
+            </span>
+            <button
+              type="button"
+              aria-pressed={selectedTheme === "all"}
+              onClick={() => setSelectedTheme("all")}
+              data-testid="fables-theme-pill-all"
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                selectedTheme === "all"
+                  ? "bg-primary text-white shadow-xs"
+                  : "text-ink-muted hover:text-ink hover:bg-primary/10"
+              }`}
+            >
+              全部
+            </button>
+            {FABLES_THEMES.map((theme) => {
+              const active = selectedTheme === theme;
+              return (
+                <button
+                  key={theme}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedTheme(theme)}
+                  data-testid={`fables-theme-pill-${theme}`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                    active
+                      ? "bg-primary text-white shadow-xs"
+                      : "text-ink-muted hover:text-ink hover:bg-primary/10"
+                  }`}
+                >
+                  {theme}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {hasTags && topAnimals.length > 0 && (
+          <div
+            role="group"
+            aria-label="动物筛选"
+            data-testid="fables-animal-filter"
+            className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none"
+          >
+            <span className="text-xs font-bold text-ink-muted mr-0.5 inline-flex items-center gap-1 shrink-0">
+              <PawPrintIcon className="size-3.5 text-primary" aria-hidden="true" />
+              <span>动物：</span>
+            </span>
+            <button
+              type="button"
+              aria-pressed={selectedAnimal === "all"}
+              onClick={() => setSelectedAnimal("all")}
+              data-testid="fables-animal-pill-all"
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                selectedAnimal === "all"
+                  ? "bg-primary text-white shadow-xs"
+                  : "text-ink-muted hover:text-ink hover:bg-primary/10"
+              }`}
+            >
+              全部
+            </button>
+            {topAnimals.map((animal) => {
+              const active = selectedAnimal === animal;
+              return (
+                <button
+                  key={animal}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedAnimal(animal)}
+                  data-testid={`fables-animal-pill-${animal}`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                    active
+                      ? "bg-primary text-white shadow-xs"
+                      : "text-ink-muted hover:text-ink hover:bg-primary/10"
+                  }`}
+                >
+                  {animal}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* 两档分组陈列 / 空态 */}
@@ -551,6 +732,7 @@ export default function FablesIndex() {
                     {filtered.map((ch) => {
                       const { status, shadowCount } = getFableProgress(ch);
                       const isToday = ch.chapter === todayFableId;
+                      const fableTheme = tagsMap[ch.chapter]?.theme;
                       return (
                         <Link
                           key={ch.chapter}
@@ -560,6 +742,13 @@ export default function FablesIndex() {
                             status === "done" ? "opacity-85" : ""
                           }`}
                         >
+                          {/* 方形封面缩略图（失败回落海洋青排版封面） */}
+                          <FableCoverThumb
+                            chapter={ch.chapter}
+                            title={ch.title_zh ? `${ch.title_zh} · ${ch.title_en}` : ch.title_en}
+                            level={(ch.level || tier.id).toLowerCase()}
+                          />
+
                           {/* 三态进度图标：已听完(对勾圆) / 听中(半满圆) / 未听(播放三角) */}
                           {status === "done" ? (
                             <span
@@ -615,6 +804,14 @@ export default function FablesIndex() {
                               </span>
                               <span>·</span>
                               <span>{ch.sentence_count} 句</span>
+                              {fableTheme && (
+                                <span
+                                  data-testid={`fables-theme-tag-${ch.chapter}`}
+                                  className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-surface-muted border border-hairline text-ink-muted text-[10px] font-semibold"
+                                >
+                                  {fableTheme}
+                                </span>
+                              )}
                               {shadowCount > 0 && (
                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-surface-muted text-primary text-[10px] font-bold">
                                   <MicIcon className="size-2.5" aria-hidden="true" />

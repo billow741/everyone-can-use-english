@@ -1,0 +1,921 @@
+{
+ "fable-001": {
+  "animals": [
+   "狼",
+   "小山羊"
+  ],
+  "theme": "勤劳坚持"
+ },
+ "fable-007": {
+  "animals": [
+   "鹰",
+   "寒鸦"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-013": {
+  "animals": [],
+  "theme": "团结互助"
+ },
+ "fable-019": {
+  "animals": [
+   "蚊子",
+   "公牛"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-025": {
+  "animals": [
+   "青蛙"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-031": {
+  "animals": [
+   "乌鸦"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-037": {
+  "animals": [
+   "狮子",
+   "蚊子"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-043": {
+  "animals": [
+   "蝙蝠"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-049": {
+  "animals": [],
+  "theme": "谦逊谨慎"
+ },
+ "fable-055": {
+  "animals": [
+   "狐狸",
+   "狮子"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-061": {
+  "animals": [
+   "猴子",
+   "猫"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-067": {
+  "animals": [
+   "苍鹭"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-073": {
+  "animals": [
+   "狐狸",
+   "山羊"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-079": {
+  "animals": [],
+  "theme": "团结互助"
+ },
+ "fable-086": {
+  "animals": [
+   "猫",
+   "鸟"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-092": {
+  "animals": [
+   "狐狸",
+   "螃蟹"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-098": {
+  "animals": [
+   "狮子"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-104": {
+  "animals": [
+   "狼",
+   "狗"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-111": {
+  "animals": [
+   "猫",
+   "狐狸"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-117": {
+  "animals": [
+   "狐狸",
+   "猴子"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-123": {
+  "animals": [
+   "狮子"
+  ],
+  "theme": "贪婪的代价"
+ },
+ "fable-129": {
+  "animals": [
+   "狐狸",
+   "乌鸦"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-136": {
+  "animals": [
+   "猴子"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-142": {
+  "animals": [
+   "狼",
+   "羊"
+  ],
+  "theme": "团结互助"
+ },
+ "fable-002": {
+  "animals": [
+   "乌龟",
+   "鸭子"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-008": {
+  "animals": [],
+  "theme": "贪婪的代价"
+ },
+ "fable-014": {
+  "animals": [
+   "狼",
+   "鹤"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-020": {
+  "animals": [],
+  "theme": "知足常乐"
+ },
+ "fable-026": {
+  "animals": [
+   "猫头鹰",
+   "蚂蚱"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-032": {
+  "animals": [
+   "蚂蚁",
+   "蚂蚱"
+  ],
+  "theme": "勤劳坚持"
+ },
+ "fable-038": {
+  "animals": [],
+  "theme": "骄傲的代价"
+ },
+ "fable-044": {
+  "animals": [
+   "狮子",
+   "熊",
+   "狐狸"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-050": {
+  "animals": [
+   "狼",
+   "狮子"
+  ],
+  "theme": "贪婪的代价"
+ },
+ "fable-056": {
+  "animals": [
+   "狮子",
+   "驴"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-062": {
+  "animals": [
+   "狗",
+   "狐狸"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-068": {
+  "animals": [
+   "公鸡",
+   "狐狸"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-074": {
+  "animals": [
+   "猫",
+   "公鸡",
+   "老鼠"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-080": {
+  "animals": [
+   "鹅"
+  ],
+  "theme": "贪婪的代价"
+ },
+ "fable-087": {
+  "animals": [
+   "狗",
+   "牡蛎"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-093": {
+  "animals": [
+   "蛇",
+   "鹰"
+  ],
+  "theme": "团结互助"
+ },
+ "fable-099": {
+  "animals": [
+   "驴",
+   "狗"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-105": {
+  "animals": [
+   "狐狸",
+   "刺猬"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-112": {
+  "animals": [],
+  "theme": "勤劳坚持"
+ },
+ "fable-118": {
+  "animals": [
+   "狼"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-124": {
+  "animals": [
+   "狗"
+  ],
+  "theme": "贪婪的代价"
+ },
+ "fable-130": {
+  "animals": [
+   "驴"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-137": {
+  "animals": [
+   "狮子",
+   "驴",
+   "狐狸"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-143": {
+  "animals": [
+   "狐狸",
+   "公鸡"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-003": {
+  "animals": [
+   "螃蟹"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-009": {
+  "animals": [],
+  "theme": "勤劳坚持"
+ },
+ "fable-015": {
+  "animals": [
+   "驴"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-021": {
+  "animals": [
+   "鹳",
+   "鹤"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-027": {
+  "animals": [
+   "狼"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-033": {
+  "animals": [
+   "驴"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-039": {
+  "animals": [
+   "公鸡"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-045": {
+  "animals": [
+   "狼",
+   "小羊"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-051": {
+  "animals": [
+   "鹿"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-057": {
+  "animals": [
+   "狗"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-063": {
+  "animals": [
+   "狗"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-069": {
+  "animals": [
+   "狗",
+   "牛"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-075": {
+  "animals": [
+   "狼",
+   "羊"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-081": {
+  "animals": [
+   "公牛",
+   "青蛙"
+  ],
+  "theme": "团结互助"
+ },
+ "fable-088": {
+  "animals": [],
+  "theme": "谦逊谨慎"
+ },
+ "fable-094": {
+  "animals": [
+   "狼"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-100": {
+  "animals": [],
+  "theme": "知足常乐"
+ },
+ "fable-106": {
+  "animals": [
+   "蝙蝠",
+   "黄鼠狼"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-113": {
+  "animals": [
+   "狮子"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-119": {
+  "animals": [
+   "苍蝇"
+  ],
+  "theme": "贪婪的代价"
+ },
+ "fable-125": {
+  "animals": [
+   "兔子",
+   "乌龟"
+  ],
+  "theme": "勤劳坚持"
+ },
+ "fable-131": {
+  "animals": [
+   "驴"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-138": {
+  "animals": [
+   "狮子",
+   "狐狸",
+   "狼"
+  ],
+  "theme": "贪婪的代价"
+ },
+ "fable-144": {
+  "animals": [
+   "驴"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-004": {
+  "animals": [
+   "青蛙",
+   "牛"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-010": {
+  "animals": [
+   "小山羊",
+   "狼"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-016": {
+  "animals": [
+   "公牛"
+  ],
+  "theme": "勤劳坚持"
+ },
+ "fable-022": {
+  "animals": [
+   "绵羊",
+   "猪"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-028": {
+  "animals": [],
+  "theme": "谦逊谨慎"
+ },
+ "fable-034": {
+  "animals": [
+   "渡鸦",
+   "天鹅"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-040": {
+  "animals": [
+   "猴子",
+   "骆驼"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-046": {
+  "animals": [
+   "狼",
+   "绵羊"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-052": {
+  "animals": [
+   "孔雀"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-058": {
+  "animals": [
+   "寒鸦"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-064": {
+  "animals": [
+   "野兔",
+   "黄鼠狼",
+   "猫"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-070": {
+  "animals": [
+   "狼",
+   "山羊"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-076": {
+  "animals": [
+   "孔雀",
+   "鹤"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-082": {
+  "animals": [
+   "老鼠",
+   "黄鼠狼"
+  ],
+  "theme": "贪婪的代价"
+ },
+ "fable-089": {
+  "animals": [
+   "小公牛",
+   "狮子"
+  ],
+  "theme": "团结互助"
+ },
+ "fable-095": {
+  "animals": [
+   "公牛",
+   "山羊"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-101": {
+  "animals": [
+   "狼"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-107": {
+  "animals": [
+   "癞蛤蟆"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-114": {
+  "animals": [
+   "狐狸",
+   "野鸡"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-120": {
+  "animals": [
+   "鹰",
+   "鸢"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-126": {
+  "animals": [
+   "蜜蜂",
+   "黄蜂",
+   "大黄蜂"
+  ],
+  "theme": "勤劳坚持"
+ },
+ "fable-132": {
+  "animals": [
+   "蚂蚁",
+   "鸽子"
+  ],
+  "theme": "团结互助"
+ },
+ "fable-139": {
+  "animals": [
+   "鼹鼠"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-145": {
+  "animals": [
+   "小鱼"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-005": {
+  "animals": [
+   "狗",
+   "公鸡",
+   "狐狸"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-011": {
+  "animals": [
+   "老鼠"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-017": {
+  "animals": [
+   "狮子",
+   "老鼠"
+  ],
+  "theme": "团结互助"
+ },
+ "fable-023": {
+  "animals": [],
+  "theme": "贪婪的代价"
+ },
+ "fable-029": {
+  "animals": [
+   "老鼠",
+   "大象"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-035": {
+  "animals": [
+   "山羊"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-041": {
+  "animals": [
+   "野猪",
+   "狐狸"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-047": {
+  "animals": [
+   "野兔",
+   "青蛙"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-053": {
+  "animals": [
+   "老鼠",
+   "黄鼠狼"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-059": {
+  "animals": [
+   "猴子",
+   "海豚"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-065": {
+  "animals": [
+   "熊",
+   "蜜蜂"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-071": {
+  "animals": [
+   "驴",
+   "蚂蚱"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-077": {
+  "animals": [
+   "鹤"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-083": {
+  "animals": [
+   "蛇"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-090": {
+  "animals": [],
+  "theme": "诚实守信"
+ },
+ "fable-096": {
+  "animals": [
+   "鹰",
+   "甲虫"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-102": {
+  "animals": [
+   "山羊"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-109": {
+  "animals": [
+   "狗"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-115": {
+  "animals": [
+   "熊"
+  ],
+  "theme": "团结互助"
+ },
+ "fable-121": {
+  "animals": [
+   "鹿",
+   "绵羊",
+   "狼"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-127": {
+  "animals": [
+   "云雀"
+  ],
+  "theme": "勤劳坚持"
+ },
+ "fable-134": {
+  "animals": [
+   "狼",
+   "小山羊",
+   "山羊"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-140": {
+  "animals": [],
+  "theme": "机智勇敢"
+ },
+ "fable-146": {
+  "animals": [
+   "公鸡",
+   "鹰"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-006": {
+  "animals": [
+   "老鼠",
+   "猫"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-012": {
+  "animals": [
+   "狐狸"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-018": {
+  "animals": [
+   "狼",
+   "羊"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-024": {
+  "animals": [
+   "狮子",
+   "驴"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-030": {
+  "animals": [
+   "青蛙"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-036": {
+  "animals": [
+   "驴"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-042": {
+  "animals": [
+   "驴",
+   "狐狸",
+   "狮子"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-048": {
+  "animals": [
+   "狐狸",
+   "鹳"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-054": {
+  "animals": [
+   "狼",
+   "狗"
+  ],
+  "theme": "知足常乐"
+ },
+ "fable-060": {
+  "animals": [
+   "狼",
+   "驴"
+  ],
+  "theme": "勤劳坚持"
+ },
+ "fable-066": {
+  "animals": [
+   "狐狸",
+   "花豹"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-072": {
+  "animals": [
+   "骡子"
+  ],
+  "theme": "骄傲的代价"
+ },
+ "fable-078": {
+  "animals": [],
+  "theme": "勤劳坚持"
+ },
+ "fable-085": {
+  "animals": [
+   "燕子"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-091": {
+  "animals": [
+   "青蛙",
+   "老鼠"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-097": {
+  "animals": [
+   "狮子",
+   "狐狸"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-103": {
+  "animals": [],
+  "theme": "贪婪的代价"
+ },
+ "fable-110": {
+  "animals": [
+   "蝴蝶"
+  ],
+  "theme": "诚实守信"
+ },
+ "fable-116": {
+  "animals": [
+   "豪猪",
+   "蛇"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-122": {
+  "animals": [
+   "狮子",
+   "驴"
+  ],
+  "theme": "谦逊谨慎"
+ },
+ "fable-128": {
+  "animals": [
+   "猫",
+   "老鼠"
+  ],
+  "theme": "机智勇敢"
+ },
+ "fable-135": {
+  "animals": [
+   "燕子",
+   "乌鸦"
+  ],
+  "theme": "团结互助"
+ },
+ "fable-141": {
+  "animals": [
+   "野兔",
+   "狮子",
+   "山羊"
+  ],
+  "theme": "谦逊谨慎"
+ }
+}

@@ -402,6 +402,7 @@ export const DesktopPlayer: React.FC = () => {
   const [playMode, setPlayMode] = useState<"continuous" | "single">("continuous");
   const [isFinished, setIsFinished] = useState(false);
   const [showCompletionCard, setShowCompletionCard] = useState(false);
+  const [coverImgError, setCoverImgError] = useState(false);
   const [voaListenMode, setVoaListenMode] = useState<VoaListenMode>(() =>
     book === "voa" || book === "fables"
       ? isChapterFinished(book, chapter)
@@ -1306,7 +1307,15 @@ ${chapterData.sentences
       ? "/assets/covers/velveteen-cover.jpg"
       : "/assets/covers/treasury-cover.jpg";
   const resolvedImageUrl = resolveChapterImage(chapterData, currentSentIdx);
-  const coverUrl = isVoa || isFables ? resolvedImageUrl : resolvedImageUrl ?? fallbackCoverUrl;
+  useEffect(() => {
+    setCoverImgError(false);
+  }, [chapter, resolvedImageUrl]);
+  const coverUrl =
+    isVoa || isFables
+      ? isFables && coverImgError
+        ? undefined
+        : resolvedImageUrl
+      : resolvedImageUrl ?? fallbackCoverUrl;
   const isVoaBlindMode = isVoa && voaListenMode === "blind";
   const isFablesBlindMode = isFables && voaListenMode === "blind";
   const isBlindMode = isVoaBlindMode || isFablesBlindMode;
@@ -1587,6 +1596,8 @@ ${chapterData.sentences
                       <img
                         src={coverUrl}
                         alt={chapterData.title}
+                        data-testid={isFables ? "fables-cover-img" : undefined}
+                        onError={isFables ? () => setCoverImgError(true) : undefined}
                         className="w-full h-full object-cover block"
                       />
                     </div>

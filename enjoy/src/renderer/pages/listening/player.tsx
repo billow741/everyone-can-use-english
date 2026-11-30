@@ -437,6 +437,7 @@ export default function ListeningPlayer() {
 
   const [isDone, setIsDone] = useState(false);
   const [showCompletionCard, setShowCompletionCard] = useState(false);
+  const [coverImgError, setCoverImgError] = useState(false);
   const [voaShadowedSet, setVoaShadowedSet] = useState<Set<string>>(() => new Set());
   const [fablesShadowedSet, setFablesShadowedSet] = useState<Set<string>>(() => new Set());
   const [voaListenMode, setVoaListenMode] = useState<VoaListenMode>(() =>
@@ -1073,6 +1074,12 @@ export default function ListeningPlayer() {
     };
   }, [isFables, chapter]);
 
+  const coverUrl = resolveChapterImage(chapterData, currentSentIdx);
+
+  useEffect(() => {
+    setCoverImgError(false);
+  }, [chapter, coverUrl]);
+
   // A3: 当前句打开纠错舱跟读
   const handleShadowSentence = useCallback(
     (sent: ListeningSentence, idx: number) => {
@@ -1251,7 +1258,6 @@ ${chapterData.sentences
   const hasZh = chapterData.sentences.some((s) => s.zh);
   const hasOverview = !!(chapterData.summary_zh || chapterData.zh_full);
   const isWorld = chapterData.book === "world";
-  const coverUrl = resolveChapterImage(chapterData, currentSentIdx);
   const isVoaBlindMode = isVoa && voaListenMode === "blind";
   const isFablesBlindMode = isFables && voaListenMode === "blind";
   const isBlindMode = isVoaBlindMode || isFablesBlindMode;
@@ -1439,13 +1445,19 @@ ${chapterData.sentences
 
       {/* 主体：左图右文 */}
       <div className="flex flex-col md:flex-row gap-6">
-        {/* 左：封面图（有 image_url/scenes 优先显示真图；VOA 无图用海洋青排版封面，其他书无图用占位框） */}
+        {/* 左：封面图（有 image_url/scenes 优先显示真图；VOA/伊索无图用海洋青排版封面，其他书无图用占位框） */}
         <div className="md:w-48 flex-shrink-0">
-          {coverUrl ? (
+          {coverUrl && !(isFables && coverImgError) ? (
             <img
               src={coverUrl}
               alt={chapterData.title}
-              className="w-full md:w-48 h-36 md:h-64 object-cover rounded-xl shadow"
+              data-testid={isFables ? "fables-cover-img" : undefined}
+              onError={isFables ? () => setCoverImgError(true) : undefined}
+              className={
+                isFables
+                  ? "w-44 h-44 md:w-48 md:h-48 object-cover rounded-xl shadow mx-auto md:mx-0"
+                  : "w-full md:w-48 h-36 md:h-64 object-cover rounded-xl shadow"
+              }
             />
           ) : isVoa ? (
             <div

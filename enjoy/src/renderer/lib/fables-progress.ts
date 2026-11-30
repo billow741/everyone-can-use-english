@@ -354,3 +354,88 @@ export function saveFablesQuizCompletion(
   }
   return rec;
 }
+
+// ---- 封面路径与动物/主题标签（/assets/fables-tags.json） ----
+
+export function getFableCoverUrl(chapter: string): string {
+  return `/assets/fables-covers/${chapter}.webp`;
+}
+
+export const FABLES_THEMES = [
+  "诚实守信",
+  "勤劳坚持",
+  "机智勇敢",
+  "知足常乐",
+  "谦逊谨慎",
+  "团结互助",
+  "贪婪的代价",
+  "骄傲的代价",
+] as const;
+
+export interface FableTagEntry {
+  animals: string[];
+  theme: string;
+}
+
+export type FablesTagsMap = Record<string, FableTagEntry>;
+
+let cachedFablesTags: FablesTagsMap | null = null;
+let inflightFablesTags: Promise<FablesTagsMap> | null = null;
+
+export async function loadFablesTags(): Promise<FablesTagsMap> {
+  if (cachedFablesTags) return cachedFablesTags;
+  if (typeof window === "undefined") return {};
+  if (inflightFablesTags) return inflightFablesTags;
+
+  inflightFablesTags = (async () => {
+    try {
+      const res = await fetch("/assets/fables-tags.json");
+      if (!res.ok) return {};
+      const data = await res.json();
+      if (!data || typeof data !== "object" || Array.isArray(data)) return {};
+
+      const normalized: FablesTagsMap = {};
+      for (const [chapter, raw] of Object.entries(data as Record<string, unknown>)) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+        const entry = raw as Record<string, unknown>;
+        const theme = typeof entry.theme === "string" ? entry.theme.trim() : "";
+        const animals = Array.isArray(entry.animals)
+          ? entry.animals
+              .filter((a): a is string => typeof a === "string" && a.trim().length > 0)
+              .map((a) => a.trim())
+          : [];
+        normalized[chapter] = { animals, theme };
+      }
+
+      if (Object.keys(normalized).length > 0) {
+        cachedFablesTags = normalized;
+      }
+      return normalized;
+    } catch {
+      return {};
+    } finally {
+      inflightFablesTags = null;
+    }
+  })();
+
+  return inflightFablesTags;
+}
+
+export function getTopFableAnimals(tagsMap: FablesTagsMap, limit = 10): string[] {
+  const counts = new Map<string, number>();
+  for (const entry of Object.values(tagsMap)) {
+    if (!entry || !Array.isArray(entry.animals)) continue;
+    const seen = new Set<string>();
+    for (const raw of entry.animals) {
+      const animal = typeof raw === "string" ? raw.trim() : "";
+      if (!animal || seen.has(animal)) continue;
+      seen.add(animal);
+      counts.set(animal, (counts.get(animal) ?? 0) + 1);
+    }
+  }
+
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-CN"))
+    .slice(0, limit)
+    .map(([animal]) => animal);
+}

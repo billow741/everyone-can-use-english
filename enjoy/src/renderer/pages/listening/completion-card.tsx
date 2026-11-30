@@ -355,15 +355,15 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
           </section>
         )}
 
-        {/* 1. 本章生词快闪回顾（无 vocab 时不渲染） */}
+        {/* 1. 本章/本则生词快闪回顾（无 vocab 时不渲染） */}
         {currentCard && (
           <section
-            aria-label="本章生词回顾"
+            aria-label={isFables ? "本则生词回顾" : "本章生词回顾"}
             data-testid="completion-vocab-section"
             className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8]/70 p-3.5 space-y-2.5"
           >
             <div className="flex items-center justify-between text-xs font-bold text-[#4E6B69]">
-              <span>本章生词回顾</span>
+              <span>{isFables ? "本则生词回顾" : "本章生词回顾"}</span>
               <span className="tabular-nums text-[#0F7B7A]" data-testid="completion-vocab-counter">
                 {cardIdx + 1} / {flashcards.length}
               </span>
