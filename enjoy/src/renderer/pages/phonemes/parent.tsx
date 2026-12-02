@@ -15,7 +15,9 @@ import {
   syncLocalPhonemesToCloud,
 } from "@renderer/lib/phoneme-data";
 import {
+  getLocalDateKey,
   getSrsStore,
+  isLeechEntry,
   SRS_EVENT,
   SrsEntry,
   syncSrsFromCloud,
@@ -28,6 +30,9 @@ interface VocabReviewOverview {
   goodOrEasyCount: number;
   retentionRate: number | null;
   totalLearnedCount: number;
+  masteredCount: number;
+  activeDaysCount: number;
+  leechCount: number;
 }
 
 function getLocalWeekStartMs(now: number = Date.now()): number {
@@ -67,6 +72,9 @@ function computeVocabReviewOverview(
       goodOrEasyCount: 0,
       retentionRate: null,
       totalLearnedCount: 0,
+      masteredCount: 0,
+      activeDaysCount: 0,
+      leechCount: 0,
     };
   }
 
@@ -91,6 +99,43 @@ function computeVocabReviewOverview(
       ? Math.round((goodOrEasyCount / weeklyGraded.length) * 100)
       : null;
 
+  const masteredCount = allEntries.filter(
+    (entry) =>
+      typeof entry.intervalDays === "number" &&
+      Number.isFinite(entry.intervalDays) &&
+      entry.intervalDays >= 7 &&
+      entry.lastGrade !== "again"
+  ).length;
+
+  const d = new Date(now);
+  const sevenDaysStartMs = new Date(
+    d.getFullYear(),
+    d.getMonth(),
+    d.getDate() - 6,
+    0,
+    0,
+    0,
+    0
+  ).getTime();
+  const todayEndMs = new Date(
+    d.getFullYear(),
+    d.getMonth(),
+    d.getDate() + 1,
+    0,
+    0,
+    0,
+    0
+  ).getTime();
+  const activeDayKeys = new Set<string>();
+  for (const entry of reviewedEntries) {
+    const ts = Date.parse(entry.updatedAt || "");
+    if (Number.isFinite(ts) && ts >= sevenDaysStartMs && ts < todayEndMs) {
+      activeDayKeys.add(getLocalDateKey(ts));
+    }
+  }
+
+  const leechCount = allEntries.filter((entry) => isLeechEntry(entry)).length;
+
   return {
     hasRecords: true,
     weeklyReviewedCount: weeklyEntries.length,
@@ -98,6 +143,9 @@ function computeVocabReviewOverview(
     goodOrEasyCount,
     retentionRate,
     totalLearnedCount: reviewedEntries.length,
+    masteredCount,
+    activeDaysCount: activeDayKeys.size,
+    leechCount,
   };
 }
 
@@ -284,6 +332,51 @@ export default function PhonemesParentPage() {
               </div>
               <div className="text-[10px] text-[#4E6B69]">
                 已纳入复习词数
+              </div>
+            </div>
+
+            <div
+              data-testid="parent-vocab-mastered-count"
+              className="p-3 rounded-[12px] bg-trust-blue/5 border border-trust-blue/20 text-center"
+            >
+              <div className="text-[11px] font-bold text-trust-blue">
+                已记住
+              </div>
+              <div className="text-lg font-bold text-[#123B3C] font-mono tabular-nums mt-0.5">
+                {vocabOverview.masteredCount} 词
+              </div>
+              <div className="text-[10px] text-[#4E6B69]">
+                隔了一周以上还能记牢的词
+              </div>
+            </div>
+
+            <div
+              data-testid="parent-vocab-active-days"
+              className="p-3 rounded-[12px] bg-trust-blue/5 border border-trust-blue/20 text-center"
+            >
+              <div className="text-[11px] font-bold text-trust-blue">
+                近 7 天练习
+              </div>
+              <div className="text-lg font-bold text-[#123B3C] font-mono tabular-nums mt-0.5">
+                这周练了 {vocabOverview.activeDaysCount} 天
+              </div>
+              <div className="text-[10px] text-[#4E6B69]">
+                近 7 天内有练习的天数
+              </div>
+            </div>
+
+            <div
+              data-testid="parent-vocab-leech-count"
+              className="p-3 rounded-[12px] bg-trust-blue/5 border border-trust-blue/20 text-center"
+            >
+              <div className="text-[11px] font-bold text-trust-blue">
+                需要多练的词
+              </div>
+              <div className="text-lg font-bold text-[#123B3C] font-mono tabular-nums mt-0.5">
+                {vocabOverview.leechCount} 词
+              </div>
+              <div className="text-[10px] text-[#4E6B69]">
+                忘过多次、建议重点巩固的词
               </div>
             </div>
           </div>

@@ -12,6 +12,8 @@ import {
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
   PlusIcon,
   Trash2Icon,
   BookOpenIcon,
@@ -26,9 +28,11 @@ import {
   LayersIcon,
   Volume2Icon,
   AlertTriangleIcon,
+  SearchIcon,
+  MicIcon,
 } from "lucide-react";
-import { useState, useContext, useEffect, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Fragment, useState, useContext, useEffect, useMemo, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   AppSettingsProviderContext,
   HotKeysSettingsProviderContext,
@@ -47,9 +51,12 @@ import {
   formatInterval,
   getDailyNewLimit,
   getRemainingDailyNewLimit,
+  getShelvedDaysLeft,
   getSrsStore,
   gradeMeaning,
   isLeechEntry,
+  isShelvedEntry,
+  removeSrsEntry,
   setDailyNewLimit,
   syncSrsFromCloud,
   SrsGrade,
@@ -66,13 +73,52 @@ export interface AggregatedVocabItem {
   id: string;
   word: string;
   source: "dialogue" | "listening" | "companion";
-  sourceLabel: "对话课" | "听力" | "课后生词";
+  sourceLabel: string;
+  sources?: Array<"dialogue" | "listening" | "companion">;
+  sourceLabels?: Array<"对话课" | "听力" | "课后生词">;
   levelLabel: string; // 'A1' | 'A2' | 'B1' | '未分级'
   originTitle: string;
   route: string;
   extra?: string;
   isLeech?: boolean;
   meaningId?: string;
+  dueAt?: number;
+  lapses?: number;
+  shelvedDaysLeft?: number;
+}
+
+function splitWordIntoSyllables(word: string): string[] {
+  const clean = word.trim();
+  if (!clean) return [];
+  const tokens = clean.split(/[\s-]+/).filter(Boolean);
+  if (tokens.length > 1) {
+    return tokens.flatMap((t) => splitWordIntoSyllables(t));
+  }
+  const token = tokens[0];
+  const vowelRegex = /[aeiouy]+/gi;
+  const nuclei: Array<{ start: number; end: number }> = [];
+  let match: RegExpExecArray | null;
+  while ((match = vowelRegex.exec(token)) !== null) {
+    nuclei.push({ start: match.index, end: match.index + match[0].length });
+  }
+  if (nuclei.length <= 1) return [token];
+
+  const chunks: string[] = [];
+  let cursor = 0;
+  for (let i = 0; i < nuclei.length; i++) {
+    const cur = nuclei[i];
+    if (i < nuclei.length - 1) {
+      const next = nuclei[i + 1];
+      const between = token.slice(cur.end, next.start);
+      const splitOffset = between.length >= 2 ? 1 : 0;
+      const endIdx = cur.end + splitOffset;
+      chunks.push(token.slice(cursor, endIdx));
+      cursor = endIdx;
+    } else {
+      chunks.push(token.slice(cursor));
+    }
+  }
+  return chunks.filter(Boolean);
 }
 
 function escapeRegExp(str: string): string {
@@ -204,6 +250,11 @@ export default function VocabularyPage() {
   const [sourceFilter, setSourceFilter] = useState<
     "all" | "dialogue" | "listening" | "companion"
   >("all");
+  const [aggSearch, setAggSearch] = useState("");
+  const [aggSort, setAggSort] = useState<"due" | "az" | "leech">("due");
+  const [expandedSplitIds, setExpandedSplitIds] = useState<
+    Record<string, boolean>
+  >({});
 
   useEffect(() => {
     let mounted = true;
@@ -242,6 +293,20 @@ export default function VocabularyPage() {
     for (const entry of entries) {
       const wordClean = (entry.word || "").trim();
       if (!wordClean) continue;
+      const shelvedDaysLeft = isShelvedEntry(entry, now)
+        ? getShelvedDaysLeft(entry, now)
+        : undefined;
+      const dueAt =
+        typeof entry.dueAt === "number" && Number.isFinite(entry.dueAt)
+          ? entry.dueAt
+          : undefined;
+      const lapses =
+        typeof entry.lapses === "number" && Number.isFinite(entry.lapses)
+          ? entry.lapses
+          : 0;
+      const extraStatus = shelvedDaysLeft
+        ? `休息中 · ${shelvedDaysLeft} 天后回来`
+        : formatDueStatus(entry, now);
 
       if (entry.source === "crm-class") {
         list.push({
@@ -252,9 +317,12 @@ export default function VocabularyPage() {
           levelLabel: "未分级",
           originTitle: "学伴课后生词",
           route: "/profile",
-          extra: formatDueStatus(entry, now),
+          extra: extraStatus,
           isLeech: isLeechEntry(entry),
           meaningId: entry.id,
+          dueAt,
+          lapses,
+          shelvedDaysLeft,
         });
         continue;
       }
@@ -291,25 +359,19 @@ export default function VocabularyPage() {
         levelLabel,
         originTitle,
         route,
-        extra: formatDueStatus(entry, now),
+        extra: extraStatus,
         isLeech: isLeechEntry(entry),
         meaningId: entry.id,
+        dueAt,
+        lapses,
+        shelvedDaysLeft,
       });
     }
 
     return list;
   }, [srsStore, dialoguePack]);
 
-  const dialogueOnlyItems = useMemo(
-    () => dialogueItems.filter((item) => item.source === "dialogue"),
-    [dialogueItems]
-  );
-  const companionItems = useMemo(
-    () => dialogueItems.filter((item) => item.source === "companion"),
-    [dialogueItems]
-  );
-
-  // 2. 听力收藏词派生条目（按 book / chapter 展开，不合并同词多行）
+  // 2. 听力收藏词派生条目
   const listeningItems = useMemo<AggregatedVocabItem[]>(() => {
     const list: AggregatedVocabItem[] = [];
     const chapters = catalog?.chapters || [];
@@ -347,12 +409,113 @@ export default function VocabularyPage() {
     return list;
   }, [favWordsMap, catalog]);
 
-  // 聚合总列表（只读展示，同词多来源分行各标来源）
-  const aggregatedList = useMemo<AggregatedVocabItem[]>(() => {
+  // 合并同词多来源（按 word 小写去重合并，保留首个来源的 route）
+  const mergedAllItems = useMemo<AggregatedVocabItem[]>(() => {
     const combined = [...dialogueItems, ...listeningItems];
-    if (sourceFilter === "all") return combined;
-    return combined.filter((item) => item.source === sourceFilter);
-  }, [dialogueItems, listeningItems, sourceFilter]);
+    const byWord = new Map<string, AggregatedVocabItem>();
+
+    for (const item of combined) {
+      const key = item.word.trim().toLowerCase();
+      if (!key) continue;
+      const existing = byWord.get(key);
+      const itemLabel = item.sourceLabel as "对话课" | "听力" | "课后生词";
+      if (!existing) {
+        byWord.set(key, {
+          ...item,
+          sources: [item.source],
+          sourceLabels: [itemLabel],
+        });
+        continue;
+      }
+      const nextSources = existing.sources ? [...existing.sources] : [existing.source];
+      const nextLabels = existing.sourceLabels
+        ? [...existing.sourceLabels]
+        : [existing.sourceLabel as "对话课" | "听力" | "课后生词"];
+      if (!nextSources.includes(item.source)) {
+        nextSources.push(item.source);
+        nextLabels.push(itemLabel);
+      }
+      existing.sources = nextSources;
+      existing.sourceLabels = nextLabels;
+      existing.sourceLabel = nextLabels.join(" · ");
+      if (!existing.meaningId && item.meaningId) existing.meaningId = item.meaningId;
+      if (!existing.extra && item.extra) existing.extra = item.extra;
+      if (item.isLeech) existing.isLeech = true;
+      if (item.dueAt !== undefined) {
+        existing.dueAt =
+          existing.dueAt !== undefined
+            ? Math.min(existing.dueAt, item.dueAt)
+            : item.dueAt;
+      }
+      if (item.lapses !== undefined) {
+        existing.lapses = Math.max(existing.lapses ?? 0, item.lapses);
+      }
+      if (item.shelvedDaysLeft && !existing.shelvedDaysLeft) {
+        existing.shelvedDaysLeft = item.shelvedDaysLeft;
+      }
+    }
+
+    return Array.from(byWord.values());
+  }, [dialogueItems, listeningItems]);
+
+  const dialogueOnlyItems = useMemo(
+    () =>
+      mergedAllItems.filter((item) =>
+        (item.sources || [item.source]).includes("dialogue")
+      ),
+    [mergedAllItems]
+  );
+  const companionItems = useMemo(
+    () =>
+      mergedAllItems.filter((item) =>
+        (item.sources || [item.source]).includes("companion")
+      ),
+    [mergedAllItems]
+  );
+  const listeningOnlyItems = useMemo(
+    () =>
+      mergedAllItems.filter((item) =>
+        (item.sources || [item.source]).includes("listening")
+      ),
+    [mergedAllItems]
+  );
+
+  // 聚合展示列表（来源筛选 + 搜索 + 展示排序，不动 SRS 调度）
+  const aggregatedList = useMemo<AggregatedVocabItem[]>(() => {
+    let list =
+      sourceFilter === "all"
+        ? [...mergedAllItems]
+        : mergedAllItems.filter((item) =>
+            (item.sources || [item.source]).includes(sourceFilter)
+          );
+
+    const q = aggSearch.trim().toLowerCase();
+    if (q) {
+      list = list.filter((item) => item.word.toLowerCase().includes(q));
+    }
+
+    list.sort((a, b) => {
+      if (aggSort === "az") {
+        return a.word.toLowerCase().localeCompare(b.word.toLowerCase(), "en");
+      }
+      if (aggSort === "leech") {
+        const diff = (b.lapses ?? 0) - (a.lapses ?? 0);
+        if (diff !== 0) return diff;
+        return a.word.toLowerCase().localeCompare(b.word.toLowerCase(), "en");
+      }
+      // 默认「到期优先」：无 SRS 条目新词在前，其次按 dueAt 升序
+      const aHasDue = a.dueAt !== undefined;
+      const bHasDue = b.dueAt !== undefined;
+      if (!aHasDue && bHasDue) return -1;
+      if (aHasDue && !bHasDue) return 1;
+      if (aHasDue && bHasDue && a.dueAt !== b.dueAt) {
+        return a.dueAt! - b.dueAt!;
+      }
+      return a.word.toLowerCase().localeCompare(b.word.toLowerCase(), "en");
+    });
+
+    return list;
+  }, [mergedAllItems, sourceFilter, aggSearch, aggSort]);
 
   const meaningGlossMaps = useMemo(() => {
     const byId = new Map<string, string>();
@@ -425,6 +588,10 @@ export default function VocabularyPage() {
   >({});
   const [reinsertedCount, setReinsertedCount] = useState(0);
   const reinsertedIdsRef = useRef<Set<string>>(new Set());
+  const learnedInSessionRef = useRef<Set<string>>(new Set());
+  const [, setLearnStepVersion] = useState(0);
+  const [sessionShelvedWords, setSessionShelvedWords] = useState<string[]>([]);
+  const [speakingLearn, setSpeakingLearn] = useState(false);
   const [srsVersion, setSrsVersion] = useState(0);
   const effectiveTotal = vocabTotal > 0 ? vocabTotal : (allMeanings?.length ?? meanings.length);
   const learnedCount = Object.keys(srsStore).length;
@@ -485,6 +652,8 @@ export default function VocabularyPage() {
       setAllMeanings(all);
       const queue = buildReviewQueue(all, Date.now());
       reinsertedIdsRef.current = new Set();
+      learnedInSessionRef.current = new Set();
+      setSessionShelvedWords([]);
       setReinsertedCount(0);
       setSessionLastGrades({});
       setGradeHint(null);
@@ -531,6 +700,12 @@ export default function VocabularyPage() {
 
   const currentReview = reviewQueue[reviewIdx];
   const currentEntry = currentReview ? srsStore[currentReview.id] : undefined;
+  const showLearnCard = Boolean(
+    !reviewFinished &&
+      currentReview &&
+      !currentEntry &&
+      !learnedInSessionRef.current.has(currentReview.id)
+  );
   const isCurrentLeech = isLeechEntry(currentEntry);
   const leechWord = (currentReview?.word || "").trim();
   const leechLookup = currentReview?.lookups?.find(
@@ -540,17 +715,42 @@ export default function VocabularyPage() {
   const leechExampleZh = leechLookup?.contextTranslation?.trim() || "";
   const hasLeechHint = Boolean(leechWord || leechExample);
   const currentBrowseMeaning = meanings[currentIndex];
-  const isCurrentBrowseLeech = currentBrowseMeaning
-    ? isLeechEntry(srsStore[currentBrowseMeaning.id])
-    : false;
+  const currentBrowseEntry = currentBrowseMeaning
+    ? srsStore[currentBrowseMeaning.id]
+    : undefined;
+  const isCurrentBrowseLeech = isLeechEntry(currentBrowseEntry);
+  const currentBrowseShelvedDays = getShelvedDaysLeft(currentBrowseEntry);
+  const shelvedEntries = useMemo(
+    () => Object.values(srsStore).filter((e) => isShelvedEntry(e)),
+    [srsStore]
+  );
 
   useEffect(() => {
     setReviewCardSide("front");
-  }, [reviewIdx, view]);
+  }, [reviewIdx, view, currentReview?.id]);
+
+  const handleLearnDone = () => {
+    if (!currentReview) return;
+    learnedInSessionRef.current.add(currentReview.id);
+    setGradeHint(null);
+    setSuggestedGrade(null);
+    setReviewCardSide("front");
+    setReviewQueue((prev) => {
+      if (reviewIdx < 0 || reviewIdx >= prev.length) return prev;
+      const item = prev[reviewIdx];
+      return [...prev.slice(0, reviewIdx), ...prev.slice(reviewIdx + 1), item];
+    });
+    setLearnStepVersion((v) => v + 1);
+  };
 
   const handleGrade = (grade: SrsGrade) => {
     if (!currentReview || reviewCardSide !== "back") return;
     const entry = gradeMeaning(currentReview, grade);
+    if (isShelvedEntry(entry)) {
+      setSessionShelvedWords((prev) =>
+        prev.includes(currentReview.word) ? prev : [...prev, currentReview.word]
+      );
+    }
     setGradeHint(`已安排：${formatInterval(entry.intervalDays)}后再复习`);
     setSessionLastGrades((prev) => ({ ...prev, [currentReview.id]: grade }));
     setReviewDone((d) => d + 1);
@@ -589,6 +789,8 @@ export default function VocabularyPage() {
     if (finalAgainMeanings.length === 0) return;
     const retryQueue = [...finalAgainMeanings];
     reinsertedIdsRef.current = new Set();
+    learnedInSessionRef.current = new Set();
+    setSessionShelvedWords([]);
     setReinsertedCount(0);
     setSessionLastGrades({});
     setGradeHint(null);
@@ -664,6 +866,7 @@ export default function VocabularyPage() {
 
     try {
       await webApi.deleteMeaning(current.id);
+      removeSrsEntry(current.id);
       toast.success(`已将 "${current.word}" 移出生词本`);
       const nextList = meanings.filter((_, idx) => idx !== currentIndex);
       setMeanings(nextList);
@@ -674,6 +877,7 @@ export default function VocabularyPage() {
         setCurrentIndex(Math.max(0, nextList.length - 1));
       }
     } catch {
+      removeSrsEntry(current.id);
       const nextList = meanings.filter((_, idx) => idx !== currentIndex);
       setMeanings(nextList);
       setAllMeanings((prev) =>
@@ -722,7 +926,7 @@ export default function VocabularyPage() {
                   : "text-warm-muted hover:text-ink"
               }`}
             >
-              按来源查看（{dialogueItems.length + listeningItems.length}）
+              按来源查看（{mergedAllItems.length}）
             </button>
             <button
               onClick={() => setMainTab("cards")}
@@ -847,61 +1051,103 @@ export default function VocabularyPage() {
           )}
 
           {/* 筛选与汇总栏 */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-[14px] bg-white dark:bg-slate-900 border border-sand-border dark:border-slate-800 shadow-none">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-warm-muted dark:text-slate-300">
-                来源筛选:
+          <div className="space-y-3 p-4 rounded-[14px] bg-white dark:bg-slate-900 border border-sand-border dark:border-slate-800 shadow-none">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-warm-muted dark:text-slate-300">
+                  来源筛选:
+                </span>
+                <button
+                  onClick={() => setSourceFilter("all")}
+                  className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
+                    sourceFilter === "all"
+                      ? "bg-sun-orange text-white"
+                      : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
+                  }`}
+                >
+                  全部 ({mergedAllItems.length})
+                </button>
+                <button
+                  onClick={() => setSourceFilter("dialogue")}
+                  className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
+                    sourceFilter === "dialogue"
+                      ? "bg-sun-orange text-white"
+                      : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
+                  }`}
+                >
+                  对话课生词 ({dialogueOnlyItems.length})
+                </button>
+                <button
+                  onClick={() => setSourceFilter("companion")}
+                  data-testid="vocab-filter-companion"
+                  className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
+                    sourceFilter === "companion"
+                      ? "bg-sun-orange text-white"
+                      : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
+                  }`}
+                >
+                  课后生词 ({companionItems.length})
+                </button>
+                <button
+                  onClick={() => setSourceFilter("listening")}
+                  className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
+                    sourceFilter === "listening"
+                      ? "bg-sun-orange text-white"
+                      : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
+                  }`}
+                >
+                  听力收藏词 ({listeningOnlyItems.length})
+                </button>
+              </div>
+
+              <span className="text-xs font-bold text-muted-foreground">
+                只读聚合 · 点击词卡一键直达原课/原章
               </span>
-              <button
-                onClick={() => setSourceFilter("all")}
-                className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
-                  sourceFilter === "all"
-                    ? "bg-sun-orange text-white"
-                    : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
-                }`}
-              >
-                全部 ({dialogueItems.length + listeningItems.length})
-              </button>
-              <button
-                onClick={() => setSourceFilter("dialogue")}
-                className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
-                  sourceFilter === "dialogue"
-                    ? "bg-sun-orange text-white"
-                    : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
-                }`}
-              >
-                对话课生词 ({dialogueOnlyItems.length})
-              </button>
-              <button
-                onClick={() => setSourceFilter("companion")}
-                data-testid="vocab-filter-companion"
-                className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
-                  sourceFilter === "companion"
-                    ? "bg-sun-orange text-white"
-                    : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
-                }`}
-              >
-                课后生词 ({companionItems.length})
-              </button>
-              <button
-                onClick={() => setSourceFilter("listening")}
-                className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
-                  sourceFilter === "listening"
-                    ? "bg-sun-orange text-white"
-                    : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
-                }`}
-              >
-                听力收藏词 ({listeningItems.length})
-              </button>
             </div>
 
-            <span className="text-xs font-bold text-muted-foreground">
-              只读聚合 · 点击词卡一键直达原课/原章
-            </span>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-sand-border/60 dark:border-slate-800">
+              <div className="relative flex-1 min-w-[180px]">
+                <label htmlFor="agg-search-input" className="sr-only">
+                  搜索单词
+                </label>
+                <SearchIcon className="size-3.5 text-warm-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  id="agg-search-input"
+                  data-testid="agg-search"
+                  type="search"
+                  value={aggSearch}
+                  onChange={(e) => setAggSearch(e.target.value)}
+                  placeholder="搜索英文单词..."
+                  className="h-9 pl-8 text-xs rounded-lg bg-warm-paper dark:bg-slate-800 border-sand-border"
+                />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <label
+                  htmlFor="agg-sort-select"
+                  className="text-xs font-bold text-warm-muted dark:text-slate-300 shrink-0"
+                >
+                  排序:
+                </label>
+                <select
+                  id="agg-sort-select"
+                  data-testid="agg-sort"
+                  aria-label="排序方式"
+                  value={aggSort}
+                  onChange={(e) =>
+                    setAggSort(e.target.value as "due" | "az" | "leech")
+                  }
+                  className="h-9 rounded-lg border border-sand-border bg-warm-paper dark:bg-slate-800 px-2.5 text-xs font-bold text-ink dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sun-orange"
+                >
+                  <option value="due">到期优先</option>
+                  <option value="az">字母 A–Z</option>
+                  <option value="leech">难词优先</option>
+                </select>
+              </div>
+            </div>
           </div>
 
           {/* 聚合词表列表 */}
-          {aggregatedList.length === 0 ? (
+          {mergedAllItems.length === 0 ? (
             <div className="rounded-[14px] border border-sand-border bg-card-muted dark:bg-slate-900/70 p-12 text-center space-y-3 shadow-none">
               <div className="size-14 rounded-full bg-white dark:bg-slate-800 text-sun-orange border border-sand-border flex items-center justify-center mx-auto">
                 <BookOpenIcon className="size-7" />
@@ -923,19 +1169,37 @@ export default function VocabularyPage() {
                 </Button>
               </div>
             </div>
+          ) : aggregatedList.length === 0 ? (
+            <div className="rounded-[14px] border border-sand-border bg-card-muted dark:bg-slate-900/70 p-10 text-center space-y-2.5 shadow-none">
+              <h3 className="text-sm font-bold text-ink dark:text-slate-100">
+                没有找到匹配的生词
+              </h3>
+              <p className="text-xs text-warm-muted">
+                试试换个关键词，或切换来源筛选。
+              </p>
+              {aggSearch.trim() && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setAggSearch("")}
+                  className="rounded-lg text-xs font-bold"
+                >
+                  清空搜索
+                </Button>
+              )}
+            </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
               {aggregatedList.map((item) => {
-                const badgeCls =
-                  item.source === "dialogue"
-                    ? "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950 dark:text-sky-300"
-                    : item.source === "companion"
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300"
-                      : "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950 dark:text-amber-300";
                 const gloss =
                   (item.meaningId && meaningGlossMaps.byId.get(item.meaningId)) ||
                   meaningGlossMaps.byWord.get(item.word.trim().toLowerCase()) ||
                   "";
+                const itemSources = item.sources || [item.source];
+                const isSplitOpen = Boolean(expandedSplitIds[item.id]);
+                const syllables = isSplitOpen
+                  ? splitWordIntoSyllables(item.word)
+                  : [];
                 return (
                   <div
                     key={item.id}
@@ -945,13 +1209,39 @@ export default function VocabularyPage() {
                     <div>
                       {/* 顶部标签行：来源标签 + 级别标签 */}
                       <div className="flex items-center justify-between gap-2 mb-2">
-                        <span
-                          className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-black border ${badgeCls}`}
-                        >
-                          {item.sourceLabel}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1">
+                          {itemSources.map((src, idx) => {
+                            const label =
+                              (item.sourceLabels && item.sourceLabels[idx]) ||
+                              (src === "dialogue"
+                                ? "对话课"
+                                : src === "companion"
+                                  ? "课后生词"
+                                  : "听力");
+                            const badgeCls =
+                              src === "dialogue"
+                                ? "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950 dark:text-sky-300"
+                                : src === "companion"
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300"
+                                  : "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950 dark:text-amber-300";
+                            return (
+                              <Fragment key={src}>
+                                {idx > 0 && (
+                                  <span className="text-[11px] font-black text-warm-muted">
+                                    {" · "}
+                                  </span>
+                                )}
+                                <span
+                                  className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-black border ${badgeCls}`}
+                                >
+                                  {label}
+                                </span>
+                              </Fragment>
+                            );
+                          })}
+                        </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           {item.isLeech && (
                             <span className="inline-flex items-center px-1.5 py-1 rounded-md text-[11px] font-black border bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950 dark:text-rose-300">
                               难词
@@ -999,11 +1289,108 @@ export default function VocabularyPage() {
                       <p className="text-xs text-muted-foreground truncate mt-1">
                         来自：{item.originTitle}
                       </p>
+
+                      {/* 难词干预区：拆音跟读 + 纠错舱入口 */}
+                      {item.isLeech && (
+                        <div
+                          className="mt-2.5 space-y-2"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              data-testid={`agg-split-${item.word}`}
+                              aria-expanded={isSplitOpen}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setExpandedSplitIds((prev) => ({
+                                  ...prev,
+                                  [item.id]: !prev[item.id],
+                                }));
+                              }}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[11px] font-bold text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200 transition-colors"
+                            >
+                              <LayersIcon className="size-3" />
+                              <span>拆音跟读</span>
+                              {isSplitOpen ? (
+                                <ChevronUpIcon className="size-3" />
+                              ) : (
+                                <ChevronDownIcon className="size-3" />
+                              )}
+                            </button>
+                            <Link
+                              data-testid={`agg-cabin-${item.word}`}
+                              to={`/pronunciation_assessments/new?text=${encodeURIComponent(
+                                item.word
+                              )}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200 transition-colors"
+                            >
+                              <MicIcon className="size-3" />
+                              <span>去纠错舱练这个词</span>
+                            </Link>
+                          </div>
+
+                          {isSplitOpen && (
+                            <div
+                              data-testid={`agg-split-panel-${item.word}`}
+                              className="rounded-lg border border-amber-200 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/30 p-2 flex flex-wrap items-center gap-1.5"
+                            >
+                              {syllables.map((chunk, idx) => (
+                                <Fragment key={`${chunk}-${idx}`}>
+                                  {idx > 0 && (
+                                    <span className="text-[11px] font-bold text-amber-700">
+                                      -
+                                    </span>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      playStandardTts(chunk, {
+                                        rate: "-15%",
+                                      }).catch(() => {
+                                        playStandardTts(item.word).catch(
+                                          () => {}
+                                        );
+                                      });
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-amber-300 bg-white hover:bg-amber-100 text-xs font-mono font-bold text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-slate-100"
+                                  >
+                                    <span>{chunk}</span>
+                                    <Volume2Icon className="size-3 text-amber-700" />
+                                  </button>
+                                </Fragment>
+                              ))}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  playStandardTts(item.word).catch(() => {});
+                                }}
+                                className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sun-orange text-white text-[11px] font-bold hover:bg-sun-orange-hover"
+                              >
+                                <Volume2Icon className="size-3" />
+                                <span>整词</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {/* 底部跳转提示 */}
                     <div className="mt-3 pt-2.5 border-t border-amber-100/80 dark:border-slate-800 flex items-center justify-between text-[11px] font-black text-amber-700 dark:text-amber-400">
-                      <span>{item.extra || "原课精学"}</span>
+                      {item.shelvedDaysLeft ? (
+                        <span
+                          data-testid={`agg-shelved-${item.word}`}
+                          className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                        >
+                          {`休息中 · ${item.shelvedDaysLeft} 天后回来`}
+                        </span>
+                      ) : (
+                        <span>{item.extra || "原课精学"}</span>
+                      )}
                       <span className="inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
                         <span>跳转</span>
                         <ExternalLinkIcon className="size-3" />
@@ -1043,6 +1430,20 @@ export default function VocabularyPage() {
                     {leechCount > 0 && <AlertTriangleIcon className="size-3" />}
                     <span>难词 {leechCount}</span>
                   </span>
+                  {shelvedEntries.length > 0 && (
+                    <span
+                      data-testid="vocab-shelved-pill"
+                      className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                    >
+                      {shelvedEntries.length === 1
+                        ? `${shelvedEntries[0].word} · 休息中 · ${getShelvedDaysLeft(
+                            shelvedEntries[0]
+                          )} 天后回来`
+                        : `${shelvedEntries.length} 词休息中 · ${Math.min(
+                            ...shelvedEntries.map((e) => getShelvedDaysLeft(e))
+                          )} 天后回来`}
+                    </span>
+                  )}
                   <div className="h-2 w-24 overflow-hidden rounded-full bg-amber-200/70 dark:bg-slate-800">
                     <div
                       className="h-full bg-emerald-400 transition-all"
@@ -1200,6 +1601,16 @@ export default function VocabularyPage() {
                         明日到期 {tomorrowDueCount} 词
                       </span>
                     </div>
+                    {sessionShelvedWords.length > 0 && (
+                      <div
+                        data-testid="review-shelved-notices"
+                        className="mb-4 space-y-1 text-xs font-bold text-slate-600 dark:text-slate-300"
+                      >
+                        {sessionShelvedWords.map((w) => (
+                          <p key={w}>{`${w} 先休息 7 天，之后再回来练`}</p>
+                        ))}
+                      </div>
+                    )}
                     {finalAgainMeanings.length > 0 && (
                       <div
                         data-testid="review-again-list"
@@ -1232,6 +1643,86 @@ export default function VocabularyPage() {
                       </div>
                     )}
                     <Button onClick={() => setView("browse")}>返回生词本</Button>
+                  </div>
+                ) : currentReview && showLearnCard ? (
+                  <div
+                    data-testid="learn-card"
+                    className="flex-1 min-h-0 flex flex-col justify-between rounded-2xl border border-sand-border bg-white dark:bg-slate-900 p-5 sm:p-8 shadow-xl"
+                  >
+                    <div className="space-y-4 overflow-y-auto">
+                      <div className="flex items-center justify-between gap-2">
+                        <Badge
+                          variant="outline"
+                          className="border-amber-300 bg-amber-50 text-amber-800 font-bold dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
+                        >
+                          新词先学
+                        </Badge>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          data-testid="learn-speak-btn"
+                          onClick={() => {
+                            playStandardTts(currentReview.word, {
+                              onStart: () => setSpeakingLearn(true),
+                              onEnd: () => setSpeakingLearn(false),
+                            }).catch(() => setSpeakingLearn(false));
+                          }}
+                          className="gap-1.5 rounded-lg border-sand-border bg-warm-paper text-xs font-bold"
+                        >
+                          <Volume2Icon
+                            className={`size-4 ${speakingLearn ? "animate-pulse" : ""}`}
+                          />
+                          <span>发音</span>
+                        </Button>
+                      </div>
+
+                      <div className="text-center space-y-2 pt-2">
+                        <h2 className="text-3xl sm:text-4xl font-black font-serif text-slate-900 dark:text-slate-100">
+                          {currentReview.word}
+                        </h2>
+                        {currentReview.pronunciation && (
+                          <p className="text-sm font-mono text-muted-foreground">
+                            /{currentReview.pronunciation.replaceAll("/", "")}/
+                          </p>
+                        )}
+                      </div>
+
+                      {pickMeaningGloss(currentReview) && (
+                        <div className="rounded-xl border border-sand-border bg-warm-paper/60 dark:bg-slate-800/60 px-4 py-3 text-center">
+                          <p className="text-base font-bold text-ink dark:text-slate-100">
+                            {pickMeaningGloss(currentReview)}
+                          </p>
+                        </div>
+                      )}
+
+                      {currentReview.lookups?.[0]?.context?.trim() && (
+                        <div className="rounded-xl border border-sand-border/80 bg-white dark:bg-slate-950/40 px-4 py-3 space-y-1">
+                          <div className="text-[11px] font-bold text-warm-muted">
+                            语境例句
+                          </div>
+                          <p className="font-serif text-sm sm:text-base text-slate-800 dark:text-slate-200">
+                            {currentReview.lookups[0].context.trim()}
+                          </p>
+                          {currentReview.lookups[0].contextTranslation?.trim() && (
+                            <p className="text-xs text-muted-foreground">
+                              {currentReview.lookups[0].contextTranslation.trim()}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pt-4 shrink-0 flex justify-center">
+                      <Button
+                        type="button"
+                        data-testid="learn-done-btn"
+                        onClick={handleLearnDone}
+                        className="w-full sm:w-auto px-8 rounded-xl bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
+                      >
+                        记住了，开始练习
+                      </Button>
+                    </div>
                   </div>
                 ) : currentReview ? (
                   <>
@@ -1317,6 +1808,20 @@ export default function VocabularyPage() {
                           : "按记忆程度选择：忘了 / 模糊 / 记得 / 太简单"}
                       </p>
                     </div>
+                    {isCurrentLeech && reviewCardSide === "back" && leechWord && (
+                      <div className="shrink-0 flex justify-center">
+                        <Link
+                          data-testid="review-cabin-link"
+                          to={`/pronunciation_assessments/new?text=${encodeURIComponent(
+                            leechWord
+                          )}`}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200 transition-colors"
+                        >
+                          <MicIcon className="size-3.5" />
+                          <span>去纠错舱练这个词</span>
+                        </Link>
+                      </div>
+                    )}
                     <div className="shrink-0 grid grid-cols-4 gap-2">
                       {(
                         [
@@ -1414,15 +1919,26 @@ export default function VocabularyPage() {
                 </Button>
 
                 <div className="bg-background flex-1 min-w-0 h-full max-h-[600px] my-auto border p-4 sm:p-6 rounded-2xl shadow-xl flex flex-col overflow-hidden relative">
-                  {isCurrentBrowseLeech && (
-                    <div className="mb-2 flex justify-end shrink-0">
-                      <Badge
-                        variant="outline"
-                        className="border-rose-300 bg-rose-50 text-rose-700 font-black gap-1 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
-                      >
-                        <AlertTriangleIcon className="size-3" />
-                        <span>难词</span>
-                      </Badge>
+                  {(isCurrentBrowseLeech || currentBrowseShelvedDays > 0) && (
+                    <div className="mb-2 flex justify-end gap-1.5 shrink-0">
+                      {currentBrowseShelvedDays > 0 && (
+                        <Badge
+                          variant="outline"
+                          data-testid="browse-shelved-badge"
+                          className="border-slate-300 bg-slate-100 text-slate-700 font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                        >
+                          {`休息中 · ${currentBrowseShelvedDays} 天后回来`}
+                        </Badge>
+                      )}
+                      {isCurrentBrowseLeech && (
+                        <Badge
+                          variant="outline"
+                          className="border-rose-300 bg-rose-50 text-rose-700 font-black gap-1 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
+                        >
+                          <AlertTriangleIcon className="size-3" />
+                          <span>难词</span>
+                        </Badge>
+                      )}
                     </div>
                   )}
                   <div className="flex-1 min-h-0 flex flex-col overflow-hidden">

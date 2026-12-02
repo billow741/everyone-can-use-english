@@ -19,6 +19,7 @@ export interface SrsEntry {
   ease: number; // 难度系数 EF（初始 2.5，范围 [1.3, 2.8]）
   lastGrade: SrsGrade | null;
   updatedAt: string;
+  shelvedUntil?: number; // epoch ms，难词搁置截止时间
   source?: string;
   crmClassId?: number;
 }
@@ -27,6 +28,8 @@ export const DEFAULT_EASE = 2.5;
 export const MIN_EASE = 1.3;
 export const MAX_EASE = 2.8;
 export const LEECH_LAPSES_THRESHOLD = 4;
+export const SHELVE_LAPSES_THRESHOLD = 6;
+export const SHELVE_DAYS = 7;
 export const DAILY_NEW_LIMIT_OPTIONS: readonly DailyNewLimitOption[] = [5, 10, 20];
 export const DEFAULT_DAILY_NEW_LIMIT: DailyNewLimitOption = 10;
 
@@ -72,13 +75,32 @@ export function isLeechEntry(entry?: Partial<Pick<SrsEntry, "lapses">> | null): 
   return (entry?.lapses ?? 0) >= LEECH_LAPSES_THRESHOLD;
 }
 
+export function isShelvedEntry(
+  entry?: Partial<Pick<SrsEntry, "shelvedUntil">> | null,
+  now: number = Date.now()
+): boolean {
+  return (
+    typeof entry?.shelvedUntil === "number" &&
+    Number.isFinite(entry.shelvedUntil) &&
+    entry.shelvedUntil > now
+  );
+}
+
+export function getShelvedDaysLeft(
+  entry?: Partial<Pick<SrsEntry, "shelvedUntil">> | null,
+  now: number = Date.now()
+): number {
+  if (!isShelvedEntry(entry, now)) return 0;
+  return Math.max(1, Math.ceil((entry!.shelvedUntil! - now) / 86400000));
+}
+
 export function countLeechFromStore(
   store: Record<string, SrsEntry> = getSrsStore()
 ): number {
   return Object.values(store).filter((e) => isLeechEntry(e)).length;
 }
 
-function getLocalDateKey(now: number = Date.now()): string {
+export function getLocalDateKey(now: number = Date.now()): string {
   const d = new Date(now);
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -362,6 +384,14 @@ export function nextIntervalDays(
   }
 }
 
+export function removeSrsEntry(meaningId: string): void {
+  if (!meaningId) return;
+  const store = getSrsStore();
+  if (!Object.prototype.hasOwnProperty.call(store, meaningId)) return;
+  delete store[meaningId];
+  saveSrsStore(store);
+}
+
 export function gradeMeaning(
   meaning: { id: string; word: string },
   grade: SrsGrade
@@ -371,16 +401,25 @@ export function gradeMeaning(
   const prev = store[meaning.id];
   const intervalDays = nextIntervalDays(prev, grade);
   const ease = nextEase(prev?.ease, grade);
+  const nextLapses = (prev?.lapses ?? 0) + (grade === "again" ? 1 : 0);
+  const rawDueAt = now + intervalDays * 86400000;
+  const shelvedUntil =
+    nextLapses >= SHELVE_LAPSES_THRESHOLD
+      ? now + SHELVE_DAYS * 86400000
+      : undefined;
+  const dueAt =
+    shelvedUntil !== undefined ? Math.max(rawDueAt, shelvedUntil) : rawDueAt;
   const entry: SrsEntry = {
     id: meaning.id,
     word: meaning.word,
     intervalDays,
-    dueAt: now + intervalDays * 86400000,
+    dueAt,
     reps: (prev?.reps ?? 0) + (grade === "again" ? 0 : 1),
-    lapses: (prev?.lapses ?? 0) + (grade === "again" ? 1 : 0),
+    lapses: nextLapses,
     ease,
     lastGrade: grade,
     updatedAt: new Date(now).toISOString(),
+    ...(shelvedUntil !== undefined ? { shelvedUntil } : {}),
     ...(prev?.source !== undefined ? { source: prev.source } : {}),
     ...(prev?.crmClassId !== undefined ? { crmClassId: prev.crmClassId } : {}),
   };
@@ -394,7 +433,9 @@ export function gradeMeaning(
 
 export function countDueFromStore(now: number = Date.now()): number {
   const store = getSrsStore();
-  return Object.values(store).filter((e) => e.dueAt <= now).length;
+  return Object.values(store).filter(
+    (e) => e.dueAt <= now && !isShelvedEntry(e, now)
+  ).length;
 }
 
 export interface BuildReviewQueueOptions {
@@ -415,7 +456,12 @@ export function buildReviewQueue<T extends { id: string }>(
       : newLimitOrOptions || {};
   const effectiveNow = opts.now ?? now;
   const dueSorted = meanings
-    .filter((m) => store[m.id] && store[m.id].dueAt <= effectiveNow)
+    .filter(
+      (m) =>
+        store[m.id] &&
+        store[m.id].dueAt <= effectiveNow &&
+        !isShelvedEntry(store[m.id], effectiveNow)
+    )
     .sort((a, b) => store[a.id].dueAt - store[b.id].dueAt);
   const due =
     typeof opts.reviewCap === "number" && Number.isFinite(opts.reviewCap)
