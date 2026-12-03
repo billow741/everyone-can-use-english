@@ -1,4 +1,4 @@
-import { useState, useContext, useRef, useEffect, useMemo, useCallback } from "react";
+import { Fragment, useState, useContext, useRef, useEffect, useMemo, useCallback } from "react";
 import {
   Button,
   Badge,
@@ -47,8 +47,8 @@ export interface OxfordPage {
   image: string;
   sentenceEn: string;
   sentenceZh: string;
-  audioStart?: number;
-  audioEnd?: number;
+  audioStart?: number | string;
+  audioEnd?: number | string;
   ttsAudioUrl?: string;
   tip?: string;
 }
@@ -66,6 +66,7 @@ export interface OxfordStory {
   sentenceZh: string;
   tip: string;
   pageCount: number;
+  readablePageCount?: number;
   pages: OxfordPage[];
 }
 
@@ -158,6 +159,115 @@ const getLongestBookSentence = (
     bestSentence = book.sentenceEn.trim();
   }
   return { sentence: bestSentence, pageNum: bestPage };
+};
+
+export const parseAudioSec = (val: number | string | undefined | null): number => {
+  if (val === undefined || val === null || val === "") return 0;
+  const n = typeof val === "number" ? val : parseFloat(String(val));
+  return Number.isFinite(n) ? n : 0;
+};
+
+export const isTipsForReadingPage = (page?: OxfordPage | null): boolean => {
+  if (!page) return false;
+  const en = (page.sentenceEn || "").trim().toLowerCase();
+  const tip = (page.tip || "").trim().toLowerCase();
+  const zh = (page.sentenceZh || "").trim();
+  return (
+    en.includes("tips for reading together") ||
+    tip.includes("tips for reading together") ||
+    zh.includes("给家长的共读提示")
+  );
+};
+
+export const isReadableStoryPage = (page?: OxfordPage | null): boolean => {
+  if (!page) return false;
+  if (isTipsForReadingPage(page)) return false;
+  const en = (page.sentenceEn || "").trim();
+  if (!en || en.startsWith("【") || en.startsWith("[")) return false;
+  return true;
+};
+
+export const getReadablePageCount = (book: OxfordStory | null | undefined): number => {
+  if (!book) return 0;
+  if (Array.isArray(book.pages) && book.pages.length > 0) {
+    return book.pages.filter((p) => isReadableStoryPage(p)).length;
+  }
+  if (typeof book.readablePageCount === "number") {
+    return book.readablePageCount;
+  }
+  return book.pageCount || 0;
+};
+
+const getPageTypeBadgeMeta = (
+  book: OxfordStory | null | undefined,
+  page: OxfordPage | null | undefined
+): { kind: "parent_tips" | "cover_guide" | "activity" | "illustration" | "story"; label: string } => {
+  if (!page) return { kind: "illustration", label: "插画页" };
+  if (isTipsForReadingPage(page) && (book?.stageId?.startsWith("home/") || (page.sentenceEn || "").trim())) {
+    return { kind: "parent_tips", label: "给家长的共读提示" };
+  }
+  if (isReadableStoryPage(page)) {
+    return { kind: "story", label: "正文句" };
+  }
+  const zh = (page.sentenceZh || "").trim();
+  if (zh.includes("扉页") || zh.includes("导读")) {
+    return { kind: "cover_guide", label: "封面 / 导读页" };
+  }
+  if (zh.includes("拓展") || zh.includes("练习")) {
+    return { kind: "activity", label: "课后拓展页" };
+  }
+  return { kind: "illustration", label: "插画页（无英文句）" };
+};
+
+const getReadablePageIndices = (book: OxfordStory | null | undefined): number[] => {
+  const pages = book?.pages || [];
+  const res: number[] = [];
+  for (let i = 0; i < pages.length; i++) {
+    if (isReadableStoryPage(pages[i])) res.push(i);
+  }
+  return res;
+};
+
+const getNavIndicesForBook = (
+  book: OxfordStory | null | undefined,
+  mode: "page_tts" | "full_audio",
+  skipNoSentence: boolean
+): number[] => {
+  const pages = book?.pages || [];
+  if (pages.length === 0) return [];
+  if (mode === "page_tts" && skipNoSentence) {
+    const readable = getReadablePageIndices(book);
+    if (readable.length > 0) return readable;
+  }
+  return pages.map((_, idx) => idx);
+};
+
+const getReadableProgressPage = (book: OxfordStory | null | undefined, rawIdx: number): number => {
+  const pages = book?.pages || [];
+  if (pages.length === 0) return 1;
+  const readableIndices = getReadablePageIndices(book);
+  if (readableIndices.length === 0) {
+    return Math.max(1, Math.min(rawIdx + 1, pages.length));
+  }
+  let count = 0;
+  for (const rIdx of readableIndices) {
+    if (rIdx <= rawIdx) count++;
+  }
+  return Math.max(1, count);
+};
+
+const fromProgressPageToRawIndex = (
+  book: OxfordStory | null | undefined,
+  progressPage: number
+): number => {
+  const pages = book?.pages || [];
+  if (pages.length === 0) return 0;
+  const readableIndices = getReadablePageIndices(book);
+  if (readableIndices.length === 0) {
+    return Math.max(0, Math.min(progressPage - 1, pages.length - 1));
+  }
+  const clamped = Math.max(1, Math.min(progressPage, readableIndices.length));
+  return readableIndices[clamped - 1];
 };
 
 export interface ShelfMeta {
@@ -395,6 +505,8 @@ const BookCard = ({
   const { meta, badge, badgeClass, spineBorder } = classification;
   const cleanTitle = formatBookTitle(book.title);
   const seriesLabel = book.stageId?.startsWith("home/") ? "家庭版" : "学校版";
+  const totalPages = book.pageCount || book.pages?.length || 0;
+  const readablePages = getReadablePageCount(book);
 
   return (
     <div
@@ -419,9 +531,9 @@ const BookCard = ({
             }}
           />
 
-          {/* 页码胶囊 */}
-          <div className="absolute bottom-2 right-2 bg-black/55 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
-            📖 {book.pageCount} 页
+          {/* 页码胶囊（总页数 · 可跟读页数双口径） */}
+          <div className="absolute bottom-2 right-2 max-w-[calc(100%-1rem)] truncate bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
+            📖 {totalPages} 页 · 可跟读 {readablePages} 页
           </div>
 
           {/* 等级签（EFL 标官方 CEFR；牛津树标 Oxford Level，不标 CEFR） */}
@@ -674,6 +786,18 @@ export default () => {
   const [fullAudioRate, setFullAudioRate] = useState<number>(1.0);
   const fullAudioRef = useRef<HTMLAudioElement | null>(null);
   const wordAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [syncedPageIndex, setSyncedPageIndex] = useState<number | null>(null);
+  const lastAutoSyncedMatchRef = useRef<number>(-1);
+
+  // 无句页处理：精读模式默认跳过无英文句页
+  const [skipNoSentencePages, setSkipNoSentencePages] = useState<boolean>(true);
+  const skipNoSentencePagesRef = useRef<boolean>(skipNoSentencePages);
+  skipNoSentencePagesRef.current = skipNoSentencePages;
+  const pendingInitialOffsetRef = useRef<number>(0);
+
+  // 移动端左右滑动手势状态（与点词、按钮点击解耦）
+  const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
+  const suppressWordClickUntilRef = useRef<number>(0);
 
   // 查词与中英释义状态
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
@@ -772,6 +896,7 @@ export default () => {
                 sentenceZh: b.sentenceZh,
                 tip: b.tip,
                 pageCount: b.pageCount,
+                readablePageCount: getReadablePageCount(b),
               }));
               localStorage.setItem(OXFORD_SLIM_CACHE_KEY, JSON.stringify(slim));
             } catch (_) {}
@@ -970,6 +1095,8 @@ export default () => {
     setFullAudioPlaying(false);
     setFullAudioCurrentTime(0);
     setFullAudioDuration(0);
+    setSyncedPageIndex(null);
+    lastAutoSyncedMatchRef.current = -1;
   };
 
   // 仅停止单页逐页点读/Sonia伴读音频，不中断全书原版长音频(原声连读)
@@ -1076,6 +1203,52 @@ export default () => {
     });
   };
 
+  // 连读时间区间同步逻辑（匹配 [audioStart, audioEnd)，未匹配或 "0" 不乱跳）
+  const syncFullAudioToTime = useCallback(
+    (book: OxfordStory, timeSec: number, forceAlign = false) => {
+      const pages = book.pages || [];
+      if (pages.length === 0) return;
+
+      let matchedIdx = -1;
+      for (let i = 0; i < pages.length; i++) {
+        const start = parseAudioSec(pages[i].audioStart);
+        const end = parseAudioSec(pages[i].audioEnd);
+        if (end > start && end > 0 && timeSec >= start && timeSec < end) {
+          matchedIdx = i;
+          break;
+        }
+      }
+
+      setSyncedPageIndex(matchedIdx >= 0 ? matchedIdx : null);
+
+      if (matchedIdx < 0) return;
+
+      if (forceAlign || matchedIdx !== lastAutoSyncedMatchRef.current) {
+        lastAutoSyncedMatchRef.current = matchedIdx;
+        const curIdx = currentPageIndexRef.current;
+        const isVisibleInSpread =
+          isSpreadModeRef.current &&
+          (matchedIdx === curIdx || matchedIdx === curIdx + 1);
+
+        if (!isVisibleInSpread && matchedIdx !== curIdx) {
+          setCurrentPageIndex(matchedIdx);
+          currentPageIndexRef.current = matchedIdx;
+          setShowFinishCard(false);
+        }
+
+        updateBookProgress(book.id, (prev) => ({
+          page: getReadableProgressPage(book, matchedIdx),
+          mode: "full_audio",
+          finished: Boolean(prev?.finished),
+          lastReadAt: Date.now(),
+          shadowedPages: prev?.shadowedPages || [],
+          lookupCount: prev?.lookupCount || 0,
+        }));
+      }
+    },
+    [updateBookProgress]
+  );
+
   // 共用原版长音频初始化（用于连读播放、模式切换、开启阅读器）
   const setupFullAudio = useCallback(
     (book: OxfordStory, autoPlay: boolean) => {
@@ -1093,21 +1266,29 @@ export default () => {
           fullAudioRef.current.pause();
           fullAudioRef.current = null;
         }
+        lastAutoSyncedMatchRef.current = -1;
+        setSyncedPageIndex(null);
         const audio = new Audio(targetUrl);
         fullAudioRef.current = audio;
         audio.playbackRate = fullAudioRate;
         audio.ontimeupdate = () => {
           setFullAudioCurrentTime(audio.currentTime);
+          const curBook = activeBookRef.current;
+          if (curBook && readingModeRef.current === "full_audio") {
+            syncFullAudioToTime(curBook, audio.currentTime, false);
+          }
         };
         audio.onloadedmetadata = () => {
           setFullAudioDuration(audio.duration || 0);
         };
         audio.onended = () => {
           setFullAudioPlaying(false);
+          setSyncedPageIndex(null);
+          lastAutoSyncedMatchRef.current = -1;
           const curBook = activeBookRef.current;
           if (curBook) {
             updateBookProgress(curBook.id, (prev) => ({
-              page: prev?.page || currentPageIndexRef.current + 1,
+              page: getReadableProgressPage(curBook, currentPageIndexRef.current),
               mode: "full_audio",
               finished: true,
               lastReadAt: Date.now(),
@@ -1135,7 +1316,7 @@ export default () => {
           });
       }
     },
-    [fullAudioRate, updateBookProgress]
+    [fullAudioRate, syncFullAudioToTime, updateBookProgress]
   );
 
   // 模式1：原版整本长音频播放/暂停
@@ -1163,8 +1344,13 @@ export default () => {
 
   const handleSeekFullAudio = (time: number) => {
     if (fullAudioRef.current) {
+      lastAutoSyncedMatchRef.current = -1;
       fullAudioRef.current.currentTime = time;
       setFullAudioCurrentTime(time);
+      const curBook = activeBookRef.current;
+      if (curBook && readingModeRef.current === "full_audio") {
+        syncFullAudioToTime(curBook, time, true);
+      }
     }
   };
 
@@ -1183,10 +1369,22 @@ export default () => {
     setReadingMode(mode);
     readingModeRef.current = mode;
     persistReadingMode(mode);
+    setSyncedPageIndex(null);
+
+    let targetRawIdx = currentPageIndexRef.current;
+    if (mode === "page_tts" && skipNoSentencePagesRef.current && activeReadingBook?.pages?.length) {
+      const readable = getReadablePageIndices(activeReadingBook);
+      if (readable.length > 0 && !readable.includes(targetRawIdx)) {
+        const nextReadable = readable.find((r) => r >= targetRawIdx) ?? readable[readable.length - 1];
+        targetRawIdx = nextReadable;
+        setCurrentPageIndex(targetRawIdx);
+        currentPageIndexRef.current = targetRawIdx;
+      }
+    }
 
     if (activeReadingBook && activeReadingBook.pages?.length > 0) {
       updateBookProgress(activeReadingBook.id, (prev) => ({
-        page: Math.max(1, currentPageIndexRef.current + 1),
+        page: getReadableProgressPage(activeReadingBook, targetRawIdx),
         mode,
         finished: Boolean(prev?.finished),
         lastReadAt: Date.now(),
@@ -1211,7 +1409,7 @@ export default () => {
         setFullAudioPlaying(false);
       }
       if (autoPlayPageAudio && activeReadingBook) {
-        const p = activeReadingBook.pages?.[currentPageIndex];
+        const p = activeReadingBook.pages?.[targetRawIdx];
         if (p) setTimeout(() => playPageTtsAudio(p), 150);
       }
     }
@@ -1228,6 +1426,25 @@ export default () => {
       }
     }, 10000);
   }, []);
+
+  const resolveInitialRawIndex = useCallback(
+    (targetBook: OxfordStory, mode: "page_tts" | "full_audio", requestedOffset: number): number => {
+      const pages = targetBook.pages || [];
+      if (pages.length === 0) return Math.max(0, requestedOffset);
+      if (mode === "page_tts" && skipNoSentencePagesRef.current) {
+        const readable = getReadablePageIndices(targetBook);
+        if (readable.length > 0) {
+          const clampedR = Math.max(0, Math.min(requestedOffset, readable.length - 1));
+          return readable[clampedR];
+        }
+      }
+      if (mode === "full_audio" && requestedOffset > 0) {
+        return fromProgressPageToRawIndex(targetBook, requestedOffset + 1);
+      }
+      return Math.max(0, Math.min(requestedOffset, pages.length - 1));
+    },
+    []
+  );
 
   // 开启大屏沉浸阅读器（支持指定起始页 initialPage 与缺页竞态加载兜底）
   const handleOpenBookReader = (
@@ -1251,12 +1468,15 @@ export default () => {
     }
 
     const hasPages = Boolean(target.pages && target.pages.length > 0);
+    pendingInitialOffsetRef.current = Math.max(0, initialPage);
     const clampedPage = hasPages
-      ? Math.max(0, Math.min(initialPage, target.pages.length - 1))
+      ? resolveInitialRawIndex(target, initialMode, initialPage)
       : Math.max(0, initialPage);
 
     setActiveReadingBook(target);
     setShowFinishCard(false);
+    setSkipNoSentencePages(true);
+    skipNoSentencePagesRef.current = true;
     setCurrentPageIndex(clampedPage);
     currentPageIndexRef.current = clampedPage;
     setSelectedWord(null);
@@ -1279,7 +1499,7 @@ export default () => {
     setReaderLoadingPages(false);
     setReaderLoadFailed(false);
     updateBookProgress(target.id, (prev) => ({
-      page: clampedPage + 1,
+      page: getReadableProgressPage(target, clampedPage),
       mode: initialMode,
       finished: Boolean(prev?.finished),
       lastReadAt: Date.now(),
@@ -1317,9 +1537,11 @@ export default () => {
       readerLoadTimerRef.current = null;
     }
 
-    const clampedPage = Math.max(
-      0,
-      Math.min(currentPageIndexRef.current, fullBook.pages.length - 1)
+    const mode = readingModeRef.current;
+    const clampedPage = resolveInitialRawIndex(
+      fullBook,
+      mode,
+      pendingInitialOffsetRef.current
     );
     setActiveReadingBook(fullBook);
     setCurrentPageIndex(clampedPage);
@@ -1327,9 +1549,8 @@ export default () => {
     setReaderLoadingPages(false);
     setReaderLoadFailed(false);
 
-    const mode = readingModeRef.current;
     updateBookProgress(fullBook.id, (prev) => ({
-      page: clampedPage + 1,
+      page: getReadableProgressPage(fullBook, clampedPage),
       mode,
       finished: Boolean(prev?.finished),
       lastReadAt: Date.now(),
@@ -1345,7 +1566,7 @@ export default () => {
         300
       );
     }
-  }, [allStories, activeReadingBook, autoPlayPageAudio, setupFullAudio, updateBookProgress]);
+  }, [allStories, activeReadingBook, autoPlayPageAudio, resolveInitialRawIndex, setupFullAudio, updateBookProgress]);
 
   const handleCloseBookReader = (reopenPreview = false) => {
     const currentBook = activeBookRef.current;
@@ -1356,7 +1577,7 @@ export default () => {
     stopAllReadingAudios();
     if (currentBook && currentBook.pages && currentBook.pages.length > 0) {
       updateBookProgress(currentBook.id, (prev) => ({
-        page: Math.max(1, currentPageIndexRef.current + 1),
+        page: getReadableProgressPage(currentBook, currentPageIndexRef.current),
         mode: readingModeRef.current,
         finished: Boolean(prev?.finished),
         lastReadAt: Date.now(),
@@ -1408,7 +1629,7 @@ export default () => {
           JSON.stringify({
             bookId: activeReadingBook.id,
             slug: activeReadingBook.slug,
-            pageNum: currentPageIndex + 1,
+            pageNum: getReadableProgressPage(activeReadingBook, currentPageIndex),
             mode: readingMode,
             showShadowModal: Boolean(shadowSentenceModalData),
             closed: false,
@@ -1484,12 +1705,22 @@ export default () => {
     }
   }, [allStories, searchParams, savedReadingMode]);
 
-  // 翻页逻辑
+  // 翻页逻辑（精读默认跳过无句页；连读手动翻页不锁死，下次时间跨页自动重对齐）
   const handlePrevPage = () => {
     if (!activeReadingBook || !activeReadingBook.pages?.length) return;
+    const navIndices = getNavIndicesForBook(
+      activeReadingBook,
+      readingMode,
+      skipNoSentencePages
+    );
+    if (navIndices.length === 0) return;
+
+    const curPos = navIndices.indexOf(currentPageIndex);
+    const safePos = curPos >= 0 ? curPos : 0;
     const step = isSpreadMode ? 2 : 1;
-    const nextIdx = Math.max(0, currentPageIndex - step);
-    if (nextIdx === currentPageIndex) return;
+    const nextPos = Math.max(0, safePos - step);
+    if (nextPos === safePos && curPos >= 0) return;
+    const nextIdx = navIndices[nextPos];
 
     // 清理逐页点读音频与连读定时器
     stopPageTtsAudioOnly();
@@ -1509,7 +1740,7 @@ export default () => {
     setSelectedWordTranslation(null);
 
     updateBookProgress(activeReadingBook.id, (prev) => ({
-      page: nextIdx + 1,
+      page: getReadableProgressPage(activeReadingBook, nextIdx),
       mode: readingMode,
       finished: Boolean(prev?.finished),
       lastReadAt: Date.now(),
@@ -1528,16 +1759,23 @@ export default () => {
 
   const handleNextPage = () => {
     if (!activeReadingBook || !activeReadingBook.pages?.length) return;
-    const pageCount = activeReadingBook.pages.length;
-    const max = pageCount - 1;
-    const step = isSpreadMode ? 2 : 1;
-    const nextIdx = Math.min(max, currentPageIndex + step);
-    const isAlreadyAtLastSpread = currentPageIndex >= pageCount - (isSpreadMode ? 2 : 1);
+    const navIndices = getNavIndicesForBook(
+      activeReadingBook,
+      readingMode,
+      skipNoSentencePages
+    );
+    if (navIndices.length === 0) return;
 
-    if (isAlreadyAtLastSpread || nextIdx === currentPageIndex) {
+    const curPos = navIndices.indexOf(currentPageIndex);
+    const safePos = curPos >= 0 ? curPos : 0;
+    const step = isSpreadMode ? 2 : 1;
+    const nextPos = Math.min(navIndices.length - 1, safePos + step);
+    const isAlreadyAtLastSpread = safePos >= navIndices.length - (isSpreadMode ? 2 : 1);
+
+    if (isAlreadyAtLastSpread || (nextPos === safePos && curPos >= 0)) {
       if (readingMode === "page_tts" && !showFinishCard) {
         updateBookProgress(activeReadingBook.id, (prev) => ({
-          page: currentPageIndex + 1,
+          page: getReadableProgressPage(activeReadingBook, currentPageIndex),
           mode: readingMode,
           finished: true,
           lastReadAt: Date.now(),
@@ -1548,6 +1786,8 @@ export default () => {
       }
       return;
     }
+
+    const nextIdx = navIndices[nextPos];
 
     // 清理逐页点读音频与连读定时器
     stopPageTtsAudioOnly();
@@ -1565,11 +1805,13 @@ export default () => {
     setSelectedWord(null);
     setSelectedWordTranslation(null);
 
-    const lastVisibleIdx = nextIdx + (isSpreadMode && activeReadingBook.pages[nextIdx + 1] ? 1 : 0);
-    const reachedEnd = readingMode === "page_tts" && lastVisibleIdx >= pageCount - 1;
+    const lastVisiblePos =
+      nextPos + (isSpreadMode && nextPos + 1 < navIndices.length ? 1 : 0);
+    const reachedEnd =
+      readingMode === "page_tts" && lastVisiblePos >= navIndices.length - 1;
 
     updateBookProgress(activeReadingBook.id, (prev) => ({
-      page: nextIdx + 1,
+      page: getReadableProgressPage(activeReadingBook, nextIdx),
       mode: readingMode,
       finished: Boolean(prev?.finished) || reachedEnd,
       lastReadAt: Date.now(),
@@ -1586,6 +1828,52 @@ export default () => {
         pageAudioChainTimerRef.current = setTimeout(() => playPageTtsAudio(p), 200);
       }
     }
+  };
+
+  // 触控左右滑手势翻页（与点词、按钮点击不冲突：横向位移与方向比例阈值判定）
+  const handleReaderTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("button, input, a, label, [data-no-swipe]")) {
+      touchStartRef.current = null;
+      return;
+    }
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      time: Date.now(),
+    };
+  };
+
+  const handleReaderTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || showFinishCard || readerLoadingPages) return;
+    if (e.changedTouches.length !== 1) return;
+
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    const dt = Date.now() - start.time;
+
+    if (dt < 800 && Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      suppressWordClickUntilRef.current = Date.now() + 300;
+      if (dx < 0) {
+        handleNextPage();
+      } else {
+        handlePrevPage();
+      }
+    }
+  };
+
+  const handleReaderTouchCancel = () => {
+    touchStartRef.current = null;
   };
 
   // 键盘快捷键监听
@@ -1610,7 +1898,7 @@ export default () => {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeReadingBook, isSpreadMode, currentPageIndex, readingMode, autoPlayPageAudio, showFinishCard]);
+  }, [activeReadingBook, isSpreadMode, currentPageIndex, readingMode, autoPlayPageAudio, showFinishCard, skipNoSentencePages]);
 
   // Azure TTS 单词发音
   const playWordPronunciation = (cleanWord: string) => {
@@ -1630,8 +1918,11 @@ export default () => {
   // 记录本册查词次数 +1
   const incrementBookLookupCount = (bookId?: string) => {
     if (!bookId) return;
+    const curBook = activeBookRef.current;
     updateBookProgress(bookId, (prev) => ({
-      page: prev?.page || Math.max(1, currentPageIndexRef.current + 1),
+      page:
+        prev?.page ||
+        (curBook ? getReadableProgressPage(curBook, currentPageIndexRef.current) : 1),
       mode: prev?.mode || readingModeRef.current,
       finished: Boolean(prev?.finished),
       lastReadAt: Date.now(),
@@ -1642,6 +1933,7 @@ export default () => {
 
   // 点词发音与中英释义查询
   const handleWordClick = async (word: string) => {
+    if (Date.now() < suppressWordClickUntilRef.current) return;
     const clean = word.replace(/[^a-zA-Z]/g, "").toLowerCase();
     if (!clean) return;
     setSelectedWord(clean);
@@ -1739,7 +2031,7 @@ export default () => {
     stopAllReadingAudios();
 
     const currentBook = activeReadingBook;
-    const curPageNum = pageNum || (currentPageIndex + 1);
+    const curPageNum = pageNum || curPage?.page || (currentPageIndex + 1);
     const targetBookId = currentBook?.id;
 
     const clean = (sentence || "")
@@ -1751,7 +2043,9 @@ export default () => {
       ? `https://app.sunnybridge.qzz.io/api/ai/tts?text=${encodeURIComponent(clean)}&voice=en-GB-SoniaNeural&rate=-5%`
       : "";
 
-    const pageObj = currentBook?.pages?.find((p) => p.page === curPageNum);
+    const pageObj =
+      currentBook?.pages?.find((p) => p.page === curPageNum) ||
+      currentBook?.pages?.[currentPageIndexRef.current];
     const translation = pageObj?.sentenceZh || "";
 
     openAssessment({
@@ -1775,7 +2069,11 @@ export default () => {
               ? existing
               : [...existing, curPageNum];
             return {
-              page: prev?.page || curPageNum,
+              page:
+                prev?.page ||
+                (currentBook
+                  ? getReadableProgressPage(currentBook, currentPageIndexRef.current)
+                  : 1),
               mode: prev?.mode || readingModeRef.current,
               finished: Boolean(prev?.finished),
               lastReadAt: Date.now(),
@@ -1810,13 +2108,42 @@ export default () => {
     });
   };
 
-  const curPage = activeReadingBook?.pages?.[currentPageIndex];
-  const nextPage = isSpreadMode ? activeReadingBook?.pages?.[currentPageIndex + 1] : null;
+  const activeNavIndices = useMemo(
+    () =>
+      getNavIndicesForBook(
+        activeReadingBook,
+        readingMode,
+        skipNoSentencePages
+      ),
+    [activeReadingBook, readingMode, skipNoSentencePages]
+  );
+  const activeNavPos = useMemo(() => {
+    if (activeNavIndices.length === 0) return 0;
+    const idx = activeNavIndices.indexOf(currentPageIndex);
+    return idx >= 0 ? idx : 0;
+  }, [activeNavIndices, currentPageIndex]);
+  const curRawPageIndex = activeNavIndices[activeNavPos] ?? currentPageIndex;
+  const nextRawPageIndex =
+    isSpreadMode && activeNavPos + 1 < activeNavIndices.length
+      ? activeNavIndices[activeNavPos + 1]
+      : null;
+  const curPage = activeReadingBook?.pages?.[curRawPageIndex];
+  const nextPage =
+    nextRawPageIndex !== null ? activeReadingBook?.pages?.[nextRawPageIndex] : null;
   const activeBookProgress = activeReadingBook ? progressMap[activeReadingBook.id] : undefined;
-  const activePagesCount = activeReadingBook?.pages?.length || 0;
+  const activePagesCount = activeNavIndices.length;
+  const totalBookPagesCount = activeReadingBook?.pages?.length || 0;
+  const readableBookPagesCount = getReadablePageCount(activeReadingBook);
+  const skippedNonTextCount = Math.max(0, totalBookPagesCount - readableBookPagesCount);
+  const parentTipsPages = useMemo(() => {
+    if (!activeReadingBook?.stageId?.startsWith("home/")) return [];
+    return (activeReadingBook.pages || []).filter(
+      (p) => isTipsForReadingPage(p) && Boolean((p.sentenceEn || "").trim() || (p.tip || "").trim())
+    );
+  }, [activeReadingBook]);
   const isReaderAtLastSpread =
     activePagesCount > 0 &&
-    currentPageIndex >= activePagesCount - (isSpreadMode ? 2 : 1);
+    activeNavPos >= activePagesCount - (isSpreadMode ? 2 : 1);
   const canTriggerFinishClick =
     readingMode === "page_tts" && isReaderAtLastSpread && !showFinishCard;
 
@@ -1912,7 +2239,11 @@ export default () => {
             </div>
             <div className="flex md:grid md:grid-cols-3 gap-2.5 md:gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {continueReadingBooks.map(({ book, progress }) => {
-                const total = Math.max(1, book.pageCount || book.pages?.length || 1);
+                const readableTotal = getReadablePageCount(book);
+                const total = Math.max(
+                  1,
+                  readableTotal > 0 ? readableTotal : book.pageCount || book.pages?.length || 1
+                );
                 const pct = Math.min(100, Math.max(4, Math.round((progress.page / total) * 100)));
                 return (
                   <button
@@ -2238,7 +2569,7 @@ export default () => {
                       {previewModalBook.level}
                     </span>
                     <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border/50">
-                      📖 共 {previewModalBook.pageCount} 页
+                      📖 {previewModalBook.pageCount} 页 · 可跟读 {getReadablePageCount(previewModalBook)} 页
                     </span>
                   </div>
                   <DialogTitle className="text-lg md:text-xl font-black text-foreground">
@@ -2413,630 +2744,815 @@ export default () => {
           }
         }}
       >
-        <DialogContent className="w-full sm:w-[94vw] max-w-5xl h-[100dvh] sm:h-[92vh] max-h-[100dvh] sm:max-h-[92vh] rounded-none sm:rounded-3xl p-2.5 sm:p-4 flex flex-col overflow-hidden">
-          {activeReadingBook && (
-            <div className="flex flex-col h-full w-full min-h-0 space-y-2">
-              {/* 弹窗顶部栏：返回模式选择 */}
-              <DialogHeader className="shrink-0 flex flex-row items-center justify-between pb-2 border-b border-border/50 text-left pr-8 sm:pr-10">
-                <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 mr-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleCloseBookReader(true)}
-                    className="h-8 px-2 sm:px-3 rounded-xl text-xs font-black gap-1 border-amber-300/80 bg-background hover:bg-amber-500/10 text-foreground hover:text-amber-700 dark:hover:text-amber-300 transition-all shadow-2xs cursor-pointer shrink-0"
-                    title="返回选择原声连读或逐页精读"
-                  >
-                    <ChevronLeftIcon className="size-4 text-amber-500" />
-                    <span className="hidden sm:inline">返回模式选择</span>
-                    <span className="sm:hidden">返回</span>
-                  </Button>
+        <DialogContent className="w-full sm:w-[94vw] max-w-5xl h-[100dvh] sm:h-[92dvh] max-h-[100dvh] sm:max-h-[92dvh] rounded-none sm:rounded-3xl p-2.5 sm:p-4 flex flex-col overflow-hidden">
+          {activeReadingBook && (() => {
+            const renderPageTextSection = (
+              pageObj: OxfordPage,
+              pageRawIdx: number,
+              displayNum: number,
+              slotKey: string,
+              isSingle: boolean
+            ) => {
+              const typeMeta = getPageTypeBadgeMeta(activeReadingBook, pageObj);
+              const hasReadable = isReadableStoryPage(pageObj);
+              const isTips = typeMeta.kind === "parent_tips";
+              const isSyncedHere =
+                readingMode === "full_audio" && syncedPageIndex === pageRawIdx;
+              const isTtsPlayingHere =
+                readingMode === "page_tts" &&
+                pageAudioPlaying &&
+                playingPageNum === pageObj.page;
+              const tipsContent = (pageObj.sentenceEn || pageObj.tip || "").trim();
+              const shadowPageNum = pageObj.page || displayNum;
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="hidden sm:inline-flex text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400/40 shrink-0">
-                        {activeReadingBook.level}
-                      </span>
-                      <DialogTitle className="text-sm sm:text-base md:text-lg font-black text-foreground truncate">
-                        {formatBookTitle(activeReadingBook.title)}
-                      </DialogTitle>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 顶部右侧：译文开关、自动朗读开关、可切换模式徽章与单/双页排版 */}
-                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  <button
-                    type="button"
-                    data-testid="toggle-zh-btn"
-                    aria-pressed={showZhTranslation}
-                    onClick={handleToggleZhTranslation}
-                    className={`text-[11px] sm:text-xs font-bold px-2 sm:px-2.5 py-1 rounded-xl border transition-colors shadow-2xs cursor-pointer ${
-                      showZhTranslation
-                        ? "bg-amber-500 text-white border-amber-500"
-                        : "bg-muted/60 text-muted-foreground border-border/50 hover:text-foreground"
-                    }`}
-                    title={showZhTranslation ? "点击隐藏中文译文" : "点击显示中文译文"}
-                  >
-                    译文
-                  </button>
-
-                  {readingMode === "page_tts" && (
-                    <label className="flex items-center gap-1.5 cursor-pointer text-xs select-none font-bold text-foreground px-2 sm:px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-300/40 hover:bg-amber-500/20 transition-colors shadow-2xs">
-                      <input
-                        type="checkbox"
-                        checked={autoPlayPageAudio}
-                        onChange={(e) => {
-                          const val = e.target.checked;
-                          setAutoPlayPageAudio(val);
-                          try {
-                            localStorage.setItem("sb_auto_play_page_audio", String(val));
-                          } catch (_) {}
-                        }}
-                        className="size-3.5 accent-amber-500 rounded cursor-pointer"
-                      />
-                      <span className="text-[11px] sm:text-xs text-foreground">自动朗读</span>
-                    </label>
-                  )}
-
-                  <button
-                    type="button"
-                    data-testid="reader-mode-toggle"
-                    onClick={() =>
-                      handleSwitchReadingMode(
-                        readingMode === "full_audio" ? "page_tts" : "full_audio"
-                      )
-                    }
-                    title="点击切换阅读模式"
-                    className="text-[11px] sm:text-xs font-bold px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-300/40 flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
-                  >
-                    {readingMode === "full_audio" ? (
-                      <>
-                        <HeadphonesIcon className="size-3 text-amber-500" />
-                        <span className="hidden sm:inline">原声连读</span>
-                        <span className="sm:hidden">连读</span>
-                      </>
-                    ) : (
-                      <>
-                        <SparklesIcon className="size-3 text-amber-500" />
-                        <span className="hidden sm:inline">逐页精读</span>
-                        <span className="sm:hidden">精读</span>
-                      </>
-                    )}
-                  </button>
-
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 text-xs rounded-xl hidden md:flex items-center gap-1 border-amber-300 hover:bg-amber-500/10 cursor-pointer"
-                    onClick={() => setIsSpreadMode(!isSpreadMode)}
-                  >
-                    <Columns2Icon className="size-3.5 text-amber-600" />
-                    <span>{isSpreadMode ? "单页模式" : "双页对开"}</span>
-                  </Button>
-                </div>
-              </DialogHeader>
-
-              {/* 核心阅读区：加载兜底 / 读完收尾卡 / 双页对开 / 单页高清 */}
-              <div className="flex-1 min-h-0 overflow-hidden py-1 flex flex-col justify-center relative">
-                {readerLoadingPages || !activeReadingBook.pages || activeReadingBook.pages.length === 0 ? (
-                  <div className="flex-1 flex flex-col items-center justify-center p-6 rounded-2xl bg-amber-500/5 border border-amber-300/40 text-center space-y-3">
-                    {readerLoadFailed ? (
-                      <>
-                        <p className="text-sm font-bold text-foreground">这本书的内页暂时未能加载</p>
-                        <Button
-                          size="sm"
-                          data-testid="reader-load-retry"
-                          onClick={() => {
-                            setReaderLoadFailed(false);
-                            startReaderWaitTimer();
-                            loadOxfordLibrary();
-                          }}
-                          className="rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold gap-1.5 cursor-pointer"
-                        >
-                          <RefreshCwIcon className="size-3.5" />
-                          <span>加载失败，点这里重试</span>
-                        </Button>
-                      </>
-                    ) : (
-                      <div data-testid="reader-loading" className="flex flex-col items-center gap-3">
-                        <div className="size-9 border-3 border-amber-500 border-t-transparent rounded-full animate-spin" />
-                        <p className="text-sm font-bold text-muted-foreground">正在加载这本书…</p>
+              return (
+                <div
+                  className={`${
+                    isSingle
+                      ? "mt-2 w-full max-w-2xl space-y-1.5 flex flex-col items-center text-center"
+                      : "mt-2 text-center space-y-1.5 w-full shrink-0"
+                  }`}
+                >
+                  {isTips ? (
+                    <div className="w-full rounded-2xl bg-emerald-500/10 border border-emerald-400/50 p-2.5 sm:p-3 text-left space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-500 text-white">
+                          👨‍👩‍👧 给家长的共读提示
+                        </span>
+                        <span className="text-[11px] font-bold text-emerald-800/80 dark:text-emerald-200/80">
+                          第 {displayNum} 页
+                        </span>
                       </div>
-                    )}
-                  </div>
-                ) : showFinishCard ? (
-                  <div
-                    data-testid="finish-card"
-                    className="relative flex-1 flex flex-col items-center justify-center p-6 sm:p-8 rounded-2xl md:rounded-3xl bg-gradient-to-b from-amber-500/10 via-background to-background border border-amber-300/50 text-center space-y-5"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setShowFinishCard(false)}
-                      title="继续查看末页"
-                      className="absolute top-3 right-3 size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
-                    >
-                      <XIcon className="size-4" />
-                    </button>
-
-                    <div className="size-14 rounded-3xl bg-amber-500 text-white flex items-center justify-center shadow-lg shadow-amber-500/25">
-                      <AwardIcon className="size-7" />
-                    </div>
-
-                    <div className="space-y-1">
-                      <h3 className="text-2xl font-black text-foreground">读完啦！</h3>
-                      <p className="text-xs sm:text-sm font-bold text-muted-foreground">
-                        《{formatBookTitle(activeReadingBook.title)}》
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-center gap-4 text-xs sm:text-sm font-bold">
-                      <div className="px-4 py-2 rounded-2xl bg-amber-500/10 border border-amber-300/40 text-amber-800 dark:text-amber-200">
-                        跟读页数：{activeBookProgress?.shadowedPages?.length || 0} 页
-                      </div>
-                      <div className="px-4 py-2 rounded-2xl bg-muted/60 border border-border/50 text-foreground">
-                        查词数：{activeBookProgress?.lookupCount || 0} 次
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                      <Button
-                        size="sm"
-                        className="h-10 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold gap-1.5 shadow-sm cursor-pointer"
-                        onClick={() => {
-                          const longest = getLongestBookSentence(activeReadingBook);
-                          if (!longest.sentence) {
-                            toast.info("本书暂无可跟读英文句子");
-                            return;
-                          }
-                          handleGoToPronunciation(longest.sentence, longest.pageNum);
-                        }}
-                      >
-                        <MicIcon className="size-4" />
-                        <span>跟读本册句子</span>
-                      </Button>
-
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="h-10 px-4 rounded-2xl font-bold border-amber-300 hover:bg-amber-500/10 cursor-pointer"
-                        onClick={() => {
-                          setShowFinishCard(false);
-                          setCurrentPageIndex(0);
-                          currentPageIndexRef.current = 0;
-                          if (readingMode === "full_audio" && fullAudioRef.current) {
-                            fullAudioRef.current.currentTime = 0;
-                            fullAudioRef.current
-                              .play()
-                              .then(() => setFullAudioPlaying(true))
-                              .catch(() => {});
-                          }
-                        }}
-                      >
-                        再读一遍
-                      </Button>
-
-                      {nextUnfinishedBookInStage && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          data-testid="finish-next-btn"
-                          className="h-10 px-4 rounded-2xl font-bold border-emerald-400/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 gap-1 cursor-pointer"
-                          onClick={() => {
-                            const nextBook = nextUnfinishedBookInStage;
-                            handleOpenBookReader(nextBook, readingMode, 0);
-                          }}
-                        >
-                          <span>下一本</span>
-                          <ChevronRightIcon className="size-4" />
-                        </Button>
+                      {tipsContent && (
+                        <div className="text-xs sm:text-sm font-semibold text-foreground leading-relaxed">
+                          {tipsContent.split(/\s+/).map((word, wIdx) => {
+                            const cleanToken = word.replace(/[^a-zA-Z]/g, "").toLowerCase();
+                            const isSelected = Boolean(cleanToken && selectedWord === cleanToken);
+                            return (
+                              <Fragment key={wIdx}>
+                                <span
+                                  onClick={() => handleWordClick(word)}
+                                  className={`inline-block py-1.5 px-1.5 rounded-md underline decoration-emerald-500/60 decoration-dotted underline-offset-4 cursor-pointer transition-colors ${
+                                    isSelected
+                                      ? "bg-amber-300/90 text-amber-950"
+                                      : "hover:bg-emerald-200/60"
+                                  }`}
+                                >
+                                  {word}
+                                </span>{" "}
+                              </Fragment>
+                            );
+                          })}
+                        </div>
                       )}
-                    </div>
-                  </div>
-                ) : isSpreadMode && nextPage ? (
-                  // 双页对开布局 (Book Spread)
-                  <div className="grid grid-cols-2 gap-3 h-full min-h-0 p-2 bg-amber-500/5 rounded-2xl md:rounded-3xl border border-amber-300/40">
-                    {/* 左页 */}
-                    <div className={`flex flex-col items-center justify-between p-2 md:p-3 bg-background rounded-2xl shadow-xs border transition-all duration-300 h-full min-h-0 ${
-                      pageAudioPlaying && playingPageNum === curPage?.page ? "ring-2 ring-amber-400 border-amber-400 bg-amber-500/5" : "border-border/40"
-                    }`}>
-                      <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden rounded-xl bg-muted/10 border border-border/20 p-1">
-                        <img
-                          src={curPage?.image || activeReadingBook.coverImage}
-                          alt="左页插画"
-                          className="max-h-full max-w-full h-full w-full object-contain rounded-xl"
-                          loading="eager"
-                        />
-                      </div>
-                      {readingMode === "page_tts" ? (
-                        <div className="mt-2 text-center space-y-1 w-full shrink-0">
-                          {curPage?.sentenceEn && !curPage.sentenceEn.startsWith("【") && !curPage.sentenceEn.startsWith("[") && (
-                            <div className="text-xs md:text-sm font-bold text-foreground leading-relaxed max-h-24 md:max-h-28 overflow-y-auto px-1">
-                              {curPage.sentenceEn.split(/\s+/).map((word, wIdx) => (
-                                <span
-                                  key={wIdx}
-                                  onClick={() => handleWordClick(word)}
-                                  className="cursor-pointer hover:bg-amber-200 hover:text-amber-900 rounded px-1 transition-colors"
-                                >
-                                  {word}{" "}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                          {showZhTranslation && isMeaningfulTranslation(curPage?.sentenceZh) && curPage?.sentenceZh && (
-                            <ExpandableTranslation
-                              text={curPage.sentenceZh}
-                              pageKey={`${activeReadingBook.id}-${currentPageIndex}-L`}
-                              className="text-[11px] md:text-xs text-muted-foreground"
-                            />
-                          )}
-                          <div className="pt-1.5 flex items-center justify-between border-t border-border/30 w-full px-2">
-                            <span className="text-[11px] text-muted-foreground font-bold">第 {currentPageIndex + 1} 页</span>
-                            {curPage?.sentenceEn && !curPage.sentenceEn.startsWith("【") && !curPage.sentenceEn.startsWith("[") && (
-                              <div className="flex items-center gap-1.5">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-8 px-2.5 rounded-full border-orange-400/80 hover:bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-bold flex items-center gap-1 shadow-2xs cursor-pointer transition-all hover:scale-105"
-                                  onClick={() => handleTriggerShadowing(curPage.sentenceEn, currentPageIndex + 1)}
-                                  title={`跟读纠音左页 (第 ${currentPageIndex + 1} 页)`}
-                                >
-                                  <MicIcon className="size-3.5" />
-                                  <span>跟读</span>
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className={`size-8 rounded-full p-0 flex items-center justify-center transition-all shadow-2xs cursor-pointer ${
-                                    pageAudioPlaying && playingPageNum === curPage?.page
-                                      ? "bg-amber-500 text-white ring-4 ring-amber-400/40 animate-pulse scale-105 shadow-md"
-                                      : "bg-amber-500 hover:bg-amber-600 text-white hover:scale-105 active:scale-95 shadow-xs"
-                                  }`}
-                                  onClick={() => playPageTtsAudio(curPage)}
-                                  title={pageAudioPlaying && playingPageNum === curPage?.page ? "暂停朗读" : "朗读左页"}
-                                >
-                                  <Volume2Icon className="size-4.5" />
-                                </Button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-
-                    {/* 右页 */}
-                    <div className={`flex flex-col items-center justify-between p-2 md:p-3 bg-background rounded-2xl shadow-xs border transition-all duration-300 h-full min-h-0 ${
-                      pageAudioPlaying && playingPageNum === nextPage?.page ? "ring-2 ring-amber-400 border-amber-400 bg-amber-500/5" : "border-border/40"
-                    }`}>
-                      <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden rounded-xl bg-muted/10 border border-border/20 p-1">
-                        <img
-                          src={nextPage.image}
-                          alt="右页插画"
-                          className="max-h-full max-w-full h-full w-full object-contain rounded-xl"
-                          loading="eager"
-                        />
-                      </div>
-                      {readingMode === "page_tts" ? (
-                        <div className="mt-2 text-center space-y-1 w-full shrink-0">
-                          {nextPage.sentenceEn && !nextPage.sentenceEn.startsWith("【") && !nextPage.sentenceEn.startsWith("[") && (
-                            <div className="text-xs md:text-sm font-bold text-foreground leading-relaxed max-h-24 md:max-h-28 overflow-y-auto px-1">
-                              {nextPage.sentenceEn.split(/\s+/).map((word, wIdx) => (
-                                <span
-                                  key={wIdx}
-                                  onClick={() => handleWordClick(word)}
-                                  className="cursor-pointer hover:bg-amber-200 hover:text-amber-900 rounded px-1 transition-colors"
-                                >
-                                  {word}{" "}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                          {showZhTranslation && isMeaningfulTranslation(nextPage.sentenceZh) && nextPage.sentenceZh && (
-                            <ExpandableTranslation
-                              text={nextPage.sentenceZh}
-                              pageKey={`${activeReadingBook.id}-${currentPageIndex}-R`}
-                              className="text-[11px] md:text-xs text-muted-foreground"
-                            />
-                          )}
-                          <div className="pt-1.5 flex items-center justify-between border-t border-border/30 w-full px-2">
-                            <span className="text-[11px] text-muted-foreground font-bold">第 {currentPageIndex + 2} 页</span>
-                            {nextPage.sentenceEn && !nextPage.sentenceEn.startsWith("【") && !nextPage.sentenceEn.startsWith("[") && (
-                              <div className="flex items-center gap-1.5">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-8 px-2.5 rounded-full border-orange-400/80 hover:bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-bold flex items-center gap-1 shadow-2xs cursor-pointer transition-all hover:scale-105"
-                                  onClick={() => handleTriggerShadowing(nextPage.sentenceEn, currentPageIndex + 2)}
-                                  title={`跟读纠音右页 (第 ${currentPageIndex + 2} 页)`}
-                                >
-                                  <MicIcon className="size-3.5" />
-                                  <span>跟读</span>
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className={`size-8 rounded-full p-0 flex items-center justify-center transition-all shadow-2xs cursor-pointer ${
-                                    pageAudioPlaying && playingPageNum === nextPage?.page
-                                      ? "bg-amber-500 text-white ring-4 ring-amber-400/40 animate-pulse scale-105 shadow-md"
-                                      : "bg-amber-500 hover:bg-amber-600 text-white hover:scale-105 active:scale-95 shadow-xs"
-                                  }`}
-                                  onClick={() => playPageTtsAudio(nextPage)}
-                                  title={pageAudioPlaying && playingPageNum === nextPage?.page ? "暂停朗读" : "朗读右页"}
-                                >
-                                  <Volume2Icon className="size-4.5" />
-                                </Button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                ) : (
-                  // 单页大图布局 (Single Page)
-                  <div className="flex flex-col items-center justify-center p-2 md:p-3 bg-amber-500/5 rounded-2xl md:rounded-3xl border border-amber-300/40 h-full min-h-0">
-                    <div className="flex-1 min-h-0 flex justify-center items-center overflow-hidden rounded-2xl bg-white dark:bg-black/20 border border-amber-300/40 shadow-sm max-w-3xl w-full p-1">
-                      <img
-                        src={curPage?.image || activeReadingBook.coverImage}
-                        alt="绘本高清插画"
-                        className="max-h-full max-w-full h-full w-full object-contain rounded-xl"
-                        loading="eager"
-                      />
-                    </div>
-                    {readingMode === "page_tts" ? (
-                      <div className="text-center space-y-1.5 max-w-2xl shrink-0 mt-2 flex flex-col items-center">
-                        {curPage?.sentenceEn && !curPage.sentenceEn.startsWith("【") && !curPage.sentenceEn.startsWith("[") && (
-                          <div className="text-sm md:text-base font-black text-foreground font-sans tracking-wide leading-relaxed max-h-28 md:max-h-36 overflow-y-auto px-2">
-                            {curPage.sentenceEn.split(/\s+/).map((word, wIdx) => (
-                              <span
-                                key={wIdx}
-                                onClick={() => handleWordClick(word)}
-                                className="cursor-pointer hover:bg-amber-300 hover:text-amber-950 rounded px-1 transition-colors"
-                              >
-                                {word}{" "}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        {showZhTranslation && isMeaningfulTranslation(curPage?.sentenceZh) && curPage?.sentenceZh && (
+                      {showZhTranslation &&
+                        isMeaningfulTranslation(pageObj.sentenceZh) &&
+                        pageObj.sentenceZh && (
                           <ExpandableTranslation
-                            text={curPage.sentenceZh}
-                            pageKey={`${activeReadingBook.id}-${currentPageIndex}-S`}
+                            text={pageObj.sentenceZh}
+                            pageKey={`${activeReadingBook.id}-${pageRawIdx}-${slotKey}-tip`}
                             className="text-xs text-muted-foreground"
                           />
                         )}
-                        {curPage?.sentenceEn && !curPage.sentenceEn.startsWith("【") && !curPage.sentenceEn.startsWith("[") && (
-                          <div className="flex items-center gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-9 px-3.5 rounded-full border-orange-400/80 hover:bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all hover:scale-105"
-                              onClick={() => handleTriggerShadowing(curPage.sentenceEn, currentPageIndex + 1)}
-                              title={`跟读纠音此句: "${curPage.sentenceEn}"`}
-                            >
-                              <MicIcon className="size-4" />
-                              <span>跟读</span>
-                            </Button>
-                            <Button
-                              size="sm"
-                              className={`size-9 rounded-full p-0 flex items-center justify-center transition-all shadow-sm cursor-pointer ${
-                                pageAudioPlaying && playingPageNum === curPage?.page
-                                  ? "bg-amber-600 text-white ring-4 ring-amber-400/50 animate-pulse scale-110 shadow-md"
-                                  : "bg-amber-500 hover:bg-amber-600 text-white hover:scale-110 active:scale-95"
-                              }`}
-                              onClick={() => playPageTtsAudio(curPage)}
-                              title={pageAudioPlaying && playingPageNum === curPage?.page ? "暂停朗读" : "朗读本页"}
-                            >
-                              <Volume2Icon className="size-5" />
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    ) : null}
-                  </div>
-                )}
-
-                {/* 点词查词浮条 */}
-                {selectedWord && (
-                  <div className="shrink-0 mt-2 p-3 rounded-2xl bg-amber-500/10 border border-amber-400/50 flex flex-col gap-2.5 animate-in fade-in slide-in-from-bottom-2 shadow-xs">
-                    {/* 上层：单词、音标、释义、发音与生词本操作 */}
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-2.5 flex-wrap min-w-0">
-                        <span className="text-xs font-bold text-amber-900 dark:text-amber-200 shrink-0 flex items-center gap-1.5">
-                          单词：
-                          <span className="text-sm font-black underline text-amber-800 dark:text-amber-100">{selectedWord}</span>
-                          {selectedWordPhonetic && (
-                            <span className="text-xs font-mono font-medium text-amber-700/90 dark:text-amber-300/90 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-400/30">
-                              [{selectedWordPhonetic}]
-                            </span>
-                          )}
-                        </span>
-
-                        {/* 中文翻译标签 */}
-                        <span className="inline-flex items-center text-xs font-bold text-amber-900 dark:text-amber-100 bg-amber-500/20 dark:bg-amber-500/30 px-2.5 py-1 rounded-lg border border-amber-400/40 max-w-xl">
-                          {selectedWordLoading ? (
-                            <span className="animate-pulse">词典查询中...</span>
-                          ) : selectedWordTranslation ? (
-                            <span className="line-clamp-2 leading-relaxed">释义：{selectedWordTranslation}</span>
-                          ) : (
-                            <span>词典查询中...</span>
-                          )}
-                        </span>
-
-                        {/* 朗读发音 */}
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-6.5 px-2 text-xs gap-1 text-amber-800 dark:text-amber-200 hover:bg-amber-500/20 rounded-lg cursor-pointer shrink-0"
-                          onClick={() => playWordPronunciation(selectedWord)}
-                          title="再次朗读单词整音"
-                        >
-                          <Volume2Icon className="size-3.5" />
-                          <span>读单词</span>
-                        </Button>
-                      </div>
-
-                      {/* 右侧：存入生词本 与 关闭键 */}
-                      <div className="flex items-center gap-2 shrink-0 self-end md:self-auto">
-                        <Button
-                          size="sm"
-                          className="h-7 px-3 text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold gap-1 rounded-xl shadow-2xs cursor-pointer"
-                          onClick={() => handleSaveToVocabulary(selectedWord)}
-                        >
-                          <StarIcon className="size-3.5 fill-current" />
-                          <span>收藏到生词本</span>
-                        </Button>
-
-                        {/* 关闭键 */}
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="size-7 p-0 rounded-full text-amber-800/70 dark:text-amber-200/70 hover:text-amber-950 dark:hover:text-white hover:bg-amber-500/20 cursor-pointer shrink-0"
-                          onClick={() => {
-                            setSelectedWord(null);
-                            setSelectedWordTranslation(null);
-                            setSelectedWordPhonetic(null);
-                          }}
-                          title="关闭查词浮条"
-                        >
-                          <XIcon className="size-4" />
-                        </Button>
-                      </div>
                     </div>
-
-                    {/* 下层：🧩 自然拼读音标积木 (点音标直查舌位解剖图与真人口型) */}
-                    {selectedWordPhonemeBlocks.length > 0 && (
-                      <div className="pt-2 border-t border-amber-400/25 flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] font-black text-amber-950 dark:text-amber-200 flex items-center gap-1 shrink-0">
-                          <span>音素拆解（点击看口型舌位）：</span>
-                        </span>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          {selectedWordPhonemeBlocks.map((block, idx) => (
-                            <button
-                              key={`${block.token}-${idx}`}
-                              type="button"
-                              onClick={() => handlePhonemeBlockClick(block)}
-                              className="group inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/95 dark:bg-slate-900/95 hover:bg-gradient-to-r hover:from-amber-500 hover:to-orange-500 hover:text-slate-950 text-amber-950 dark:text-amber-100 border border-amber-400/40 hover:border-amber-500 shadow-2xs hover:shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer font-mono text-xs font-black"
-                              title={`试听纯正音素 /${block.token}/ 并查看矢状面解剖舌位图`}
-                            >
-                              <span className="text-amber-500 group-hover:text-slate-950 transition-colors">/</span>
-                              <span>{block.item ? block.item.id : block.token}</span>
-                              <span className="text-amber-500 group-hover:text-slate-950 transition-colors">/</span>
-                              {block.item && (
-                                <span className={`text-[10px] font-sans px-1 py-0.2 rounded font-normal transition-colors ${
-                                  block.item.category.includes("元音")
-                                    ? "bg-purple-500/15 text-purple-700 dark:text-purple-300 group-hover:bg-black/10 group-hover:text-slate-950"
-                                    : "bg-blue-500/15 text-blue-700 dark:text-blue-300 group-hover:bg-black/10 group-hover:text-slate-950"
-                                }`}>
-                                  {block.item.category.includes("元音") ? "元" : "辅"}
-                                </span>
-                              )}
-                            </button>
-                          ))}
+                  ) : hasReadable ? (
+                    <>
+                      <div
+                        className={`w-full transition-all duration-200 ${
+                          isSyncedHere
+                            ? "bg-amber-500/15 border border-amber-400 ring-2 ring-amber-400/50 rounded-2xl px-2.5 py-2 shadow-xs"
+                            : ""
+                        }`}
+                      >
+                        <div
+                          className={`${
+                            isSingle
+                              ? "text-sm md:text-base font-black leading-relaxed max-h-32 md:max-h-36 overflow-y-auto px-1"
+                              : "text-xs md:text-sm font-bold leading-relaxed max-h-24 md:max-h-28 overflow-y-auto px-1"
+                          } text-foreground font-sans tracking-wide`}
+                        >
+                          {pageObj.sentenceEn.split(/\s+/).map((word, wIdx) => {
+                            const cleanToken = word.replace(/[^a-zA-Z]/g, "").toLowerCase();
+                            const isSelected = Boolean(cleanToken && selectedWord === cleanToken);
+                            return (
+                              <Fragment key={wIdx}>
+                                <span
+                                  onClick={() => handleWordClick(word)}
+                                  className={`inline-block py-1.5 px-1.5 rounded-md underline decoration-amber-400/80 decoration-dotted underline-offset-4 cursor-pointer transition-colors ${
+                                    isSelected
+                                      ? "bg-amber-300 text-amber-950"
+                                      : "hover:bg-amber-200/90 active:bg-amber-300 hover:text-amber-950"
+                                  }`}
+                                >
+                                  {word}
+                                </span>{" "}
+                              </Fragment>
+                            );
+                          })}
                         </div>
                       </div>
-                    )}
-                  </div>
-                )}
-              </div>
 
-              {/* 弹窗底部导航控制栏：进度条在最底部，左右分别设置翻页按钮 (shrink-0 绝对置底可见) */}
-              {!readerLoadingPages && activePagesCount > 0 && (
-                <div className="shrink-0 pt-2 border-t border-border/50 flex items-center justify-between gap-2 md:gap-3">
-                  {/* 左侧：上一页按钮 */}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="rounded-2xl h-10 px-3 sm:px-4 text-xs font-bold gap-1 shrink-0 shadow-2xs hover:bg-amber-500/10 cursor-pointer"
-                    onClick={handlePrevPage}
-                    disabled={currentPageIndex === 0}
-                  >
-                    <ChevronLeftIcon className="size-4 text-amber-500" />
-                    <span>
-                      上一页<span className="hidden md:inline"> (←)</span>
-                    </span>
-                  </Button>
-
-                  {/* 中间核心区域：原声连读音频进度条 或 逐页精读工具栏 */}
-                  {readingMode === "full_audio" ? (
-                    // 原声连读：集成式底部进度条与播放控制
-                    <div className="flex-1 max-w-2xl mx-1 px-3 py-1.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border border-amber-300/50 flex items-center gap-3 shadow-2xs">
-                      {/* 播放 / 暂停 */}
-                      <Button
-                        size="sm"
-                        className="size-8 rounded-full bg-amber-500 hover:bg-amber-600 text-white p-0 shrink-0 shadow-xs cursor-pointer"
-                        onClick={toggleFullAudio}
-                        title={fullAudioPlaying ? "暂停 (空格键)" : "播放 (空格键)"}
-                      >
-                        {fullAudioPlaying ? (
-                          <PauseIcon className="size-4 fill-current" />
-                        ) : (
-                          <PlayIcon className="size-4 fill-current ml-0.5" />
+                      {showZhTranslation &&
+                        isMeaningfulTranslation(pageObj.sentenceZh) &&
+                        pageObj.sentenceZh && (
+                          <ExpandableTranslation
+                            text={pageObj.sentenceZh}
+                            pageKey={`${activeReadingBook.id}-${pageRawIdx}-${slotKey}`}
+                            className={
+                              isSingle
+                                ? "text-xs text-muted-foreground"
+                                : "text-[11px] md:text-xs text-muted-foreground"
+                            }
+                          />
                         )}
-                      </Button>
-
-                      {/* 进度信息与滑动条 */}
-                      <div className="flex-1 flex flex-col gap-1 min-w-0">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-amber-900 dark:text-amber-200">
-                          <span className="text-muted-foreground font-semibold truncate">
-                            第 {currentPageIndex + 1} {isSpreadMode && nextPage ? `- ${currentPageIndex + 2}` : ""} 页 / 共 {activePagesCount} 页
-                          </span>
-                          <span className="font-mono text-xs shrink-0 text-amber-800 dark:text-amber-300">
-                            {formatAudioTime(fullAudioCurrentTime)} / {formatAudioTime(fullAudioDuration)}
-                          </span>
-                        </div>
-                        <input
-                          type="range"
-                          min={0}
-                          max={fullAudioDuration || 100}
-                          step={0.1}
-                          value={fullAudioCurrentTime}
-                          onChange={(e) => handleSeekFullAudio(Number(e.target.value))}
-                          className="w-full h-1.5 bg-amber-200 dark:bg-amber-900/60 rounded-lg appearance-none cursor-pointer accent-amber-500"
-                        />
-                      </div>
-
-                      {/* 倍速切换 */}
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="h-7 px-2 text-[11px] rounded-xl border-amber-300/80 font-bold text-amber-800 dark:text-amber-200 shrink-0 hover:bg-amber-500/15 cursor-pointer"
-                        onClick={handleToggleRate}
-                        title="切换倍速"
-                      >
-                        {fullAudioRate}x
-                      </Button>
-                    </div>
+                    </>
                   ) : (
-                    // 逐页精读：极简居中页码指示（跟读按钮已在各页卡片上方，避免底部重复）
-                    <div className="flex items-center justify-center py-1">
-                      <span className="text-xs font-bold text-muted-foreground px-3 py-1 rounded-full bg-muted/40 border border-border/30 shadow-2xs">
-                        第 {currentPageIndex + 1} {isSpreadMode && nextPage ? `- ${currentPageIndex + 2}` : ""} 页 / 共 {activePagesCount} 页
+                    <div className="w-full py-2 px-3 rounded-2xl bg-muted/40 border border-border/50 flex flex-wrap items-center justify-center gap-2">
+                      <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-400/30">
+                        {typeMeta.label}
                       </span>
+                      {pageObj.sentenceZh && (
+                        <span className="text-xs text-muted-foreground font-medium">
+                          {pageObj.sentenceZh}
+                        </span>
+                      )}
                     </div>
                   )}
 
-                  {/* 右侧：下一页 / 完成阅读按钮 */}
-                  <Button
-                    size="sm"
-                    className="rounded-2xl h-10 px-3 sm:px-4 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white gap-1 shadow-sm shrink-0 cursor-pointer"
-                    onClick={handleNextPage}
-                    disabled={isReaderAtLastSpread && !canTriggerFinishClick}
-                  >
-                    <span>
-                      {canTriggerFinishClick ? (
-                        "完成阅读"
+                  {readingMode === "page_tts" ? (
+                    <div
+                      className={`pt-1.5 flex items-center ${
+                        isSingle
+                          ? "justify-between gap-3 w-full px-1"
+                          : "justify-between border-t border-border/30 w-full px-1"
+                      }`}
+                    >
+                      <span className="text-[11px] text-muted-foreground font-bold">
+                        第 {displayNum} 页
+                      </span>
+                      {hasReadable && (
+                        <div className="flex items-center gap-2.5">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="min-h-[44px] min-w-[44px] h-11 px-4 rounded-full border-orange-400/80 hover:bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all hover:scale-105"
+                            onClick={() =>
+                              handleTriggerShadowing(pageObj.sentenceEn, shadowPageNum)
+                            }
+                            title={`跟读纠音 (第 ${displayNum} 页)`}
+                          >
+                            <MicIcon className="size-4" aria-hidden="true" />
+                            <span>跟读</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            aria-label={isTtsPlayingHere ? "暂停朗读本页" : "朗读本页"}
+                            className={`min-h-[44px] min-w-[44px] size-11 rounded-full p-0 flex items-center justify-center transition-all shadow-sm cursor-pointer ${
+                              isTtsPlayingHere
+                                ? "bg-amber-600 text-white ring-4 ring-amber-400/50 animate-pulse scale-105 shadow-md"
+                                : "bg-amber-500 hover:bg-amber-600 text-white hover:scale-105 active:scale-95"
+                            }`}
+                            onClick={() => playPageTtsAudio(pageObj)}
+                            title={isTtsPlayingHere ? "暂停朗读" : "朗读本页"}
+                          >
+                            <Volume2Icon className="size-5" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center gap-2 pt-0.5 text-[11px] font-bold">
+                      <span className="text-muted-foreground">第 {displayNum} 页</span>
+                      {isSyncedHere && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-400/40">
+                          🔊 当前原声同步句
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            };
+
+            const isRightSpreadActive = Boolean(
+              nextPage &&
+                ((readingMode === "full_audio" && syncedPageIndex === nextRawPageIndex) ||
+                  (readingMode === "page_tts" &&
+                    pageAudioPlaying &&
+                    playingPageNum === nextPage.page))
+            );
+
+            return (
+              <div className="flex flex-col h-full w-full min-h-0 space-y-2">
+                {/* 弹窗顶部栏：返回模式选择与工具按钮（触控目标 ≥44px） */}
+                <DialogHeader className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-2 border-b border-border/50 text-left pr-10">
+                  <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleCloseBookReader(true)}
+                      className="min-h-[44px] min-w-[44px] h-11 px-2.5 sm:px-3 rounded-xl text-xs font-black gap-1 border-amber-300/80 bg-background hover:bg-amber-500/10 text-foreground hover:text-amber-700 dark:hover:text-amber-300 transition-all shadow-2xs cursor-pointer shrink-0"
+                      title="返回选择原声连读或逐页精读"
+                    >
+                      <ChevronLeftIcon className="size-4 text-amber-500" aria-hidden="true" />
+                      <span className="hidden sm:inline">返回模式选择</span>
+                      <span className="sm:hidden">返回</span>
+                    </Button>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="hidden sm:inline-flex text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400/40 shrink-0">
+                          {activeReadingBook.level}
+                        </span>
+                        <DialogTitle className="text-sm sm:text-base md:text-lg font-black text-foreground truncate">
+                          {formatBookTitle(activeReadingBook.title)}
+                        </DialogTitle>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 工具控制区：自适应换行，所有按钮保证 ≥44px 触控热区 */}
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button
+                      type="button"
+                      data-testid="toggle-zh-btn"
+                      aria-pressed={showZhTranslation}
+                      onClick={handleToggleZhTranslation}
+                      className={`min-h-[44px] min-w-[44px] text-xs font-bold px-3 rounded-xl border transition-colors shadow-2xs cursor-pointer inline-flex items-center justify-center ${
+                        showZhTranslation
+                          ? "bg-amber-500 text-white border-amber-500"
+                          : "bg-muted/60 text-muted-foreground border-border/50 hover:text-foreground"
+                      }`}
+                      title={showZhTranslation ? "点击隐藏中文译文" : "点击显示中文译文"}
+                    >
+                      译文
+                    </button>
+
+                    {readingMode === "page_tts" && (
+                      <label className="min-h-[44px] flex items-center gap-1.5 cursor-pointer text-xs select-none font-bold text-foreground px-2.5 rounded-xl bg-amber-500/10 border border-amber-300/40 hover:bg-amber-500/20 transition-colors shadow-2xs">
+                        <input
+                          type="checkbox"
+                          checked={autoPlayPageAudio}
+                          onChange={(e) => {
+                            const val = e.target.checked;
+                            setAutoPlayPageAudio(val);
+                            try {
+                              localStorage.setItem("sb_auto_play_page_audio", String(val));
+                            } catch (_) {}
+                          }}
+                          className="size-4 accent-amber-500 rounded cursor-pointer"
+                        />
+                        <span className="text-xs text-foreground">自动朗读</span>
+                      </label>
+                    )}
+
+                    {readingMode === "page_tts" && skippedNonTextCount > 0 && (
+                      <button
+                        type="button"
+                        data-testid="toggle-skip-empty-btn"
+                        aria-pressed={!skipNoSentencePages}
+                        onClick={() => {
+                          const nextSkip = !skipNoSentencePages;
+                          setSkipNoSentencePages(nextSkip);
+                          skipNoSentencePagesRef.current = nextSkip;
+                          if (nextSkip && activeReadingBook?.pages?.length) {
+                            const readable = getReadablePageIndices(activeReadingBook);
+                            if (readable.length > 0 && !readable.includes(currentPageIndex)) {
+                              const snapped =
+                                readable.find((r) => r >= currentPageIndex) ??
+                                readable[readable.length - 1];
+                              setCurrentPageIndex(snapped);
+                              currentPageIndexRef.current = snapped;
+                            }
+                          }
+                        }}
+                        className={`min-h-[44px] min-w-[44px] text-xs font-bold px-2.5 rounded-xl border transition-colors shadow-2xs cursor-pointer inline-flex items-center justify-center ${
+                          !skipNoSentencePages
+                            ? "bg-amber-500/20 text-amber-800 dark:text-amber-200 border-amber-400"
+                            : "bg-muted/50 text-muted-foreground border-border/50 hover:text-foreground"
+                        }`}
+                        title={
+                          skipNoSentencePages
+                            ? `精读已跳过 ${skippedNonTextCount} 页封面/无句页，点击查看全部页`
+                            : "点击切回仅看可跟读句页"
+                        }
+                      >
+                        {skipNoSentencePages ? `已跳 ${skippedNonTextCount} 无句页` : "全部页"}
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      data-testid="reader-mode-toggle"
+                      onClick={() =>
+                        handleSwitchReadingMode(
+                          readingMode === "full_audio" ? "page_tts" : "full_audio"
+                        )
+                      }
+                      title="点击切换阅读模式"
+                      className="min-h-[44px] min-w-[44px] text-xs font-bold px-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-300/40 flex items-center justify-center gap-1 shadow-2xs cursor-pointer transition-colors"
+                    >
+                      {readingMode === "full_audio" ? (
+                        <>
+                          <HeadphonesIcon className="size-3.5 text-amber-500" aria-hidden="true" />
+                          <span className="hidden sm:inline">原声连读</span>
+                          <span className="sm:hidden">连读</span>
+                        </>
                       ) : (
                         <>
-                          下一页<span className="hidden md:inline"> (→)</span>
+                          <SparklesIcon className="size-3.5 text-amber-500" aria-hidden="true" />
+                          <span className="hidden sm:inline">逐页精读</span>
+                          <span className="sm:hidden">精读</span>
                         </>
                       )}
-                    </span>
-                    <ChevronRightIcon className="size-4" />
-                  </Button>
+                    </button>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="min-h-[44px] h-11 text-xs rounded-xl hidden md:flex items-center gap-1 border-amber-300 hover:bg-amber-500/10 cursor-pointer"
+                      onClick={() => setIsSpreadMode(!isSpreadMode)}
+                    >
+                      <Columns2Icon className="size-3.5 text-amber-600" aria-hidden="true" />
+                      <span>{isSpreadMode ? "单页模式" : "双页对开"}</span>
+                    </Button>
+                  </div>
+                </DialogHeader>
+
+                {/* 核心阅读区：移动端支持垂直滚动与左右滑翻页；桌面端保持双页/单页全屏适配 */}
+                <div
+                  className="flex-1 min-h-0 overflow-y-auto md:overflow-hidden overscroll-contain touch-pan-y py-1 flex flex-col justify-start md:justify-center relative"
+                  onTouchStart={handleReaderTouchStart}
+                  onTouchEnd={handleReaderTouchEnd}
+                  onTouchCancel={handleReaderTouchCancel}
+                >
+                  {readerLoadingPages || !activeReadingBook.pages || activeReadingBook.pages.length === 0 ? (
+                    <div className="flex-1 flex flex-col items-center justify-center p-6 rounded-2xl bg-amber-500/5 border border-amber-300/40 text-center space-y-3">
+                      {readerLoadFailed ? (
+                        <>
+                          <p className="text-sm font-bold text-foreground">这本书的内页暂时未能加载</p>
+                          <Button
+                            size="sm"
+                            data-testid="reader-load-retry"
+                            onClick={() => {
+                              setReaderLoadFailed(false);
+                              startReaderWaitTimer();
+                              loadOxfordLibrary();
+                            }}
+                            className="min-h-[44px] h-11 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold gap-1.5 cursor-pointer"
+                          >
+                            <RefreshCwIcon className="size-3.5" aria-hidden="true" />
+                            <span>加载失败，点这里重试</span>
+                          </Button>
+                        </>
+                      ) : (
+                        <div data-testid="reader-loading" className="flex flex-col items-center gap-3">
+                          <div className="size-9 border-3 border-amber-500 border-t-transparent rounded-full animate-spin" />
+                          <p className="text-sm font-bold text-muted-foreground">正在加载这本书…</p>
+                        </div>
+                      )}
+                    </div>
+                  ) : showFinishCard ? (
+                    <div
+                      data-testid="finish-card"
+                      className="relative flex-1 flex flex-col items-center justify-center p-6 sm:p-8 rounded-2xl md:rounded-3xl bg-gradient-to-b from-amber-500/10 via-background to-background border border-amber-300/50 text-center space-y-5"
+                    >
+                      <button
+                        type="button"
+                        aria-label="继续查看末页"
+                        onClick={() => setShowFinishCard(false)}
+                        title="继续查看末页"
+                        className="absolute top-3 right-3 size-11 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                      >
+                        <XIcon className="size-4" aria-hidden="true" />
+                      </button>
+
+                      <div className="size-14 rounded-3xl bg-amber-500 text-white flex items-center justify-center shadow-lg shadow-amber-500/25">
+                        <AwardIcon className="size-7" aria-hidden="true" />
+                      </div>
+
+                      <div className="space-y-1">
+                        <h3 className="text-2xl font-black text-foreground">读完啦！</h3>
+                        <p className="text-xs sm:text-sm font-bold text-muted-foreground">
+                          《{formatBookTitle(activeReadingBook.title)}》
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-center gap-4 text-xs sm:text-sm font-bold">
+                        <div className="px-4 py-2 rounded-2xl bg-amber-500/10 border border-amber-300/40 text-amber-800 dark:text-amber-200">
+                          跟读页数：{activeBookProgress?.shadowedPages?.length || 0} 页
+                        </div>
+                        <div className="px-4 py-2 rounded-2xl bg-muted/60 border border-border/50 text-foreground">
+                          查词数：{activeBookProgress?.lookupCount || 0} 次
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                        <Button
+                          size="sm"
+                          className="min-h-[44px] h-11 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold gap-1.5 shadow-sm cursor-pointer"
+                          onClick={() => {
+                            const longest = getLongestBookSentence(activeReadingBook);
+                            if (!longest.sentence) {
+                              toast.info("本书暂无可跟读英文句子");
+                              return;
+                            }
+                            handleGoToPronunciation(longest.sentence, longest.pageNum);
+                          }}
+                        >
+                          <MicIcon className="size-4" aria-hidden="true" />
+                          <span>跟读本册句子</span>
+                        </Button>
+
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="min-h-[44px] h-11 px-4 rounded-2xl font-bold border-amber-300 hover:bg-amber-500/10 cursor-pointer"
+                          onClick={() => {
+                            setShowFinishCard(false);
+                            const startRaw = resolveInitialRawIndex(
+                              activeReadingBook,
+                              readingMode,
+                              0
+                            );
+                            setCurrentPageIndex(startRaw);
+                            currentPageIndexRef.current = startRaw;
+                            lastAutoSyncedMatchRef.current = -1;
+                            setSyncedPageIndex(null);
+                            if (readingMode === "full_audio" && fullAudioRef.current) {
+                              fullAudioRef.current.currentTime = 0;
+                              fullAudioRef.current
+                                .play()
+                                .then(() => setFullAudioPlaying(true))
+                                .catch(() => {});
+                            }
+                          }}
+                        >
+                          再读一遍
+                        </Button>
+
+                        {nextUnfinishedBookInStage && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            data-testid="finish-next-btn"
+                            className="min-h-[44px] h-11 px-4 rounded-2xl font-bold border-emerald-400/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 gap-1 cursor-pointer"
+                            onClick={() => {
+                              const nextBook = nextUnfinishedBookInStage;
+                              handleOpenBookReader(nextBook, readingMode, 0);
+                            }}
+                          >
+                            <span>下一本</span>
+                            <ChevronRightIcon className="size-4" aria-hidden="true" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      {/* 家庭版 "Tips for Reading Together" 有文本时显式展示为「给家长的共读提示」 */}
+                      {parentTipsPages.length > 0 &&
+                        readingMode === "page_tts" &&
+                        skipNoSentencePages && (
+                          <div
+                            data-testid="parent-reading-tips-banner"
+                            className="shrink-0 mb-2 p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 text-left space-y-1"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-black text-emerald-800 dark:text-emerald-200">
+                                👨‍👩‍👧 给家长的共读提示
+                              </span>
+                            </div>
+                            <p className="text-xs text-foreground/90 leading-relaxed line-clamp-3">
+                              {(parentTipsPages[0].sentenceEn || parentTipsPages[0].tip || "").trim()}
+                            </p>
+                          </div>
+                        )}
+
+                      {isSpreadMode && nextPage ? (
+                        // 双页对开布局 (Book Spread)
+                        <div className="grid grid-cols-2 gap-3 h-full min-h-0 p-2 bg-amber-500/5 rounded-2xl md:rounded-3xl border border-amber-300/40">
+                          {/* 左页 */}
+                          <div
+                            {...(!isRightSpreadActive
+                              ? {
+                                  "data-testid": "sync-current-page",
+                                  "data-page": String(curPage?.page ?? curRawPageIndex + 1),
+                                  "aria-current": "page" as const,
+                                }
+                              : {})}
+                            className={`flex flex-col items-center justify-between p-2 md:p-3 bg-background rounded-2xl shadow-xs border transition-all duration-300 h-full min-h-0 ${
+                              (readingMode === "full_audio" && syncedPageIndex === curRawPageIndex) ||
+                              (readingMode === "page_tts" &&
+                                pageAudioPlaying &&
+                                playingPageNum === curPage?.page)
+                                ? "ring-2 ring-amber-400 border-amber-400 bg-amber-500/5"
+                                : "border-border/40"
+                            }`}
+                          >
+                            <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden rounded-xl bg-muted/10 border border-border/20 p-1">
+                              <img
+                                src={curPage?.image || activeReadingBook.coverImage}
+                                alt={`左页插画 · 第 ${activeNavPos + 1} 页`}
+                                className="max-h-full max-w-full h-full w-full object-contain rounded-xl"
+                                loading="eager"
+                              />
+                            </div>
+                            {curPage &&
+                              renderPageTextSection(
+                                curPage,
+                                curRawPageIndex,
+                                activeNavPos + 1,
+                                "L",
+                                false
+                              )}
+                          </div>
+
+                          {/* 右页 */}
+                          <div
+                            {...(isRightSpreadActive
+                              ? {
+                                  "data-testid": "sync-current-page",
+                                  "data-page": String(
+                                    nextPage.page ?? (nextRawPageIndex ?? curRawPageIndex) + 1
+                                  ),
+                                  "aria-current": "page" as const,
+                                }
+                              : {})}
+                            className={`flex flex-col items-center justify-between p-2 md:p-3 bg-background rounded-2xl shadow-xs border transition-all duration-300 h-full min-h-0 ${
+                              (readingMode === "full_audio" &&
+                                syncedPageIndex === nextRawPageIndex) ||
+                              (readingMode === "page_tts" &&
+                                pageAudioPlaying &&
+                                playingPageNum === nextPage?.page)
+                                ? "ring-2 ring-amber-400 border-amber-400 bg-amber-500/5"
+                                : "border-border/40"
+                            }`}
+                          >
+                            <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden rounded-xl bg-muted/10 border border-border/20 p-1">
+                              <img
+                                src={nextPage.image}
+                                alt={`右页插画 · 第 ${activeNavPos + 2} 页`}
+                                className="max-h-full max-w-full h-full w-full object-contain rounded-xl"
+                                loading="eager"
+                              />
+                            </div>
+                            {renderPageTextSection(
+                              nextPage,
+                              nextRawPageIndex ?? curRawPageIndex + 1,
+                              activeNavPos + 2,
+                              "R",
+                              false
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        // 单页大图布局 (Single Page)：移动端自然宽高比展示，句子+跟读直接进入首屏
+                        <div
+                          data-testid="sync-current-page"
+                          data-page={String(curPage?.page ?? curRawPageIndex + 1)}
+                          aria-current="page"
+                          className={`flex flex-col items-center md:justify-center p-2 md:p-3 bg-amber-500/5 rounded-2xl md:rounded-3xl border transition-all duration-300 md:h-full md:min-h-0 ${
+                            (readingMode === "full_audio" &&
+                              syncedPageIndex === curRawPageIndex) ||
+                            (readingMode === "page_tts" &&
+                              pageAudioPlaying &&
+                              playingPageNum === curPage?.page)
+                              ? "border-amber-400 ring-2 ring-amber-400/50"
+                              : "border-amber-300/40"
+                          }`}
+                        >
+                          <div className="w-full md:flex-1 md:min-h-0 flex justify-center items-center overflow-hidden rounded-2xl bg-white dark:bg-black/20 border border-amber-300/40 shadow-sm md:max-w-3xl p-1">
+                            <img
+                              src={curPage?.image || activeReadingBook.coverImage}
+                              alt={`绘本第 ${activeNavPos + 1} 页插画`}
+                              className="block w-auto h-auto max-w-full max-h-[38dvh] sm:max-h-[44dvh] md:max-h-full md:h-full md:w-full object-contain rounded-xl mx-auto"
+                              loading="eager"
+                            />
+                          </div>
+                          {curPage &&
+                            renderPageTextSection(
+                              curPage,
+                              curRawPageIndex,
+                              activeNavPos + 1,
+                              "S",
+                              true
+                            )}
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {/* 点词查词浮条 */}
+                  {selectedWord && (
+                    <div
+                      data-no-swipe="true"
+                      className="shrink-0 mt-2 p-3 rounded-2xl bg-amber-500/10 border border-amber-400/50 flex flex-col gap-2.5 animate-in fade-in slide-in-from-bottom-2 shadow-xs"
+                    >
+                      {/* 上层：单词、音标、释义、发音与生词本操作 */}
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+                          <span className="text-xs font-bold text-amber-900 dark:text-amber-200 shrink-0 flex items-center gap-1.5">
+                            单词：
+                            <span className="text-sm font-black underline text-amber-800 dark:text-amber-100">{selectedWord}</span>
+                            {selectedWordPhonetic && (
+                              <span className="text-xs font-mono font-medium text-amber-700/90 dark:text-amber-300/90 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-400/30">
+                                [{selectedWordPhonetic}]
+                              </span>
+                            )}
+                          </span>
+
+                          {/* 中文翻译标签 */}
+                          <span className="inline-flex items-center text-xs font-bold text-amber-900 dark:text-amber-100 bg-amber-500/20 dark:bg-amber-500/30 px-2.5 py-1 rounded-lg border border-amber-400/40 max-w-xl">
+                            {selectedWordLoading ? (
+                              <span className="animate-pulse">词典查询中...</span>
+                            ) : selectedWordTranslation ? (
+                              <span className="line-clamp-2 leading-relaxed">释义：{selectedWordTranslation}</span>
+                            ) : (
+                              <span>词典查询中...</span>
+                            )}
+                          </span>
+
+                          {/* 朗读发音 */}
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="min-h-[44px] min-w-[44px] h-11 md:min-h-[32px] md:h-8 px-2.5 text-xs gap-1 text-amber-800 dark:text-amber-200 hover:bg-amber-500/20 rounded-lg cursor-pointer shrink-0"
+                            onClick={() => playWordPronunciation(selectedWord)}
+                            title="再次朗读单词整音"
+                          >
+                            <Volume2Icon className="size-3.5" aria-hidden="true" />
+                            <span>读单词</span>
+                          </Button>
+                        </div>
+
+                        {/* 右侧：存入生词本 与 关闭键 */}
+                        <div className="flex items-center gap-2 shrink-0 self-end md:self-auto">
+                          <Button
+                            size="sm"
+                            className="min-h-[44px] h-11 md:min-h-[32px] md:h-8 px-3 text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold gap-1 rounded-xl shadow-2xs cursor-pointer"
+                            onClick={() => handleSaveToVocabulary(selectedWord)}
+                          >
+                            <StarIcon className="size-3.5 fill-current" aria-hidden="true" />
+                            <span>收藏到生词本</span>
+                          </Button>
+
+                          {/* 关闭键 */}
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label="关闭查词浮条"
+                            className="min-h-[44px] min-w-[44px] size-11 md:min-h-[32px] md:min-w-[32px] md:size-8 p-0 rounded-full text-amber-800/70 dark:text-amber-200/70 hover:text-amber-950 dark:hover:text-white hover:bg-amber-500/20 cursor-pointer shrink-0"
+                            onClick={() => {
+                              setSelectedWord(null);
+                              setSelectedWordTranslation(null);
+                              setSelectedWordPhonetic(null);
+                            }}
+                            title="关闭查词浮条"
+                          >
+                            <XIcon className="size-4" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* 下层：🧩 自然拼读音标积木 (点音标直查舌位解剖图与真人口型) */}
+                      {selectedWordPhonemeBlocks.length > 0 && (
+                        <div className="pt-2 border-t border-amber-400/25 flex flex-wrap items-center gap-2">
+                          <span className="text-[11px] font-black text-amber-950 dark:text-amber-200 flex items-center gap-1 shrink-0">
+                            <span>音素拆解（点击看口型舌位）：</span>
+                          </span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {selectedWordPhonemeBlocks.map((block, idx) => (
+                              <button
+                                key={`${block.token}-${idx}`}
+                                type="button"
+                                onClick={() => handlePhonemeBlockClick(block)}
+                                className="group inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/95 hover:bg-gradient-to-r hover:from-amber-500 hover:to-orange-500 hover:text-slate-950 text-amber-950 dark:text-amber-100 border border-amber-400/40 hover:border-amber-500 shadow-2xs hover:shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer font-mono text-xs font-black"
+                                title={`试听纯正音素 /${block.token}/ 并查看矢状面解剖舌位图`}
+                              >
+                                <span className="text-amber-500 group-hover:text-slate-950 transition-colors">/</span>
+                                <span>{block.item ? block.item.id : block.token}</span>
+                                <span className="text-amber-500 group-hover:text-slate-950 transition-colors">/</span>
+                                {block.item && (
+                                  <span className={`text-[10px] font-sans px-1 py-0.2 rounded font-normal transition-colors ${
+                                    block.item.category.includes("元音")
+                                      ? "bg-purple-500/15 text-purple-700 dark:text-purple-300 group-hover:bg-black/10 group-hover:text-slate-950"
+                                      : "bg-blue-500/15 text-blue-700 dark:text-blue-300 group-hover:bg-black/10 group-hover:text-slate-950"
+                                  }`}>
+                                    {block.item.category.includes("元音") ? "元" : "辅"}
+                                  </span>
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          )}
+
+                {/* 弹窗底部导航控制栏：触控目标 ≥44px；移动端连读进度条置于翻页行上方 */}
+                {!readerLoadingPages && activePagesCount > 0 && (
+                  <div className="shrink-0 pt-2 border-t border-border/50 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 md:gap-3">
+                    {/* 左侧：上一页按钮 */}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      data-testid="reader-prev-btn"
+                      className="min-h-[44px] min-w-[44px] rounded-2xl h-11 px-3 sm:px-4 text-xs font-bold gap-1 shrink-0 shadow-2xs hover:bg-amber-500/10 cursor-pointer"
+                      onClick={handlePrevPage}
+                      disabled={activeNavPos === 0}
+                    >
+                      <ChevronLeftIcon className="size-4 text-amber-500" aria-hidden="true" />
+                      <span>
+                        上一页<span className="hidden md:inline"> (←)</span>
+                      </span>
+                    </Button>
+
+                    {/* 中间核心区域：原声连读音频进度条 或 逐页精读页码指示 */}
+                    {readingMode === "full_audio" ? (
+                      <div className="w-full order-first sm:order-none sm:flex-1 max-w-2xl sm:mx-1 px-3 py-1.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border border-amber-300/50 flex items-center gap-2.5 sm:gap-3 shadow-2xs">
+                        {/* 播放 / 暂停 */}
+                        <Button
+                          size="sm"
+                          aria-label={fullAudioPlaying ? "暂停整本原声" : "播放整本原声"}
+                          className="min-h-[44px] min-w-[44px] size-11 rounded-full bg-amber-500 hover:bg-amber-600 text-white p-0 shrink-0 shadow-xs cursor-pointer"
+                          onClick={toggleFullAudio}
+                          title={fullAudioPlaying ? "暂停 (空格键)" : "播放 (空格键)"}
+                        >
+                          {fullAudioPlaying ? (
+                            <PauseIcon className="size-4 fill-current" aria-hidden="true" />
+                          ) : (
+                            <PlayIcon className="size-4 fill-current ml-0.5" aria-hidden="true" />
+                          )}
+                        </Button>
+
+                        {/* 进度信息与滑动条 */}
+                        <div className="flex-1 flex flex-col gap-1 min-w-0">
+                          <div className="flex items-center justify-between text-[11px] font-bold text-amber-900 dark:text-amber-200">
+                            <span className="text-muted-foreground font-semibold truncate">
+                              第 {activeNavPos + 1} {isSpreadMode && nextPage ? `- ${activeNavPos + 2}` : ""} 页 / 共 {activePagesCount} 页
+                            </span>
+                            <span className="font-mono text-xs shrink-0 text-amber-800 dark:text-amber-300">
+                              {formatAudioTime(fullAudioCurrentTime)} / {formatAudioTime(fullAudioDuration)}
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            aria-label="音频播放进度"
+                            min={0}
+                            max={fullAudioDuration || 100}
+                            step={0.1}
+                            value={fullAudioCurrentTime}
+                            onChange={(e) => handleSeekFullAudio(Number(e.target.value))}
+                            className="w-full h-2 bg-amber-200 dark:bg-amber-900/60 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                          />
+                        </div>
+
+                        {/* 倍速切换 */}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          data-testid="reader-rate-btn"
+                          className="min-h-[44px] min-w-[44px] h-11 px-2.5 text-xs rounded-xl border-amber-300/80 font-bold text-amber-800 dark:text-amber-200 shrink-0 hover:bg-amber-500/15 cursor-pointer"
+                          onClick={handleToggleRate}
+                          title="切换倍速"
+                        >
+                          {fullAudioRate}x
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center py-1">
+                        <span className="text-xs font-bold text-muted-foreground px-3 py-1 rounded-full bg-muted/40 border border-border/30 shadow-2xs">
+                          第 {activeNavPos + 1} {isSpreadMode && nextPage ? `- ${activeNavPos + 2}` : ""} 页 / 共 {activePagesCount} 页
+                        </span>
+                      </div>
+                    )}
+
+                    {/* 右侧：下一页 / 完成阅读按钮 */}
+                    <Button
+                      size="sm"
+                      data-testid="reader-next-btn"
+                      className="min-h-[44px] min-w-[44px] rounded-2xl h-11 px-3 sm:px-4 text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white gap-1 shadow-sm shrink-0 cursor-pointer"
+                      onClick={handleNextPage}
+                      disabled={isReaderAtLastSpread && !canTriggerFinishClick}
+                    >
+                      <span>
+                        {canTriggerFinishClick ? (
+                          "完成阅读"
+                        ) : (
+                          <>
+                            下一页<span className="hidden md:inline"> (→)</span>
+                          </>
+                        )}
+                      </span>
+                      <ChevronRightIcon className="size-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </DialogContent>
       </Dialog>
 
