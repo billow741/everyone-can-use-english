@@ -1,4 +1,4 @@
-import { Fragment, useState, useContext, useRef, useEffect, useMemo, useCallback } from "react";
+import { Fragment, useState, useContext, useRef, useEffect, useLayoutEffect, useMemo, useCallback, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
   Button,
   Badge,
@@ -94,6 +94,92 @@ const OXFORD_CONTENT_API_URL = "https://app.sunnybridge.qzz.io/api/oxford/conten
 export const formatBookTitle = (title?: string): string => {
   if (!title) return "";
   return title.replace(/^\[.*?\]\s*/, "").trim() || title;
+};
+
+/**
+ * 提取书名开头的序列号标签（如 "1-07"、"16-01"），用于封面角标与位置指示。
+ */
+export const extractBookSeqLabel = (book: OxfordStory): string => {
+  const cleanTitle = formatBookTitle(book.title).trim();
+  const schoolMatch = cleanTitle.match(/^(\d+)\s*-\s*(\d+)([A-Za-z]*)(?=\s|_|$)/);
+  if (schoolMatch) {
+    return `${schoolMatch[1]}-${schoolMatch[2]}${schoolMatch[3] || ""}`;
+  }
+  return "";
+};
+
+/**
+ * 复用逻辑：在给定 Stage 书架有序列表中，按 currentBookId 之后（环形兜底）查找下一本未读完的绘本。
+ */
+const findNextUnfinishedAfterBook = (
+  stageBooks: OxfordStory[],
+  currentBookId: string,
+  progressMap: Record<string, OxfordBookProgress>
+): OxfordStory | null => {
+  if (stageBooks.length <= 1) return null;
+  const curIdx = stageBooks.findIndex((b) => b.id === currentBookId);
+  const ordered =
+    curIdx >= 0
+      ? [...stageBooks.slice(curIdx + 1), ...stageBooks.slice(0, curIdx)]
+      : stageBooks;
+  return ordered.find((b) => b.id !== currentBookId && !progressMap[b.id]?.finished) || null;
+};
+
+/**
+ * 焦点带初始锚点：优先延续最近阅读且未完结的绘本；若最近一本已读完则按 nextUnfinishedBookInStage 逻辑取下一本未读；
+ * 无阅读时间戳时取书架顺序第一本未读；全组均已读完则返回 null（带子停第一本且不标「从这里继续」）。
+ */
+const findStageAnchorBook = (
+  stageBooks: OxfordStory[],
+  progressMap: Record<string, OxfordBookProgress>
+): OxfordStory | null => {
+  if (stageBooks.length === 0) return null;
+  let latestBook: OxfordStory | null = null;
+  let latestTime = 0;
+  for (const book of stageBooks) {
+    const prog = progressMap[book.id];
+    if (prog && (prog.lastReadAt || 0) > latestTime) {
+      latestTime = prog.lastReadAt || 0;
+      latestBook = book;
+    }
+  }
+  if (latestBook) {
+    if (!progressMap[latestBook.id]?.finished) {
+      return latestBook;
+    }
+    return findNextUnfinishedAfterBook(stageBooks, latestBook.id, progressMap);
+  }
+  return stageBooks.find((b) => !progressMap[b.id]?.finished) || null;
+};
+
+/**
+ * 运行时选定试点组：Stage 1 + 其余组中册数最少的一个 Stage 组。
+ */
+const selectPilotStageIds = (
+  groups: Array<{ stageId: string; stageNum: number; books: OxfordStory[] }>
+): Set<string> => {
+  const selected = new Set<string>();
+  if (groups.length === 0) return selected;
+  const stage1 = groups.find((g) => g.stageNum === 1 || g.stageId === "school/01");
+  if (stage1) selected.add(stage1.stageId);
+  const candidates = groups.filter((g) => g !== stage1);
+  if (candidates.length > 0) {
+    let minGroup = candidates[0];
+    for (let i = 1; i < candidates.length; i++) {
+      if (candidates[i].books.length < minGroup.books.length) {
+        minGroup = candidates[i];
+      }
+    }
+    selected.add(minGroup.stageId);
+  }
+  return selected;
+};
+
+const getBandCardTransformVars = (distance: number): { scale: number; opacity: number } => {
+  if (distance === 0) return { scale: 1, opacity: 1 };
+  if (distance === 1) return { scale: 0.92, opacity: 0.94 };
+  if (distance === 2) return { scale: 0.88, opacity: 0.88 };
+  return { scale: 0.85, opacity: 0.84 };
 };
 
 export interface BookSortKey {
@@ -816,6 +902,462 @@ const BookCard = ({
   );
 };
 
+const StageFocusBand = ({
+  stageNum,
+  books,
+  progressMap,
+  onSelectBook,
+  onOpenModeModal,
+}: {
+  stageNum: number;
+  books: OxfordStory[];
+  progressMap: Record<string, OxfordBookProgress>;
+  onSelectBook: (book: OxfordStory) => void;
+  onOpenModeModal: (book: OxfordStory) => void;
+}) => {
+  const anchorBook = useMemo(
+    () => findStageAnchorBook(books, progressMap),
+    [books, progressMap]
+  );
+  const anchorIndex = useMemo(() => {
+    if (!anchorBook) return 0;
+    const idx = books.findIndex((b) => b.id === anchorBook.id);
+    return idx >= 0 ? idx : 0;
+  }, [books, anchorBook]);
+
+  const [centeredIndex, setCenteredIndex] = useState<number>(anchorIndex);
+  const [hasInteracted, setHasInteracted] = useState<boolean>(false);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const intersectingRef = useRef<Set<number>>(new Set());
+  const userInteractedRef = useRef<boolean>(false);
+  const lastAnchoredSigRef = useRef<string>("");
+  const pendingTargetRef = useRef<number | null>(null);
+  const pendingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevBtnRef = useRef<HTMLButtonElement | null>(null);
+  const nextBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const clampedCenteredIndex =
+    books.length > 0 ? Math.max(0, Math.min(centeredIndex, books.length - 1)) : 0;
+
+  const anchorSignature = `${stageNum}:${books.length}:${anchorIndex}`;
+
+  const positionTrackToIndex = useCallback((idx: number, smooth: boolean) => {
+    const track = trackRef.current;
+    const card = cardRefs.current[idx];
+    if (!track || !card || track.clientWidth === 0) return false;
+    const targetLeft = Math.max(
+      0,
+      card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2
+    );
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (smooth && !prefersReduced) {
+      track.scrollTo({ left: targetLeft, behavior: "smooth" });
+    } else {
+      track.scrollLeft = targetLeft;
+    }
+    return true;
+  }, []);
+
+  useLayoutEffect(() => {
+    if (books.length === 0) return;
+    if (userInteractedRef.current && lastAnchoredSigRef.current !== "") return;
+    if (lastAnchoredSigRef.current === anchorSignature) return;
+    if (positionTrackToIndex(anchorIndex, false)) {
+      setCenteredIndex(anchorIndex);
+      lastAnchoredSigRef.current = anchorSignature;
+    }
+  }, [anchorSignature, anchorIndex, books.length, positionTrackToIndex]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || books.length === 0) return;
+
+    intersectingRef.current.clear();
+
+    const pickClosestFromIntersecting = () => {
+      const set = intersectingRef.current;
+      if (set.size === 0) return;
+      const viewportCenter = track.scrollLeft + track.clientWidth / 2;
+      let bestIdx = -1;
+      let bestDist = Infinity;
+      for (const idx of set) {
+        const el = cardRefs.current[idx];
+        if (!el) continue;
+        const cardCenter = el.offsetLeft + el.offsetWidth / 2;
+        const dist = Math.abs(cardCenter - viewportCenter);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      }
+      if (bestIdx >= 0) {
+        if (pendingTargetRef.current === bestIdx) {
+          pendingTargetRef.current = null;
+        }
+        setCenteredIndex((prev) => {
+          if (prev === bestIdx) return prev;
+          if (bestIdx === 0 && document.activeElement === prevBtnRef.current) {
+            nextBtnRef.current?.focus();
+          } else if (
+            bestIdx === books.length - 1 &&
+            document.activeElement === nextBtnRef.current
+          ) {
+            prevBtnRef.current?.focus();
+          }
+          return bestIdx;
+        });
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const idxStr = (entry.target as HTMLElement).dataset.bandIndex;
+          if (idxStr === undefined) continue;
+          const idx = parseInt(idxStr, 10);
+          if (!Number.isFinite(idx)) continue;
+          if (entry.isIntersecting) {
+            intersectingRef.current.add(idx);
+          } else {
+            intersectingRef.current.delete(idx);
+          }
+        }
+        pickClosestFromIntersecting();
+      },
+      {
+        root: track,
+        rootMargin: "0px -49% 0px -49%",
+        threshold: 0,
+      }
+    );
+
+    cardRefs.current.slice(0, books.length).forEach((el) => {
+      if (el) observer.observe(el);
+    });
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            if (!userInteractedRef.current && lastAnchoredSigRef.current !== anchorSignature) {
+              if (positionTrackToIndex(anchorIndex, false)) {
+                setCenteredIndex(anchorIndex);
+                lastAnchoredSigRef.current = anchorSignature;
+              }
+            }
+          })
+        : null;
+    resizeObserver?.observe(track);
+
+    return () => {
+      observer.disconnect();
+      resizeObserver?.disconnect();
+    };
+  }, [books, anchorIndex, anchorSignature, positionTrackToIndex]);
+
+  useEffect(() => {
+    return () => {
+      if (pendingTimerRef.current) clearTimeout(pendingTimerRef.current);
+    };
+  }, []);
+
+  const markInteracted = useCallback(() => {
+    if (!userInteractedRef.current) {
+      userInteractedRef.current = true;
+      setHasInteracted(true);
+    }
+    pendingTargetRef.current = null;
+  }, []);
+
+  const scrollToCard = useCallback(
+    (idx: number) => {
+      const clamped = Math.max(0, Math.min(idx, books.length - 1));
+      if (!userInteractedRef.current) {
+        userInteractedRef.current = true;
+        setHasInteracted(true);
+      }
+      positionTrackToIndex(clamped, true);
+    },
+    [books.length, positionTrackToIndex]
+  );
+
+  const handleStep = useCallback(
+    (delta: -1 | 1) => {
+      const base = pendingTargetRef.current ?? clampedCenteredIndex;
+      const target = Math.max(0, Math.min(base + delta, books.length - 1));
+      pendingTargetRef.current = target;
+      if (pendingTimerRef.current) clearTimeout(pendingTimerRef.current);
+      pendingTimerRef.current = setTimeout(() => {
+        pendingTargetRef.current = null;
+      }, 450);
+      scrollToCard(target);
+    },
+    [clampedCenteredIndex, books.length, scrollToCard]
+  );
+
+  const handleTrackKeyDown = useCallback(
+    (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (e.target !== trackRef.current) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handleStep(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleStep(1);
+      }
+    },
+    [handleStep]
+  );
+
+  const centeredBook = books[clampedCenteredIndex];
+  const centeredSeqLabel = centeredBook ? extractBookSeqLabel(centeredBook) : "";
+  const progressRatio =
+    books.length > 0 ? Math.min(1, Math.max(0, (clampedCenteredIndex + 1) / books.length)) : 0;
+
+  return (
+    <div className="space-y-2.5">
+      <div className="relative">
+        <div className="hidden md:flex items-center absolute left-2 inset-y-0 z-20 pointer-events-none">
+          <button
+            ref={prevBtnRef}
+            type="button"
+            data-testid={`band-prev-${stageNum}`}
+            aria-label={`Stage ${stageNum} 上一本`}
+            disabled={clampedCenteredIndex <= 0}
+            onClick={() => handleStep(-1)}
+            className="pointer-events-auto size-10 rounded-full bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-hairline shadow-md text-ink hover:bg-surface-muted hover:border-primary/60 inline-flex items-center justify-center cursor-pointer"
+          >
+            <ChevronLeftIcon className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div
+          ref={trackRef}
+          data-testid={`stage-band-${stageNum}`}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={`Stage ${stageNum} 绘本焦点卡片带`}
+          tabIndex={0}
+          onPointerDown={markInteracted}
+          onWheel={markInteracted}
+          onTouchStart={markInteracted}
+          onKeyDown={handleTrackKeyDown}
+          className="sb-band-track relative flex items-stretch gap-3 md:gap-4 overflow-x-auto py-3"
+        >
+          {books.map((book, idx) => {
+            const isCentered = idx === clampedCenteredIndex;
+            const isAnchor = Boolean(anchorBook && anchorBook.id === book.id);
+            const distance = Math.abs(idx - clampedCenteredIndex);
+            const { scale, opacity } = getBandCardTransformVars(distance);
+            const cleanTitle = formatBookTitle(book.title);
+            const seqLabel = extractBookSeqLabel(book);
+            const progress = progressMap[book.id];
+            const meta = getStageMeta(book.stageId);
+            const levelSignals = computeBookLevelSignals(book);
+
+            return (
+              <div
+                key={book.id}
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                data-band-index={idx}
+                data-centered={isCentered ? "true" : "false"}
+                data-anchor={isAnchor ? "true" : "false"}
+                data-testid={`oxford-book-${book.id}`}
+                role="button"
+                tabIndex={0}
+                aria-roledescription="slide"
+                aria-label={`${idx + 1} / ${books.length} ${cleanTitle}`}
+                aria-current={isCentered ? "true" : undefined}
+                onClick={() => {
+                  if (isCentered) {
+                    onSelectBook(book);
+                  } else {
+                    scrollToCard(idx);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (isCentered) {
+                      onSelectBook(book);
+                    } else {
+                      scrollToCard(idx);
+                    }
+                  }
+                }}
+                style={
+                  {
+                    "--band-scale": String(scale),
+                    "--band-opacity": String(opacity),
+                  } as CSSProperties
+                }
+                className={`sb-band-card group relative flex flex-col justify-between p-2.5 rounded-[20px] bg-surface border cursor-pointer overflow-hidden text-left select-none ${
+                  isCentered
+                    ? "border-primary/70 shadow-[0_6px_20px_rgba(18,59,60,0.12)]"
+                    : "border-hairline shadow-2xs hover:border-primary/40"
+                }`}
+              >
+                <div className="space-y-2">
+                  <div className="relative aspect-[3/4] rounded-[10px] overflow-hidden bg-surface-muted/40 flex items-center justify-center">
+                    <img
+                      src={book.coverImage}
+                      alt={cleanTitle}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-top rounded-[10px] outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        if (
+                          book.pages &&
+                          book.pages[0]?.image &&
+                          target.src !== book.pages[0].image
+                        ) {
+                          target.src = book.pages[0].image;
+                        } else {
+                          target.src = "/assets/qiaobao_sunny240.png";
+                        }
+                      }}
+                    />
+
+                    {seqLabel && (
+                      <div
+                        data-testid={`band-seq-${book.id}`}
+                        className="absolute top-2 left-2 text-[10px] font-black px-2 py-0.5 rounded-full bg-white/95 dark:bg-slate-900/90 text-ink border border-hairline shadow-sm backdrop-blur-sm tabular-nums"
+                      >
+                        {seqLabel}
+                      </div>
+                    )}
+
+                    {progress?.finished ? (
+                      <div
+                        data-testid={`book-progress-${book.id}`}
+                        className="absolute top-2 right-2 inline-flex items-center gap-0.5 bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-2xs"
+                      >
+                        <CheckCircle2Icon className="size-3" aria-hidden="true" />
+                        <span>已读完</span>
+                      </div>
+                    ) : progress && progress.page >= 1 ? (
+                      <div
+                        data-testid={`book-progress-${book.id}`}
+                        className="absolute top-2 right-2 bg-primary/95 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-2xs"
+                      >
+                        第 {progress.page} 页
+                      </div>
+                    ) : null}
+
+                    {isAnchor && (
+                      <div
+                        data-testid={`band-anchor-badge-${book.id}`}
+                        className="absolute bottom-2 left-2 inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-accent text-ink shadow-sm"
+                      >
+                        从这里继续
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1 pb-0.5">
+                    <h3
+                      className={`font-black text-xs md:text-sm line-clamp-1 tracking-tight ${
+                        isCentered ? "text-ink group-hover:text-primary" : "text-ink/90"
+                      }`}
+                    >
+                      {cleanTitle}
+                    </h3>
+
+                    <div
+                      aria-hidden={!isCentered}
+                      className={`sb-band-meta space-y-1 ${
+                        isCentered
+                          ? "opacity-100"
+                          : "opacity-0 invisible pointer-events-none"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 text-[10px] text-ink-muted">
+                        <div className="flex items-center gap-1.5 min-w-0 truncate">
+                          <span className={`inline-block size-2 rounded-full shrink-0 ${meta.bandColor}`} />
+                          <span className="truncate">{meta.bookBand}</span>
+                        </div>
+                        <button
+                          type="button"
+                          data-testid={`book-mode-btn-${book.id}`}
+                          tabIndex={isCentered ? 0 : -1}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (isCentered) {
+                              onOpenModeModal(book);
+                            } else {
+                              scrollToCard(idx);
+                            }
+                          }}
+                          className="shrink-0 text-[10px] font-bold text-primary hover:underline px-1.5 py-0.5 rounded-md bg-primary/10 hover:bg-primary/15 cursor-pointer"
+                        >
+                          换个读法
+                        </button>
+                      </div>
+                      <p
+                        data-testid={`book-level-signals-${book.id}`}
+                        className="text-[11px] text-ink-muted truncate tabular-nums font-medium"
+                        title={levelSignals.label}
+                      >
+                        {levelSignals.label}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:flex items-center absolute right-2 inset-y-0 z-20 pointer-events-none">
+          <button
+            ref={nextBtnRef}
+            type="button"
+            data-testid={`band-next-${stageNum}`}
+            aria-label={`Stage ${stageNum} 下一本`}
+            disabled={clampedCenteredIndex >= books.length - 1}
+            onClick={() => handleStep(1)}
+            className="pointer-events-auto size-10 rounded-full bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-hairline shadow-md text-ink hover:bg-surface-muted hover:border-primary/60 inline-flex items-center justify-center cursor-pointer"
+          >
+            <ChevronRightIcon className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        data-testid={`band-position-${stageNum}`}
+        className="flex flex-wrap items-center justify-center gap-3 pt-0.5"
+      >
+        <span className="text-xs font-bold text-ink-muted tabular-nums">
+          第 {clampedCenteredIndex + 1} / {books.length} 本{centeredSeqLabel ? ` · ${centeredSeqLabel}` : ""}
+        </span>
+        <div
+          role="progressbar"
+          aria-label={`Stage ${stageNum} 浏览进度`}
+          aria-valuenow={clampedCenteredIndex + 1}
+          aria-valuemin={1}
+          aria-valuemax={books.length}
+          className="h-1.5 w-36 sm:w-48 rounded-full bg-surface-muted overflow-hidden"
+        >
+          <div
+            className="sb-band-progress-fill h-full w-full rounded-full bg-primary"
+            style={{ transform: `scaleX(${progressRatio})` }}
+          />
+        </div>
+      </div>
+
+      <p className="sr-only" role="status" aria-live="polite">
+        {hasInteracted && centeredBook
+          ? `第 ${clampedCenteredIndex + 1} / ${books.length} 本，${formatBookTitle(centeredBook.title)}`
+          : ""}
+      </p>
+    </div>
+  );
+};
+
 export default () => {
   const navigate = useNavigate();
   const { user } = useContext(AppSettingsProviderContext);
@@ -1182,13 +1724,7 @@ export default () => {
     const stageBooks = sortBooksByOrder(
       allStories.filter((b) => b.stageId === activeReadingBook.stageId)
     );
-    if (stageBooks.length <= 1) return null;
-    const curIdx = stageBooks.findIndex((b) => b.id === activeReadingBook.id);
-    const ordered =
-      curIdx >= 0
-        ? [...stageBooks.slice(curIdx + 1), ...stageBooks.slice(0, curIdx)]
-        : stageBooks;
-    return ordered.find((b) => b.id !== activeReadingBook.id && !progressMap[b.id]?.finished) || null;
+    return findNextUnfinishedAfterBook(stageBooks, activeReadingBook.id, progressMap);
   }, [allStories, activeReadingBook, progressMap]);
 
   // 切换系列时重置分组展开状态，仅记住系列偏好
@@ -1228,6 +1764,12 @@ export default () => {
         };
       });
   }, [activeSeries, displayedBooks]);
+
+  // 试点组：Stage 1 + 册数最少的一个 Stage 组（收起态启用焦点卡片带，展开态保持网格）
+  const pilotStageIds = useMemo(
+    () => selectPilotStageIds(schoolStageGroups),
+    [schoolStageGroups]
+  );
 
   const stopSampleAudio = useCallback(() => {
     if (sampleAudioTimerRef.current) {
@@ -2606,6 +3148,7 @@ export default () => {
               <div className="space-y-5 md:space-y-6">
                 {schoolStageGroups.map((group) => {
                   const isExpanded = Boolean(expandedStageGroups[group.stageId]);
+                  const isPilotBand = pilotStageIds.has(group.stageId) && !isExpanded;
                   const visibleBooks = isExpanded ? group.books : group.books.slice(0, 4);
                   const canToggleExpand = group.books.length > 4;
 
@@ -2660,17 +3203,27 @@ export default () => {
                         )}
                       </div>
 
-                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-                        {visibleBooks.map((book) => (
-                          <BookCard
-                            key={book.id}
-                            book={book}
-                            progress={progressMap[book.id]}
-                            onSelectBook={handleSelectBookCard}
-                            onOpenModeModal={(b) => setPreviewModalBook(b)}
-                          />
-                        ))}
-                      </div>
+                      {isPilotBand ? (
+                        <StageFocusBand
+                          stageNum={group.stageNum}
+                          books={group.books}
+                          progressMap={progressMap}
+                          onSelectBook={handleSelectBookCard}
+                          onOpenModeModal={(b) => setPreviewModalBook(b)}
+                        />
+                      ) : (
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+                          {visibleBooks.map((book) => (
+                            <BookCard
+                              key={book.id}
+                              book={book}
+                              progress={progressMap[book.id]}
+                              onSelectBook={handleSelectBookCard}
+                              onOpenModeModal={(b) => setPreviewModalBook(b)}
+                            />
+                          ))}
+                        </div>
+                      )}
                     </section>
                   );
                 })}
