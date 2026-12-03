@@ -33,7 +33,6 @@ import {
   StarIcon,
   SearchIcon,
   CheckCircle2Icon,
-  LayersIcon,
   Columns2Icon,
   XIcon,
   AwardIcon,
@@ -95,6 +94,124 @@ const OXFORD_CONTENT_API_URL = "https://app.sunnybridge.qzz.io/api/oxford/conten
 export const formatBookTitle = (title?: string): string => {
   if (!title) return "";
   return title.replace(/^\[.*?\]\s*/, "").trim() || title;
+};
+
+export interface BookSortKey {
+  series: "home" | "school" | "other";
+  stage: number;
+  parsed: boolean;
+  seqNum: number | null;
+  seqLetter: string;
+  cleanTitle: string;
+}
+
+const getBookSeries = (book: OxfordStory): BookSortKey["series"] => {
+  const st = book.stageId || "";
+  if (st.startsWith("home/")) return "home";
+  if (st.startsWith("school/")) return "school";
+  return "other";
+};
+
+/**
+ * 从书名提取 (Stage 数值, 序号数值/字母) 排序键；
+ * 无法解析的书保留 stageId 中的 Stage 并标记 parsed=false，排在同组末尾按书名字母序兜底。
+ */
+export const parseBookSortKey = (book: OxfordStory): BookSortKey => {
+  const series = getBookSeries(book);
+  const cleanTitle = formatBookTitle(book.title).trim();
+  const stagePart = book.stageId?.split("/")[1];
+  const fallbackStageRaw = stagePart ? parseInt(stagePart, 10) : NaN;
+  const fallbackStage = Number.isFinite(fallbackStageRaw)
+    ? fallbackStageRaw
+    : Number.POSITIVE_INFINITY;
+
+  const schoolMatch = cleanTitle.match(/^(\d+)\s*-\s*(\d+)([A-Za-z]*)(?=\s|_|$)/);
+  if (schoolMatch) {
+    return {
+      series,
+      stage: parseInt(schoolMatch[1], 10),
+      parsed: true,
+      seqNum: parseInt(schoolMatch[2], 10),
+      seqLetter: (schoolMatch[3] || "").toLowerCase(),
+      cleanTitle,
+    };
+  }
+
+  const homeMatch = cleanTitle.match(/^(\d+)([A-Za-z])(?=\s|_|$)/);
+  if (homeMatch) {
+    return {
+      series,
+      stage: parseInt(homeMatch[1], 10),
+      parsed: true,
+      seqNum: null,
+      seqLetter: homeMatch[2].toLowerCase(),
+      cleanTitle,
+    };
+  }
+
+  return {
+    series,
+    stage: fallbackStage,
+    parsed: false,
+    seqNum: null,
+    seqLetter: "",
+    cleanTitle,
+  };
+};
+
+export const compareBookSortKeys = (
+  ka: BookSortKey,
+  kb: BookSortKey,
+  idA = "",
+  idB = "",
+  preferredSeries?: string
+): number => {
+  const getSeriesRank = (s: BookSortKey["series"]) => {
+    if (preferredSeries && s === preferredSeries) return 0;
+    if (s === "home") return 1;
+    if (s === "school") return 2;
+    return 3;
+  };
+  const srDiff = getSeriesRank(ka.series) - getSeriesRank(kb.series);
+  if (srDiff !== 0) return srDiff;
+
+  if (ka.stage !== kb.stage) {
+    return ka.stage - kb.stage;
+  }
+
+  if (ka.parsed !== kb.parsed) {
+    return ka.parsed ? -1 : 1;
+  }
+
+  if (ka.parsed && kb.parsed) {
+    if (ka.seqNum !== null && kb.seqNum !== null) {
+      if (ka.seqNum !== kb.seqNum) return ka.seqNum - kb.seqNum;
+    } else if (ka.seqNum !== null || kb.seqNum !== null) {
+      return ka.seqNum !== null ? -1 : 1;
+    }
+    if (ka.seqLetter !== kb.seqLetter) {
+      return ka.seqLetter.localeCompare(kb.seqLetter, "en", { sensitivity: "base" });
+    }
+  }
+
+  const titleCmp = ka.cleanTitle.localeCompare(kb.cleanTitle, "en", {
+    sensitivity: "base",
+    numeric: true,
+  });
+  if (titleCmp !== 0) return titleCmp;
+  return idA.localeCompare(idB);
+};
+
+export const sortBooksByOrder = (
+  books: OxfordStory[],
+  preferredSeries?: string
+): OxfordStory[] => {
+  return books
+    .map((book) => ({ book, key: parseBookSortKey(book) }))
+    .sort((a, b) =>
+      compareBookSortKeys(a.key, b.key, a.book.id || "", b.book.id || "", preferredSeries)
+    )
+    .map((entry) => entry.book);
 };
 
 export const formatBookLevel = (level?: string): string => {
@@ -430,12 +547,6 @@ const renderShelfIcon = (iconKey: ShelfMeta["iconKey"] | "school", className = "
   }
 };
 
-export const getStageDifficultyDesc = (stageId: string): string => {
-  const shelf = SHELVES.find((s) => s.stages.includes(stageId));
-  const meta = getStageMeta(stageId);
-  return `${meta.oxfordLevel} · ${meta.bookBand}（${meta.ukGrade}）— ${shelf?.desc || meta.age}`;
-};
-
 export const buildBookIntroSentence = (book: OxfordStory, signals: BookLevelSignals): string => {
   const cleanTitle = formatBookTitle(book.title);
   const isHome = book.stageId?.startsWith("home/");
@@ -724,8 +835,6 @@ export default () => {
     } catch (_) {}
     return "school";
   });
-  const [selectedStage, setSelectedStage] = useState<string>("all");
-  const [hoveredStage, setHoveredStage] = useState<string | null>(null);
   const [searchKeyword, setSearchKeyword] = useState<string>("");
 
   const progressStorageKey = useMemo(() => {
@@ -1028,7 +1137,7 @@ export default () => {
 
   // 2. 依据大类归类筛选（home/school 两套切换：home 01–05 共 30 册、school 01–16 共 314 册）
   const categoryFilteredBooks = useMemo(() => {
-    return allStories.filter((book) => {
+    const filtered = allStories.filter((book) => {
       const stage = book.stageId || "";
       if (activeSeries === "home") {
         return stage.startsWith("home/");
@@ -1037,48 +1146,23 @@ export default () => {
       }
       return true;
     });
+    return sortBooksByOrder(filtered, activeSeries);
   }, [allStories, activeSeries]);
 
-  // 3. 计算当前类别下所有可选阶段 Pills（配 Oxford Levels 1–20）
-  const availableStages = useMemo(() => {
-    const stageMap = new Map<string, number>();
-    categoryFilteredBooks.forEach((b) => {
-      const st = b.stageId;
-      if (st) {
-        stageMap.set(st, (stageMap.get(st) || 0) + 1);
-      }
-    });
-
-    const list = Array.from(stageMap.entries()).map(([stageId, count]) => {
-      const isHome = stageId.startsWith("home");
-      const num = parseInt(stageId.split("/")[1] || "1", 10);
-      const meta = getStageMeta(stageId);
-      const label = `${isHome ? "家庭版" : "学校版"} Stage ${num} (${meta.oxfordLevel})`;
-      return { stageId, count, label, meta };
-    });
-
-    list.sort((a, b) => a.stageId.localeCompare(b.stageId));
-    return list;
-  }, [categoryFilteredBooks]);
-
-  // 4. 二次过滤：有关键词时跨 home+school 全量搜索；否则按系列+阶段过滤
+  // 3. 二次过滤：有关键词时跨 home+school 全量搜索（按系列/Stage/序号升序）；否则按系列展示
   const displayedBooks = useMemo(() => {
     const kw = searchKeyword.trim().toLowerCase();
     if (kw) {
-      return allStories.filter((book) => {
+      const matched = allStories.filter((book) => {
         const t = (book.title || "").toLowerCase();
         const en = (book.sentenceEn || "").toLowerCase();
         const zh = (book.sentenceZh || "").toLowerCase();
         return t.includes(kw) || en.includes(kw) || zh.includes(kw);
       });
+      return sortBooksByOrder(matched, activeSeries);
     }
-    return categoryFilteredBooks.filter((book) => {
-      if (selectedStage !== "all" && book.stageId !== selectedStage) {
-        return false;
-      }
-      return true;
-    });
-  }, [allStories, categoryFilteredBooks, selectedStage, searchKeyword]);
+    return categoryFilteredBooks;
+  }, [allStories, categoryFilteredBooks, searchKeyword, activeSeries]);
 
   // 最近读过且未读完的最多 3 本
   const continueReadingBooks = useMemo(() => {
@@ -1095,7 +1179,9 @@ export default () => {
   // 同 Stage 按书架顺序下一本未读完的书
   const nextUnfinishedBookInStage = useMemo(() => {
     if (!activeReadingBook) return null;
-    const stageBooks = allStories.filter((b) => b.stageId === activeReadingBook.stageId);
+    const stageBooks = sortBooksByOrder(
+      allStories.filter((b) => b.stageId === activeReadingBook.stageId)
+    );
     if (stageBooks.length <= 1) return null;
     const curIdx = stageBooks.findIndex((b) => b.id === activeReadingBook.id);
     const ordered =
@@ -1105,18 +1191,16 @@ export default () => {
     return ordered.find((b) => b.id !== activeReadingBook.id && !progressMap[b.id]?.finished) || null;
   }, [allStories, activeReadingBook, progressMap]);
 
-  // 切换系列时重置阶段选择与临时悬停/展开状态，仅记住系列偏好
+  // 切换系列时重置分组展开状态，仅记住系列偏好
   const handleSelectSeries = (seriesId: string) => {
     setActiveSeries(seriesId);
-    setSelectedStage("all");
-    setHoveredStage(null);
     setExpandedStageGroups({});
     try {
       localStorage.setItem(OXFORD_SERIES_STORAGE_KEY, seriesId);
     } catch (_) {}
   };
 
-  // 学校版按 Stage 1..16 分组
+  // 学校版按 Stage 1..16 分组（组内按序号升序）
   const schoolStageGroups = useMemo(() => {
     if (activeSeries !== "school") return [];
     const map = new Map<string, OxfordStory[]>();
@@ -1140,19 +1224,10 @@ export default () => {
           stageNum,
           meta,
           desc: shelf?.desc || meta.age,
-          books,
+          books: sortBooksByOrder(books, activeSeries),
         };
       });
   }, [activeSeries, displayedBooks]);
-
-  const activeStageDescription = useMemo(() => {
-    const target = hoveredStage ?? selectedStage;
-    if (!target || target === "all") {
-      const curCat = SERIES_CATEGORIES.find((c) => c.id === activeSeries);
-      return curCat?.desc || "按分级阶段筛选书目，悬停或点击上方阶段可查看对应难度说明。";
-    }
-    return getStageDifficultyDesc(target);
-  }, [hoveredStage, selectedStage, activeSeries]);
 
   const stopSampleAudio = useCallback(() => {
     if (sampleAudioTimerRef.current) {
@@ -2415,64 +2490,7 @@ export default () => {
           </div>
         )}
 
-        {/* 2. 细分阶段胶囊选择器 (Sub-Stage Pills) + 选中/悬停难度说明 */}
-        {availableStages.length > 1 && (
-          <div
-            className="p-2.5 md:p-3 rounded-[14px] bg-surface border border-hairline space-y-2"
-            onMouseLeave={() => setHoveredStage(null)}
-          >
-            <div className="flex items-center gap-1.5 md:gap-2 overflow-x-auto whitespace-nowrap md:flex-wrap [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-              <span className="shrink-0 text-xs font-bold text-ink-muted mr-1 flex items-center gap-1 whitespace-nowrap">
-                <LayersIcon className="size-3.5 text-primary" aria-hidden="true" />
-                按阶段筛选：
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedStage("all")}
-                onMouseEnter={() => setHoveredStage("all")}
-                onFocus={() => setHoveredStage("all")}
-                onBlur={() => setHoveredStage(null)}
-                className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  selectedStage === "all"
-                    ? "bg-primary text-primary-foreground shadow-2xs"
-                    : "bg-surface-muted/70 text-ink-muted hover:bg-surface-muted hover:text-ink border border-transparent"
-                }`}
-              >
-                全部 ({categoryFilteredBooks.length})
-              </button>
-              {availableStages.map((st) => {
-                const stageDesc = getStageDifficultyDesc(st.stageId);
-                return (
-                  <button
-                    key={st.stageId}
-                    type="button"
-                    title={stageDesc}
-                    onClick={() => setSelectedStage(st.stageId)}
-                    onMouseEnter={() => setHoveredStage(st.stageId)}
-                    onFocus={() => setHoveredStage(st.stageId)}
-                    onBlur={() => setHoveredStage(null)}
-                    className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      selectedStage === st.stageId
-                        ? "bg-primary text-primary-foreground shadow-2xs"
-                        : "bg-surface-muted/70 text-ink-muted hover:bg-surface-muted hover:text-ink border border-transparent"
-                    }`}
-                  >
-                    {st.label} ({st.count})
-                  </button>
-                );
-              })}
-            </div>
-            <p
-              data-testid="stage-chip-desc"
-              className="text-xs text-ink-muted font-medium truncate flex items-center gap-1.5 pt-1 border-t border-hairline/70"
-            >
-              <LightbulbIcon className="size-3.5 text-accent shrink-0" aria-hidden="true" />
-              <span className="truncate">{activeStageDescription}</span>
-            </p>
-          </div>
-        )}
-
-        {/* 3. 绘本书架与检索内容展示 */}
+        {/* 2. 绘本书架与检索内容展示 */}
         {loading ? (
           <ShelfSkeletonGrid />
         ) : catalogLoadError && allStories.length === 0 ? (
@@ -2493,7 +2511,7 @@ export default () => {
             </Button>
           </div>
         ) : searchKeyword.trim() ? (
-          /* A. 搜索结果模式（跨家庭版 + 学校版全量检索，平铺结果保持现状） */
+          /* A. 搜索结果模式（跨家庭版 + 学校版全量检索，按系列/Stage/序号升序平铺） */
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-hairline">
               <div className="flex items-center gap-2">
@@ -2552,7 +2570,7 @@ export default () => {
               const stagesText =
                 activeSeries === "home" ? "家庭版 1–5 级" : "校园版 1–16 级";
               const descText =
-                curCat?.desc || "按分级阶段筛选书目，支持整本原声连读与逐页精读跟读";
+                curCat?.desc || "支持整本原声连读与逐页精读跟读";
               return (
                 <div className="px-3.5 py-2.5 md:p-5 rounded-[14px] md:rounded-[20px] bg-surface border border-hairline flex flex-row items-center justify-between gap-2 md:gap-4">
                   <div className="min-w-0 space-y-0.5 md:space-y-1">
@@ -2572,7 +2590,7 @@ export default () => {
                     </p>
                   </div>
                   <div className="text-[11px] md:text-xs font-bold text-ink-muted shrink-0 whitespace-nowrap tabular-nums">
-                    当前筛选 {displayedBooks.length} 册
+                    共 {categoryFilteredBooks.length} 册
                   </div>
                 </div>
               );
@@ -2587,10 +2605,9 @@ export default () => {
               /* 学校版分组书架：Stage 1..16，每组默认先露 4 本 + 展开全部 */
               <div className="space-y-5 md:space-y-6">
                 {schoolStageGroups.map((group) => {
-                  const isExpanded =
-                    selectedStage !== "all" || Boolean(expandedStageGroups[group.stageId]);
+                  const isExpanded = Boolean(expandedStageGroups[group.stageId]);
                   const visibleBooks = isExpanded ? group.books : group.books.slice(0, 4);
-                  const canToggleExpand = selectedStage === "all" && group.books.length > 4;
+                  const canToggleExpand = group.books.length > 4;
 
                   return (
                     <section
@@ -2659,7 +2676,7 @@ export default () => {
                 })}
               </div>
             ) : (
-              /* 家庭版维持平铺（30 本） */
+              /* 家庭版维持平铺（30 本，按 Stage 与序号升序） */
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
                 {displayedBooks.map((book) => (
                   <BookCard
