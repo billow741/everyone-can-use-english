@@ -1749,15 +1749,9 @@ export default () => {
     }
   };
 
-  // 点击书卡：有历史模式记忆则跳过弹窗直入阅读器，无历史则弹模式选择窗
+  // 点击书卡：每次进书都弹模式选择窗
   const handleSelectBookCard = (book: OxfordStory) => {
-    if (savedReadingMode) {
-      const prog = progressMapRef.current[book.id];
-      const initialPage = prog && !prog.finished && prog.page >= 1 ? prog.page - 1 : 0;
-      handleOpenBookReader(book, savedReadingMode, initialPage);
-    } else {
-      setPreviewModalBook(book);
-    }
+    setPreviewModalBook(book);
   };
 
   // 实时记录当前阅读绘本、页码与模式到 sessionStorage，确保任意跳转或意外刷新都能精准返回
@@ -2388,13 +2382,7 @@ export default () => {
                   <button
                     key={book.id}
                     type="button"
-                    onClick={() =>
-                      handleOpenBookReader(
-                        book,
-                        progress.mode || savedReadingMode || "page_tts",
-                        Math.max(0, (progress.page || 1) - 1)
-                      )
-                    }
+                    onClick={() => setPreviewModalBook(book)}
                     className="shrink-0 w-[230px] md:w-auto flex items-center gap-2.5 p-2 md:p-2.5 rounded-[14px] bg-surface border border-hairline hover:border-primary hover:bg-surface-muted/40 transition-all text-left cursor-pointer shadow-2xs"
                   >
                     <img
