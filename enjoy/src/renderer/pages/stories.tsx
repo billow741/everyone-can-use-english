@@ -152,34 +152,49 @@ const findStageAnchorBook = (
   return stageBooks.find((b) => !progressMap[b.id]?.finished) || null;
 };
 
+const BAND_MIN_BOOK_COUNT = 7;
+
 /**
- * 运行时选定试点组：Stage 1 + 其余组中册数最少的一个 Stage 组。
+ * 按册数规则选定启用焦点卡片带的 Stage 组：
+ * 册数 > 6 启用焦点卡片带，册数 <= 6 直接网格展示。
  */
 const selectPilotStageIds = (
   groups: Array<{ stageId: string; stageNum: number; books: OxfordStory[] }>
 ): Set<string> => {
   const selected = new Set<string>();
-  if (groups.length === 0) return selected;
-  const stage1 = groups.find((g) => g.stageNum === 1 || g.stageId === "school/01");
-  if (stage1) selected.add(stage1.stageId);
-  const candidates = groups.filter((g) => g !== stage1);
-  if (candidates.length > 0) {
-    let minGroup = candidates[0];
-    for (let i = 1; i < candidates.length; i++) {
-      if (candidates[i].books.length < minGroup.books.length) {
-        minGroup = candidates[i];
-      }
+  for (const g of groups) {
+    if (g.books.length >= BAND_MIN_BOOK_COUNT) {
+      selected.add(g.stageId);
     }
-    selected.add(minGroup.stageId);
   }
   return selected;
 };
 
-const getBandCardTransformVars = (distance: number): { scale: number; opacity: number } => {
-  if (distance === 0) return { scale: 1, opacity: 1 };
-  if (distance === 1) return { scale: 0.92, opacity: 0.94 };
-  if (distance === 2) return { scale: 0.88, opacity: 0.88 };
-  return { scale: 0.85, opacity: 0.84 };
+const getBandCardTransformVars = (
+  signedOffset: number
+): { scale: number; opacity: number; rotateY: string } => {
+  const distance = Math.abs(signedOffset);
+  if (distance === 0) return { scale: 1, opacity: 1, rotateY: "0deg" };
+  const isLeft = signedOffset < 0;
+  if (distance === 1) {
+    return {
+      scale: 0.92,
+      opacity: 0.94,
+      rotateY: isLeft ? "var(--band-tilt-1, 8deg)" : "calc(-1 * var(--band-tilt-1, 8deg))",
+    };
+  }
+  if (distance === 2) {
+    return {
+      scale: 0.88,
+      opacity: 0.88,
+      rotateY: isLeft ? "var(--band-tilt-2, 12deg)" : "calc(-1 * var(--band-tilt-2, 12deg))",
+    };
+  }
+  return {
+    scale: 0.85,
+    opacity: 0.84,
+    rotateY: isLeft ? "var(--band-tilt-far, 14deg)" : "calc(-1 * var(--band-tilt-far, 14deg))",
+  };
 };
 
 export interface BookSortKey {
@@ -934,6 +949,9 @@ const StageFocusBand = ({
   const lastAnchoredSigRef = useRef<string>("");
   const pendingTargetRef = useRef<number | null>(null);
   const pendingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const anchorLockRef = useRef<boolean>(false);
+  const anchorLockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const anchorLockTrackRef = useRef<HTMLDivElement | null>(null);
   const prevBtnRef = useRef<HTMLButtonElement | null>(null);
   const nextBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -942,30 +960,63 @@ const StageFocusBand = ({
 
   const anchorSignature = `${stageNum}:${books.length}:${anchorIndex}`;
 
-  const positionTrackToIndex = useCallback((idx: number, smooth: boolean) => {
-    const track = trackRef.current;
-    const card = cardRefs.current[idx];
-    if (!track || !card || track.clientWidth === 0) return false;
-    const targetLeft = Math.max(
-      0,
-      card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2
-    );
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    if (smooth && !prefersReduced) {
-      track.scrollTo({ left: targetLeft, behavior: "smooth" });
-    } else {
-      track.scrollLeft = targetLeft;
+  const clearAnchorLock = useCallback(() => {
+    anchorLockRef.current = false;
+    if (anchorLockTimerRef.current) {
+      clearTimeout(anchorLockTimerRef.current);
+      anchorLockTimerRef.current = null;
     }
-    return true;
+    const lockedTrack = anchorLockTrackRef.current;
+    if (lockedTrack) {
+      lockedTrack.removeEventListener("scrollend", clearAnchorLock);
+      anchorLockTrackRef.current = null;
+    }
   }, []);
+
+  const armAnchorLock = useCallback(
+    (track: HTMLDivElement) => {
+      clearAnchorLock();
+      anchorLockRef.current = true;
+      anchorLockTrackRef.current = track;
+      track.addEventListener("scrollend", clearAnchorLock, { once: true });
+      anchorLockTimerRef.current = setTimeout(() => {
+        clearAnchorLock();
+      }, 800);
+    },
+    [clearAnchorLock]
+  );
+
+  const positionTrackToIndex = useCallback(
+    (idx: number, smooth: boolean, lockUntilSettled = false) => {
+      const track = trackRef.current;
+      const card = cardRefs.current[idx];
+      if (!track || !card || track.clientWidth === 0) return false;
+      const targetLeft = Math.max(
+        0,
+        card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2
+      );
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      const moved = Math.abs(track.scrollLeft - targetLeft) > 1;
+      if (lockUntilSettled && moved) {
+        armAnchorLock(track);
+      }
+      if (smooth && !prefersReduced) {
+        track.scrollTo({ left: targetLeft, behavior: "smooth" });
+      } else {
+        track.scrollLeft = targetLeft;
+      }
+      return true;
+    },
+    [armAnchorLock]
+  );
 
   useLayoutEffect(() => {
     if (books.length === 0) return;
     if (userInteractedRef.current && lastAnchoredSigRef.current !== "") return;
     if (lastAnchoredSigRef.current === anchorSignature) return;
-    if (positionTrackToIndex(anchorIndex, false)) {
+    if (positionTrackToIndex(anchorIndex, false, true)) {
       setCenteredIndex(anchorIndex);
       lastAnchoredSigRef.current = anchorSignature;
     }
@@ -1042,7 +1093,7 @@ const StageFocusBand = ({
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(() => {
             if (!userInteractedRef.current && lastAnchoredSigRef.current !== anchorSignature) {
-              if (positionTrackToIndex(anchorIndex, false)) {
+              if (positionTrackToIndex(anchorIndex, false, true)) {
                 setCenteredIndex(anchorIndex);
                 lastAnchoredSigRef.current = anchorSignature;
               }
@@ -1060,8 +1111,9 @@ const StageFocusBand = ({
   useEffect(() => {
     return () => {
       if (pendingTimerRef.current) clearTimeout(pendingTimerRef.current);
+      clearAnchorLock();
     };
-  }, []);
+  }, [clearAnchorLock]);
 
   const markInteracted = useCallback(() => {
     if (!userInteractedRef.current) {
@@ -1149,8 +1201,8 @@ const StageFocusBand = ({
           {books.map((book, idx) => {
             const isCentered = idx === clampedCenteredIndex;
             const isAnchor = Boolean(anchorBook && anchorBook.id === book.id);
-            const distance = Math.abs(idx - clampedCenteredIndex);
-            const { scale, opacity } = getBandCardTransformVars(distance);
+            const signedOffset = idx - clampedCenteredIndex;
+            const { scale, opacity, rotateY } = getBandCardTransformVars(signedOffset);
             const cleanTitle = formatBookTitle(book.title);
             const seqLabel = extractBookSeqLabel(book);
             const progress = progressMap[book.id];
@@ -1173,6 +1225,7 @@ const StageFocusBand = ({
                 aria-label={`${idx + 1} / ${books.length} ${cleanTitle}`}
                 aria-current={isCentered ? "true" : undefined}
                 onClick={() => {
+                  if (anchorLockRef.current) return;
                   if (isCentered) {
                     onSelectBook(book);
                   } else {
@@ -1182,6 +1235,7 @@ const StageFocusBand = ({
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
+                    if (anchorLockRef.current) return;
                     if (isCentered) {
                       onSelectBook(book);
                     } else {
@@ -1193,6 +1247,7 @@ const StageFocusBand = ({
                   {
                     "--band-scale": String(scale),
                     "--band-opacity": String(opacity),
+                    "--band-rotate-y": rotateY,
                   } as CSSProperties
                 }
                 className={`sb-band-card group relative flex flex-col justify-between p-2.5 rounded-[20px] bg-surface border cursor-pointer overflow-hidden text-left select-none ${
@@ -1286,6 +1341,7 @@ const StageFocusBand = ({
                           tabIndex={isCentered ? 0 : -1}
                           onClick={(e) => {
                             e.stopPropagation();
+                            if (anchorLockRef.current) return;
                             if (isCentered) {
                               onOpenModeModal(book);
                             } else {
@@ -1354,6 +1410,80 @@ const StageFocusBand = ({
           ? `第 ${clampedCenteredIndex + 1} / ${books.length} 本，${formatBookTitle(centeredBook.title)}`
           : ""}
       </p>
+    </div>
+  );
+};
+
+/**
+ * 组级懒渲染容器：仅在组接近视口（rootMargin 600px）时挂载 StageFocusBand，
+ * 未进入预加载窗口前保留等高占位以避免滚动跳动。
+ */
+const LazyStageBand = ({
+  stageNum,
+  books,
+  progressMap,
+  onSelectBook,
+  onOpenModeModal,
+}: {
+  stageNum: number;
+  books: OxfordStory[];
+  progressMap: Record<string, OxfordBookProgress>;
+  onSelectBook: (book: OxfordStory) => void;
+  onOpenModeModal: (book: OxfordStory) => void;
+}) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [shouldRender, setShouldRender] = useState<boolean>(
+    () => typeof IntersectionObserver === "undefined"
+  );
+
+  useEffect(() => {
+    if (shouldRender) return;
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setShouldRender(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setShouldRender(true);
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      {
+        root: null,
+        rootMargin: "600px 0px",
+        threshold: 0,
+      }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldRender]);
+
+  return (
+    <div ref={containerRef}>
+      {shouldRender ? (
+        <StageFocusBand
+          stageNum={stageNum}
+          books={books}
+          progressMap={progressMap}
+          onSelectBook={onSelectBook}
+          onOpenModeModal={onOpenModeModal}
+        />
+      ) : (
+        <div
+          data-testid={`stage-band-placeholder-${stageNum}`}
+          aria-hidden="true"
+          className="sb-band-placeholder flex items-center justify-center overflow-hidden py-3"
+        >
+          <div className="w-[164px] md:w-[188px] shrink-0 aspect-[3/4] rounded-[20px] bg-surface-muted/60 border border-hairline" />
+        </div>
+      )}
     </div>
   );
 };
@@ -1765,7 +1895,7 @@ export default () => {
       });
   }, [activeSeries, displayedBooks]);
 
-  // 试点组：Stage 1 + 册数最少的一个 Stage 组（收起态启用焦点卡片带，展开态保持网格）
+  // 册数 > 6 的 Stage 组在收起态启用焦点卡片带，<= 6 直接网格；展开态保持网格
   const pilotStageIds = useMemo(
     () => selectPilotStageIds(schoolStageGroups),
     [schoolStageGroups]
@@ -3144,13 +3274,14 @@ export default () => {
                 <p className="text-sm font-bold text-ink">暂无符合条件的绘本</p>
               </div>
             ) : activeSeries === "school" ? (
-              /* 学校版分组书架：Stage 1..16，每组默认先露 4 本 + 展开全部 */
+              /* 学校版分组书架：Stage 1..16，>6 册组收起态焦点卡片带 + 展开全部，<=6 册组直接网格 */
               <div className="space-y-5 md:space-y-6">
                 {schoolStageGroups.map((group) => {
+                  const isBandGroup = pilotStageIds.has(group.stageId);
                   const isExpanded = Boolean(expandedStageGroups[group.stageId]);
-                  const isPilotBand = pilotStageIds.has(group.stageId) && !isExpanded;
-                  const visibleBooks = isExpanded ? group.books : group.books.slice(0, 4);
-                  const canToggleExpand = group.books.length > 4;
+                  const isPilotBand = isBandGroup && !isExpanded;
+                  const visibleBooks = isExpanded || !isBandGroup ? group.books : group.books.slice(0, 4);
+                  const canToggleExpand = isBandGroup;
 
                   return (
                     <section
@@ -3204,7 +3335,7 @@ export default () => {
                       </div>
 
                       {isPilotBand ? (
-                        <StageFocusBand
+                        <LazyStageBand
                           stageNum={group.stageNum}
                           books={group.books}
                           progressMap={progressMap}
