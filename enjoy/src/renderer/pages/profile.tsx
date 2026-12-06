@@ -13,15 +13,12 @@ import {
 } from "@renderer/components/ui";
 import {
   GraduationCapIcon,
-  BookMarkedIcon,
   MicIcon,
   SparklesIcon,
   CheckCircle2Icon,
   ArrowRightIcon,
   CalendarIcon,
   AwardIcon,
-  BotIcon,
-  ExternalLinkIcon,
   ShieldCheckIcon,
   PencilIcon,
   CheckIcon,
@@ -55,14 +52,107 @@ import {
   countDueFromStore,
   SRS_EVENT,
 } from "@renderer/lib/vocab-srs";
-import { getClearCounts, medalTotals } from "@renderer/lib/clear-counts";
-import { useUserStars } from "@renderer/lib/desktop-data";
+import {
+  getClearCounts,
+  medalTotals,
+  nextMedalTarget,
+  MEDAL_EMOJI,
+  CLEAR_COUNTS_EVENT,
+} from "@renderer/lib/clear-counts";
+import { useUserStars, useWeeklyActiveDays } from "@renderer/lib/desktop-data";
+import {
+  getApiBase,
+  getPhonemeAuthHeaders,
+  getPhonemeUserId,
+} from "@renderer/lib/phoneme-cloud-sync";
+import { calibrateScore } from "@renderer/hooks/use-pronunciation-assessments";
 import { CompanionSection } from "@renderer/components/companion-section";
+
+type PronunciationTrend = {
+  recentAvg: number;
+  prevAvg: number;
+  delta: number;
+};
+
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+function readLocalAssessmentScores(): Array<{ ts: number; score: number }> {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem("sunnybridge_assessments");
+    if (!raw) return [];
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list)) return [];
+    const out: Array<{ ts: number; score: number }> = [];
+    for (const item of list) {
+      const ts = item?.ts_ms
+        ? Number(item.ts_ms)
+        : item?.createdAt
+        ? Date.parse(item.createdAt)
+        : NaN;
+      const score = Number(
+        item?.pronunciationScore ?? item?.result?.pronunciationAssessment?.pronScore
+      );
+      if (Number.isFinite(ts) && ts > 0 && Number.isFinite(score) && score > 0) {
+        out.push({ ts, score });
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+function computePronunciationTrend(
+  records: Array<{ ts: number; score: number }>,
+  nowMs: number = Date.now()
+): PronunciationTrend | null {
+  if (!records.length) return null;
+  const cutoff = nowMs - SEVEN_DAYS_MS;
+  const recentScores: number[] = [];
+  const prevScores: number[] = [];
+
+  for (const r of records) {
+    if (!Number.isFinite(r.ts) || r.ts <= 0) continue;
+    if (!Number.isFinite(r.score) || r.score <= 0) continue;
+    if (r.ts >= cutoff && r.ts <= nowMs) {
+      recentScores.push(r.score);
+    } else if (r.ts < cutoff) {
+      prevScores.push(r.score);
+    }
+  }
+
+  if (recentScores.length === 0 || prevScores.length === 0) {
+    return null;
+  }
+
+  const recentAvg = Math.round(
+    recentScores.reduce((sum, v) => sum + v, 0) / recentScores.length
+  );
+  const prevAvg = Math.round(
+    prevScores.reduce((sum, v) => sum + v, 0) / prevScores.length
+  );
+
+  return {
+    recentAvg,
+    prevAvg,
+    delta: recentAvg - prevAvg,
+  };
+}
 
 export default () => {
   const navigate = useNavigate();
-  const { user, webApi, EnjoyApp, login } = useContext(AppSettingsProviderContext);
+  const { user, webApi, EnjoyApp, login, vocabularyConfig } = useContext(
+    AppSettingsProviderContext
+  );
   const stars = useUserStars();
+  const { activeCount: weeklyActiveCount, days: weeklyActiveDays } =
+    useWeeklyActiveDays();
+  const isInformalStudent =
+    !user ||
+    Boolean(user.isGuest) ||
+    String(user.id || "").startsWith("guest_") ||
+    user.id === "sunnybridge_guest";
 
   const [vocabularyCount, setVocabularyCount] = useState<number>(0);
   const [courses, setCourses] = useState<any[]>([]);
@@ -166,6 +256,11 @@ export default () => {
     useState<DialogueProgressMap>(() => getDialogueProgress());
   const [dialoguePack, setDialoguePack] = useState<DialoguePack | null>(null);
   const [, setSrsTick] = useState(0);
+  const [, setClearCountsTick] = useState(0);
+  const [pronunciationTrend, setPronunciationTrend] =
+    useState<PronunciationTrend | null>(() =>
+      computePronunciationTrend(readLocalAssessmentScores())
+    );
 
   useEffect(() => {
     const unsubP = subscribePhonemeMastery((state) => {
@@ -175,7 +270,9 @@ export default () => {
       setDialogueProgress(prog);
     });
     const onSrs = () => setSrsTick((t) => t + 1);
+    const onClearCounts = () => setClearCountsTick((t) => t + 1);
     window.addEventListener(SRS_EVENT, onSrs);
+    window.addEventListener(CLEAR_COUNTS_EVENT, onClearCounts);
     let mounted = true;
     getDialoguePack()
       .then((data) => {
@@ -186,9 +283,70 @@ export default () => {
       unsubP();
       unsubD();
       window.removeEventListener(SRS_EVENT, onSrs);
+      window.removeEventListener(CLEAR_COUNTS_EVENT, onClearCounts);
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    try {
+      const uid = getPhonemeUserId();
+      const apiBase = getApiBase();
+      const headers = getPhonemeAuthHeaders(uid);
+      fetch(
+        `${apiBase}/api/v1/pronunciation/assessments?user_id=${encodeURIComponent(
+          uid
+        )}&limit=100`,
+        { headers: { Accept: "application/json", ...headers } }
+      )
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!mounted) return;
+          const items = data?.assessments;
+          if (Array.isArray(items) && items.length > 0) {
+            const backendRecords: Array<{ ts: number; score: number }> = [];
+            for (const item of items) {
+              const ts = Number(item?.ts_ms);
+              const rawScore =
+                typeof item?.scores?.overall === "number"
+                  ? item.scores.overall
+                  : typeof item?.scores?.accuracy === "number"
+                  ? item.scores.accuracy
+                  : null;
+              if (
+                Number.isFinite(ts) &&
+                ts > 0 &&
+                rawScore !== null &&
+                rawScore > 0
+              ) {
+                const calibrated = calibrateScore(rawScore);
+                if (calibrated > 0) {
+                  backendRecords.push({ ts, score: calibrated });
+                }
+              }
+            }
+            setPronunciationTrend(computePronunciationTrend(backendRecords));
+          } else if (Array.isArray(items)) {
+            setPronunciationTrend(
+              computePronunciationTrend(readLocalAssessmentScores())
+            );
+          }
+        })
+        .catch(() => {
+          if (mounted) {
+            setPronunciationTrend(
+              computePronunciationTrend(readLocalAssessmentScores())
+            );
+          }
+        });
+    } catch {
+      setPronunciationTrend(computePronunciationTrend(readLocalAssessmentScores()));
+    }
+    return () => {
+      mounted = false;
+    };
+  }, [user?.id]);
 
   const masteredCount = ALL_39_PHONEMES.filter(
     (p) => !!masteryMap[p.slug]
@@ -273,10 +431,17 @@ export default () => {
             </div>
 
             <p className="text-xs text-muted-foreground flex flex-wrap items-center justify-center sm:justify-start gap-4 pt-1">
-              <span className="flex items-center gap-1.5">
-                <CalendarIcon className="size-3.5" />
-                加入学习：{dayjs(user?.createdAt).format("YYYY年MM月DD日")}
-              </span>
+              {user?.isGuest ? (
+                <span className="flex items-center gap-1.5">
+                  <CalendarIcon className="size-3.5" />
+                  游客模式 · 数据只存本机
+                </span>
+              ) : user?.createdAt && dayjs(user.createdAt).isValid() ? (
+                <span data-testid="profile-joined" className="flex items-center gap-1.5">
+                  <CalendarIcon className="size-3.5" />
+                  加入学习：{dayjs(user.createdAt).format("YYYY年MM月DD日")}
+                </span>
+              ) : null}
               <span className="flex items-center gap-1.5">
                 <SparklesIcon className="size-3.5 text-amber-500" />
                 学习伙伴：敢敢
@@ -284,17 +449,6 @@ export default () => {
             </p>
 
             <div className="pt-2 flex flex-wrap gap-2 justify-center sm:justify-start">
-              <Button
-                size="sm"
-                className="bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold rounded-lg gap-1.5 shadow-none border-none cursor-pointer"
-                onClick={() =>
-                  window.open("https://www.sunnybridge.qzz.io/apply.html", "_blank")
-                }
-              >
-                <SparklesIcon className="size-4" />
-                <span>预约外教试听</span>
-                <ExternalLinkIcon className="size-3 ml-0.5 opacity-80" />
-              </Button>
               <Button
                 size="sm"
                 variant="outline"
@@ -420,41 +574,67 @@ export default () => {
         </button>
       </div>
 
-      {/* 1.6 外教课绑定与真实课单 */}
-      <CompanionSection />
-
       {/* 2. Key Learning Achievements Metrics */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {/* Metric 1: 累计星星 */}
-        <div className="bg-white border border-[#D3E4DE] rounded-[14px] p-5 shadow-none">
+      <div
+        data-testid="profile-metrics-grid"
+        className="grid grid-cols-2 md:grid-cols-4 gap-4"
+      >
+        {/* Metric 1: 累计星星（可点跳 /phonemes，副文案拆口径） */}
+        <button
+          type="button"
+          data-testid="metric-total-stars"
+          onClick={() => navigate("/phonemes")}
+          className="text-left w-full cursor-pointer group bg-white hover:border-primary transition-all border border-[#D3E4DE] rounded-[14px] p-5 shadow-none"
+        >
           <div className="flex items-center justify-between mb-3">
             <div className="size-10 rounded-xl bg-[#F2A93B]/16 text-[#96690A] flex items-center justify-center">
               <StarIcon className="size-5 fill-current" />
             </div>
+            <ArrowRightIcon className="size-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
           </div>
           <div className="text-2xl font-bold font-serif mb-0.5 tabular-nums">{stars}</div>
-          <div className="text-xs text-muted-foreground font-medium">
-            累计星星
+          <div className="text-xs text-muted-foreground font-medium tabular-nums">
+            累计星星 · 音素点亮 {masteredCount}/39
           </div>
-        </div>
+          <div className="text-[11px] text-muted-foreground/80 mt-0.5 leading-snug tabular-nums">
+            含对话课、听故事、课程星共 {stars}
+          </div>
+        </button>
 
-        {/* Metric 2: 生词已学（SRS 真实记录） */}
+        {/* Metric 2: 已攻克音素 X/39（含真实评测趋势小字，无对比数据时不编造） */}
         <button
           type="button"
-          onClick={() => navigate("/vocabulary")}
+          data-testid="metric-phonemes-mastered"
+          onClick={() => navigate("/phonemes")}
           className="text-left w-full cursor-pointer group bg-white hover:border-primary transition-all border border-[#D3E4DE] rounded-[14px] p-5 shadow-none"
         >
           <div className="flex items-center justify-between mb-3">
-            <div className="size-10 rounded-xl bg-blue-500/10 text-blue-700 flex items-center justify-center">
-              <BookMarkedIcon className="size-5" />
+            <div className="size-10 rounded-xl bg-amber-500/12 text-[#96690A] flex items-center justify-center">
+              <SparklesIcon className="size-5" />
             </div>
             <ArrowRightIcon className="size-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
           </div>
           <div className="text-2xl font-bold font-serif mb-0.5 tabular-nums">
-            {srsLearned}
+            {masteredCount}/39
           </div>
           <div className="text-xs text-muted-foreground font-medium">
-            生词已学 · 共收录 {vocabularyCount} 词
+            已攻克音素
+          </div>
+          <div
+            data-testid="phoneme-trend-copy"
+            className="text-[11px] text-muted-foreground/85 mt-0.5 leading-snug tabular-nums"
+          >
+            {pronunciationTrend
+              ? `近 7 天均分 ${pronunciationTrend.recentAvg} · 较此前 ${
+                  pronunciationTrend.delta > 0
+                    ? `+${pronunciationTrend.delta}`
+                    : pronunciationTrend.delta < 0
+                    ? `${pronunciationTrend.delta}`
+                    : "持平"
+                }`
+              : masteredCount >= 39
+              ? "已攻克 39/39 · 全部音素已通关"
+              : `已攻克 ${masteredCount}/39 · 继续练下一个音素`}
           </div>
         </button>
 
@@ -474,48 +654,126 @@ export default () => {
             {dialogueBest > 0 ? dialogueBest : "—"}
           </div>
           <div className="text-xs text-muted-foreground font-medium">
-            对话课最佳分 · 已完成 {dialogueDoneCount}/{dialoguePack?.lessons.length ?? 12} 课
+            {dialogueBest === 0
+              ? "完成第一课对话，拿到第一个分数"
+              : `对话课最佳分 · 已完成 ${dialogueDoneCount}/${dialoguePack?.lessons.length ?? 12} 课`}
           </div>
         </button>
 
-        {/* Metric 4: SRS 待复习（真实到期数） */}
-        <button
-          type="button"
-          onClick={() => navigate("/vocabulary")}
-          className={`text-left w-full cursor-pointer group bg-card hover:bg-muted/40 transition-all border rounded-2xl p-5 shadow-xs ${
-            srsDue > 0 ? "border-rose-300 bg-rose-50/40" : ""
-          }`}
+        {/* Metric 4: 本周学习（useWeeklyActiveDays 真实 7 天足迹） */}
+        <div
+          data-testid="metric-weekly-study"
+          className="bg-white border border-[#D3E4DE] rounded-[14px] p-5 shadow-none flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between mb-3">
-            <div className="size-10 rounded-xl bg-rose-500/10 text-rose-700 flex items-center justify-center">
-              <RotateCcwIcon className="size-5" />
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div className="size-10 rounded-xl bg-[#E7F2EF] text-[#0F7B7A] flex items-center justify-center">
+                <CalendarIcon className="size-5" />
+              </div>
+              <span className="text-[11px] font-bold text-[#0A5E5D] bg-[#E7F2EF] px-2 py-0.5 rounded-full">
+                本周学习
+              </span>
             </div>
-            <ArrowRightIcon className="size-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+            <div className="text-2xl font-bold font-serif mb-0.5 tabular-nums">
+              {weeklyActiveCount}/7 天
+            </div>
+            <div className="text-xs text-muted-foreground font-medium">
+              本周已学习 {weeklyActiveCount} 天
+            </div>
           </div>
-          <div className="text-2xl font-bold font-serif mb-0.5 tabular-nums">{srsDue}</div>
-          <div className="text-xs text-muted-foreground font-medium">
-            {srsDue > 0 ? "生词待复习 · 别让记忆溜走" : "生词待复习 · 全部跟上"}
+          <div
+            data-testid="weekly-study-dots"
+            className="flex items-center gap-1.5 mt-2.5"
+            aria-hidden="true"
+          >
+            {weeklyActiveDays.map((act, idx) => (
+              <span
+                key={idx}
+                data-active={act ? "true" : "false"}
+                title={["周一", "周二", "周三", "周四", "周五", "周六", "周日"][idx]}
+                className={
+                  act
+                    ? "size-2.5 rounded-full bg-[#0F7B7A]"
+                    : "size-2.5 rounded-full border-[1.5px] border-[#D3E4DE] bg-transparent"
+                }
+              />
+            ))}
           </div>
-        </button>
+        </div>
       </div>
 
-      {/* P0 奖牌带（真实通关次数攒牌，有牌才显示） */}
+      {/* P0 奖牌带（真实通关次数攒牌） */}
       {(() => {
-        const totals = medalTotals(getClearCounts());
+        const counts = getClearCounts();
+        const totals = medalTotals(counts);
         const total = totals.bronze + totals.silver + totals.gold;
-        if (total === 0) return null;
+        if (total === 0) {
+          const target = nextMedalTarget(counts);
+          const tierLabel =
+            target.tier === "bronze"
+              ? "铜牌"
+              : target.tier === "silver"
+              ? "银牌"
+              : "金牌";
+          const targetCopy =
+            target.maxCount === 0
+              ? "通关任意音素或对话课 2 次，得第一枚铜牌"
+              : `再通关 ${target.remaining} 次，得${tierLabel}`;
+          return (
+            <div
+              data-testid="medal-next-target"
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-white border border-[#D3E4DE] rounded-[14px] px-5 py-3.5 shadow-none"
+            >
+              <span className="inline-flex items-center gap-1.5 text-sm font-black text-[#123B3C]">
+                <span aria-hidden="true">{MEDAL_EMOJI[target.tier]}</span>
+                <span>下一枚奖牌</span>
+              </span>
+              <span className="text-xs sm:text-sm font-medium text-[#123B3C]">
+                {targetCopy}
+              </span>
+              <span
+                className="inline-flex items-center gap-1.5"
+                aria-label={`进度 ${target.maxCount}/${target.threshold}`}
+              >
+                {Array.from({ length: target.threshold }).map((_, idx) => (
+                  <span
+                    key={idx}
+                    data-filled={idx < target.maxCount ? "true" : "false"}
+                    className={
+                      idx < target.maxCount
+                        ? "size-2.5 rounded-full bg-[#0F7B7A]"
+                        : "size-2.5 rounded-full border-[1.5px] border-[#D3E4DE] bg-transparent"
+                    }
+                  />
+                ))}
+              </span>
+              <span className="ml-auto text-xs font-medium text-muted-foreground tabular-nums">
+                累计完成次数解锁：铜 2 次 · 银 5 次 · 金 10 次
+              </span>
+            </div>
+          );
+        }
         return (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border-[3px] border-wood-ink bg-parchment-light px-5 py-3.5 shadow-[4px_4px_0_var(--wood-ink)]">
-            <span className="text-sm font-black text-wood-ink">我的奖牌</span>
-            <span className="text-sm font-black tabular-nums text-wood-ink">🥉 ×{totals.bronze}</span>
-            <span className="text-sm font-black tabular-nums text-wood-ink">🥈 ×{totals.silver}</span>
-            <span className="text-sm font-black tabular-nums text-wood-ink">🥇 ×{totals.gold}</span>
-            <span className="ml-auto text-xs font-bold text-wood-muted">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-white border border-[#D3E4DE] rounded-[14px] px-5 py-3.5 shadow-none">
+            <span className="text-sm font-black text-[#123B3C]">我的奖牌</span>
+            <span className="text-sm font-black tabular-nums text-[#123B3C]">
+              🥉 ×{totals.bronze}
+            </span>
+            <span className="text-sm font-black tabular-nums text-[#123B3C]">
+              🥈 ×{totals.silver}
+            </span>
+            <span className="text-sm font-black tabular-nums text-[#123B3C]">
+              🥇 ×{totals.gold}
+            </span>
+            <span className="ml-auto text-xs font-medium text-muted-foreground">
               累计完成次数解锁：铜 2 次 · 银 5 次 · 金 10 次
             </span>
           </div>
         );
       })()}
+
+      {/* 1.6 外教课绑定与真实课单 */}
+      <CompanionSection />
 
       {/* 3. My Courses & Learning Progress */}
       <div className="space-y-4">
@@ -615,17 +873,19 @@ export default () => {
             </p>
           </div>
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          className="rounded-xl shrink-0 text-xs gap-1 border-[#D3E4DE]"
-          onClick={() =>
-            window.open("https://www.sunnybridge.qzz.io/apply.html", "_blank")
-          }
-        >
-          <span>了解更多学员权益</span>
-          <ArrowRightIcon className="size-3" />
-        </Button>
+        {isInformalStudent && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="rounded-xl shrink-0 text-xs gap-1 border-[#D3E4DE]"
+            onClick={() =>
+              window.open("https://www.sunnybridge.qzz.io/apply.html", "_blank")
+            }
+          >
+            <span>了解更多学员权益</span>
+            <ArrowRightIcon className="size-3" />
+          </Button>
+        )}
       </div>
 
       {/* 5. 家长看板区 */}
@@ -646,7 +906,7 @@ export default () => {
         <div className="bg-card border rounded-2xl p-4 sm:p-6 shadow-xs divide-y divide-border">
           <LanguageSettings />
           <ThemeSettings />
-          <VocabularySettings />
+          {vocabularyConfig && <VocabularySettings />}
         </div>
       </div>
 

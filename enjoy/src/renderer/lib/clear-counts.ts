@@ -76,3 +76,32 @@ export function medalTotals(counts: ClearCounts): Record<Exclude<MedalTier, "non
   }
   return totals;
 }
+
+export type NextMedalTarget = {
+  maxCount: number;
+  threshold: number;
+  remaining: number;
+  tier: Exclude<MedalTier, "none">;
+};
+
+/** 只读计算下一枚奖牌目标与进度 */
+export function nextMedalTarget(counts: ClearCounts): NextMedalTarget {
+  const all = [
+    ...Object.values(counts.phonemes || {}),
+    ...Object.values(counts.dialogues || {}),
+  ].map((n) => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0));
+  const maxCount = all.length > 0 ? Math.max(...all) : 0;
+
+  if (maxCount < 2) {
+    return { maxCount, threshold: 2, remaining: 2 - maxCount, tier: "bronze" };
+  }
+  if (maxCount < 5) {
+    return { maxCount, threshold: 5, remaining: 5 - maxCount, tier: "silver" };
+  }
+  return {
+    maxCount,
+    threshold: 10,
+    remaining: Math.max(0, 10 - maxCount),
+    tier: "gold",
+  };
+}
