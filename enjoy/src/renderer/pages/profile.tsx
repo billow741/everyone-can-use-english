@@ -26,6 +26,7 @@ import {
   HeartHandshakeIcon,
   SettingsIcon,
   StarIcon,
+  ChevronDownIcon,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import dayjs from "@renderer/lib/dayjs";
@@ -50,7 +51,16 @@ import {
   getSrsStore,
   countDueFromStore,
   SRS_EVENT,
+  DAILY_NEW_LIMIT_OPTIONS,
+  DAILY_NEW_LIMIT_EVENT,
+  DailyNewLimitOption,
+  getDailyNewLimit,
+  setDailyNewLimit,
 } from "@renderer/lib/vocab-srs";
+import {
+  COMPANION_STATUS_EVENT,
+  fetchCompanionStatus,
+} from "@renderer/lib/companion-service";
 import {
   getClearCounts,
   medalTotals,
@@ -352,6 +362,51 @@ export default () => {
       computePronunciationTrend(readLocalAssessmentScores())
     );
   const [weakPhoneme, setWeakPhoneme] = useState<WeakPhoneme | null>(null);
+  const [companionBound, setCompanionBound] = useState<boolean>(false);
+  const [parentSettingsOpen, setParentSettingsOpen] = useState<boolean>(false);
+  const [dailyNewLimit, setDailyNewLimitState] = useState<DailyNewLimitOption>(
+    () => getDailyNewLimit()
+  );
+
+  useEffect(() => {
+    setDailyNewLimitState(getDailyNewLimit());
+    const onDailyLimit = () => setDailyNewLimitState(getDailyNewLimit());
+    window.addEventListener(DAILY_NEW_LIMIT_EVENT, onDailyLimit);
+    return () => {
+      window.removeEventListener(DAILY_NEW_LIMIT_EVENT, onDailyLimit);
+    };
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (isInformalStudent) {
+      setCompanionBound(false);
+      return;
+    }
+    let mounted = true;
+    fetchCompanionStatus()
+      .then((res) => {
+        if (mounted) setCompanionBound(Boolean(res?.bound));
+      })
+      .catch(() => {
+        if (mounted) setCompanionBound(false);
+      });
+    const onCompanionStatus = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ bound?: boolean }>).detail;
+      if (typeof detail?.bound === "boolean") {
+        setCompanionBound(detail.bound);
+      }
+    };
+    window.addEventListener(COMPANION_STATUS_EVENT, onCompanionStatus);
+    return () => {
+      mounted = false;
+      window.removeEventListener(COMPANION_STATUS_EVENT, onCompanionStatus);
+    };
+  }, [isInformalStudent, user?.id]);
+
+  const handleChangeDailyNewLimit = (limit: DailyNewLimitOption) => {
+    const next = setDailyNewLimit(limit);
+    setDailyNewLimitState(next);
+  };
 
   useEffect(() => {
     const unsubP = subscribePhonemeMastery((state) => {
@@ -511,7 +566,7 @@ export default () => {
   const displayCourses = enrolledCourses.length > 0 ? enrolledCourses : courses;
 
   return (
-    <div className="min-h-full px-4 py-5 md:py-8 lg:px-8 max-w-5xl mx-auto space-y-5 md:space-y-8 pb-16">
+    <div className="min-h-full px-4 py-5 md:py-8 lg:px-8 max-w-5xl mx-auto space-y-4 pb-16">
       {/* 1. Student Hero Profile Card */}
       <div
         data-testid="profile-hero-card"
@@ -569,9 +624,12 @@ export default () => {
                   加入学习：{dayjs(user.createdAt).format("YYYY年MM月DD日")}
                 </span>
               ) : null}
-              <span className="flex items-center gap-1.5">
-                <SparklesIcon className="size-3.5 text-[#F2A93B]" />
-                学习伙伴：敢敢
+              <span
+                data-testid="hero-companion-status"
+                className="flex items-center gap-1.5"
+              >
+                <SparklesIcon className="size-3.5 text-[#F2A93B]" aria-hidden="true" />
+                {companionBound ? "敢敢陪你接着课练" : "敢敢陪你练发音"}
               </span>
             </p>
           </div>
@@ -603,7 +661,7 @@ export default () => {
       {/* 1.5 今日任务（全部真实数据） */}
       <div className="bg-white border border-[#D3E4DE] rounded-[14px] p-5 md:p-6 shadow-none space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-black flex items-center gap-2">
+          <h2 className="text-base font-bold text-[#123B3C] flex items-center gap-2">
             今日任务
           </h2>
           <span className="text-[11px] font-bold text-muted-foreground">
@@ -937,90 +995,31 @@ export default () => {
       {/* 1.6 外教课绑定与真实课单 */}
       <CompanionSection />
 
-      {/* 3. My Courses & Learning Progress */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <AwardIcon className="size-5 text-[#0F7B7A]" />
-            <h2 className="text-lg font-bold">我的在读少儿课程</h2>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate("/courses")}
-            className="text-xs text-[#0F7B7A]"
-          >
-            <span>全部课程</span>
-            <ArrowRightIcon className="size-3 ml-1" />
-          </Button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {displayCourses.slice(0, 3).map((course) => {
-            const currentSeq = course.enrollment?.current_chapter_sequence || 1;
-            const totalChapters = course.chaptersCount || 3;
-            const progressPct = Math.round((currentSeq / totalChapters) * 100);
-
-            return (
-              <div
-                key={course.id}
-                className="bg-white border border-[#D3E4DE] rounded-[14px] overflow-hidden shadow-none flex flex-col justify-between hover:border-[#0F7B7A] transition-colors"
-              >
-                <div>
-                  <div className="h-32 bg-muted relative overflow-hidden">
-                    <img
-                      src={course.coverUrl}
-                      alt={course.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/60 text-white backdrop-blur-xs">
-                      共 {totalChapters} 章
-                    </div>
-                  </div>
-                  <div className="p-4 space-y-2">
-                    <h3 className="font-bold text-sm line-clamp-2" title={course.title}>
-                      {course.title}
-                    </h3>
-                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed" title={course.description}>
-                      {course.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-4 pt-0 space-y-3">
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] text-muted-foreground">
-                      <span>学习进度</span>
-                      <span className="font-semibold text-[#0F7B7A]">
-                        第 {currentSeq} / {totalChapters} 章 ({progressPct}%)
-                      </span>
-                    </div>
-                    <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
-                      <div
-                        className="bg-[#0F7B7A] h-full rounded-full transition-all"
-                        style={{ width: `${progressPct}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <Button
-                    size="sm"
-                    className="w-full rounded-xl gap-1 text-xs bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold cursor-pointer"
-                    onClick={() =>
-                      navigate(
-                        `/courses/${course.id}/chapters/${currentSeq}`
-                      )
-                    }
-                  >
-                    <span>继续学习第 {currentSeq} 章</span>
-                    <ArrowRightIcon className="size-3.5 text-[#123B3C]" />
-                  </Button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {/* 3. My Courses Entry Row */}
+      <button
+        type="button"
+        data-testid="courses-entry-row"
+        onClick={() => navigate("/courses")}
+        className="w-full bg-white border border-[#D3E4DE] hover:border-[#0F7B7A] rounded-[14px] px-5 py-4 shadow-none flex items-center justify-between gap-3 text-left transition-colors cursor-pointer group"
+      >
+        <span className="flex items-center gap-3 min-w-0">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E7F2EF] text-[#0F7B7A]">
+            <AwardIcon className="size-5" aria-hidden="true" />
+          </span>
+          <span className="text-base font-bold text-[#123B3C] truncate">
+            {displayCourses.length > 0
+              ? `我的课程 · ${displayCourses.length} 门在读`
+              : "我的课程"}
+          </span>
+        </span>
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0F7B7A] shrink-0">
+          <span>{displayCourses.length > 0 ? "查看全部" : "去看看课程"}</span>
+          <ArrowRightIcon
+            className="size-3.5 group-hover:translate-x-0.5 transition-transform"
+            aria-hidden="true"
+          />
+        </span>
+      </button>
 
       {/* 4. Student VIP Privileges Banner */}
       <div className="bg-white border border-[#D3E4DE] rounded-[14px] p-5 md:p-6 shadow-none flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -1029,7 +1028,7 @@ export default () => {
             <SparklesIcon className="size-6" />
           </div>
           <div>
-            <h2 className="font-bold text-sm">正式学员权益</h2>
+            <h2 className="text-base font-bold text-[#123B3C]">正式学员权益</h2>
             <p className="text-xs text-muted-foreground mt-0.5">
               支持发音评估报告长期存档、全站原版听读资源与生词本云端同步。
             </p>
@@ -1053,8 +1052,8 @@ export default () => {
       {/* 5. 家长看板摘要区 */}
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <HeartHandshakeIcon className="size-5 text-[#0F7B7A]" />
-          <h2 className="text-lg font-bold">家长看板</h2>
+          <HeartHandshakeIcon className="size-5 text-[#0F7B7A]" aria-hidden="true" />
+          <h2 className="text-base font-bold text-[#123B3C]">家长看板</h2>
         </div>
         <div
           data-testid="parent-summary-card"
@@ -1107,16 +1106,79 @@ export default () => {
         </div>
       </div>
 
-      {/* 6. 设置区 */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-2">
-          <SettingsIcon className="size-5 text-[#0F7B7A]" />
-          <h2 className="text-lg font-bold">设置</h2>
-        </div>
-        <div className="bg-white border border-[#D3E4DE] rounded-[14px] p-4 sm:p-6 shadow-none divide-y divide-[#D3E4DE]/60">
-          <LanguageSettings />
-          <ThemeSettings />
-          {vocabularyConfig && <VocabularySettings />}
+      {/* 6. 家长设置区（默认折叠） */}
+      <div className="space-y-4" data-testid="parent-settings-section">
+        <div className="bg-white border border-[#D3E4DE] rounded-[14px] p-4 sm:p-5 shadow-none">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <SettingsIcon className="size-5 text-[#0F7B7A]" aria-hidden="true" />
+              <h2 className="text-base font-bold text-[#123B3C]">家长设置</h2>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="parent-settings-toggle"
+              aria-expanded={parentSettingsOpen}
+              aria-controls="parent-settings-panel"
+              onClick={() => setParentSettingsOpen((open) => !open)}
+              className="h-8 rounded-xl border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] px-3 text-xs font-bold text-[#0F7B7A] gap-1.5 cursor-pointer shadow-none"
+            >
+              <span>{parentSettingsOpen ? "收起" : "展开"}</span>
+              <ChevronDownIcon
+                aria-hidden="true"
+                className={`size-3.5 transition-transform duration-200 ${
+                  parentSettingsOpen ? "rotate-180" : ""
+                }`}
+              />
+            </Button>
+          </div>
+
+          {parentSettingsOpen && (
+            <div
+              id="parent-settings-panel"
+              data-testid="parent-settings-panel"
+              className="mt-4 pt-2 border-t border-[#D3E4DE]/60 divide-y divide-[#D3E4DE]/60"
+            >
+              <LanguageSettings />
+              <ThemeSettings />
+              {vocabularyConfig && <VocabularySettings />}
+              <div
+                className="flex flex-wrap items-center justify-between gap-3 py-4"
+                data-testid="daily-new-limit-row"
+              >
+                <div>
+                  <div className="mb-1">每日新词上限</div>
+                  <div className="text-sm text-muted-foreground">
+                    控制生词本每日新增学习词数
+                  </div>
+                </div>
+                <div
+                  className="inline-flex items-center rounded-lg border border-[#D3E4DE] bg-[#F3FAF8] p-0.5 shrink-0"
+                  role="group"
+                  aria-label="每日新词上限"
+                  data-testid="daily-new-limit-control"
+                >
+                  {DAILY_NEW_LIMIT_OPTIONS.map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      aria-pressed={dailyNewLimit === opt}
+                      data-testid={`daily-new-limit-${opt}`}
+                      onClick={() => handleChangeDailyNewLimit(opt)}
+                      className={`rounded-md px-2.5 py-1 text-xs font-bold tabular-nums transition-colors cursor-pointer ${
+                        dailyNewLimit === opt
+                          ? "bg-[#0F7B7A] text-white"
+                          : "text-[#4E6B69] hover:text-[#123B3C]"
+                      }`}
+                    >
+                      {opt} 词
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
