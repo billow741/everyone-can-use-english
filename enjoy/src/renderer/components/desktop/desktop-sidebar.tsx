@@ -20,6 +20,13 @@ import { useVocabBadge } from "@renderer/lib/vocab-count";
 import { useWeeklyActiveDays } from "@renderer/lib/desktop-data";
 import { AppSettingsProviderContext } from "@renderer/context";
 import { animateSlidingIndicator } from "@renderer/lib/motion";
+import {
+  getTodayPronunciationCount,
+  hasAnyRealProgress,
+  isGuestAccount,
+} from "@renderer/lib/home-continue";
+import { subscribePhonemeMastery } from "@renderer/lib/phoneme-data";
+import { subscribeDialogueProgress } from "@renderer/lib/dialogue-service";
 
 export interface DesktopSidebarProps {
   activeTab?:
@@ -45,6 +52,36 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   const location = useLocation();
   const pathname = location.pathname;
   const vocabBadge = useVocabBadge();
+  const isGuest = isGuestAccount(user);
+  const [todayPronCount, setTodayPronCount] = useState<number>(() =>
+    getTodayPronunciationCount()
+  );
+  const [hasProgress, setHasProgress] = useState<boolean>(() =>
+    hasAnyRealProgress({ vocabCount: vocabBadge.count })
+  );
+
+  useEffect(() => {
+    const refresh = () => {
+      const todayCount = getTodayPronunciationCount();
+      setTodayPronCount(todayCount);
+      setHasProgress(
+        hasAnyRealProgress({
+          vocabCount: vocabBadge.count,
+          todayPronunciationCount: todayCount,
+        })
+      );
+    };
+    refresh();
+    const unsubP = subscribePhonemeMastery(refresh);
+    const unsubD = subscribeDialogueProgress(refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      unsubP();
+      unsubD();
+      window.removeEventListener("storage", refresh);
+    };
+  }, [vocabBadge.count]);
+
   const sidebarRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLDivElement>(null);
 
@@ -216,6 +253,24 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         <Home className="size-5 shrink-0 text-primary" strokeWidth={2} />
         <span className="name">首页</span>
       </Link>
+      <Link
+        to="/pronunciation_assessments"
+        data-testid="sidebar-pronunciation-entry"
+        className={`sb-nav-item ${currentTab === "pronunciation" ? "active" : ""}`}
+        title="发音纠错"
+      >
+        <Mic className="size-5 shrink-0 text-primary" strokeWidth={2} />
+        <span className="name">发音纠错</span>
+        <span
+          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+            todayPronCount > 0
+              ? "bg-[#F2A93B]/15 text-[#96690A] border-[#F2A93B]/35"
+              : "bg-[#E7F2EF] text-[#0A5E5D] border-[#D3E4DE]"
+          }`}
+        >
+          {todayPronCount > 0 ? `今日 ${todayPronCount} 次` : "AI 纠错"}
+        </span>
+      </Link>
 
       <div className="sb-nav-label">学习版块</div>
       <Link
@@ -284,14 +339,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
 
       <div className="sb-nav-label">工具</div>
       <Link
-        to="/pronunciation_assessments"
-        className={`sb-nav-item ${currentTab === "pronunciation" ? "active" : ""}`}
-        title="发音纠错"
-      >
-        <Mic className="size-5 shrink-0 text-primary" strokeWidth={2} />
-        <span className="name">发音纠错</span>
-      </Link>
-      <Link
         to="/vocabulary"
         className={`sb-nav-item ${currentTab === "vocabulary" ? "active" : ""}`}
         title="生词本"
@@ -322,7 +369,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       {!isCollapsed && (
         <>
           {/* 底部敢敢辅导横幅 / 推广卡 */}
-          <div className="mt-1.5 px-3 py-2 rounded-xl bg-primary/5 border border-primary/20 text-left select-none">
+          <div className="mt-1.5 px-3 py-2 rounded-[14px] bg-[#F3FAF8] border border-[#D3E4DE] text-left select-none">
             <div className="flex items-baseline justify-between gap-2 mb-0.5">
               <div className="text-xs font-bold text-[#0A5E5D]">
                 敢敢专属伴学
@@ -336,25 +383,41 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
             </p>
           </div>
 
-          {/* 预约外教试听 常驻转化入口 */}
-          <button
-            type="button"
-            onClick={handleOpenConsultation}
-            className="w-full mt-2 mb-2 py-2 px-3 rounded-[14px] bg-[#F2A93B] hover:bg-[#E0992E] active:scale-[0.97] text-[#123B3C] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-0"
-            title="预约外教试听"
-          >
-            <Sparkles className="size-3.5 shrink-0 fill-[#123B3C]/20" />
-            <span>预约外教试听</span>
-          </button>
+          {/* 预约外教试听：次级描边入口，仅游客可见，正式学员态隐藏 */}
+          {isGuest && (
+            <button
+              type="button"
+              data-testid="sidebar-trial-btn"
+              onClick={handleOpenConsultation}
+              className="w-full mt-2 mb-2 py-2 px-3 rounded-[14px] border border-[#D3E4DE] bg-white hover:bg-[#E7F2EF] active:scale-[0.97] text-[#0F7B7A] font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-none"
+              title="预约外教试听"
+            >
+              <Sparkles className="size-3.5 shrink-0 text-[#0F7B7A]" />
+              <span>预约外教试听</span>
+            </button>
+          )}
 
-          <div className="sb-week-card">
+          <div className="sb-week-card mt-1.5">
             <h3>本周学习</h3>
-            <p>已坚持 <span className="tabular-nums">{activeCount}</span> 天 · 保持节奏！</p>
-            <div className="sb-week-dots">
-              {days.map((act, i) => (
-                <i key={i} className={act ? "" : "off"} />
-              ))}
-            </div>
+            {hasProgress ? (
+              <>
+                <p>已坚持 <span className="tabular-nums">{activeCount}</span> 天 · 保持节奏！</p>
+                <div className="sb-week-dots">
+                  {days.map((act, i) => (
+                    <i key={i} className={act ? "" : "off"} />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <p>今天开启第 1 步 · 完成 1 节即点亮今日</p>
+                <div className="sb-week-dots">
+                  {days.map((_, i) => (
+                    <i key={i} className="off" />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </>
       )}

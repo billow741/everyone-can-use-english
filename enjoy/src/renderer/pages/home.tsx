@@ -1,9 +1,9 @@
 import { useIsDesktop } from "@renderer/hooks";
 import { DesktopHome, SunnyBridgeDailySentence, CompanionHomeBanner } from "@renderer/components";
-import React, { useContext, useState, useEffect, useMemo } from "react";
+import React, { useContext, useMemo } from "react";
 import { AppSettingsProviderContext, usePronunciationCoach } from "@renderer/context";
 import { Button } from "@renderer/components/ui";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   SparklesIcon,
   AwardIcon,
@@ -12,36 +12,22 @@ import {
   BookMarkedIcon,
   CheckCircle2Icon,
   ArrowRightIcon,
-  RotateCwIcon,
-  Volume2Icon,
+  HeadphonesIcon,
   MicIcon,
+  PlayIcon,
 } from "lucide-react";
 import { useDailySentence } from "@renderer/lib/daily-sentence";
-import { playStandardTts } from "@renderer/lib/phonetics-coach";
-import {
-  getPhonemeMasteryMap,
-  subscribePhonemeMastery,
-  ALL_39_PHONEMES,
-} from "@renderer/lib/phoneme-data";
-import {
-  getDialogueProgress,
-  subscribeDialogueProgress,
-  getDialoguePack,
-  DialogueProgressMap,
-  DialoguePack,
-} from "@renderer/lib/dialogue-service";
-import { useVocabularyCount } from "@renderer/lib/vocab-count";
 import { SectionEntryCards } from "@renderer/components/sections";
 import { DailyFableCard } from "@renderer/components/levels/daily-fable-card";
-import {
-  useLevelRegistry,
-  calculateLevelProgress,
-  determineCurrentLevel,
-  LEVEL_METAS,
-  LevelKey,
-  LevelProgressInfo,
-} from "@renderer/lib/level-registry";
+import { HomeTaskCard, useHomeContinueData } from "@renderer/lib/home-continue";
 import dayjs from "@renderer/lib/dayjs";
+
+function getMobileTaskIcon(id: HomeTaskCard["id"]) {
+  if (id === "phonics") return AwardIcon;
+  if (id === "dialogues") return MessageCircleIcon;
+  if (id === "vocabulary") return BookMarkedIcon;
+  return HeadphonesIcon;
+}
 
 export default function Home() {
   const isDesktop = useIsDesktop();
@@ -50,93 +36,18 @@ export default function Home() {
   }
 
   const { user, EnjoyApp } = useContext(AppSettingsProviderContext);
-  const navigate = useNavigate();
+  const { openAssessment } = usePronunciationCoach();
+  const { sentence: currentSentence } = useDailySentence();
 
-  // 响应式订阅 39 音标掌握状态
-  const [masteryMap, setMasteryMap] = useState<Record<string, boolean>>(() =>
-    getPhonemeMasteryMap()
-  );
+  const {
+    isGuest,
+    hasProgress,
+    currentLevelMeta,
+    todayPronunciationCount,
+    continueCards,
+    heroCta,
+  } = useHomeContinueData(user);
 
-  useEffect(() => {
-    const unsub = subscribePhonemeMastery((state) => {
-      if (state?.masteryMap) {
-        setMasteryMap(state.masteryMap);
-      }
-    });
-    return () => unsub();
-  }, []);
-
-  const masteredPhonemesCount = useMemo(() => {
-    return ALL_39_PHONEMES.filter((p) => !!masteryMap[p.slug]).length;
-  }, [masteryMap]);
-
-  // 响应式订阅对话课进度
-  const [dialogueProgress, setDialogueProgress] = useState<DialogueProgressMap>(() =>
-    getDialogueProgress()
-  );
-
-  useEffect(() => {
-    const unsub = subscribeDialogueProgress((prog) => {
-      setDialogueProgress(prog);
-    });
-    return () => unsub();
-  }, []);
-
-  // 「继续学」数据源：对话课包（找下一课/进行中课）与生词总数
-  const [dialoguePack, setDialoguePack] = useState<DialoguePack | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    getDialoguePack()
-      .then((data) => {
-        if (mounted) setDialoguePack(data);
-      })
-      .catch(() => {});
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const vocabCount = useVocabularyCount();
-
-  const dialogueTarget = useMemo(() => {
-    if (!dialoguePack?.lessons) return null;
-    for (const lesson of dialoguePack.lessons) {
-      const prog = dialogueProgress[lesson.lessonId];
-      if (!prog || prog.stars === 0) {
-        const practiced = prog
-          ? Object.keys(prog.bestScores || {}).length
-          : 0;
-        return {
-          lesson,
-          practiced,
-          total: lesson.lines.length,
-          allDone: false,
-        };
-      }
-    }
-    return { lesson: null, practiced: 0, total: 0, allDone: true };
-  }, [dialoguePack, dialogueProgress]);
-
-  const nextPhoneme = useMemo(() => {
-    return ALL_39_PHONEMES.find((p) => !masteryMap[p.slug]) || null;
-  }, [masteryMap]);
-
-  // 级别注册表与当前级别推导
-  const { resources } = useLevelRegistry();
-  const currentLevel = useMemo(() => {
-    const map: Record<LevelKey, LevelProgressInfo> = {
-      a0: calculateLevelProgress("a0", resources, { masteryMap, dialogueProgress }),
-      a1: calculateLevelProgress("a1", resources, { masteryMap, dialogueProgress }),
-      a2: calculateLevelProgress("a2", resources, { masteryMap, dialogueProgress }),
-      b1: calculateLevelProgress("b1", resources, { masteryMap, dialogueProgress }),
-    };
-    return determineCurrentLevel(map);
-  }, [resources, masteryMap, dialogueProgress]);
-
-  const currentLevelMeta = LEVEL_METAS[currentLevel];
-
-  // 获取适合当前时段的问候语
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
     if (hour < 11) return "早上好";
@@ -146,183 +57,227 @@ export default function Home() {
   }, []);
 
   const userName =
-    user?.name || (user?.isGuest ? "学习者" : `学员_${user?.id?.slice(-4) || ""}`);
+    user?.name || (isGuest ? "学习者" : `学员_${user?.id?.slice(-4) || ""}`);
+
+  const handleHeroFollowRead = () => {
+    const todayDate = dayjs().format("YYYY-MM-DD");
+    const quoteRef = currentSentence.id
+      ? `${currentSentence.id}#${todayDate}`
+      : `quote#${todayDate}`;
+    openAssessment({
+      referenceText: currentSentence.text,
+      translation: currentSentence.translation,
+      audioUrl: currentSentence.audioUrl,
+      phonicsFocus: currentSentence.phonicsFocus,
+      source: "quote",
+      contextTitle: "今日每日精读金句",
+      archiveContext: {
+        source: "quote",
+        contextRef: quoteRef,
+      },
+    });
+  };
 
   return (
-    <div className="w-full relative pb-20">
-      <div className="max-w-5xl mx-auto px-4 py-6 lg:px-8 space-y-7">
-        
+    <div className="w-full relative pb-20 overflow-x-hidden">
+      <div className="max-w-5xl mx-auto px-4 py-4 lg:px-8 space-y-4">
         {/* ========================================================================= */}
-        {/* 1. 【顶部欢迎条】：吉祥物敢敢伴学 + 当前级标记 */}
+        {/* 1. 【Hero】：统一白底 + 圆形敢敢容器（不缩小）+ 唯一琥珀实心主行动 */}
         {/* ========================================================================= */}
-        <div className="relative overflow-hidden rounded-[20px] bg-gradient-to-r from-banner-start to-banner-end border border-sand-border text-ink p-5 sm:p-6 shadow-none">
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="relative shrink-0">
-                <img
-                  src="/assets/qiaobao_sunny240.png"
-                  alt="吉祥物敢敢"
-                  className="size-16 sm:size-18 rounded-2xl object-cover border-2 border-white shadow-md bg-white p-1"
-                />
+        <div className="relative overflow-hidden rounded-[14px] bg-white dark:bg-slate-900 border border-[#D3E4DE] text-[#123B3C] p-4 sm:p-5 shadow-none">
+          <div className="flex items-center justify-between gap-3.5">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-[22px] sm:text-2xl font-bold tracking-tight text-[#123B3C] dark:text-slate-100 leading-tight">
+                  {greeting}，{userName}。
+                </h1>
+                <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE]">
+                  当前主修 · {currentLevelMeta.title}
+                </span>
               </div>
 
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-ink">
-                    {greeting}，{userName}。
-                  </h1>
-                  <span className="inline-flex items-center gap-1 text-xs font-normal px-2.5 py-0.5 rounded-full bg-white/70 text-ink border border-sand-border">
-                    <SparklesIcon className="size-3 fill-ink" />
-                    当前主修 · {currentLevelMeta.title}
-                  </span>
-                </div>
-                <p className="text-sm font-normal text-ink/85 leading-relaxed max-w-md">
-                  今天从哪里开始练习？
-                </p>
+              <p className="text-xs sm:text-sm text-[#4E6B69] leading-relaxed">
+                {!hasProgress
+                  ? "先花 3 分钟体验跟读，轻松迈出第一步。"
+                  : "今天从哪里开始练习？"}
+              </p>
+
+              <div className="pt-1">
+                {heroCta.kind === "assessment" ? (
+                  <button
+                    type="button"
+                    data-testid="hero-primary-cta"
+                    onClick={handleHeroFollowRead}
+                    className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] active:scale-[0.98] text-[#123B3C] text-sm font-bold transition-colors cursor-pointer border-0 shadow-none"
+                  >
+                    <MicIcon className="size-4" />
+                    <span>{heroCta.label}</span>
+                    <ArrowRightIcon className="size-4" />
+                  </button>
+                ) : (
+                  <Link
+                    to={heroCta.link || "/phonemes/i_long"}
+                    data-testid="hero-primary-cta"
+                    className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] active:scale-[0.98] text-[#123B3C] text-sm font-bold transition-colors shadow-none"
+                  >
+                    <PlayIcon className="size-4 fill-[#123B3C]" />
+                    <span>{heroCta.label}</span>
+                  </Link>
+                )}
               </div>
             </div>
 
+            <div className="size-16 sm:size-20 shrink-0 rounded-full border-2 border-[#D3E4DE] bg-[#E7F2EF] overflow-hidden">
+              <img
+                src="/assets/qiaobao_sunny240.png"
+                alt="吉祥物敢敢"
+                className="w-full h-full object-cover block"
+              />
+            </div>
           </div>
         </div>
+
+        {/* 移动端首屏核心发音纠错入口 */}
+        <Link
+          to="/pronunciation_assessments"
+          data-testid="mobile-pronunciation-entry"
+          className="group flex items-center justify-between gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 px-4 py-3 shadow-none hover:border-[#0F7B7A] transition-colors"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]">
+              <MicIcon className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-[#123B3C] dark:text-slate-100">
+                  AI 发音纠错
+                </span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE]">
+                  {todayPronunciationCount > 0
+                    ? `今日 ${todayPronunciationCount} 次`
+                    : "核心工具"}
+                </span>
+              </div>
+              <p className="text-xs text-[#4E6B69] truncate">
+                逐词打分与音素纠音 · 随时开口练标准发音
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-0.5 text-xs font-bold text-[#0F7B7A] shrink-0">
+            <span>去练习</span>
+            <ChevronRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
 
         <CompanionHomeBanner />
 
         {/* ========================================================================= */}
-        {/* 2. 【继续学】：接着上次的地方，一键续学（全部来自真实进度源） */}
+        {/* 2. 【继续学 / 从第一步开始】：两端同口径三卡 */}
         {/* ========================================================================= */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2.5">
-              <span className="size-3 rounded-full bg-orange-500 shadow-xs" />
-              <h2 className="text-base font-black tracking-wide text-foreground">
-                继续学 · 接着上次的地方
+        <div data-testid="mobile-continue-section" className="space-y-3">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="size-2.5 rounded-full bg-[#F2A93B] shrink-0" />
+              <h2 className="text-base font-bold text-[#123B3C] dark:text-slate-100 truncate">
+                {hasProgress ? "继续学 · 接着上次的地方" : "从第一步开始"}
               </h2>
             </div>
-            <span className="text-xs font-black text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950 px-2.5 py-0.5 rounded-full border border-amber-300/60">
-              当前级别：{currentLevelMeta.name} ({currentLevelMeta.code})
+            <span className="text-xs font-semibold text-[#4E6B69] shrink-0">
+              {hasProgress
+                ? `当前级别：${currentLevelMeta.name} (${currentLevelMeta.code})`
+                : "选一个 3 分钟小任务"}
             </span>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {/* 对话课续学 */}
-            {dialogueTarget && !dialogueTarget.allDone && dialogueTarget.lesson && (
-              <Link
-                to={`/dialogues/${dialogueTarget.lesson.lessonId}`}
-                className="group flex items-center gap-3 rounded-[14px] border border-sand-border bg-white dark:bg-slate-900 p-4 shadow-none card-hover-lift hover:border-sun-orange"
-              >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-                  <MessageCircleIcon className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-black text-amber-600">
-                    情景对话
+            {continueCards.map((card) => {
+              const Icon = getMobileTaskIcon(card.id);
+              const isAmber = card.tone === "amber";
+              return (
+                <Link
+                  key={card.id}
+                  to={card.link}
+                  data-testid={`continue-card-${card.id}`}
+                  className="group flex items-center gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 p-3.5 shadow-none card-hover-lift hover:border-[#0F7B7A]"
+                >
+                  <span
+                    className={`flex size-10 shrink-0 items-center justify-center rounded-xl border ${
+                      isAmber
+                        ? "bg-[#F2A93B]/15 border-[#F2A93B]/35 text-[#96690A]"
+                        : "bg-[#E7F2EF] border-[#D3E4DE] text-[#0F7B7A]"
+                    }`}
+                  >
+                    <Icon className="size-5" />
                   </span>
-                  <span className="block truncate text-sm font-black text-slate-900 dark:text-slate-100">
-                    《{dialogueTarget.lesson.sceneZh}》
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className={`block text-[11px] font-bold ${
+                        isAmber ? "text-[#96690A]" : "text-[#0A5E5D]"
+                      }`}
+                    >
+                      {card.eyebrow}
+                    </span>
+                    <span className="block truncate text-sm font-bold text-[#123B3C] dark:text-slate-100">
+                      {card.title}
+                    </span>
+                    <span className="block text-xs text-[#4E6B69] truncate">
+                      {card.subtitle}
+                    </span>
                   </span>
-                  <span className="block text-[11px] font-bold text-slate-500 tabular-nums">
-                    {dialogueTarget.practiced > 0
-                      ? `进行中 · 已练 ${dialogueTarget.practiced}/${dialogueTarget.total} 句`
-                      : `下一课 · 共 ${dialogueTarget.total} 句会话`}
-                  </span>
-                </span>
-                <ChevronRightIcon className="size-4 shrink-0 text-amber-500 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            )}
-
-            {/* 39 音标/音素卡续学 */}
-            <Link
-              to="/phonemes"
-              className="group flex items-center gap-3 rounded-[14px] border border-sand-border bg-white dark:bg-slate-900 p-4 shadow-none card-hover-lift hover:border-sun-orange"
-            >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-700">
-                <AwardIcon className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[11px] font-black text-orange-600">
-                  自然拼读
-                </span>
-                <span className="block truncate text-sm font-black text-slate-900 dark:text-slate-100">
-                  {nextPhoneme
-                    ? `练习音素 ${nextPhoneme.symbol}`
-                    : "39 个音素全部完成"}
-                </span>
-                <span className="block text-[11px] font-bold text-slate-500 tabular-nums">
-                  音素进度 {masteredPhonemesCount}/39
-                </span>
-              </span>
-              <ChevronRightIcon className="size-4 shrink-0 text-orange-500 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-
-            {/* 生词复习（仅当生词库有词时出现） */}
-            {vocabCount > 0 && (
-              <Link
-                to="/vocabulary"
-                className="group flex items-center gap-3 rounded-[14px] border border-sand-border bg-white dark:bg-slate-900 p-4 shadow-none card-hover-lift hover:border-sun-orange"
-              >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
-                  <BookMarkedIcon className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-black text-rose-600">
-                    生词本
-                  </span>
-                  <span className="block truncate text-sm font-black text-slate-900 dark:text-slate-100">
-                    <span className="tabular-nums">{vocabCount}</span> 个生词待复习
-                  </span>
-                  <span className="block text-[11px] font-bold text-slate-500 tabular-nums">
-                    翻一翻卡片，把它们记牢
-                  </span>
-                </span>
-                <ChevronRightIcon className="size-4 shrink-0 text-rose-500 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            )}
+                  <ChevronRightIcon className="size-4 shrink-0 text-[#4E6B69] group-hover:text-[#0F7B7A] transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              );
+            })}
           </div>
         </div>
 
         {/* ========================================================================= */}
-        {/* 4. 【金句棚】：每日魔法金句跟读棚（R2 恢复完整形态，置于任务带正下方） */}
+        {/* 3. 【今日金句】：每日魔法金句跟读棚 */}
         {/* ========================================================================= */}
         <div id="daily-sentence-studio">
           <SunnyBridgeDailySentence />
         </div>
 
         {/* ========================================================================= */}
-        {/* 5. 【七大核心版块】：自然拼读 / 听故事 / 环球漫游 / 情景对话 / VOA听力 / 伊索寓言 / 绘本 */}
+        {/* 4. 【学习版块】：七大核心资源目录 */}
         {/* ========================================================================= */}
         <SectionEntryCards />
 
         {/* ========================================================================= */}
-        {/* 6. 【伊索「每日一则」常驻位】：对接接口壳，无数据时严格显示「筹备中」 */}
+        {/* 5. 【伊索「每日一则」】 */}
         {/* ========================================================================= */}
-        <DailyFableCard />
+        <DailyFableCard ctaVariant="secondary" />
 
         {/* ========================================================================= */}
-        {/* 7. 【外教试听条】：外教 1对1 预约支持 */}
+        {/* 6. 【外教试听条】：降为次级描边按钮，仅游客态可见，正式学员态隐藏 */}
         {/* ========================================================================= */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 sm:p-5 rounded-[14px] bg-warm-paper dark:bg-slate-900 border border-sand-border text-xs shadow-none">
-          <div className="flex items-center gap-2.5 text-muted-foreground text-center sm:text-left">
-            <CheckCircle2Icon className="size-5 text-emerald-500 shrink-0" />
-            <span className="font-bold text-foreground">
-              SunnyBridge 英国牛津原版分级体系 · 1对1 专属固定欧美外教课后辅导与纠音
-            </span>
-          </div>
-          <Button
-            size="sm"
-            onClick={() =>
-              EnjoyApp?.shell?.openExternal
-                ? EnjoyApp.shell.openExternal("https://www.sunnybridge.qzz.io/apply.html")
-                : window.open("https://www.sunnybridge.qzz.io/apply.html", "_blank")
-            }
-            className="h-9 px-5 text-xs font-bold bg-sun-orange hover:bg-sun-orange-hover text-white rounded-lg shrink-0 cursor-pointer shadow-none border-none"
+        {isGuest && (
+          <div
+            data-testid="mobile-trial-bar"
+            className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-[14px] bg-white dark:bg-slate-900 border border-[#D3E4DE] text-xs shadow-none"
           >
-            <SparklesIcon className="size-3.5 mr-1" />
-            预约外教试听
-          </Button>
-        </div>
-
+            <div className="flex items-center gap-2.5 text-[#4E6B69] text-center sm:text-left">
+              <CheckCircle2Icon className="size-4 text-[#0F7B7A] shrink-0" />
+              <span className="font-semibold text-[#123B3C] dark:text-slate-100">
+                SunnyBridge 英国牛津原版分级体系 · 1对1 专属固定欧美外教课后辅导与纠音
+              </span>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                EnjoyApp?.shell?.openExternal
+                  ? EnjoyApp.shell.openExternal("https://www.sunnybridge.qzz.io/apply.html")
+                  : window.open("https://www.sunnybridge.qzz.io/apply.html", "_blank")
+              }
+              className="h-9 px-4 text-xs font-semibold border border-[#D3E4DE] bg-white hover:bg-[#E7F2EF] text-[#0F7B7A] rounded-[12px] shrink-0 cursor-pointer shadow-none"
+            >
+              <SparklesIcon className="size-3.5 mr-1 text-[#0F7B7A]" />
+              预约外教试听
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
 }
-

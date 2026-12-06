@@ -19,13 +19,14 @@
   .sb-card {
     background: #ffffff;
     border: 1px solid #D3E4DE;
-    border-radius: 20px;
+    border-radius: 14px;
+    box-shadow: none;
     box-sizing: border-box;
-    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+    transition: transform 200ms ease-out, border-color 200ms ease-out;
   }
   .sb-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 4px 12px rgba(18, 59, 60, 0.08), 0 16px 32px rgba(18, 59, 60, 0.12);
+    border-color: #0F7B7A;
+    box-shadow: none;
   }
 
   /* 侧边栏 */
@@ -208,22 +209,23 @@
   .sb-topbar .right { display: flex; align-items: center; gap: 12px; }
 
   /* 两栏 / 三栏布局 */
-  .sb-content { display: flex; gap: 24px; align-items: flex-start; }
+  .sb-content { display: flex; gap: 20px; align-items: flex-start; }
   .sb-col-mid { flex: 1; min-width: 0; }
-  .sb-col-right { width: 380px; flex: none; }
+  .sb-col-right { width: 320px; flex: none; }
   .sb-col-left { width: 400px; flex: none; }
-  .sb-stack > * + * { margin-top: 20px; }
+  .sb-stack > * + * { margin-top: 16px; }
 
-  /* 问候卡 */
+  /* 问候卡 (Hero 瘦身 + 主行动内嵌) */
   .sb-greet {
     display: flex;
     align-items: center;
-    gap: 20px;
-    padding: 24px 28px;
+    gap: 18px;
+    padding: 12px 20px;
   }
+  .sb-greet:hover { border-color: #D3E4DE; }
   .sb-greet .txt { flex: 1; min-width: 0; }
-  .sb-greet h1 { font-size: 30px; font-weight: 800; color: #123B3C; line-height: 1.25; }
-  .sb-greet p { margin-top: 8px; font-size: 15.5px; line-height: 1.6; color: #4E6B69; }
+  .sb-greet h1 { font-size: 22px; font-weight: 800; color: #123B3C; line-height: 1.25; }
+  .sb-greet p { margin-top: 3px; font-size: 13.5px; line-height: 1.45; color: #4E6B69; }
   .sb-avatar {
     width: 120px;
     height: 120px;
@@ -237,19 +239,20 @@
 
   /* 版块 */
   .sb-section-head { display: flex; justify-content: space-between; align-items: baseline; padding: 2px; }
-  .sb-section-head h2 { font-size: 20px; font-weight: 800; color: #123B3C; }
-  .sb-section-head a { font-size: 13.5px; color: #4E6B69; text-decoration: none; font-weight: 600; }
-  .sb-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 14px; }
+  .sb-section-head h2 { font-size: 16px; font-weight: 700; color: #123B3C; }
+  .sb-section-head a { font-size: 13px; color: #0F7B7A; text-decoration: none; font-weight: 600; }
+  .sb-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 12px; }
   .sb-cell {
-    padding: 20px;
+    padding: 16px;
     cursor: pointer;
     text-decoration: none;
     color: inherit;
     display: block;
   }
+  .sb-cell:hover { transform: translateY(-2px); border-color: #0F7B7A; }
   .sb-cell:active { transform: scale(0.97); }
   .sb-cell > svg { display: block; }
-  .sb-cell h3 { margin-top: 13px; font-size: 18px; font-weight: 800; color: #123B3C; }
+  .sb-cell h3 { margin-top: 10px; font-size: 16px; font-weight: 700; color: #123B3C; }
   .sb-cell p { margin-top: 6px; font-size: 14px; line-height: 1.55; color: #4E6B69; }
   .sb-cell .lv { display: flex; align-items: center; gap: 5px; margin-top: 12px; font-size: 14px; font-weight: 700; color: #123B3C; }
   .sb-cell.soon { border: 1.5px dashed #D3E4DE; cursor: default; }
@@ -377,9 +380,9 @@
   /* 右栏：每日寓言（筹备中虚线框） */
   .sb-fable-placeholder {
     border: 1.5px dashed #D3E4DE;
-    padding: 22px 20px;
+    padding: 20px;
     background: #ffffff;
-    border-radius: 20px;
+    border-radius: 14px;
   }
   .sb-fable-placeholder:hover { transform: none; box-shadow: none; }
   .sb-fable-placeholder .top { display: flex; justify-content: space-between; align-items: center; }

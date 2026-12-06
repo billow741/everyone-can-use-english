@@ -18,6 +18,7 @@ import {
   subscribePhonemeMastery,
   ALL_39_PHONEMES,
 } from "@renderer/lib/phoneme-data";
+import { isGuestAccount } from "@renderer/lib/home-continue";
 
 export const PlatformHeader = () => {
   const location = useLocation();
@@ -156,14 +157,18 @@ export const PlatformHeader = () => {
           )}
         </Button>
 
-        {/* 预约欧美外教 CTA */}
-        <button
-          onClick={handleOpenConsultation}
-          className="inline-flex items-center gap-1.5 min-h-8 h-auto py-1 px-2.5 sm:px-3.5 text-xs font-black whitespace-nowrap shrink-0 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:from-amber-500 hover:to-orange-500 text-slate-950 shadow-xs border border-amber-300/80 transition-all hover:scale-102 active:scale-95 cursor-pointer"
-        >
-          <SparklesIcon className="size-3.5 fill-slate-950/20 shrink-0" />
-          <span>预约外教试听</span>
-        </button>
+        {/* 预约外教试听：次级描边入口，仅游客态可见，正式学员态隐藏 */}
+        {isGuestAccount(user) && (
+          <button
+            type="button"
+            data-testid="header-trial-btn"
+            onClick={handleOpenConsultation}
+            className="inline-flex items-center gap-1.5 min-h-8 h-auto py-1 px-2.5 sm:px-3 text-xs font-semibold whitespace-nowrap shrink-0 rounded-[12px] border border-[#D3E4DE] bg-white hover:bg-[#E7F2EF] text-[#0F7B7A] shadow-none transition-colors active:scale-95 cursor-pointer"
+          >
+            <SparklesIcon className="size-3.5 text-[#0F7B7A] shrink-0" />
+            <span>预约外教试听</span>
+          </button>
+        )}
 
         {/* 学员萌趣名牌 */}
         {user && (

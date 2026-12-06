@@ -98,11 +98,13 @@ export const defaultDailyFableDataSource: DailyFableDataSource = {
 export interface DailyFableCardProps {
   className?: string;
   dataSource?: DailyFableDataSource;
+  ctaVariant?: "primary" | "secondary";
 }
 
 export const DailyFableCard: React.FC<DailyFableCardProps> = ({
   className = "",
   dataSource = defaultDailyFableDataSource,
+  ctaVariant = "primary",
 }) => {
   const [fable, setFable] = useState<DailyFableItem | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -143,8 +145,8 @@ export const DailyFableCard: React.FC<DailyFableCardProps> = ({
     <div className={`space-y-2 sm:space-y-3 ${className}`}>
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
-          <span className="size-2.5 rounded-full bg-accent shadow-2xs" />
-          <h2 className="text-sm sm:text-base font-black tracking-wide text-foreground">
+          <span className="size-2.5 rounded-full bg-[#F2A93B]" />
+          <h2 className="text-base font-bold text-[#123B3C] dark:text-slate-100">
             伊索寓言 · 每日一则
           </h2>
         </div>
@@ -154,7 +156,7 @@ export const DailyFableCard: React.FC<DailyFableCardProps> = ({
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-[14px] border border-dashed border-hairline dark:border-slate-800 bg-surface dark:bg-slate-900 p-3.5 sm:p-5 shadow-none card-hover-lift">
+      <div className="relative overflow-hidden rounded-[14px] border border-[#D3E4DE] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-none">
         {loading ? (
           <div className="flex items-center justify-center py-5 text-xs text-muted-foreground font-bold">
             <span>加载每日寓言中…</span>
@@ -205,7 +207,11 @@ export const DailyFableCard: React.FC<DailyFableCardProps> = ({
             <Link
               to={`/listening/fables/${fable.id}`}
               data-testid="daily-fable-cta"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-accent hover:bg-accent/90 text-accent-foreground transition-colors shadow-xs shrink-0 self-start sm:self-center"
+              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[12px] text-xs font-bold transition-colors shadow-none shrink-0 self-start sm:self-center ${
+                ctaVariant === "secondary"
+                  ? "border border-[#0F7B7A]/35 bg-[#E7F2EF] hover:bg-[#D3E4DE] text-[#0A5E5D]"
+                  : "bg-accent hover:bg-accent/90 text-accent-foreground"
+              }`}
             >
               {isDone ? (
                 <>

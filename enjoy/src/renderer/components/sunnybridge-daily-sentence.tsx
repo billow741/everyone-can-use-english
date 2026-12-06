@@ -91,18 +91,18 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
 
   return (
     <div
-      className={`rounded-[14px] border border-sand-border bg-white dark:bg-slate-900 p-5 sm:p-7 shadow-none ${
+      className={`rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-none ${
         className || ""
       }`}
     >
-      <div className="flex items-center justify-between mb-4 gap-2">
+      <div className="flex items-center justify-between mb-3 gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-black text-base sm:text-lg text-foreground leading-snug">
+              <h3 className="text-base font-bold text-[#123B3C] dark:text-slate-100 leading-snug">
                 今日金句
               </h3>
-              <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-400/40 shrink-0">
+              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] dark:text-amber-200 border border-[#D3E4DE] shrink-0">
                 原声示范
               </span>
             </div>
@@ -123,17 +123,17 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
         </Button>
       </div>
 
-      <div className="p-5 sm:p-6 rounded-2xl bg-amber-50/50 dark:bg-slate-800/60 border-2 border-amber-200/60 dark:border-slate-700 mb-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          <div className="space-y-2 flex-1">
+      <div className="p-4 sm:p-5 rounded-[14px] bg-[#F3FAF8] dark:bg-slate-800/60 border border-[#D3E4DE] dark:border-slate-700 mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5 flex-1">
             {currentSentence.topic && (
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-700 border border-amber-200 text-amber-900 dark:text-amber-200">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-700 border border-[#D3E4DE] text-[#0A5E5D] dark:text-amber-200">
                   {currentSentence.topic}
                 </span>
               </div>
             )}
-            <div className="text-2xl sm:text-3xl font-black text-foreground font-serif tracking-wide leading-tight">
+            <div className="text-lg sm:text-xl font-bold text-[#123B3C] dark:text-slate-100 font-serif tracking-normal leading-snug">
               &ldquo;{currentSentence.text}&rdquo;
             </div>
             {variant === "pronunciation" && ipa && (
@@ -187,19 +187,20 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
           </div>
         </div>
       ) : (
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
-            <CheckCircle2Icon className="size-4.5 text-emerald-500 shrink-0" />
-            <span>原声示范</span>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#4E6B69]">
+            <CheckCircle2Icon className="size-4 text-[#0F7B7A] shrink-0" />
+            <span>原声示范 · AI 逐词打分</span>
           </div>
 
           <Button
             size="sm"
+            data-testid="daily-sentence-cta"
             onClick={handleStartAssessment}
-            className="w-full sm:w-auto h-11 px-6 bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold rounded-lg gap-2 shadow-none transition-all cursor-pointer text-sm border-none"
+            className="w-full sm:w-auto h-10 px-5 bg-[#E7F2EF] hover:bg-[#D3E4DE] text-[#0A5E5D] border border-[#0F7B7A]/35 font-bold rounded-[12px] gap-2 shadow-none transition-all cursor-pointer text-sm"
           >
-            <MicIcon className="size-5" />
-            <span>开始跟读</span>
+            <MicIcon className="size-4 text-[#0F7B7A]" />
+            <span>跟读＋AI 纠错</span>
             <ArrowRightIcon className="size-4" />
           </Button>
         </div>
