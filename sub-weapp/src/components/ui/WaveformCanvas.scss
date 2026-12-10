@@ -1,0 +1,98 @@
+/* WaveformCanvas (spec v3 §4) */
+.sb-waveform-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+
+  .sb-wave-play-btn {
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease-out;
+
+    &.is-primary {
+      width: 120rpx;
+      height: 120rpx;
+    }
+
+    &.is-secondary {
+      width: 64rpx;
+      height: 64rpx;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+
+  .sb-wave-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8rpx;
+
+    .sb-wave-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12rpx;
+
+      .sb-wave-label {
+        font-size: 26rpx;
+        font-weight: 500;
+        color: var(--text-primary);
+        line-height: 1.3;
+      }
+
+      .sb-wave-time {
+        font-size: 24rpx;
+        color: var(--text-muted);
+        line-height: 1.3;
+      }
+    }
+
+    .sb-wave-canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 12rpx;
+      overflow: hidden;
+      background-color: #FFFFFF;
+
+      .sb-wave-canvas {
+        width: 100%;
+        height: 120rpx;
+        display: block;
+      }
+
+      .sb-wave-loading-overlay {
+        position: absolute;
+        right: 12rpx;
+        bottom: 6rpx;
+        pointer-events: none;
+
+        .sb-wave-loading-txt {
+          font-size: 24rpx;
+          color: var(--text-muted);
+          line-height: 1.2;
+        }
+      }
+    }
+  }
+
+  &.size-primary {
+    .sb-wave-main .sb-wave-canvas-wrap .sb-wave-canvas {
+      height: 160rpx;
+    }
+  }
+
+  &.size-secondary {
+    .sb-wave-main .sb-wave-canvas-wrap .sb-wave-canvas {
+      height: 120rpx;
+    }
+  }
+}

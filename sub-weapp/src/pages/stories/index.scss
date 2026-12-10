@@ -1,0 +1,5 @@
+.sb-stories-page {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  padding: 16rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+}

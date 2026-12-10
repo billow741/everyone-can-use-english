@@ -1,0 +1,750 @@
+/* ==========================================================================
+   Tab 1 自然拼读（FamilyTab）- spec v4 82 族全量目录
+   ========================================================================== */
+
+.sb-family-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+
+  .sb-family-quota-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4rpx;
+
+    .sb-family-directory-count {
+      font-size: 24rpx;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .sb-family-quota-txt {
+      font-size: 24rpx;
+      color: var(--text-muted);
+
+      &.is-exhausted {
+        color: var(--accent-primary);
+        font-weight: 500;
+      }
+    }
+  }
+
+  .sb-group-scroll,
+  .sb-tags-scroll {
+    width: 100%;
+    white-space: nowrap;
+  }
+
+  .sb-group-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 12rpx;
+    padding: 4rpx 0;
+  }
+
+  .sb-tags-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 12rpx;
+    padding: 4rpx 0;
+
+    .sb-family-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 60rpx;
+      padding: 0 22rpx;
+      border-radius: 999rpx;
+      background-color: var(--bg-surface);
+      border: 1rpx solid var(--border-default);
+      flex-shrink: 0;
+
+      .sb-family-tag-txt {
+        font-size: 26rpx;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      &.is-active {
+        background-color: var(--accent-soft);
+        border-color: var(--accent-primary);
+
+        .sb-family-tag-txt {
+          color: var(--accent-primary);
+          font-weight: 600;
+        }
+      }
+    }
+  }
+
+  /* 词族规则卡 */
+  .sb-rule-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20rpx;
+
+    .sb-rule-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8rpx;
+
+      .sb-rule-title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 16rpx;
+
+        .sb-rule-code {
+          font-size: 56rpx;
+          font-weight: 700;
+          line-height: 1.2;
+          color: var(--text-primary);
+        }
+
+        .sb-rule-ipa {
+          font-size: 28rpx;
+          color: var(--accent-primary);
+          font-weight: 500;
+        }
+      }
+
+      .sb-rule-blurb {
+        font-size: 24rpx;
+        line-height: 1.5;
+        color: var(--text-secondary);
+      }
+    }
+
+    .sb-rule-play-btn {
+      width: 72rpx;
+      height: 72rpx;
+      border-radius: 50%;
+      background-color: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      &.is-playing {
+        background-color: var(--accent-soft);
+        border: 1rpx solid var(--accent-border);
+      }
+    }
+  }
+
+  /* 五步流程指示条 */
+  .sb-steps-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12rpx;
+
+    .sb-steps-bars {
+      display: flex;
+      gap: 8rpx;
+
+      .sb-step-bar-seg {
+        flex: 1;
+        height: 8rpx;
+        border-radius: 4rpx;
+        background-color: var(--border-default);
+
+        &.is-done,
+        &.is-current {
+          background-color: var(--accent-primary);
+        }
+      }
+    }
+
+    .sb-steps-pills {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8rpx;
+
+      .sb-step-chip {
+        flex: 1;
+        padding: 10rpx 6rpx;
+        border-radius: 16rpx;
+        background-color: var(--bg-surface);
+        border: 1rpx solid var(--border-default);
+        text-align: center;
+
+        .sb-step-chip-txt {
+          font-size: 24rpx;
+          color: var(--text-secondary);
+          font-weight: 400;
+        }
+
+        &.is-active {
+          background-color: var(--accent-soft);
+          border-color: var(--accent-primary);
+
+          .sb-step-chip-txt {
+            color: var(--accent-primary);
+            font-weight: 600;
+          }
+        }
+      }
+    }
+  }
+
+  /* 第 1 步：学韵脚 / 学声母组合 */
+  .sb-step1-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20rpx;
+    text-align: center;
+
+    .sb-step1-eyebrow {
+      font-size: 26rpx;
+      font-weight: 600;
+      color: var(--accent-primary);
+    }
+
+    .sb-step1-blocks {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14rpx;
+      padding: 8rpx 0;
+
+      .sb-step1-tile {
+        min-width: 96rpx;
+        height: 96rpx;
+        padding: 0 20rpx;
+        border-radius: 20rpx;
+        background-color: var(--bg-subtle);
+        border: 1rpx solid var(--border-default);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .sb-step1-tile-txt {
+          font-size: 48rpx;
+          font-weight: 700;
+          color: var(--text-primary);
+        }
+      }
+
+      .sb-step1-plus {
+        font-size: 32rpx;
+        color: var(--text-muted);
+      }
+
+      .sb-step1-result-tile {
+        min-width: 120rpx;
+        height: 96rpx;
+        padding: 0 24rpx;
+        border-radius: 20rpx;
+        background-color: var(--accent-soft);
+        border: 1rpx solid var(--accent-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .sb-step1-result-txt {
+          font-size: 48rpx;
+          font-weight: 700;
+          color: var(--accent-primary);
+        }
+      }
+    }
+
+    .sb-step1-hint {
+      font-size: 24rpx;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .sb-step1-big-play {
+      width: 120rpx;
+      height: 120rpx;
+      border-radius: 50%;
+      background-color: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  /* 第 2 步：2×2 点读词卡网格 */
+  .sb-blend-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 24rpx;
+  }
+
+  .sb-blend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20rpx;
+
+    .sb-word-card {
+      background-color: var(--bg-surface);
+      border: 1rpx solid var(--border-default);
+      border-radius: 24rpx;
+      padding: 28rpx 20rpx;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8rpx;
+      box-shadow: var(--shadow-card);
+
+      &.is-playing {
+        border-color: var(--accent-primary);
+        background-color: var(--accent-soft);
+      }
+
+      .sb-word-card-letters {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+
+        .sb-word-seg {
+          font-size: 44rpx;
+          font-weight: 700;
+          line-height: 1.3;
+          color: var(--text-primary);
+
+          &.is-highlight {
+            color: var(--accent-primary);
+          }
+        }
+      }
+
+      .sb-word-card-ipa {
+        font-size: 28rpx;
+        color: var(--text-muted);
+        line-height: 1.4;
+      }
+
+      .sb-word-card-zh {
+        font-size: 24rpx;
+        color: var(--text-secondary);
+        line-height: 1.4;
+        text-align: center;
+      }
+    }
+  }
+
+  /* 听音辨词小测卡（2 选 1） */
+  .sb-quiz-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20rpx;
+
+    .sb-quiz-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      .sb-quiz-title {
+        font-size: 32rpx;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .sb-quiz-progress {
+        font-size: 24rpx;
+        color: var(--text-muted);
+      }
+    }
+
+    .sb-quiz-wave-wrap {
+      padding: 12rpx 16rpx;
+      border-radius: 20rpx;
+      background-color: var(--bg-canvas);
+      border: 1rpx solid var(--border-default);
+    }
+
+    .sb-quiz-play-btn.is-playing {
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+      color: var(--accent-primary);
+    }
+
+    .sb-quiz-options {
+      display: flex;
+      gap: 16rpx;
+
+      .sb-quiz-option-btn {
+        flex: 1;
+        height: 96rpx;
+        border-radius: 20rpx;
+        background-color: var(--bg-canvas);
+        border: 1rpx solid var(--border-default);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .sb-quiz-option-word {
+          font-size: 40rpx;
+          font-weight: 600;
+          color: var(--text-primary);
+        }
+
+        &.is-correct {
+          background-color: var(--semantic-success-bg);
+          border-color: var(--semantic-success-border);
+
+          .sb-quiz-option-word {
+            color: var(--semantic-success);
+          }
+        }
+
+        &.is-wrong {
+          background-color: var(--semantic-error-bg);
+          border-color: var(--semantic-error-border);
+
+          .sb-quiz-option-word {
+            color: var(--semantic-error);
+          }
+        }
+      }
+    }
+
+    .sb-quiz-wrong-hint {
+      font-size: 24rpx;
+      color: var(--semantic-error);
+      text-align: center;
+    }
+  }
+
+  /* 超限温和提示条 */
+  .sb-quiz-exhausted-card {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-border);
+    display: flex;
+    flex-direction: column;
+    gap: 16rpx;
+
+    .sb-quiz-exhausted-txt {
+      font-size: 26rpx;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .sb-quiz-copy-btn {
+      height: 80rpx;
+    }
+
+    .sb-quiz-apply-link {
+      display: flex;
+      justify-content: center;
+      padding: 6rpx 0;
+
+      .sb-quiz-apply-txt {
+        font-size: 26rpx;
+        font-weight: 500;
+        color: var(--accent-primary);
+      }
+    }
+  }
+
+  .sb-listen-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 20rpx;
+  }
+
+  /* 第 4 步跟读 */
+  .sb-repeat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20rpx;
+
+    .sb-repeat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12rpx;
+
+      .sb-repeat-eyebrow {
+        font-size: 26rpx;
+        font-weight: 600;
+        color: var(--accent-primary);
+      }
+
+      .sb-repeat-word-pills {
+        display: flex;
+        gap: 10rpx;
+      }
+    }
+
+    .sb-repeat-word-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10rpx;
+      padding: 16rpx 0;
+
+      .sb-repeat-word {
+        font-size: 56rpx;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .sb-repeat-meta {
+        font-size: 26rpx;
+        color: var(--text-secondary);
+      }
+
+      .sb-repeat-listen-btn {
+        margin-top: 8rpx;
+      }
+    }
+
+    .sb-repeat-record-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .sb-record-pill {
+      min-width: 340rpx;
+      height: 96rpx;
+      padding: 0 44rpx;
+      border-radius: 999rpx;
+      background-color: var(--accent-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12rpx;
+
+      &.is-disabled {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+
+      &.is-recording {
+        background-color: var(--accent-hover);
+        box-shadow: 0 0 0 12rpx rgba(217, 119, 6, 0.18);
+      }
+
+      .sb-record-pill-txt {
+        font-size: 28rpx;
+        font-weight: 500;
+        color: #FFFFFF;
+      }
+    }
+
+    .sb-repeat-live-wave,
+    .sb-repeat-hint-box {
+      padding: 16rpx 20rpx;
+      border-radius: 20rpx;
+      background-color: var(--bg-canvas);
+      border: 1rpx solid var(--border-default);
+    }
+
+    .sb-repeat-result {
+      display: flex;
+      flex-direction: column;
+      gap: 16rpx;
+
+      .sb-repeat-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12rpx;
+      }
+
+      .sb-repeat-hint-title {
+        display: block;
+        font-size: 26rpx;
+        font-weight: 600;
+        color: var(--accent-primary);
+        margin-bottom: 6rpx;
+      }
+
+      .sb-repeat-hint-txt {
+        font-size: 24rpx;
+        line-height: 1.5;
+        color: var(--text-secondary);
+      }
+    }
+  }
+
+  /* 第 5 步复习 */
+  .sb-review-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20rpx;
+
+    .sb-review-eyebrow {
+      font-size: 26rpx;
+      font-weight: 600;
+      color: var(--accent-primary);
+    }
+
+    .sb-review-sub {
+      font-size: 24rpx;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .sb-erirur-review,
+    .sb-round-review {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20rpx;
+      text-align: center;
+    }
+
+    .sb-erirur-word-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8rpx;
+      padding: 12rpx 0;
+
+      .sb-erirur-part {
+        font-size: 52rpx;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .sb-erirur-blank {
+        min-width: 96rpx;
+        height: 76rpx;
+        padding: 0 16rpx;
+        border-radius: 16rpx;
+        border: 2rpx dashed var(--accent-primary);
+        background-color: var(--accent-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &.is-ok {
+          border-style: solid;
+          border-color: var(--semantic-success);
+          background-color: var(--semantic-success-bg);
+        }
+
+        .sb-erirur-blank-txt {
+          font-size: 44rpx;
+          font-weight: 700;
+          color: var(--accent-primary);
+        }
+      }
+    }
+
+    .sb-erirur-zh {
+      font-size: 28rpx;
+      color: var(--text-secondary);
+    }
+
+    .sb-erirur-options,
+    .sb-round-tiles {
+      width: 100%;
+      display: flex;
+      gap: 16rpx;
+      justify-content: center;
+
+      .sb-erirur-opt,
+      .sb-round-tile {
+        flex: 1;
+        height: 88rpx;
+        border-radius: 20rpx;
+        background-color: var(--bg-canvas);
+        border: 1rpx solid var(--border-default);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &.is-correct {
+          background-color: var(--semantic-success-bg);
+          border-color: var(--semantic-success-border);
+        }
+
+        &.is-wrong {
+          background-color: var(--semantic-error-bg);
+          border-color: var(--semantic-error-border);
+        }
+
+        .sb-erirur-opt-txt,
+        .sb-round-tile-txt {
+          font-size: 36rpx;
+          font-weight: 600;
+          color: var(--text-primary);
+        }
+      }
+    }
+  }
+
+  .sb-family-done {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20rpx;
+    text-align: center;
+
+    .sb-done-icon-circle {
+      width: 80rpx;
+      height: 80rpx;
+      border-radius: 50%;
+      background-color: var(--semantic-success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sb-done-title {
+      font-size: 36rpx;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sb-done-words-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16rpx;
+
+      .sb-done-word {
+        font-size: 36rpx;
+        color: var(--text-primary);
+      }
+    }
+
+    .sb-done-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12rpx;
+    }
+  }
+
+  /* 底部引导条 */
+  .sb-family-bottom-guide {
+    padding: 20rpx 24rpx;
+    border-radius: 20rpx;
+    background-color: var(--bg-surface);
+    border: 1rpx solid var(--border-default);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16rpx;
+
+    .sb-bottom-guide-txt {
+      flex: 1;
+      font-size: 24rpx;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .sb-bottom-guide-link {
+      flex-shrink: 0;
+
+      .sb-bottom-guide-link-txt {
+        font-size: 24rpx;
+        font-weight: 500;
+        color: var(--accent-primary);
+      }
+    }
+  }
+}

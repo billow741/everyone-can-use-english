@@ -1,392 +1,408 @@
-.clean-apply-container {
+/* ==========================================================================
+   Tab 3 预约交流（pages/apply/index）- spec v3 §3.4 & §6
+   ========================================================================== */
+
+.sb-apply-page {
   min-height: 100vh;
-  background-color: #FAF8F5;
-  padding: 24rpx 24rpx calc(48rpx + env(safe-area-inset-bottom));
-  box-sizing: border-box;
+  background-color: var(--bg-canvas);
+  padding: 20rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
 
-  .apply-header-card {
-    background: linear-gradient(135deg, #FFF9F2 0%, #FFFFFF 100%);
-    border: 2rpx solid #FED7AA;
-    border-radius: 32rpx;
-    padding: 28rpx 24rpx;
-    margin-bottom: 24rpx;
-    box-shadow: 0 8rpx 24rpx rgba(234, 88, 12, 0.05);
+.sb-apply-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 32rpx;
 
-    .header-tag-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14rpx;
-
-      .header-logo {
-        width: 50rpx;
-        height: 50rpx;
-        border-radius: 14rpx;
-        background: #FFFFFF;
-      }
-
-      .badge-pill {
-        background: rgba(234, 88, 12, 0.12);
-        padding: 6rpx 16rpx;
-        border-radius: 20rpx;
-
-        .badge-text {
-          font-size: 20rpx;
-          font-weight: 700;
-          color: #EA580C;
-        }
-      }
-    }
-
-    .header-title {
-      display: block;
-      font-size: 34rpx;
-      font-weight: 800;
-      color: #1F2937;
-      margin-bottom: 8rpx;
-    }
-
-    .header-subtitle {
-      display: block;
-      font-size: 22rpx;
-      color: #6B7280;
-      line-height: 1.45;
-      margin-bottom: 20rpx;
-    }
-
-    .guarantee-pills {
-      display: flex;
-      gap: 12rpx;
-      flex-wrap: wrap;
-
-      .g-pill {
-        font-size: 20rpx;
-        color: #9A3412;
-        background: #FFF7ED;
-        padding: 6rpx 14rpx;
-        border-radius: 12rpx;
-        font-weight: 600;
-      }
-    }
-  }
-
-  .apply-form-card {
-    background: #FFFFFF;
-    border-radius: 32rpx;
-    padding: 32rpx 24rpx;
-    margin-bottom: 24rpx;
-    border: 1.5rpx solid #E5E7EB;
-    box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.03);
-
-    .form-section {
-      margin-bottom: 24rpx;
-
-      .section-label {
-        display: block;
-        font-size: 24rpx;
-        font-weight: 700;
-        color: #1F2937;
-        margin-bottom: 12rpx;
-
-        .required {
-          color: #EF4444;
-        }
-      }
-
-      .course-chips-list {
-        display: flex;
-        flex-direction: column;
-        gap: 12rpx;
-
-        .course-chip {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          background: #F9FAFB;
-          border: 1.5rpx solid #E5E7EB;
-          border-radius: 20rpx;
-          padding: 16rpx 20rpx;
-          transition: all 0.2s ease;
-
-          .chip-txt {
-            font-size: 24rpx;
-            color: #374151;
-            font-weight: 500;
-          }
-
-          &.chip-active {
-            background: #FFF7ED;
-            border-color: #EA580C;
-
-            .chip-txt {
-              color: #EA580C;
-              font-weight: 700;
-            }
-
-            .chip-check {
-              font-size: 24rpx;
-              color: #EA580C;
-              font-weight: 800;
-            }
-          }
-        }
-      }
-
-      .goals-chips-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12rpx;
-
-        .goal-chip {
-          background: #F3F4F6;
-          border: 1rpx solid #E5E7EB;
-          border-radius: 24rpx;
-          padding: 10rpx 20rpx;
-
-          .goal-txt {
-            font-size: 22rpx;
-            color: #4B5563;
-          }
-
-          &.goal-active {
-            background: #FFEDD5;
-            border-color: #FB923C;
-
-            .goal-txt {
-              color: #C2410C;
-              font-weight: 700;
-            }
-          }
-        }
-      }
-    }
-
-    .form-field {
-      margin-bottom: 22rpx;
-
-      .field-label {
-        display: block;
-        font-size: 24rpx;
-        font-weight: 700;
-        color: #1F2937;
-        margin-bottom: 10rpx;
-
-        .required {
-          color: #EF4444;
-        }
-      }
-
-      .field-input {
-        background: #F9FAFB;
-        border: 1.5rpx solid #E5E7EB;
-        border-radius: 20rpx;
-        padding: 0 20rpx;
-        height: 76rpx;
-        font-size: 26rpx;
-        color: #1F2937;
-      }
-
-      .field-privacy-notice {
-        display: flex;
-        align-items: flex-start;
-        gap: 8rpx;
-        margin-top: 10rpx;
-        padding: 10rpx 14rpx;
-        background: #F3F4F6;
-        border-radius: 12rpx;
-        border: 1rpx solid #E5E7EB;
-
-        .notice-icon {
-          font-size: 22rpx;
-          line-height: 1.4;
-        }
-
-        .notice-text {
-          font-size: 20rpx;
-          color: #6B7280;
-          line-height: 1.4;
-          flex: 1;
-        }
-      }
-    }
-
-    .agreement-card-box {
-      margin-top: 16rpx;
-      margin-bottom: 24rpx;
-      padding: 14rpx 16rpx;
-      border-radius: 16rpx;
-      background: #FAFAFA;
-      border: 1.5rpx solid #E5E7EB;
-      transition: all 0.2s ease;
-
-      &.agreement-highlight {
-        background: #FFFBEB;
-        border-color: #FDE68A;
-      }
-
-      .agreement-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 14rpx;
-        margin-top: 0;
-        margin-bottom: 8rpx;
-        padding: 0;
-
-        .checkbox-box {
-          width: 34rpx;
-          height: 34rpx;
-          border-radius: 8rpx;
-          border: 2rpx solid #D1D5DB;
-          background: #ffffff;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-          margin-top: 2rpx;
-          transition: all 0.2s ease;
-
-          &.checked {
-            background: #FF7A00;
-            border-color: #FF7A00;
-          }
-
-          .check-symbol {
-            color: #ffffff;
-            font-size: 22rpx;
-            font-weight: 800;
-            line-height: 1;
-          }
-        }
-
-        .agreement-text-wrap {
-          flex: 1;
-          line-height: 1.5;
-
-          .agreement-text {
-            font-size: 22rpx;
-            color: #4B5563;
-          }
-
-          .agreement-link {
-            font-size: 22rpx;
-            color: #EA580C;
-            font-weight: 700;
-            text-decoration: underline;
-          }
-        }
-      }
-
-      .agreement-sub-desc {
-        display: block;
-        font-size: 20rpx;
-        color: #9CA3AF;
-        line-height: 1.4;
-        padding-left: 48rpx;
-      }
-    }
-
-    .btn-submit-booking {
-      background: linear-gradient(135deg, #FF7A00 0%, #EA580C 100%);
-      border-radius: 36rpx;
-      padding: 22rpx;
-      text-align: center;
-      box-shadow: 0 8rpx 20rpx rgba(234, 88, 12, 0.3);
-      margin-top: 10rpx;
-      margin-bottom: 16rpx;
-
-      .submit-txt {
-        font-size: 28rpx;
-        font-weight: 700;
-        color: #FFFFFF;
-      }
-
-      &.btn-disabled {
-        opacity: 0.6;
-      }
-    }
-
-    .privacy-foot-tip {
-      display: block;
-      text-align: center;
-      font-size: 19rpx;
-      color: #9CA3AF;
-    }
-  }
-
-  .big-screen-companion-card {
+  .sb-apply-card-head {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #FFFFFF;
-    border: 1.5rpx solid #E5E7EB;
-    border-radius: 28rpx;
-    padding: 20rpx 22rpx;
-    margin-bottom: 20rpx;
-    box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.03);
+    flex-direction: column;
+    gap: 10rpx;
 
-    .bs-left {
-      display: flex;
-      align-items: center;
-      gap: 16rpx;
-      flex: 1;
-
-      .bs-mascot {
-        width: 76rpx;
-        height: 76rpx;
-        border-radius: 50%;
-        border: 2rpx solid #FBBF24;
-        flex-shrink: 0;
-      }
-
-      .bs-info {
-        flex: 1;
-
-        .bs-title {
-          display: block;
-          font-size: 24rpx;
-          font-weight: 700;
-          color: #1F2937;
-          margin-bottom: 2rpx;
-        }
-
-        .bs-desc {
-          display: block;
-          font-size: 20rpx;
-          color: #6B7280;
-        }
-      }
+    .sb-apply-title {
+      font-size: 40rpx;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text-primary);
     }
 
-    .btn-copy-tag {
-      background: #EFF6FF;
-      border: 1rpx solid #BFDBFE;
-      padding: 8rpx 16rpx;
-      border-radius: 16rpx;
-      flex-shrink: 0;
+    .sb-apply-subtitle {
+      font-size: 26rpx;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+  }
+}
 
-      .tag-txt {
-        font-size: 20rpx;
-        font-weight: 700;
-        color: #1D4ED8;
-      }
+.sb-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+
+  .sb-field-label {
+    font-size: 28rpx;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text-primary);
+
+    .sb-required {
+      color: var(--semantic-error);
     }
   }
 
-  .advisor-footer-bar {
+  .sb-input {
+    width: 100%;
+    height: 84rpx;
+    border-radius: 20rpx;
+    border: 1rpx solid var(--border-default);
+    background-color: var(--bg-canvas);
+    padding: 0 24rpx;
+    font-size: 30rpx;
+    color: var(--text-primary);
+
+    &.is-focused {
+      border-color: var(--accent-primary);
+      background-color: var(--bg-surface);
+    }
+
+    &.is-error {
+      border-color: var(--semantic-error);
+    }
+  }
+
+  .sb-input-placeholder {
+    font-size: 28rpx;
+    color: var(--text-placeholder);
+  }
+
+  .sb-field-error {
+    font-size: 24rpx;
+    line-height: 1.4;
+    color: var(--semantic-error);
+  }
+
+  .sb-option-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12rpx;
+
+    .sb-option-pill {
+      padding: 12rpx 22rpx;
+      border-radius: 999rpx;
+      background-color: var(--bg-subtle);
+      border: 1rpx solid transparent;
+
+      .sb-option-pill-txt {
+        font-size: 24rpx;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      &.is-active {
+        background-color: var(--accent-soft);
+        border-color: var(--accent-primary);
+
+        .sb-option-pill-txt {
+          color: var(--accent-primary);
+          font-weight: 600;
+        }
+      }
+    }
+  }
+}
+
+/* 目标倾向 3 选 1 分段选择器 */
+.sb-segmented {
+  height: 84rpx;
+  border-radius: 20rpx;
+  background-color: var(--bg-subtle);
+  padding: 6rpx;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+
+  .sb-segmented-item {
+    flex: 1;
+    height: 72rpx;
+    border-radius: 16rpx;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8rpx;
-    padding: 16rpx;
 
-    .advisor-icon {
-      font-size: 24rpx;
+    .sb-segmented-txt {
+      font-size: 26rpx;
+      font-weight: 400;
+      color: var(--text-secondary);
     }
 
-    .advisor-txt {
-      font-size: 22rpx;
-      color: #6B7280;
-      text-decoration: underline;
+    &.is-active {
+      background-color: var(--bg-surface);
+      box-shadow: var(--shadow-card);
+
+      .sb-segmented-txt {
+        font-weight: 600;
+        color: var(--accent-primary);
+      }
+    }
+  }
+}
+
+.sb-agreement-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  padding: 4rpx 0;
+
+  .sb-checkbox {
+    width: 36rpx;
+    height: 36rpx;
+    margin-top: 4rpx;
+    border-radius: 8rpx;
+    border: 2rpx solid var(--border-default);
+    background-color: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    &.is-checked {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary);
+    }
+  }
+
+  .sb-agreement-text-wrap {
+    flex: 1;
+    font-size: 24rpx;
+    line-height: 1.6;
+
+    .sb-agreement-txt {
+      color: var(--text-muted);
+    }
+
+    .sb-agreement-link {
+      color: var(--accent-primary);
+      font-weight: 500;
+    }
+  }
+}
+
+.sb-apply-foot-note {
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* 原地成功回执卡 */
+.sb-receipt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+  text-align: center;
+
+  .sb-receipt-icon-circle {
+    width: 80rpx;
+    height: 80rpx;
+    border-radius: 50%;
+    background-color: var(--semantic-success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sb-receipt-title {
+    font-size: 40rpx;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .sb-receipt-sub {
+    font-size: 28rpx;
+    color: var(--text-secondary);
+  }
+
+  .sb-receipt-summary {
+    width: 100%;
+    padding: 24rpx;
+    border-radius: 20rpx;
+    background-color: var(--bg-canvas);
+    border: 1rpx solid var(--border-default);
+    display: flex;
+    flex-direction: column;
+    gap: 12rpx;
+
+    .sb-receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .sb-receipt-label {
+        font-size: 24rpx;
+        color: var(--text-muted);
+      }
+
+      .sb-receipt-val {
+        font-size: 28rpx;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+    }
+  }
+}
+
+/* 弹窗内回执摘要 */
+.sb-modal-receipt-box {
+  width: 100%;
+  padding: 20rpx 24rpx;
+  border-radius: 20rpx;
+  background-color: var(--bg-canvas);
+  border: 1rpx solid var(--border-default);
+  margin-bottom: 20rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  text-align: left;
+
+  .sb-modal-receipt-line {
+    font-size: 26rpx;
+    color: var(--text-secondary);
+  }
+}
+
+/* 分区隔断 + 独立分区标题（区分预约卡与网页端入口） */
+.sb-apply-web-divider {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+
+  .sb-apply-divider-line {
+    flex: 1;
+    height: 1rpx;
+    background-color: var(--border-default);
+  }
+
+  .sb-apply-divider-tag {
+    font-size: 22rpx;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+.sb-web-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  padding: 0 4rpx;
+
+  .sb-web-section-title {
+    font-size: 36rpx;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text-primary);
+  }
+
+  .sb-web-section-sub {
+    font-size: 26rpx;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+}
+
+/* 模块二：网页版资源目录卡（独立暖琥珀底色与边框，与白色预约卡明显区分） */
+.sb-web-catalog-card {
+  border-radius: var(--radius-card);
+  padding: 32rpx;
+  background-color: var(--accent-soft);
+  border: 2rpx solid var(--accent-border);
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+
+  .sb-web-catalog-title {
+    font-size: 32rpx;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--accent-hover);
+  }
+
+  .sb-web-resource-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20rpx;
+
+    .sb-web-grid-cell {
+      background-color: var(--bg-surface);
+      border: 1rpx solid var(--accent-border);
+      border-radius: 16rpx;
+      padding: 20rpx;
+      display: flex;
+      flex-direction: column;
+      gap: 6rpx;
+
+      .sb-web-cell-title {
+        font-size: 28rpx;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .sb-web-cell-desc {
+        font-size: 24rpx;
+        line-height: 1.45;
+        color: var(--text-secondary);
+      }
+    }
+  }
+
+  .sb-web-url-row {
+    display: flex;
+    align-items: center;
+    gap: 16rpx;
+
+    .sb-web-url-box {
+      flex: 1;
+      min-width: 0;
+      height: 80rpx;
+      padding: 0 20rpx;
+      border-radius: 20rpx;
+      background-color: var(--bg-surface);
+      border: 1rpx solid var(--accent-border);
+      display: flex;
+      align-items: center;
+
+      .sb-web-url-txt {
+        font-size: 26rpx;
+        font-family: var(--sb-font-en);
+        color: var(--text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .sb-web-copy-btn {
+      width: auto;
+      height: 80rpx;
+      padding: 0 28rpx;
+      flex-shrink: 0;
+    }
+  }
+
+  .sb-web-guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8rpx;
+
+    .sb-web-guide-line {
+      font-size: 24rpx;
+      line-height: 1.5;
+      color: var(--text-muted);
     }
   }
 }

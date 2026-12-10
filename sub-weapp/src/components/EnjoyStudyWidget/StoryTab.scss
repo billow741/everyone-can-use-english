@@ -1,0 +1,110 @@
+/* ==========================================================================
+   Tab 2 绘本试读（StoryTab）- spec v3 §3.3 极简编辑风双列书架
+   ========================================================================== */
+
+.sb-story-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+
+  .sb-story-quota-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12rpx;
+
+    .sb-story-quota-eyebrow {
+      font-size: 24rpx;
+      font-weight: 600;
+      color: var(--accent-primary);
+    }
+
+    .sb-story-quota-num {
+      font-size: 24rpx;
+      color: var(--text-muted);
+    }
+  }
+
+  .sb-story-filter-scroll {
+    width: 100%;
+    white-space: nowrap;
+
+    .sb-story-filter-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 12rpx;
+    }
+  }
+
+  .sb-story-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24rpx;
+
+    .sb-book-card {
+      background-color: var(--bg-surface);
+      border: 1rpx solid var(--border-default);
+      border-radius: 20rpx;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+
+      .sb-book-cover {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: 20rpx 20rpx 0 0;
+        padding: 20rpx;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+
+        .sb-book-level-badge {
+          font-size: 24rpx;
+          font-weight: 500;
+          line-height: 1.25;
+          opacity: 0.85;
+        }
+
+        .sb-book-cover-title {
+          font-size: 32rpx;
+          font-weight: 700;
+          line-height: 1.3;
+          text-align: center;
+        }
+
+        .sb-book-cover-rule {
+          align-self: flex-end;
+          width: 48rpx;
+          height: 3rpx;
+          border-radius: 2rpx;
+          opacity: 0.45;
+        }
+      }
+
+      .sb-book-info {
+        padding: 20rpx;
+        display: flex;
+        flex-direction: column;
+        gap: 6rpx;
+
+        .sb-book-subtitle {
+          font-size: 28rpx;
+          font-weight: 600;
+          color: var(--text-primary);
+          line-height: 1.35;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .sb-book-theme {
+          font-size: 24rpx;
+          color: var(--text-muted);
+          line-height: 1.4;
+        }
+      }
+    }
+  }
+}

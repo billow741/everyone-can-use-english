@@ -1,3 +1,3 @@
 export default {
-  navigationBarTitleText: '预约英语交流'
+  navigationBarTitleText: '预约交流'
 }

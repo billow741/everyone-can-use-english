@@ -32,6 +32,10 @@ export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
       enable: false
     },
     mini: {
+      // 禁止图片 base64 内联：二维码须以真实文件进包，
+      // wx.previewImage 只接受本地文件路径/网络地址，不接受 data: URI。
+      // 注意：limit 须用布尔 true（maxSize=0）；写 limit: 0 会因 falsy 回落到默认值，仍被内联。
+      imageUrlLoaderOption: { limit: true },
       postcss: {
         pxtransform: {
           enable: true,

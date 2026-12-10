@@ -1,31 +1,46 @@
 export default {
   pages: [
     'pages/index/index',
+    'pages/family/index',
+    'pages/stories/index',
     'pages/apply/index'
   ],
   window: {
     backgroundTextStyle: 'light',
-    navigationBarBackgroundColor: '#fff',
-    navigationBarTitleText: 'SunnyBridge 阳光桥少儿英语',
-    navigationBarTextStyle: 'black'
+    navigationBarBackgroundColor: '#F7F8FA',
+    navigationBarTitleText: 'SunnyBridge 阳光桥',
+    navigationBarTextStyle: 'black',
+    backgroundColor: '#F7F8FA'
   },
   permission: {
     'scope.record': {
-      desc: '用于少儿英语发音跟读录音与发音评测'
+      desc: '用于少儿英语发音跟读录音与跟读体验'
     }
   },
   __usePrivacyCheck__: true,
   tabBar: {
-    color: '#8A97A8',
-    selectedColor: '#FF6B00',
+    color: '#9CA3AF',
+    selectedColor: '#D97706',
     backgroundColor: '#FFFFFF',
     borderStyle: 'white',
     list: [
       {
         pagePath: 'pages/index/index',
-        text: '首页推荐',
-        iconPath: 'assets/tabbar/home.png',
-        selectedIconPath: 'assets/tabbar/home-active.png'
+        text: '发音跟读',
+        iconPath: 'assets/tabbar/eval.png',
+        selectedIconPath: 'assets/tabbar/eval-active.png'
+      },
+      {
+        pagePath: 'pages/family/index',
+        text: '自然拼读',
+        iconPath: 'assets/tabbar/family.png',
+        selectedIconPath: 'assets/tabbar/family-active.png'
+      },
+      {
+        pagePath: 'pages/stories/index',
+        text: '绘本试读',
+        iconPath: 'assets/tabbar/stories.png',
+        selectedIconPath: 'assets/tabbar/stories-active.png'
       },
       {
         pagePath: 'pages/apply/index',
