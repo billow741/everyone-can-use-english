@@ -896,7 +896,7 @@ export default function AlphabetSongPage() {
                   词族练习
                 </h2>
                 <p className="text-xs sm:text-sm text-[#4E6B69] dark:text-muted-foreground">
-                  42 个词族 · 五步拼读
+                  82 个词族 · 五步拼读
                 </p>
               </div>
             </div>

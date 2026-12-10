@@ -235,7 +235,7 @@ export default function ParentDashboardSection() {
           <div className="text-lg font-bold text-[#123B3C] font-mono tabular-nums mt-0.5">
             {selfRatedCount} / 39
           </div>
-          <div className="text-[10px] text-[#4E6B69]">孩子或家长手动点亮</div>
+          <div className="text-[10px] text-[#4E6B69]">手动点亮</div>
         </div>
 
         <div
@@ -289,7 +289,7 @@ export default function ParentDashboardSection() {
                 <span>建议先练这 3 个音</span>
               </h3>
               <p className="text-xs text-[#4E6B69] mt-1 leading-relaxed">
-                当前暂无练习记录。按「短元音先行 + 高频起手音」带孩子先练熟这 3 个音，马上能拼出 at / sat 等真词：
+                当前暂无练习记录。按「短元音先行 + 高频起手音」先练熟这 3 个音，马上能拼出 at / sat 等真词：
               </p>
             </div>
             <span className="text-[11px] font-bold text-[#0A5E5D] bg-white px-2.5 py-1 rounded-full border border-[#D3E4DE] self-start sm:self-auto whitespace-nowrap">
@@ -441,7 +441,7 @@ export default function ParentDashboardSection() {
             alt="敢敢"
             className="size-6 rounded-full object-cover border border-[#D3E4DE]"
           />
-          <span className="font-bold text-trust-blue">SunnyBridge 家长伴学指南</span>
+          <span className="font-bold text-trust-blue">SunnyBridge 伴学指南</span>
         </div>
         <span className="text-[11px]">坚持每日 8 分钟，拼读能力稳步积累</span>
       </div>

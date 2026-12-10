@@ -70,7 +70,7 @@ export default function Home() {
       audioUrl: currentSentence.audioUrl,
       phonicsFocus: currentSentence.phonicsFocus,
       source: "quote",
-      contextTitle: "今日每日精读金句",
+      contextTitle: "每日一句跟读",
       archiveContext: {
         source: "quote",
         contextRef: quoteRef,
@@ -241,7 +241,7 @@ export default function Home() {
         {/* ========================================================================= */}
         {/* 4. 【学习版块】：七大核心资源目录 */}
         {/* ========================================================================= */}
-        <SectionEntryCards />
+        <SectionEntryCards grouped />
 
         {/* ========================================================================= */}
         {/* 5. 【伊索「每日一则」】 */}

@@ -627,7 +627,7 @@ export default () => {
         <div className="text-4xl">🌍</div>
         <h2 className="text-xl font-bold">未找到该文化漫游站点</h2>
         <Button asChild variant="outline">
-          <Link to="/world">返回环球漫游</Link>
+          <Link to="/world">返回英美漫游</Link>
         </Button>
       </div>
     );
@@ -641,7 +641,7 @@ export default () => {
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link to="/world" className="text-[#4E6B69] hover:text-[#0F7B7A]">
-                环球漫游
+                英美漫游
               </Link>
             </BreadcrumbLink>
           </BreadcrumbItem>

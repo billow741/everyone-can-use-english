@@ -498,7 +498,7 @@ export const DesktopPronunciation: React.FC = () => {
                           referenceText: currentSentence.text,
                           audioUrl: teacherAudioUrl,
                           source: "quote",
-                          contextTitle: "今日金句跟读挑战",
+                          contextTitle: "每日一句跟读挑战",
                           archiveContext: {
                             source: "quote",
                             contextRef: `today_challenge#${dayjs().format("YYYY-MM-DD")}`,
@@ -510,7 +510,7 @@ export const DesktopPronunciation: React.FC = () => {
                         });
                       }}
                     >
-                      立即跟读今日推荐金句
+                      立即跟读每日一句
                     </Button>
                   </div>
                 ) : (

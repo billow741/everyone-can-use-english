@@ -99,13 +99,16 @@ export interface DailyFableCardProps {
   className?: string;
   dataSource?: DailyFableDataSource;
   ctaVariant?: "primary" | "secondary";
+  layout?: "default" | "rail";
 }
 
 export const DailyFableCard: React.FC<DailyFableCardProps> = ({
   className = "",
   dataSource = defaultDailyFableDataSource,
   ctaVariant = "primary",
+  layout = "default",
 }) => {
+  const isRail = layout === "rail";
   const [fable, setFable] = useState<DailyFableItem | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -147,13 +150,15 @@ export const DailyFableCard: React.FC<DailyFableCardProps> = ({
         <div className="flex items-center gap-2">
           <span className="size-2.5 rounded-full bg-[#F2A93B]" />
           <h2 className="text-base font-bold text-[#123B3C] dark:text-slate-100">
-            伊索寓言 · 每日一则
+            {isRail ? "每日寓言" : "伊索寓言 · 每日一则"}
           </h2>
         </div>
-        <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-          <CalendarIcon className="size-3.5 text-accent-text" aria-hidden="true" />
-          <span>{todayStr}</span>
-        </div>
+        {!isRail && (
+          <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+            <CalendarIcon className="size-3.5 text-accent-text" aria-hidden="true" />
+            <span>{todayStr}</span>
+          </div>
+        )}
       </div>
 
       <div className="relative overflow-hidden rounded-[14px] border border-[#D3E4DE] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-none">
@@ -162,11 +167,11 @@ export const DailyFableCard: React.FC<DailyFableCardProps> = ({
             <span>加载每日寓言中…</span>
           </div>
         ) : fable ? (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className={`flex flex-col ${isRail ? "" : "sm:flex-row sm:items-center"} justify-between gap-3 sm:gap-4`}>
             <div className="space-y-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="text-[11px] font-black text-accent-text bg-accent/20 border border-accent/40 px-2 py-0.5 rounded-full">
-                  今日故事
+                  {isRail ? "今日一则" : "今日故事"}
                 </span>
                 {fableLevel && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted border border-hairline text-[11px] font-bold text-ink">
@@ -207,7 +212,7 @@ export const DailyFableCard: React.FC<DailyFableCardProps> = ({
             <Link
               to={`/listening/fables/${fable.id}`}
               data-testid="daily-fable-cta"
-              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[12px] text-xs font-bold transition-colors shadow-none shrink-0 self-start sm:self-center ${
+              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[12px] text-xs font-bold transition-colors shadow-none shrink-0 ${isRail ? "w-full" : "self-start sm:self-center"} ${
                 ctaVariant === "secondary"
                   ? "border border-[#0F7B7A]/35 bg-[#E7F2EF] hover:bg-[#D3E4DE] text-[#0A5E5D]"
                   : "bg-accent hover:bg-accent/90 text-accent-foreground"
@@ -226,6 +231,14 @@ export const DailyFableCard: React.FC<DailyFableCardProps> = ({
               )}
               <ChevronRightIcon className="size-3.5" aria-hidden="true" />
             </Link>
+            {isRail && (
+              <Link
+                to="/fables"
+                className="text-xs font-bold text-[#0F7B7A] hover:text-[#0A5E5D] self-end"
+              >
+                全部 143 则 →
+              </Link>
+            )}
           </div>
         ) : (
           /* 严格执行工单规范：无数据时显示占位文案「筹备中」，不编造任何假内容 */

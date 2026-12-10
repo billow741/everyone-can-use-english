@@ -20,7 +20,7 @@ export default function CoursesIndex() {
           首页
         </Link>
         <span className="text-muted-foreground/60 select-none">／</span>
-        <span className="text-foreground font-bold">全部版块</span>
+        <span className="text-foreground font-bold">全部资源</span>
       </nav>
 
       {/* 顶部 Hero 提示 */}
@@ -31,10 +31,10 @@ export default function CoursesIndex() {
             阳光桥少儿英语 · 资源先行体系
           </div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-ink">
-            七大核心版块 · 资源先行
+            学习资源 · 资源先行
           </h1>
           <p className="text-warm-muted/90 text-xs sm:text-sm leading-relaxed font-medium">
-            先按资源分版块，每版块内再分等级学习。自然拼读、听故事、环球漫游、情景对话、VOA 听力、伊索寓言与绘本全闭环。
+            先按资源分板块，每板块内再分等级学习。自然拼读、经典听读、牛津分级阅读、情景对话、VOA 慢速听力、伊索寓言与英美漫游全闭环。
           </p>
         </div>
       </div>

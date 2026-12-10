@@ -257,7 +257,7 @@ export default function VoaIndex() {
         <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <h1 className="text-xl sm:text-3xl font-black tracking-tight text-ink">
-              VOA 听力 · 慢速英语
+              VOA 慢速听力
             </h1>
             <p className="text-ink-muted text-xs sm:text-sm leading-relaxed font-medium">
               96 课慢速英语 · 逐句精听跟读

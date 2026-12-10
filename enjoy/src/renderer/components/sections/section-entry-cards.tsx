@@ -6,6 +6,7 @@ import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   ORDERED_SECTIONS,
+  SECTION_GROUPS,
   SECTION_METAS,
   SectionKey,
   useSectionStats,
@@ -35,10 +36,12 @@ const ICON_MAP = {
 
 export interface SectionEntryCardsProps {
   className?: string;
+  grouped?: boolean;
 }
 
 export const SectionEntryCards: React.FC<SectionEntryCardsProps> = ({
   className = "",
+  grouped = false,
 }) => {
   const stats = useSectionStats();
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -50,16 +53,16 @@ export const SectionEntryCards: React.FC<SectionEntryCardsProps> = ({
         <div className="flex items-center gap-2">
           <span className="size-2.5 rounded-full bg-[#0F7B7A]" />
           <h2 className="text-base font-bold text-[#123B3C] dark:text-slate-100">
-            学习版块
+            学习资源
           </h2>
         </div>
         <span className="text-xs font-semibold text-[#4E6B69]">
-          七大核心资源目录
+          资源目录 · 按学习链条排布
         </span>
       </div>
 
-      <div ref={cardsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {ORDERED_SECTIONS.map((key) => {
+      {(() => {
+        const renderCard = (key: SectionKey) => {
           const meta = SECTION_METAS[key];
           const IconComponent = ICON_MAP[meta.iconName] || BookOpenIcon;
           const stat = stats[key];
@@ -70,67 +73,82 @@ export const SectionEntryCards: React.FC<SectionEntryCardsProps> = ({
               key={key}
               to={meta.route}
               data-testid={`section-card-${key}`}
-              className="group relative flex flex-col justify-between rounded-[14px] border p-4 sm:p-5 transition-all duration-200 bg-white dark:bg-slate-900 shadow-none card-hover-lift border-[#D3E4DE] dark:border-slate-800 hover:border-[#0F7B7A]"
+              className="group relative flex flex-col justify-end min-h-[168px] rounded-[14px] overflow-hidden outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 card-hover-lift"
             >
-              <div>
-                {/* 顶部标签行：两色图标 + 版块名 + 去色统一标签 */}
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`size-8 rounded-lg border flex items-center justify-center shrink-0 ${
-                        key === "phonics"
-                          ? "bg-[#F2A93B]/15 border-[#F2A93B]/35 text-[#96690A]"
-                          : "bg-[#E7F2EF] border-[#D3E4DE] text-[#0F7B7A]"
-                      }`}
-                    >
-                      <IconComponent className="size-4" />
-                    </div>
-                    <span className="text-base font-bold text-[#123B3C] dark:text-slate-100 group-hover:text-[#0F7B7A] transition-colors">
-                      {meta.name}
-                    </span>
+              <div className={`absolute inset-0 bg-gradient-to-br ${meta.visual.gradient}`} aria-hidden="true">
+                {meta.visual.collage ? (
+                  <div className="grid grid-cols-4 h-full">
+                    {meta.visual.collage.map((src) => (
+                      <img key={src} src={src} alt="" loading="lazy" style={{ filter: "brightness(1.05) saturate(1.08)" }} className="w-full h-full object-cover object-top block transition-transform duration-500 group-hover:scale-105" />
+                    ))}
                   </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-[#E7F2EF] text-[#0A5E5D] border-[#D3E4DE]">
-                      {meta.badge}
-                    </span>
-                    {isPreparing && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-200/80 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200">
-                        {meta.statusLabel || "筹备中"}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* 版块练什么一句话（目录口径） */}
-                <div className="my-2 rounded-[10px] bg-[#F3FAF8] dark:bg-slate-800/60 p-2.5 border border-[#D3E4DE] dark:border-slate-700/60">
-                  <p className="text-xs font-semibold text-[#123B3C] dark:text-slate-100 leading-relaxed">
-                    {meta.dimension}
-                  </p>
-                </div>
-
-                {/* 版块内部分级说明 */}
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#4E6B69] dark:text-slate-300 mt-2">
-                  <LayersIcon className="size-3.5 text-[#0F7B7A] shrink-0" />
-                  <span className="truncate">{meta.levelStructure}</span>
-                </div>
+                ) : meta.visual.image ? (
+                  <img src={meta.visual.image} alt="" loading="lazy" style={{ filter: meta.id === "world" ? "brightness(1.18) saturate(1.1)" : "brightness(1.05) saturate(1.08)" }} className="absolute inset-0 w-full h-full object-cover block transition-transform duration-500 group-hover:scale-105" />
+                ) : (
+                  <span className="absolute right-1 -top-4 text-[92px] font-black leading-none text-white/30">
+                    {meta.visual.glyph || <IconComponent className="size-20" strokeWidth={1} />}
+                  </span>
+                )}
               </div>
-
-              {/* 底部资源状态与进入按钮 */}
-              <div className="mt-3 pt-2.5 border-t border-[#D3E4DE] dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
-                <span className="text-[11px] font-semibold text-[#4E6B69] leading-snug">
-                  {stat?.label || meta.summary}
+              <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 22%)" }} aria-hidden="true" />
+              <div className="absolute top-3 left-3 right-3 flex items-start justify-between z-[2]">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-white/[0.55] border border-white/65 text-[#0F7B7A] backdrop-blur-[10px]">
+                  <IconComponent className="size-4" />
                 </span>
-
-                <span className="inline-flex items-center gap-0.5 font-bold text-[#0F7B7A] group-hover:translate-x-1 transition-transform shrink-0">
-                  <span>进入目录</span>
-                  <ChevronRightIcon className="size-3.5" />
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-white/[0.55] border-white/65 text-[#33514F] backdrop-blur-[10px]">
+                  {meta.badge}
                 </span>
+              </div>
+              <div className="relative z-[2] m-2.5 rounded-xl border border-white/70 bg-white/[0.55] backdrop-blur-[14px] p-3.5 text-[#173F3E] transition-colors duration-300 group-hover:bg-white/[0.46]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-base font-extrabold">
+                    {meta.name}
+                  </span>
+                  {isPreparing && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-200/90 text-amber-900">
+                      {meta.statusLabel || "筹备中"}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs font-medium text-[#4E6B69] leading-relaxed">
+                  {meta.dimension}
+                </p>
+                <div className="mt-2.5 pt-2 border-t border-[#123B3C]/15 flex items-center justify-between gap-2 text-[11px] font-bold text-[#33514F]">
+                  <span className="truncate">{stat?.label || meta.summary}</span>
+                  <span className="inline-flex items-center gap-0.5 shrink-0 text-[#0F7B7A]">
+                    进入目录
+                    <ChevronRightIcon className="size-3.5" />
+                  </span>
+                </div>
               </div>
             </Link>
           );
-        })}
-      </div>
+        };
+        if (!grouped) {
+          return (
+            <div ref={cardsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {ORDERED_SECTIONS.map(renderCard)}
+            </div>
+          );
+        }
+        return (
+          <div ref={cardsRef} className="space-y-5">
+            {SECTION_GROUPS.map((group) => (
+              <div key={group.title} className="space-y-2.5">
+                <div className="flex items-center gap-2.5 px-1">
+                  <h3 className="text-xs font-bold tracking-[0.14em] text-[#4E6B69] dark:text-slate-400 shrink-0">
+                    {group.title}
+                  </h3>
+                  <span className="flex-1 h-px bg-[#D3E4DE] dark:bg-slate-800" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {group.keys.map(renderCard)}
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
     </div>
   );
 };

@@ -74,7 +74,7 @@ export function PhonemeParentTips({ anchor }: { anchor: PhonicsAnchorItem }) {
   const coachingGuide = useCoachingGuide(anchor);
   return (
     <div className="p-5 sm:p-6 rounded-[20px] bg-[#F3FAF8] border border-[#D3E4DE] space-y-3">
-      <h3 className="text-sm font-black text-[#123B3C]">给家长 · 辅导提示</h3>
+      <h3 className="text-sm font-black text-[#123B3C]">辅导提示</h3>
       <div className="space-y-2 text-xs">
               <div className="flex items-start gap-2">
                 <span className="font-black text-[#123B3C] shrink-0">辅导要点:</span>

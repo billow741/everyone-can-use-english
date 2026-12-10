@@ -39,15 +39,15 @@ export const getPronunciationSourceLabel = (source?: string): string => {
   if (!source) return "";
   switch (source) {
     case "quote":
-      return "金句";
+      return "每日一句";
     case "dialogue":
       return "对话课";
     case "word-family":
       return "词族";
     case "listening":
-      return "听故事";
+      return "经典听读";
     case "world":
-      return "环球漫游";
+      return "英美漫游";
     case "companion":
       return "外教课";
     default:

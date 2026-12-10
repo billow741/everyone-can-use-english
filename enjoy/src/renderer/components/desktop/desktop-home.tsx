@@ -23,7 +23,7 @@ import { AppSettingsProviderContext, usePronunciationCoach } from "@renderer/con
 import { DesktopSidebar } from "./desktop-sidebar";
 import { DesktopFooter } from "./desktop-footer";
 import {
-  ORDERED_SECTIONS,
+  SECTION_GROUPS,
   SECTION_METAS,
   SectionKey,
   useSectionStats,
@@ -93,12 +93,65 @@ export const DesktopHome: React.FC = () => {
       audioUrl: currentSentence.audioUrl,
       phonicsFocus: currentSentence.phonicsFocus,
       source: "quote",
-      contextTitle: "今日每日精读金句",
+      contextTitle: "每日一句跟读",
       archiveContext: {
         source: "quote",
         contextRef: quoteRef,
       },
     });
+  };
+
+
+  const renderSectionCard = (key: SectionKey) => {
+    const meta = SECTION_METAS[key];
+    const IconComponent = DESKTOP_SECTION_ICONS[key] || BookOpen;
+    const isWide = key === "stories"; // 宽卡只留牛津分级阅读，占2格（Roger 定版）
+    const isHalf = key === "phonics" || key === "listening"; // 首行两卡各占1.5格与下方对齐
+    const visual = meta.visual;
+    return (
+      <Link
+        key={key}
+        to={meta.route}
+        className={`sb-card sb-cell sb-cell-bg ${isWide ? "wide" : ""} ${isHalf ? "sb-span-3" : ""} ${key === "world" ? "sb-cell-bg--world" : ""}`}
+        data-testid={`section-card-${key}`}
+      >
+        <div
+          className={`sb-cell-bg-layer bg-gradient-to-br ${visual.gradient}`}
+          aria-hidden="true"
+        >
+          {visual.collage ? (
+            <div className="sb-cell-collage">
+              {visual.collage.map((src) => (
+                <img key={src} src={src} alt="" loading="lazy" />
+              ))}
+            </div>
+          ) : visual.image ? (
+            <img src={visual.image} alt="" loading="lazy" className="sb-cell-bg-img" />
+          ) : (
+            <span className="sb-cell-bg-glyph">
+              {visual.glyph || <IconComponent className="size-24" strokeWidth={1} />}
+            </span>
+          )}
+        </div>
+        <div className="sb-cell-bg-shade" aria-hidden="true" />
+        <div className="sb-cell-bg-top">
+          <span className="sb-cell-bg-icon">
+            <IconComponent className="size-5" strokeWidth={2} />
+          </span>
+          <span className="sb-cell-bg-badge">{meta.badge}</span>
+        </div>
+        <div className="sb-cell-bg-body">
+          <h3>{meta.name}</h3>
+          <p className="sb-cell-bg-dimension">{meta.dimension}</p>
+          <div className="sb-cell-bg-meta">
+            <span>{meta.levelStructure}</span>
+            <span className="sb-cell-bg-stat">
+              {sectionStats[key]?.label || meta.summary}
+            </span>
+          </div>
+        </div>
+      </Link>
+    );
   };
 
   return (
@@ -226,101 +279,43 @@ export const DesktopHome: React.FC = () => {
                 </div>
               </div>
 
-              {/* 3. 金句棚：每日魔法金句跟读棚 */}
-              <div id="daily-sentence-studio">
-                <SunnyBridgeDailySentence />
-              </div>
-
-              {/* 4. 学习版块（目录口径 · 两色制图标 + 去彩色 pill） */}
+              {/* 3. 学习资源（分组网格 · 宽卡牛津分级阅读占两列） */}
               <div>
                 <div className="sb-section-head">
                   <div className="flex items-center gap-2">
                     <span className="size-2.5 rounded-full bg-[#0F7B7A]" />
-                    <h2>学习版块</h2>
+                    <h2>学习资源</h2>
                   </div>
-                  <Link to="/courses">查看全部版块 →</Link>
+                  <Link to="/courses">查看全部资源 →</Link>
                 </div>
-                <div ref={sectionGridRef} className="sb-grid-3">
-                  {ORDERED_SECTIONS.map((key) => {
-                    const meta = SECTION_METAS[key];
-                    const IconComponent = DESKTOP_SECTION_ICONS[key] || BookOpen;
-                    const isWide = key === "stories";
-                    const isPhonics = key === "phonics";
-                    const iconBoxClass = isPhonics
-                      ? "bg-[#F2A93B]/15 border-[#F2A93B]/35 text-[#96690A]"
-                      : "bg-[#E7F2EF] border-[#D3E4DE] text-[#0F7B7A]";
-
-                    if (isWide) {
-                      return (
-                        <Link
-                          key={key}
-                          to={meta.route}
-                          className="sb-card sb-cell wide"
-                          data-testid={`section-card-${key}`}
-                        >
-                          <div className="sb-cell-wide-inner">
-                            <span
-                              className={`flex size-9 shrink-0 items-center justify-center rounded-lg border mt-0.5 ${iconBoxClass}`}
-                            >
-                              <IconComponent className="size-5" strokeWidth={2} />
-                            </span>
-                            <div className="body flex-1 min-w-0">
-                              <div className="sb-cell-header">
-                                <h3 className="m-0">{meta.name}</h3>
-                                <div className="sb-cell-badges">
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border bg-[#E7F2EF] text-[#0A5E5D] border-[#D3E4DE]">
-                                    {meta.badge}
-                                  </span>
-                                </div>
-                              </div>
-                              <p className="sb-cell-dimension">{meta.dimension}</p>
-                              <div className="sb-cell-level">{meta.levelStructure}</div>
-                              <div className="sb-cell-stat">
-                                {sectionStats[key]?.label || meta.summary}
-                              </div>
-                            </div>
-                          </div>
-                        </Link>
-                      );
-                    }
-
-                    return (
-                      <Link
-                        key={key}
-                        to={meta.route}
-                        className="sb-card sb-cell"
-                        data-testid={`section-card-${key}`}
-                      >
-                        <div className="sb-cell-header">
-                          <span
-                            className={`flex size-9 shrink-0 items-center justify-center rounded-lg border ${iconBoxClass}`}
-                          >
-                            <IconComponent className="size-5" strokeWidth={2} />
-                          </span>
-                          <div className="sb-cell-badges">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border bg-[#E7F2EF] text-[#0A5E5D] border-[#D3E4DE]">
-                              {meta.badge}
-                            </span>
-                          </div>
-                        </div>
-                        <h3>{meta.name}</h3>
-                        <p className="sb-cell-dimension">{meta.dimension}</p>
-                        <div className="sb-cell-level">{meta.levelStructure}</div>
-                        <div className="sb-cell-stat">
-                          {sectionStats[key]?.label || meta.summary}
-                        </div>
-                      </Link>
-                    );
-                  })}
+                <div ref={sectionGridRef} className="sb-grid-6">
+                  {/* 6列统一网格：拼读/听读各3列，牛津4列(2格)+情景对话2列(1格)，
+                      VOA/寓言/英美各2列，行行填满对齐（Roger：牛津占2格） */}
+                  <div className="sb-group-title sb-group-title-full">
+                    {SECTION_GROUPS[0].title}
+                  </div>
+                  {SECTION_GROUPS[0].keys.map(renderSectionCard)}
+                  {renderSectionCard(SECTION_GROUPS[1].keys[0])}
+                  <div className="sb-group-title sb-group-title-full">
+                    练听说 · 读世界
+                  </div>
+                  {SECTION_GROUPS[1].keys.slice(1).map(renderSectionCard)}
+                  {SECTION_GROUPS[2].keys.map(renderSectionCard)}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* 右栏：保留伊索每日一则（已移除独立「进行中的课程」卡） */}
+          {/* 右栏：今日练习栏（每日一句核心练习 + 每日寓言轻量卡，sticky） */}
           <div className="sb-col-right">
             <div className="sb-stack">
-              <DailyFableCard ctaVariant="secondary" />
+              <div className="text-[11px] font-bold tracking-[0.18em] text-[#4E6B69] px-1">
+                今日练习
+              </div>
+              <div id="daily-sentence-studio">
+                <SunnyBridgeDailySentence variant="rail" />
+              </div>
+              <DailyFableCard ctaVariant="secondary" layout="rail" />
             </div>
           </div>
         </div>

@@ -154,7 +154,7 @@ export default function ListeningIndex() {
       >
         <div className="flex items-center min-h-0">
           <h1 className="text-lg sm:text-2xl font-black tracking-tight text-[#123B3C] dark:text-foreground leading-snug">
-            听故事 · 原声伴读
+            经典听读 · 原声伴读
           </h1>
         </div>
       </div>
@@ -202,7 +202,7 @@ export default function ListeningIndex() {
         <div className="px-0.5 border-b border-sand-border pb-2 space-y-1">
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="text-sm sm:text-base font-black text-[#123B3C] dark:text-foreground shrink-0">
-              听故事书架（{allStorySummaries.length} 本）
+              经典听读书架（{allStorySummaries.length} 本）
             </h2>
             <span className="text-xs text-[#4E6B69] dark:text-muted-foreground truncate">
               共 {totalStoryChapters} 章 · 逐句对照伴读

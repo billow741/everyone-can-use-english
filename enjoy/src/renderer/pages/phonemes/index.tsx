@@ -801,7 +801,7 @@ export default function PhonemesIndex() {
       )}
 
 
-      {/* 家长学情看板（已并入本页，与 39 音素卡同一部分） */}
+      {/* 学习看板（已并入本页，与 39 音素卡同一部分） */}
       <ParentDashboardSection />
 
     </div>

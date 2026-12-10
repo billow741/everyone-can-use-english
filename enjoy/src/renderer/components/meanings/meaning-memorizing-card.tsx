@@ -10,7 +10,42 @@ import {
   PhonicsWord,
 } from "@renderer/lib/open-phonics-service";
 import { PhonicsWordBlendingModal } from "@renderer/components/phonics/phonics-word-blending-modal";
-import { LayersIcon, SparklesIcon } from "lucide-react";
+import { LayersIcon, SparklesIcon, Volume2Icon } from "lucide-react";
+import { playStandardTts } from "@renderer/lib/phonetics-coach";
+
+
+const SpeakButton = (props: {
+  text: string;
+  label: string;
+  testId: string;
+  small?: boolean;
+}) => {
+  const { text, label, testId, small } = props;
+  const [speaking, setSpeaking] = useState(false);
+  return (
+    <button
+      type="button"
+      data-testid={testId}
+      aria-label={label}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (speaking) return;
+        playStandardTts(text, {
+          onStart: () => setSpeaking(true),
+          onEnd: () => setSpeaking(false),
+        }).catch(() => setSpeaking(false));
+      }}
+      className={
+        small
+          ? "shrink-0 inline-flex items-center justify-center size-6 rounded-lg border border-sand-border bg-warm-paper text-ink hover:bg-sun-orange hover:text-white hover:border-sun-orange transition-colors align-middle ml-1.5"
+          : "shrink-0 inline-flex items-center gap-1 px-2.5 h-8 rounded-xl border border-sand-border bg-warm-paper text-ink text-xs font-black hover:bg-sun-orange hover:text-white hover:border-sun-orange transition-colors"
+      }
+    >
+      <Volume2Icon className={`${small ? "size-3" : "size-4"} ${speaking ? "animate-pulse" : ""}`} />
+      {!small && <span>发音</span>}
+    </button>
+  );
+};
 
 export const MeaningMemorizingCard = (props: {
   meaning: MeaningType;
@@ -113,9 +148,10 @@ const FrontSide = (props: {
   return (
     <div className="flex flex-col h-full min-h-0 overflow-hidden">
       <ScrollArea className="flex-1 min-h-0">
-        <h2 className="pt-8 pb-3 text-4xl font-bold font-serif text-center">
-          {word}
-        </h2>
+        <div className="pt-8 pb-3 flex items-center justify-center gap-3">
+          <h2 className="text-4xl font-bold font-serif text-center">{word}</h2>
+          <SpeakButton text={word} label={`朗读 ${word}`} testId="flashcard-speak-btn" />
+        </div>
 
         {phonicsWord && (
           <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
@@ -145,6 +181,12 @@ const FrontSide = (props: {
             {lookups.map((lookup) => (
               <p key={lookup.id} className="mb-8">
                 <Sentence sentence={lookup.context} />
+                <SpeakButton
+                  text={lookup.context}
+                  label="朗读例句"
+                  testId="flashcard-speak-example-btn"
+                  small
+                />
               </p>
             ))}
           </div>
@@ -205,9 +247,10 @@ const BackSide = (props: {
   return (
     <div className="flex flex-col h-full min-h-0 overflow-hidden">
       <ScrollArea className="flex-1 min-h-0">
-        <h2 className="pt-8 pb-3 text-4xl font-bold font-serif text-center">
-          {word}
-        </h2>
+        <div className="pt-8 pb-3 flex items-center justify-center gap-3">
+          <h2 className="text-4xl font-bold font-serif text-center">{word}</h2>
+          <SpeakButton text={word} label={`朗读 ${word}`} testId="flashcard-speak-btn" />
+        </div>
 
         {phonicsWord && (
           <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
@@ -259,6 +302,12 @@ const BackSide = (props: {
             {lookups.map((lookup) => (
               <div key={lookup.id} className="mb-8">
                 <Sentence sentence={lookup.context} />
+                <SpeakButton
+                  text={lookup.context}
+                  label="朗读例句"
+                  testId="flashcard-speak-example-btn"
+                  small
+                />
                 <div className="text-base mt-2">
                   {lookup.contextTranslation}
                 </div>

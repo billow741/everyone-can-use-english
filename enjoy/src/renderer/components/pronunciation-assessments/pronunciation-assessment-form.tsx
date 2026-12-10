@@ -564,10 +564,10 @@ export const PronunciationAssessmentForm = (props?: {
                       >
                         <BookOpenIcon className="size-3.5" />
                         <span className="hidden sm:inline">
-                          {bookTitle ? `返回《${bookTitle}》第 ${pageParam} 页 →` : "返回绘本页面 →"}
+                          {bookTitle ? `返回《${bookTitle}》第 ${pageParam} 页 →` : "返回牛津分级阅读 →"}
                         </span>
                         <span className="sm:hidden">
-                          {bookTitle ? `返回第 ${pageParam} 页` : "返回绘本"}
+                          {bookTitle ? `返回第 ${pageParam} 页` : "返回牛津分级阅读"}
                         </span>
                       </Button>
                     ) : (

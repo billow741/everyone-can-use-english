@@ -6735,6 +6735,9 @@ export const getPhonemeById = (rawId: string): PhonemeItem | undefined => {
     "ɔː": "ɔ",
     "ɑː": "ɑ",
     "ɜː": "ɜ",
+    "ɜːr": "ɜ",
+    "ir": "ɜ",
+    "ur": "ɜ",
     "ɒ": "ɔ",
     "o": "oʊ",
   };
@@ -6797,6 +6800,8 @@ export const PHONEME_AUDIO_OVERRIDES: Record<string, string> = {
   "ɔːr": "or-jenny",
   "ɜ": "er-jenny",
   "ɜːr": "er-jenny",
+  "ir": "ir-jenny",
+  "ur": "ur-jenny",
 };
 
 export const PHONEME_AUDIO_MAP: Record<string, string> = {

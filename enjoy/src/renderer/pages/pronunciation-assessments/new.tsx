@@ -55,7 +55,7 @@ export default () => {
             to={returnUrl}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#E7F2EF] hover:bg-[#D3E4DE] text-[#0F7B7A] border border-[#D3E4DE] transition-colors shadow-xs"
           >
-            <span>{bookTitle ? `返回《${bookTitle}》` : "返回绘本"}</span>
+            <span>{bookTitle ? `返回《${bookTitle}》` : "返回牛津分级阅读"}</span>
           </Link>
         ) : (
           <Link

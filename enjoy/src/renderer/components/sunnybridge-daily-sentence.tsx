@@ -15,7 +15,7 @@ import {
 export interface SunnyBridgeDailySentenceProps {
   className?: string;
   onAssessmentSuccess?: () => void;
-  variant?: "default" | "pronunciation";
+  variant?: "default" | "pronunciation" | "rail";
   ipa?: string;
 }
 
@@ -78,7 +78,7 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
       audioUrl: currentSentence.audioUrl,
       phonicsFocus: currentSentence.phonicsFocus,
       source: "quote",
-      contextTitle: "今日每日精读金句",
+      contextTitle: "每日一句跟读",
       archiveContext: {
         source: "quote",
         contextRef: quoteRef,
@@ -89,26 +89,43 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
     });
   };
 
+  const isRail = variant === "rail";
+
   return (
     <div
-      className={`rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-none ${
-        className || ""
-      }`}
+      className={`rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 shadow-none ${
+        isRail ? "p-4" : "p-4 sm:p-5"
+      } ${className || ""}`}
     >
       <div className="flex items-center justify-between mb-3 gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
+              {isRail && (
+                <img
+                  src="/assets/gangan/gangan_avatar240.png"
+                  alt="敢敢"
+                  className="size-9 rounded-full border border-[#D3E4DE] object-cover shrink-0"
+                />
+              )}
               <h3 className="text-base font-bold text-[#123B3C] dark:text-slate-100 leading-snug">
-                今日金句
+                每日一句
               </h3>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] dark:text-amber-200 border border-[#D3E4DE] shrink-0">
-                原声示范
-              </span>
+              {isRail ? (
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#0F7B7A] text-white shrink-0">
+                  核心练习
+                </span>
+              ) : (
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] dark:text-amber-200 border border-[#D3E4DE] shrink-0">
+                  原声示范
+                </span>
+              )}
             </div>
-            <p className="text-xs font-semibold text-muted-foreground mt-0.5 leading-relaxed">
-              听原声示范，跟着大声跟读。
-            </p>
+            {!isRail && (
+              <p className="text-xs font-semibold text-muted-foreground mt-0.5 leading-relaxed">
+                听原声示范，跟着大声跟读。
+              </p>
+            )}
           </div>
         </div>
 
@@ -123,8 +140,8 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
         </Button>
       </div>
 
-      <div className="p-4 sm:p-5 rounded-[14px] bg-[#F3FAF8] dark:bg-slate-800/60 border border-[#D3E4DE] dark:border-slate-700 mb-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className={`${isRail ? "p-4" : "p-4 sm:p-5"} rounded-[14px] bg-[#F3FAF8] dark:bg-slate-800/60 border border-[#D3E4DE] dark:border-slate-700 mb-4`}>
+        <div className={`flex flex-col ${isRail ? "" : "sm:flex-row sm:items-center"} justify-between gap-4`}>
           <div className="space-y-1.5 flex-1">
             {currentSentence.topic && (
               <div className="flex items-center gap-2 flex-wrap">
@@ -133,7 +150,7 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
                 </span>
               </div>
             )}
-            <div className="text-lg sm:text-xl font-bold text-[#123B3C] dark:text-slate-100 font-serif tracking-normal leading-snug">
+            <div className={`${isRail ? "text-[18px]" : "text-lg sm:text-xl"} font-bold text-[#123B3C] dark:text-slate-100 font-serif tracking-normal leading-snug`}>
               &ldquo;{currentSentence.text}&rdquo;
             </div>
             {variant === "pronunciation" && ipa && (
@@ -149,7 +166,7 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
           <Button
             size="sm"
             onClick={handlePlayAudio}
-            className={`rounded-2xl shrink-0 cursor-pointer h-11 px-5 font-black text-xs transition-all shadow-xs border-2 ${
+            className={`rounded-2xl shrink-0 cursor-pointer h-11 px-5 font-black text-xs transition-all shadow-xs border-2 ${isRail ? "w-full" : ""} ${
               isPlaying
                 ? "border-primary text-primary animate-pulse bg-primary/10"
                 : "bg-white hover:bg-primary/5 text-foreground border-border"
@@ -187,7 +204,7 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
           </div>
         </div>
       ) : (
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className={`flex flex-col ${isRail ? "items-stretch" : "sm:flex-row items-stretch sm:items-center"} justify-between gap-3`}>
           <div className="flex items-center gap-2 text-xs font-semibold text-[#4E6B69]">
             <CheckCircle2Icon className="size-4 text-[#0F7B7A] shrink-0" />
             <span>原声示范 · AI 逐词打分</span>
@@ -197,9 +214,13 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
             size="sm"
             data-testid="daily-sentence-cta"
             onClick={handleStartAssessment}
-            className="w-full sm:w-auto h-10 px-5 bg-[#E7F2EF] hover:bg-[#D3E4DE] text-[#0A5E5D] border border-[#0F7B7A]/35 font-bold rounded-[12px] gap-2 shadow-none transition-all cursor-pointer text-sm"
+            className={`w-full ${isRail ? "" : "sm:w-auto"} h-10 px-5 font-bold rounded-[12px] gap-2 shadow-none transition-all cursor-pointer text-sm ${
+              isRail
+                ? "bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white border border-transparent"
+                : "bg-[#E7F2EF] hover:bg-[#D3E4DE] text-[#0A5E5D] border border-[#0F7B7A]/35"
+            }`}
           >
-            <MicIcon className="size-4 text-[#0F7B7A]" />
+            <MicIcon className={`size-4 ${isRail ? "text-white" : "text-[#0F7B7A]"}`} />
             <span>跟读＋AI 纠错</span>
             <ArrowRightIcon className="size-4" />
           </Button>

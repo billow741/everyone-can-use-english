@@ -91,7 +91,7 @@ function fmt(sec: number): string {
 const DEFAULT_BOOK_TITLES: Record<string, string> = {
   treasury_beatrixpotter_0910: "彼得兔合集",
   velveteenduet_librivox: "绒布小兔",
-  world: "环球漫游",
+  world: "英美漫游",
 };
 
 const STORAGE_KEY_SHOW_ZH = "sunnybridge_player_show_zh_v1";
@@ -659,7 +659,7 @@ export const DesktopPlayer: React.FC = () => {
   const isVoa = book === "voa" || chapterData?.book === "voa";
   const isFables = book === "fables" || chapterData?.book === "fables";
   const bookTitle = isVoa
-    ? "VOA 听力"
+    ? "VOA 慢速听力"
     : isFables
     ? "伊索寓言"
     : catalogBooks[book] || chapterData?.book || book;
@@ -1352,10 +1352,10 @@ ${chapterData.sentences
             <button
               className="sb-back !w-auto !rounded-full !px-3 !gap-1.5 flex items-center text-xs font-bold text-ink shrink-0"
               onClick={() => navigate(isVoa ? "/voa" : isFables ? "/fables" : "/listening")}
-              title={isVoa ? "返回 VOA 听力" : isFables ? "返回伊索寓言" : "返回听故事书架"}
+              title={isVoa ? "返回 VOA 慢速听力" : isFables ? "返回伊索寓言" : "返回经典听读书架"}
             >
               <ChevronLeft className="size-4 text-ink stroke-[2.5]" aria-hidden="true" />
-              <span>{isVoa ? "VOA 听力" : isFables ? "伊索寓言" : "书架"}</span>
+              <span>{isVoa ? "VOA 慢速听力" : isFables ? "伊索寓言" : "书架"}</span>
             </button>
 
             {/* 面包屑导航 */}
@@ -1364,9 +1364,9 @@ ${chapterData.sentences
                 <Link
                   to="/voa"
                   className="hover:text-ink transition-colors font-semibold underline-offset-4 hover:underline shrink-0"
-                  title="返回 VOA 听力列表"
+                  title="返回 VOA 慢速听力列表"
                 >
-                  VOA 听力
+                  VOA 慢速听力
                 </Link>
                 <span className="text-[#D3E4DE] shrink-0">/</span>
                 <span className="text-ink font-bold truncate max-w-[160px] md:max-w-[280px] lg:max-w-[420px]" title={chapterData?.title}>
@@ -1552,7 +1552,7 @@ ${chapterData.sentences
                           />
                           <span>{voaTierLabel}</span>
                         </span>
-                        <span className="text-[11px] font-semibold text-white/80">VOA 听力</span>
+                        <span className="text-[11px] font-semibold text-white/80">VOA 慢速听力</span>
                       </div>
                       <div className="space-y-1.5">
                         <div className="font-serif text-xl font-bold leading-snug line-clamp-2 text-white">

@@ -50,7 +50,7 @@ export const PlatformHeader = () => {
       return { domain: "学习主场", page: "学习主场", color: "text-amber-600 dark:text-amber-400" };
     }
     if (pathname.startsWith("/courses")) {
-      return { domain: "学习主场", page: "全部版块", color: "text-amber-600 dark:text-amber-400" };
+      return { domain: "学习主场", page: "全部资源", color: "text-amber-600 dark:text-amber-400" };
     }
     if (pathname.startsWith("/phonics")) {
       return { domain: "自然拼读", page: "7 阶自然拼读词库", color: "text-amber-500" };
@@ -65,16 +65,16 @@ export const PlatformHeader = () => {
       return { domain: "开口工具", page: "发音纠错", color: "text-orange-500" };
     }
     if (pathname.startsWith("/stories")) {
-      return { domain: "七大版块", page: "绘本", color: "text-purple-500" };
+      return { domain: "学习资源", page: "牛津分级阅读", color: "text-purple-500" };
     }
     if (pathname.startsWith("/theater") || pathname.startsWith("/world")) {
-      return { domain: "七大版块", page: "环球漫游", color: "text-amber-600 dark:text-amber-400" };
+      return { domain: "学习资源", page: "英美漫游", color: "text-amber-600 dark:text-amber-400" };
     }
     if (pathname.startsWith("/dialogues")) {
-      return { domain: "七大版块", page: "情景对话", color: "text-amber-600 dark:text-amber-400" };
+      return { domain: "学习资源", page: "情景对话", color: "text-amber-600 dark:text-amber-400" };
     }
     if (pathname.startsWith("/voa") || pathname.startsWith("/listening/voa")) {
-      return { domain: "七大版块", page: "VOA 听力", color: "text-[#0F7B7A]" };
+      return { domain: "学习资源", page: "VOA 慢速听力", color: "text-[#0F7B7A]" };
     }
     if (pathname.startsWith("/conversations")) {
       return { domain: "开口工具", page: "AI 英文对话", color: "text-emerald-500" };

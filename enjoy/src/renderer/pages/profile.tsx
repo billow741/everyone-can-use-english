@@ -795,7 +795,7 @@ export default () => {
             累计星星 · 音素点亮 {masteredCount}/39
           </div>
           <div className="text-[11px] text-muted-foreground/80 mt-0.5 leading-snug tabular-nums">
-            含对话课、听故事、课程星共 {stars}
+            含对话课、经典听读、课程星共 {stars}
           </div>
         </button>
 
@@ -1049,11 +1049,11 @@ export default () => {
         )}
       </div>
 
-      {/* 5. 家长看板摘要区 */}
+      {/* 5. 学习看板摘要区 */}
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <HeartHandshakeIcon className="size-5 text-[#0F7B7A]" aria-hidden="true" />
-          <h2 className="text-base font-bold text-[#123B3C]">家长看板</h2>
+          <h2 className="text-base font-bold text-[#123B3C]">学习看板</h2>
         </div>
         <div
           data-testid="parent-summary-card"
@@ -1106,13 +1106,13 @@ export default () => {
         </div>
       </div>
 
-      {/* 6. 家长设置区（默认折叠） */}
+      {/* 6. 设置区（默认折叠） */}
       <div className="space-y-4" data-testid="parent-settings-section">
         <div className="bg-white border border-[#D3E4DE] rounded-[14px] p-4 sm:p-5 shadow-none">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <SettingsIcon className="size-5 text-[#0F7B7A]" aria-hidden="true" />
-              <h2 className="text-base font-bold text-[#123B3C]">家长设置</h2>
+              <h2 className="text-base font-bold text-[#123B3C]">设置</h2>
             </div>
             <Button
               type="button"
@@ -1181,6 +1181,7 @@ export default () => {
           )}
         </div>
       </div>
+
 
       {/* Edit Student Name Modal */}
       <Dialog open={isEditingName} onOpenChange={setIsEditingName}>

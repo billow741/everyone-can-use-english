@@ -44,7 +44,6 @@ export const GROUPS: FamilyGroupConfig[] = [
     name: "长元音组",
     shortLabel: "长元音",
     order: 5,
-    comingSoon: true,
     stageLabel: "阶段七",
   },
   {
@@ -52,7 +51,6 @@ export const GROUPS: FamilyGroupConfig[] = [
     name: "辅音丛组",
     shortLabel: "辅音丛",
     order: 6,
-    comingSoon: true,
     stageLabel: "阶段八",
   },
   {
@@ -60,7 +58,6 @@ export const GROUPS: FamilyGroupConfig[] = [
     name: "R 控元音组",
     shortLabel: "R 控元音",
     order: 7,
-    comingSoon: true,
     stageLabel: "阶段九",
   },
 ];
@@ -69,10 +66,10 @@ export interface FamilyConfig {
   id: string;
   rime: string;
   rimeLetters: [string, string];
-  group: ActiveFamilyGroupId;
+  group: FamilyGroupId;
   badge: string;
   blurb: string;
-  words: { word: string; onset: string }[];
+  words: { word: string; onset: string; tail?: string }[];
   listenOrder: string[];
   repeatWords: string[];
   reviewRounds: { word: string; onset: string; tiles: string[] }[];
@@ -1050,6 +1047,847 @@ const UNK_FAMILY: FamilyConfig = {
   ],
 };
 
+// ===== 阶段七：长元音（15 族）=====
+const AKE_FAMILY: FamilyConfig = {
+  id: "ake",
+  rime: "ake",
+  rimeLetters: ["a", "ke"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "a_e = /eɪ/ · a + ke = ake（字母 e 不发音、把 a 读长）",
+  words: [
+    { word: "cake", onset: "c" },
+    { word: "make", onset: "m" },
+    { word: "take", onset: "t" },
+    { word: "lake", onset: "l" },
+  ],
+  listenOrder: ["make", "cake", "lake", "take"],
+  repeatWords: ["cake", "make"],
+  reviewRounds: [
+    { word: "take", onset: "t", tiles: ["m", "t", "l", "c"] },
+    { word: "lake", onset: "l", tiles: ["c", "l", "t", "m"] },
+  ],
+};
+
+const AME_FAMILY: FamilyConfig = {
+  id: "ame",
+  rime: "ame",
+  rimeLetters: ["a", "me"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "a_e = /eɪ/ · a + me = ame（与 -ake 同音、尾音换 m）",
+  words: [
+    { word: "game", onset: "g" },
+    { word: "came", onset: "c" },
+    { word: "name", onset: "n" },
+    { word: "same", onset: "s" },
+  ],
+  listenOrder: ["came", "game", "same", "name"],
+  repeatWords: ["game", "came"],
+  reviewRounds: [
+    { word: "name", onset: "n", tiles: ["s", "n", "g", "c"] },
+    { word: "same", onset: "s", tiles: ["g", "s", "c", "n"] },
+  ],
+};
+
+const ATE_FAMILY: FamilyConfig = {
+  id: "ate",
+  rime: "ate",
+  rimeLetters: ["a", "te"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "a_e = /eɪ/ · a + te = ate（与 -ake 同音、尾音换 t）",
+  words: [
+    { word: "gate", onset: "g" },
+    { word: "late", onset: "l" },
+    { word: "mate", onset: "m" },
+    { word: "date", onset: "d" },
+  ],
+  listenOrder: ["late", "gate", "date", "mate"],
+  repeatWords: ["gate", "late"],
+  reviewRounds: [
+    { word: "mate", onset: "m", tiles: ["d", "m", "l", "g"] },
+    { word: "date", onset: "d", tiles: ["l", "d", "g", "m"] },
+  ],
+};
+
+const EED_FAMILY: FamilyConfig = {
+  id: "eed",
+  rime: "eed",
+  rimeLetters: ["ee", "d"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "ee = /iː/ · ee + d = eed（双 e 发长音 /iː/）",
+  words: [
+    { word: "feed", onset: "f" },
+    { word: "seed", onset: "s" },
+    { word: "weed", onset: "w" },
+    { word: "need", onset: "n" },
+  ],
+  listenOrder: ["seed", "feed", "need", "weed"],
+  repeatWords: ["feed", "seed"],
+  reviewRounds: [
+    { word: "weed", onset: "w", tiles: ["n", "w", "s", "f"] },
+    { word: "need", onset: "n", tiles: ["f", "n", "w", "s"] },
+  ],
+};
+
+const EEK_FAMILY: FamilyConfig = {
+  id: "eek",
+  rime: "eek",
+  rimeLetters: ["ee", "k"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "ee = /iː/ · ee + k = eek（与 -eed 同音、尾音换 k）",
+  words: [
+    { word: "peek", onset: "p" },
+    { word: "seek", onset: "s" },
+    { word: "week", onset: "w" },
+    { word: "meek", onset: "m" },
+  ],
+  listenOrder: ["seek", "peek", "meek", "week"],
+  repeatWords: ["peek", "seek"],
+  reviewRounds: [
+    { word: "week", onset: "w", tiles: ["m", "w", "p", "s"] },
+    { word: "meek", onset: "m", tiles: ["s", "m", "w", "p"] },
+  ],
+};
+
+const ICE_FAMILY: FamilyConfig = {
+  id: "ice",
+  rime: "ice",
+  rimeLetters: ["i", "ce"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "i_e = /aɪ/ · i + ce = ice（e 不发音把 i 读长，c 在 e 前发 /s/）",
+  words: [
+    { word: "rice", onset: "r" },
+    { word: "mice", onset: "m" },
+    { word: "nice", onset: "n" },
+    { word: "dice", onset: "d" },
+  ],
+  listenOrder: ["mice", "rice", "dice", "nice"],
+  repeatWords: ["rice", "mice"],
+  reviewRounds: [
+    { word: "nice", onset: "n", tiles: ["d", "n", "m", "r"] },
+    { word: "dice", onset: "d", tiles: ["m", "d", "r", "n"] },
+  ],
+};
+
+const IDE_FAMILY: FamilyConfig = {
+  id: "ide",
+  rime: "ide",
+  rimeLetters: ["i", "de"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "i_e = /aɪ/ · i + de = ide（与 -ice 同音、尾音换 d）",
+  words: [
+    { word: "hide", onset: "h" },
+    { word: "ride", onset: "r" },
+    { word: "side", onset: "s" },
+    { word: "wide", onset: "w" },
+  ],
+  listenOrder: ["ride", "hide", "wide", "side"],
+  repeatWords: ["hide", "ride"],
+  reviewRounds: [
+    { word: "side", onset: "s", tiles: ["w", "s", "r", "h"] },
+    { word: "wide", onset: "w", tiles: ["r", "w", "h", "s"] },
+  ],
+};
+
+const IKE_FAMILY: FamilyConfig = {
+  id: "ike",
+  rime: "ike",
+  rimeLetters: ["i", "ke"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "i_e = /aɪ/ · i + ke = ike（与 -ide 同音、尾音换 k）",
+  words: [
+    { word: "bike", onset: "b" },
+    { word: "like", onset: "l" },
+    { word: "hike", onset: "h" },
+    { word: "pike", onset: "p" },
+  ],
+  listenOrder: ["like", "bike", "pike", "hike"],
+  repeatWords: ["bike", "like"],
+  reviewRounds: [
+    { word: "hike", onset: "h", tiles: ["p", "h", "l", "b"] },
+    { word: "pike", onset: "p", tiles: ["l", "p", "b", "h"] },
+  ],
+};
+
+const OKE_FAMILY: FamilyConfig = {
+  id: "oke",
+  rime: "oke",
+  rimeLetters: ["o", "ke"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "o_e = /oʊ/ · o + ke = oke（字母 e 不发音、把 o 读长）",
+  words: [
+    { word: "joke", onset: "j" },
+    { word: "woke", onset: "w" },
+    { word: "poke", onset: "p" },
+    { word: "coke", onset: "c" },
+  ],
+  listenOrder: ["woke", "joke", "coke", "poke"],
+  repeatWords: ["joke", "woke"],
+  reviewRounds: [
+    { word: "poke", onset: "p", tiles: ["c", "p", "w", "j"] },
+    { word: "coke", onset: "c", tiles: ["w", "c", "j", "p"] },
+  ],
+};
+
+const ONE_FAMILY: FamilyConfig = {
+  id: "one",
+  rime: "one",
+  rimeLetters: ["o", "ne"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "o_e = /oʊ/ · o + ne = one（与 -oke 同音、尾音换 n）",
+  words: [
+    { word: "bone", onset: "b" },
+    { word: "cone", onset: "c" },
+    { word: "lone", onset: "l" },
+    { word: "tone", onset: "t" },
+  ],
+  listenOrder: ["cone", "bone", "tone", "lone"],
+  repeatWords: ["bone", "cone"],
+  reviewRounds: [
+    { word: "lone", onset: "l", tiles: ["t", "l", "c", "b"] },
+    { word: "tone", onset: "t", tiles: ["c", "t", "b", "l"] },
+  ],
+};
+
+const OPE_FAMILY: FamilyConfig = {
+  id: "ope",
+  rime: "ope",
+  rimeLetters: ["o", "pe"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "o_e = /oʊ/ · o + pe = ope（与 -one 同音、尾音换 p）",
+  words: [
+    { word: "hope", onset: "h" },
+    { word: "rope", onset: "r" },
+    { word: "mope", onset: "m" },
+    { word: "cope", onset: "c" },
+  ],
+  listenOrder: ["rope", "hope", "cope", "mope"],
+  repeatWords: ["hope", "rope"],
+  reviewRounds: [
+    { word: "mope", onset: "m", tiles: ["c", "m", "r", "h"] },
+    { word: "cope", onset: "c", tiles: ["r", "c", "h", "m"] },
+  ],
+};
+
+const UTE_FAMILY: FamilyConfig = {
+  id: "ute",
+  rime: "ute",
+  rimeLetters: ["u", "te"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "u_e = /uː/ · u + te = ute（字母 e 不发音、把 u 读长）",
+  words: [
+    { word: "cute", onset: "c" },
+    { word: "mute", onset: "m" },
+    { word: "lute", onset: "l" },
+  ],
+  listenOrder: ["mute", "cute", "lute"],
+  repeatWords: ["cute", "mute"],
+  reviewRounds: [
+    { word: "lute", onset: "l", tiles: ["m", "l", "c"] },
+    { word: "mute", onset: "m", tiles: ["c", "m", "l"] },
+  ],
+};
+
+const UNE_FAMILY: FamilyConfig = {
+  id: "une",
+  rime: "une",
+  rimeLetters: ["u", "ne"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "u_e = /uː/ · u + ne = une（与 -ute 同音、尾音换 n）",
+  words: [
+    { word: "tune", onset: "t" },
+    { word: "dune", onset: "d" },
+    { word: "rune", onset: "r" },
+  ],
+  listenOrder: ["dune", "tune", "rune"],
+  repeatWords: ["tune", "dune"],
+  reviewRounds: [
+    { word: "rune", onset: "r", tiles: ["d", "r", "t"] },
+    { word: "dune", onset: "d", tiles: ["t", "d", "r"] },
+  ],
+};
+
+const EEP_FAMILY: FamilyConfig = {
+  id: "eep",
+  rime: "eep",
+  rimeLetters: ["ee", "p"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "ee = /iː/ · ee + p = eep（与 -eed/-eek 同音、尾音换 p）",
+  words: [
+    { word: "deep", onset: "d" },
+    { word: "keep", onset: "k" },
+    { word: "seep", onset: "s" },
+    { word: "peep", onset: "p" },
+  ],
+  listenOrder: ["keep", "deep", "peep", "seep"],
+  repeatWords: ["deep", "keep"],
+  reviewRounds: [
+    { word: "seep", onset: "s", tiles: ["p", "s", "k", "d"] },
+    { word: "peep", onset: "p", tiles: ["k", "p", "d", "s"] },
+  ],
+};
+
+const OSE_FAMILY: FamilyConfig = {
+  id: "ose",
+  rime: "ose",
+  rimeLetters: ["o", "se"],
+  group: "long-vowel",
+  badge: "长元音",
+  blurb: "o_e = /oʊ/ · o + se = ose（e 不发音把 o 读长，s 发 /z/）",
+  words: [
+    { word: "nose", onset: "n" },
+    { word: "rose", onset: "r" },
+    { word: "pose", onset: "p" },
+    { word: "hose", onset: "h" },
+  ],
+  listenOrder: ["rose", "nose", "hose", "pose"],
+  repeatWords: ["nose", "rose"],
+  reviewRounds: [
+    { word: "pose", onset: "p", tiles: ["h", "p", "r", "n"] },
+    { word: "hose", onset: "h", tiles: ["r", "h", "n", "p"] },
+  ],
+};
+
+// ===== 阶段八：辅音丛（20 族）=====
+const ST_FAMILY: FamilyConfig = {
+  id: "st",
+  rime: "st",
+  rimeLetters: ["s", "t"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "s + t = st · 两个音连读不停顿；st + op = stop",
+  words: [
+    { word: "stop", onset: "st" },
+    { word: "stick", onset: "st" },
+    { word: "stone", onset: "st" },
+    { word: "stuck", onset: "st" },
+  ],
+  listenOrder: ["stick", "stop", "stuck", "stone"],
+  repeatWords: ["stop", "stick"],
+  reviewRounds: [
+    { word: "stone", onset: "st", tiles: ["s", "t", "p", "k"] },
+    { word: "stuck", onset: "st", tiles: ["t", "s", "b", "l"] },
+  ],
+};
+
+const BL_FAMILY: FamilyConfig = {
+  id: "bl",
+  rime: "bl",
+  rimeLetters: ["b", "l"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "b + l = bl · 两个音连读不停顿；bl + ack = black",
+  words: [
+    { word: "black", onset: "bl" },
+    { word: "blink", onset: "bl" },
+    { word: "blip", onset: "bl" },
+    { word: "blot", onset: "bl" },
+  ],
+  listenOrder: ["blink", "black", "blot", "blip"],
+  repeatWords: ["black", "blink"],
+  reviewRounds: [
+    { word: "blip", onset: "bl", tiles: ["b", "l", "c", "r"] },
+    { word: "blot", onset: "bl", tiles: ["l", "b", "s", "t"] },
+  ],
+};
+
+const CL_FAMILY: FamilyConfig = {
+  id: "cl",
+  rime: "cl",
+  rimeLetters: ["c", "l"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "c + l = cl（c 发 /k/）· cl + ock = clock",
+  words: [
+    { word: "clock", onset: "cl" },
+    { word: "clap", onset: "cl" },
+    { word: "clip", onset: "cl" },
+    { word: "club", onset: "cl" },
+  ],
+  listenOrder: ["clap", "clock", "club", "clip"],
+  repeatWords: ["clock", "clap"],
+  reviewRounds: [
+    { word: "clip", onset: "cl", tiles: ["c", "l", "b", "r"] },
+    { word: "club", onset: "cl", tiles: ["l", "c", "f", "g"] },
+  ],
+};
+
+const FL_FAMILY: FamilyConfig = {
+  id: "fl",
+  rime: "fl",
+  rimeLetters: ["f", "l"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "f + l = fl · 两个音连读不停顿；fl + ag = flag",
+  words: [
+    { word: "flag", onset: "fl" },
+    { word: "flip", onset: "fl" },
+    { word: "flop", onset: "fl" },
+    { word: "flat", onset: "fl" },
+  ],
+  listenOrder: ["flip", "flag", "flat", "flop"],
+  repeatWords: ["flag", "flip"],
+  reviewRounds: [
+    { word: "flop", onset: "fl", tiles: ["f", "l", "c", "b"] },
+    { word: "flat", onset: "fl", tiles: ["l", "f", "g", "p"] },
+  ],
+};
+
+const GL_FAMILY: FamilyConfig = {
+  id: "gl",
+  rime: "gl",
+  rimeLetters: ["g", "l"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "g + l = gl · 两个音连读不停顿；gl + ad = glad",
+  words: [
+    { word: "glad", onset: "gl" },
+    { word: "glob", onset: "gl" },
+    { word: "glum", onset: "gl" },
+    { word: "glide", onset: "gl" },
+  ],
+  listenOrder: ["glob", "glad", "glide", "glum"],
+  repeatWords: ["glad", "glob"],
+  reviewRounds: [
+    { word: "glum", onset: "gl", tiles: ["g", "l", "b", "r"] },
+    { word: "glide", onset: "gl", tiles: ["l", "g", "c", "f"] },
+  ],
+};
+
+const PL_FAMILY: FamilyConfig = {
+  id: "pl",
+  rime: "pl",
+  rimeLetters: ["p", "l"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "p + l = pl · 两个音连读不停顿；pl + an = plan",
+  words: [
+    { word: "plan", onset: "pl" },
+    { word: "plum", onset: "pl" },
+    { word: "plug", onset: "pl" },
+    { word: "plot", onset: "pl" },
+  ],
+  listenOrder: ["plum", "plan", "plot", "plug"],
+  repeatWords: ["plan", "plum"],
+  reviewRounds: [
+    { word: "plug", onset: "pl", tiles: ["p", "l", "g", "b"] },
+    { word: "plot", onset: "pl", tiles: ["l", "p", "c", "f"] },
+  ],
+};
+
+const BR_FAMILY: FamilyConfig = {
+  id: "br",
+  rime: "br",
+  rimeLetters: ["b", "r"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "b + r = br · 与 bl- 对比：第二个音是 /r/ 不是 /l/",
+  words: [
+    { word: "brick", onset: "br" },
+    { word: "bring", onset: "br" },
+    { word: "brag", onset: "br" },
+    { word: "brat", onset: "br" },
+  ],
+  listenOrder: ["bring", "brick", "brat", "brag"],
+  repeatWords: ["brick", "bring"],
+  reviewRounds: [
+    { word: "brag", onset: "br", tiles: ["b", "r", "c", "l"] },
+    { word: "brat", onset: "br", tiles: ["r", "b", "f", "g"] },
+  ],
+};
+
+const CR_FAMILY: FamilyConfig = {
+  id: "cr",
+  rime: "cr",
+  rimeLetters: ["c", "r"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "c + r = cr（c 发 /k/）· cr + ack = crack",
+  words: [
+    { word: "crack", onset: "cr" },
+    { word: "crop", onset: "cr" },
+    { word: "crash", onset: "cr" },
+    { word: "cram", onset: "cr" },
+  ],
+  listenOrder: ["crop", "crack", "cram", "crash"],
+  repeatWords: ["crack", "crop"],
+  reviewRounds: [
+    { word: "crash", onset: "cr", tiles: ["c", "r", "b", "l"] },
+    { word: "cram", onset: "cr", tiles: ["r", "c", "f", "g"] },
+  ],
+};
+
+const DR_FAMILY: FamilyConfig = {
+  id: "dr",
+  rime: "dr",
+  rimeLetters: ["d", "r"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "d + r = dr · 两个音连读不停顿；dr + ag = drag",
+  words: [
+    { word: "drag", onset: "dr" },
+    { word: "drip", onset: "dr" },
+    { word: "drum", onset: "dr" },
+    { word: "drop", onset: "dr" },
+  ],
+  listenOrder: ["drip", "drag", "drop", "drum"],
+  repeatWords: ["drag", "drip"],
+  reviewRounds: [
+    { word: "drum", onset: "dr", tiles: ["d", "r", "c", "b"] },
+    { word: "drop", onset: "dr", tiles: ["r", "d", "f", "l"] },
+  ],
+};
+
+const FR_FAMILY: FamilyConfig = {
+  id: "fr",
+  rime: "fr",
+  rimeLetters: ["f", "r"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "f + r = fr · 两个音连读不停顿；fr + og = frog",
+  words: [
+    { word: "frog", onset: "fr" },
+    { word: "fret", onset: "fr" },
+    { word: "frock", onset: "fr" },
+    { word: "frank", onset: "fr" },
+  ],
+  listenOrder: ["fret", "frog", "frank", "frock"],
+  repeatWords: ["frog", "fret"],
+  reviewRounds: [
+    { word: "frock", onset: "fr", tiles: ["f", "r", "b", "c"] },
+    { word: "frank", onset: "fr", tiles: ["r", "f", "g", "l"] },
+  ],
+};
+
+const GR_FAMILY: FamilyConfig = {
+  id: "gr",
+  rime: "gr",
+  rimeLetters: ["g", "r"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "g + r = gr · 两个音连读不停顿；gr + in = grin",
+  words: [
+    { word: "grin", onset: "gr" },
+    { word: "grip", onset: "gr" },
+    { word: "gram", onset: "gr" },
+    { word: "grub", onset: "gr" },
+  ],
+  listenOrder: ["grip", "grin", "grub", "gram"],
+  repeatWords: ["grin", "grip"],
+  reviewRounds: [
+    { word: "gram", onset: "gr", tiles: ["g", "r", "c", "b"] },
+    { word: "grub", onset: "gr", tiles: ["r", "g", "f", "l"] },
+  ],
+};
+
+const PR_FAMILY: FamilyConfig = {
+  id: "pr",
+  rime: "pr",
+  rimeLetters: ["p", "r"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "p + r = pr · 两个音连读不停顿；pr + op = prop",
+  words: [
+    { word: "prop", onset: "pr" },
+    { word: "prick", onset: "pr" },
+    { word: "prank", onset: "pr" },
+    { word: "press", onset: "pr" },
+  ],
+  listenOrder: ["prick", "prop", "press", "prank"],
+  repeatWords: ["prop", "prick"],
+  reviewRounds: [
+    { word: "prank", onset: "pr", tiles: ["p", "r", "b", "c"] },
+    { word: "press", onset: "pr", tiles: ["r", "p", "g", "l"] },
+  ],
+};
+
+const SK_FAMILY: FamilyConfig = {
+  id: "sk",
+  rime: "sk",
+  rimeLetters: ["s", "k"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "s + k = sk · 两个音连读不停顿；sk + in = skin",
+  words: [
+    { word: "skin", onset: "sk" },
+    { word: "skip", onset: "sk" },
+    { word: "skunk", onset: "sk" },
+    { word: "skid", onset: "sk" },
+  ],
+  listenOrder: ["skip", "skin", "skid", "skunk"],
+  repeatWords: ["skin", "skip"],
+  reviewRounds: [
+    { word: "skunk", onset: "sk", tiles: ["s", "k", "b", "l"] },
+    { word: "skid", onset: "sk", tiles: ["k", "s", "t", "p"] },
+  ],
+};
+
+const SL_FAMILY: FamilyConfig = {
+  id: "sl",
+  rime: "sl",
+  rimeLetters: ["s", "l"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "s + l = sl · 两个音连读不停顿；sl + ed = sled",
+  words: [
+    { word: "sled", onset: "sl" },
+    { word: "slip", onset: "sl" },
+    { word: "slug", onset: "sl" },
+    { word: "slam", onset: "sl" },
+  ],
+  listenOrder: ["slip", "sled", "slam", "slug"],
+  repeatWords: ["sled", "slip"],
+  reviewRounds: [
+    { word: "slug", onset: "sl", tiles: ["s", "l", "c", "r"] },
+    { word: "slam", onset: "sl", tiles: ["l", "s", "b", "p"] },
+  ],
+};
+
+const SM_FAMILY: FamilyConfig = {
+  id: "sm",
+  rime: "sm",
+  rimeLetters: ["s", "m"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "s + m = sm · 两个音连读不停顿；sm + ile = smile",
+  words: [
+    { word: "smile", onset: "sm" },
+    { word: "smoke", onset: "sm" },
+    { word: "smash", onset: "sm" },
+    { word: "smug", onset: "sm" },
+  ],
+  listenOrder: ["smoke", "smile", "smug", "smash"],
+  repeatWords: ["smile", "smoke"],
+  reviewRounds: [
+    { word: "smash", onset: "sm", tiles: ["s", "m", "c", "l"] },
+    { word: "smug", onset: "sm", tiles: ["m", "s", "t", "b"] },
+  ],
+};
+
+const SN_FAMILY: FamilyConfig = {
+  id: "sn",
+  rime: "sn",
+  rimeLetters: ["s", "n"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "s + n = sn · 两个音连读不停顿；sn + ake = snake",
+  words: [
+    { word: "snake", onset: "sn" },
+    { word: "snap", onset: "sn" },
+    { word: "snip", onset: "sn" },
+    { word: "snug", onset: "sn" },
+  ],
+  listenOrder: ["snap", "snake", "snug", "snip"],
+  repeatWords: ["snake", "snap"],
+  reviewRounds: [
+    { word: "snip", onset: "sn", tiles: ["s", "n", "b", "r"] },
+    { word: "snug", onset: "sn", tiles: ["n", "s", "c", "l"] },
+  ],
+};
+
+const SP_FAMILY: FamilyConfig = {
+  id: "sp",
+  rime: "sp",
+  rimeLetters: ["s", "p"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "s + p = sp · 两个音连读不停顿；sp + in = spin",
+  words: [
+    { word: "spin", onset: "sp" },
+    { word: "spot", onset: "sp" },
+    { word: "sped", onset: "sp" },
+    { word: "spun", onset: "sp" },
+  ],
+  listenOrder: ["spot", "spin", "spun", "sped"],
+  repeatWords: ["spin", "spot"],
+  reviewRounds: [
+    { word: "sped", onset: "sp", tiles: ["s", "p", "b", "l"] },
+    { word: "spun", onset: "sp", tiles: ["p", "s", "c", "r"] },
+  ],
+};
+
+const SW_FAMILY: FamilyConfig = {
+  id: "sw",
+  rime: "sw",
+  rimeLetters: ["s", "w"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "s + w = sw · 两个音连读不停顿；sw + ing = swing",
+  words: [
+    { word: "swing", onset: "sw" },
+    { word: "swam", onset: "sw" },
+    { word: "swan", onset: "sw" },
+    { word: "swum", onset: "sw" },
+  ],
+  listenOrder: ["swam", "swing", "swum", "swan"],
+  repeatWords: ["swing", "swam"],
+  reviewRounds: [
+    { word: "swan", onset: "sw", tiles: ["s", "w", "b", "l"] },
+    { word: "swum", onset: "sw", tiles: ["w", "s", "c", "t"] },
+  ],
+};
+
+const TR_FAMILY: FamilyConfig = {
+  id: "tr",
+  rime: "tr",
+  rimeLetters: ["t", "r"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "t + r = tr · 两个音连读不停顿；tr + ip = trip",
+  words: [
+    { word: "trip", onset: "tr" },
+    { word: "trap", onset: "tr" },
+    { word: "truck", onset: "tr" },
+    { word: "trot", onset: "tr" },
+  ],
+  listenOrder: ["trap", "trip", "trot", "truck"],
+  repeatWords: ["trip", "trap"],
+  reviewRounds: [
+    { word: "truck", onset: "tr", tiles: ["t", "r", "b", "l"] },
+    { word: "trot", onset: "tr", tiles: ["r", "t", "c", "p"] },
+  ],
+};
+
+const TW_FAMILY: FamilyConfig = {
+  id: "tw",
+  rime: "tw",
+  rimeLetters: ["t", "w"],
+  group: "blends",
+  badge: "辅音丛",
+  blurb: "t + w = tw · 两个音连读不停顿；tw + in = twin",
+  words: [
+    { word: "twin", onset: "tw" },
+    { word: "twig", onset: "tw" },
+    { word: "twang", onset: "tw" },
+    { word: "tweed", onset: "tw" },
+  ],
+  listenOrder: ["twig", "twin", "tweed", "twang"],
+  repeatWords: ["twin", "twig"],
+  reviewRounds: [
+    { word: "twang", onset: "tw", tiles: ["t", "w", "b", "l"] },
+    { word: "tweed", onset: "tw", tiles: ["w", "t", "c", "r"] },
+  ],
+};
+
+// ===== 阶段九：R 控元音（5 族）=====
+const AR_FAMILY: FamilyConfig = {
+  id: "ar",
+  rime: "ar",
+  rimeLetters: ["a", "r"],
+  group: "r-controlled",
+  badge: "R 控元音",
+  blurb: "ar = /ɑːr/ · a + r = ar（r 把 a 的音拉长卷舌）",
+  words: [
+    { word: "car", onset: "c" },
+    { word: "star", onset: "st" },
+    { word: "farm", onset: "f", tail: "m" },
+    { word: "hard", onset: "h", tail: "d" },
+  ],
+  listenOrder: ["star", "car", "hard", "farm"],
+  repeatWords: ["car", "star"],
+  reviewRounds: [
+    { word: "farm", onset: "f", tiles: ["c", "st", "f", "h"] },
+    { word: "hard", onset: "h", tiles: ["h", "f", "st", "c"] },
+  ],
+};
+
+const OR_FAMILY: FamilyConfig = {
+  id: "or",
+  rime: "or",
+  rimeLetters: ["o", "r"],
+  group: "r-controlled",
+  badge: "R 控元音",
+  blurb: "or = /ɔːr/ · o + r = or（与 -ar 对比：嘴型更圆、舌位更高）",
+  words: [
+    { word: "for", onset: "f" },
+    { word: "horn", onset: "h", tail: "n" },
+    { word: "fork", onset: "f", tail: "k" },
+    { word: "corn", onset: "c", tail: "n" },
+  ],
+  listenOrder: ["horn", "for", "corn", "fork"],
+  repeatWords: ["for", "horn"],
+  reviewRounds: [
+    { word: "fork", onset: "f", tiles: ["c", "f", "h", "p"] },
+    { word: "corn", onset: "c", tiles: ["h", "c", "f", "p"] },
+  ],
+};
+
+const ER_FAMILY: FamilyConfig = {
+  id: "er",
+  rime: "er",
+  rimeLetters: ["e", "r"],
+  group: "r-controlled",
+  badge: "R 控元音",
+  blurb: "er = /ɜːr/ · e + r = er（舌尖卷起、音发在口腔中央）",
+  words: [
+    { word: "her", onset: "h" },
+    { word: "fern", onset: "f", tail: "n" },
+    { word: "term", onset: "t", tail: "m" },
+    { word: "verb", onset: "v", tail: "b" },
+  ],
+  listenOrder: ["fern", "her", "verb", "term"],
+  repeatWords: ["her", "fern"],
+  reviewRounds: [
+    { word: "term", onset: "t", tiles: ["v", "t", "f", "h"] },
+    { word: "verb", onset: "v", tiles: ["f", "v", "h", "t"] },
+  ],
+};
+
+const IR_FAMILY: FamilyConfig = {
+  id: "ir",
+  rime: "ir",
+  rimeLetters: ["i", "r"],
+  group: "r-controlled",
+  badge: "R 控元音",
+  blurb: "ir = /ɜːr/ · 与 -er 同音、拼写不同（视觉记忆 ir）",
+  words: [
+    { word: "bird", onset: "b", tail: "d" },
+    { word: "girl", onset: "g", tail: "l" },
+    { word: "first", onset: "f", tail: "st" },
+    { word: "shirt", onset: "sh", tail: "t" },
+  ],
+  listenOrder: ["girl", "bird", "shirt", "first"],
+  repeatWords: ["bird", "girl"],
+  reviewRounds: [
+    { word: "first", onset: "f", tiles: ["sh", "f", "g", "b"] },
+    { word: "shirt", onset: "sh", tiles: ["b", "sh", "f", "g"] },
+  ],
+};
+
+const UR_FAMILY: FamilyConfig = {
+  id: "ur",
+  rime: "ur",
+  rimeLetters: ["u", "r"],
+  group: "r-controlled",
+  badge: "R 控元音",
+  blurb: "ur = /ɜːr/ · 与 -er/-ir 同音、拼写不同（视觉记忆 ur）",
+  words: [
+    { word: "fur", onset: "f" },
+    { word: "turn", onset: "t", tail: "n" },
+    { word: "burn", onset: "b", tail: "n" },
+    { word: "hurt", onset: "h", tail: "t" },
+  ],
+  listenOrder: ["turn", "fur", "hurt", "burn"],
+  repeatWords: ["fur", "turn"],
+  reviewRounds: [
+    { word: "burn", onset: "b", tiles: ["h", "b", "t", "f"] },
+    { word: "hurt", onset: "h", tiles: ["t", "h", "f", "b"] },
+  ],
+};
+
 const FAMILIES: FamilyConfig[] = [
   AM_FAMILY,
   AT_FAMILY,
@@ -1093,6 +1931,46 @@ const FAMILIES: FamilyConfig[] = [
   INK_FAMILY,
   ANK_FAMILY,
   UNK_FAMILY,
+  AKE_FAMILY,
+  AME_FAMILY,
+  ATE_FAMILY,
+  EED_FAMILY,
+  EEK_FAMILY,
+  ICE_FAMILY,
+  IDE_FAMILY,
+  IKE_FAMILY,
+  OKE_FAMILY,
+  ONE_FAMILY,
+  OPE_FAMILY,
+  UTE_FAMILY,
+  UNE_FAMILY,
+  EEP_FAMILY,
+  OSE_FAMILY,
+  ST_FAMILY,
+  BL_FAMILY,
+  CL_FAMILY,
+  FL_FAMILY,
+  GL_FAMILY,
+  PL_FAMILY,
+  BR_FAMILY,
+  CR_FAMILY,
+  DR_FAMILY,
+  FR_FAMILY,
+  GR_FAMILY,
+  PR_FAMILY,
+  SK_FAMILY,
+  SL_FAMILY,
+  SM_FAMILY,
+  SN_FAMILY,
+  SP_FAMILY,
+  SW_FAMILY,
+  TR_FAMILY,
+  TW_FAMILY,
+  AR_FAMILY,
+  OR_FAMILY,
+  ER_FAMILY,
+  IR_FAMILY,
+  UR_FAMILY,
 ];
 // 字母 → 音素库 ID：音素库按 IPA 索引，字母 j 的拼读音是 /dʒ/、字母 y 是 /j/；
 // 直传字母会让 y 无声、j 串成 y 的音（2026-11-05 Roger 试玩抓到）
@@ -1102,6 +1980,7 @@ const PHONEME_ID: Record<string, string> = {
   o: "ɑ",
   e: "ɛ",
   u: "ʌ",
+  ee: "iː",
   m: "m",
   r: "r",
   j: "dʒ",
@@ -1128,7 +2007,40 @@ const PHONEME_ID: Record<string, string> = {
   th: "θ",
   tch: "tʃ",
   nk: "ŋ",
+  ke: "k",
+  me: "m",
+  te: "t",
+  ce: "s",
+  de: "d",
+  ne: "n",
+  pe: "p",
+  se: "z",
 };
+const LONG_VOWEL_PHONEME_ID: Record<string, string> = {
+  a: "eɪ",
+  ee: "iː",
+  i: "aɪ",
+  o: "oʊ",
+  u: "uː",
+};
+const BLEND_CHUNKS = new Set([
+  "st", "bl", "cl", "fl", "gl", "pl",
+  "br", "cr", "dr", "fr", "gr", "pr",
+  "sk", "sl", "sm", "sn", "sp", "sw", "tr", "tw",
+]);
+const AVAILABLE_RIME_AUDIO = new Set([
+  "am", "at", "an", "ap", "ad", "ag",
+  "it", "ip", "in", "ig", "id", "ix",
+  "ot", "op", "og", "ob", "ox",
+  "et", "en", "ed", "eg",
+  "un", "ut", "ug", "ub", "um",
+  "ack", "ick", "ock", "uck",
+  "ing", "ang", "ong", "ung",
+  "ish", "ash", "ath", "atch", "itch", "ink", "ank", "unk",
+  "ake", "ame", "ate", "eed", "eek", "ice", "ide", "ike",
+  "oke", "one", "ope", "ute", "une", "eep", "ose",
+  "ar", "er", "ir", "or", "ur",
+]);
 const ONSET_COLORS: Record<string, string> = {
   r: "#C2185B",
   j: "#007B83",
@@ -1149,6 +2061,27 @@ const ONSET_COLORS: Record<string, string> = {
   l: "#6A1B9A",
   z: "#A84300",
   k: "#0A5E5D",
+  st: "#0277BD",
+  sh: "#00838F",
+  bl: "#0F7B7A",
+  cl: "#C62828",
+  fl: "#2E7D32",
+  gl: "#7A5900",
+  pl: "#283593",
+  br: "#0F7B7A",
+  cr: "#C62828",
+  dr: "#5E35B1",
+  fr: "#2E7D32",
+  gr: "#7A5900",
+  pr: "#283593",
+  sk: "#0277BD",
+  sl: "#0277BD",
+  sm: "#0277BD",
+  sn: "#0277BD",
+  sp: "#0277BD",
+  sw: "#0277BD",
+  tr: "#455A64",
+  tw: "#455A64",
 };
 const TEACH_COLORS: Record<string, string> = {
   a: "#C2185B",
@@ -1156,6 +2089,7 @@ const TEACH_COLORS: Record<string, string> = {
   o: "#C2185B",
   e: "#C2185B",
   u: "#C2185B",
+  ee: "#C2185B",
   m: "#0277BD",
   t: "#0277BD",
   n: "#0277BD",
@@ -1164,12 +2098,227 @@ const TEACH_COLORS: Record<string, string> = {
   g: "#0277BD",
   x: "#0277BD",
   b: "#0277BD",
+  s: "#0277BD",
+  l: "#6A1B9A",
+  c: "#C62828",
+  f: "#2E7D32",
+  r: "#C2185B",
+  k: "#0A5E5D",
+  w: "#6D4C41",
   ck: "#0277BD",
   ng: "#7B1FA2",
   sh: "#00838F",
   th: "#5D4037",
   tch: "#C62828",
   nk: "#4527A0",
+  ke: "#0277BD",
+  me: "#0277BD",
+  te: "#0277BD",
+  ce: "#0277BD",
+  de: "#0277BD",
+  ne: "#0277BD",
+  pe: "#0277BD",
+  se: "#0277BD",
+};
+
+const NEW_WORD_VISUALS: Record<string, { emoji: string; labelZh: string }> = {
+  cake: { emoji: "🎂", labelZh: "蛋糕" },
+  make: { emoji: "🛠️", labelZh: "做" },
+  take: { emoji: "🤲", labelZh: "拿" },
+  lake: { emoji: "🏞️", labelZh: "湖" },
+  game: { emoji: "🎮", labelZh: "游戏" },
+  came: { emoji: "🚶", labelZh: "来了" },
+  name: { emoji: "🏷️", labelZh: "名字" },
+  same: { emoji: "👯", labelZh: "相同的" },
+  gate: { emoji: "🚪", labelZh: "大门" },
+  late: { emoji: "⏰", labelZh: "迟的" },
+  mate: { emoji: "🤝", labelZh: "伙伴" },
+  date: { emoji: "📅", labelZh: "日期" },
+  feed: { emoji: "🥣", labelZh: "喂" },
+  seed: { emoji: "🌱", labelZh: "种子" },
+  weed: { emoji: "🌿", labelZh: "杂草" },
+  need: { emoji: "🙋", labelZh: "需要" },
+  peek: { emoji: "👀", labelZh: "偷看" },
+  seek: { emoji: "🔍", labelZh: "寻找" },
+  week: { emoji: "📆", labelZh: "周" },
+  meek: { emoji: "🐑", labelZh: "温顺的" },
+  rice: { emoji: "🍚", labelZh: "米饭" },
+  mice: { emoji: "🐭", labelZh: "老鼠" },
+  nice: { emoji: "😊", labelZh: "好的" },
+  dice: { emoji: "🎲", labelZh: "骰子" },
+  hide: { emoji: "🙈", labelZh: "躲藏" },
+  ride: { emoji: "🚲", labelZh: "骑" },
+  side: { emoji: "↔️", labelZh: "旁边" },
+  wide: { emoji: "📏", labelZh: "宽的" },
+  bike: { emoji: "🚲", labelZh: "自行车" },
+  like: { emoji: "❤️", labelZh: "喜欢" },
+  hike: { emoji: "🥾", labelZh: "远足" },
+  pike: { emoji: "🐟", labelZh: "梭鱼" },
+  joke: { emoji: "😄", labelZh: "笑话" },
+  woke: { emoji: "⏰", labelZh: "醒来" },
+  poke: { emoji: "👉", labelZh: "戳" },
+  coke: { emoji: "🪨", labelZh: "焦炭" },
+  bone: { emoji: "🦴", labelZh: "骨头" },
+  cone: { emoji: "🍦", labelZh: "锥体" },
+  lone: { emoji: "🧍", labelZh: "单独的" },
+  tone: { emoji: "🎵", labelZh: "音调" },
+  hope: { emoji: "🌟", labelZh: "希望" },
+  rope: { emoji: "🪢", labelZh: "绳子" },
+  mope: { emoji: "😔", labelZh: "闷闷不乐" },
+  cope: { emoji: "💪", labelZh: "应付" },
+  cute: { emoji: "🥰", labelZh: "可爱的" },
+  mute: { emoji: "🔇", labelZh: "沉默的" },
+  lute: { emoji: "🪕", labelZh: "鲁特琴" },
+  tune: { emoji: "🎶", labelZh: "曲调" },
+  dune: { emoji: "🏜️", labelZh: "沙丘" },
+  rune: { emoji: "🪨", labelZh: "卢恩字母" },
+  deep: { emoji: "🌊", labelZh: "深的" },
+  keep: { emoji: "🤲", labelZh: "保留" },
+  seep: { emoji: "💧", labelZh: "渗出" },
+  peep: { emoji: "🐣", labelZh: "窥看" },
+  nose: { emoji: "👃", labelZh: "鼻子" },
+  rose: { emoji: "🌹", labelZh: "玫瑰" },
+  pose: { emoji: "📸", labelZh: "姿势" },
+  hose: { emoji: "🚿", labelZh: "水管" },
+  stop: { emoji: "🛑", labelZh: "停" },
+  stick: { emoji: "🪵", labelZh: "棍子" },
+  stone: { emoji: "🪨", labelZh: "石头" },
+  stuck: { emoji: "📌", labelZh: "卡住" },
+  black: { emoji: "⬛", labelZh: "黑色的" },
+  blink: { emoji: "😉", labelZh: "眨眼" },
+  blip: { emoji: "📡", labelZh: "嘀声" },
+  blot: { emoji: "🖋️", labelZh: "墨迹" },
+  clock: { emoji: "🕰️", labelZh: "时钟" },
+  clap: { emoji: "👏", labelZh: "拍手" },
+  clip: { emoji: "📎", labelZh: "夹子" },
+  club: { emoji: "🏠", labelZh: "俱乐部" },
+  flag: { emoji: "🚩", labelZh: "旗" },
+  flip: { emoji: "🔄", labelZh: "翻转" },
+  flop: { emoji: "💥", labelZh: "扑通倒下" },
+  flat: { emoji: "➖", labelZh: "平的" },
+  glad: { emoji: "😄", labelZh: "高兴的" },
+  glob: { emoji: "🫧", labelZh: "球体" },
+  glum: { emoji: "😞", labelZh: "闷闷不乐的" },
+  glide: { emoji: "🪂", labelZh: "滑行" },
+  plan: { emoji: "📝", labelZh: "计划" },
+  plum: { emoji: "🍑", labelZh: "李子" },
+  plug: { emoji: "🔌", labelZh: "插头" },
+  plot: { emoji: "📖", labelZh: "情节" },
+  brick: { emoji: "🧱", labelZh: "砖" },
+  bring: { emoji: "🎁", labelZh: "带来" },
+  brag: { emoji: "🗣️", labelZh: "吹嘘" },
+  brat: { emoji: "😈", labelZh: "淘气鬼" },
+  crack: { emoji: "⚡", labelZh: "裂缝" },
+  crop: { emoji: "🌾", labelZh: "庄稼" },
+  crash: { emoji: "💥", labelZh: "碰撞" },
+  cram: { emoji: "📚", labelZh: "塞满" },
+  drag: { emoji: "🧲", labelZh: "拖" },
+  drip: { emoji: "💧", labelZh: "滴" },
+  drum: { emoji: "🥁", labelZh: "鼓" },
+  drop: { emoji: "💧", labelZh: "掉落" },
+  frog: { emoji: "🐸", labelZh: "青蛙" },
+  fret: { emoji: "😟", labelZh: "烦恼" },
+  frock: { emoji: "👗", labelZh: "连衣裙" },
+  frank: { emoji: "💬", labelZh: "坦率的" },
+  grin: { emoji: "😁", labelZh: "咧嘴笑" },
+  grip: { emoji: "✊", labelZh: "紧握" },
+  gram: { emoji: "⚖️", labelZh: "克" },
+  grub: { emoji: "🐛", labelZh: "幼虫" },
+  prop: { emoji: "🪵", labelZh: "支撑" },
+  prick: { emoji: "📍", labelZh: "刺" },
+  prank: { emoji: "🃏", labelZh: "恶作剧" },
+  press: { emoji: "👇", labelZh: "按压" },
+  skin: { emoji: "🧴", labelZh: "皮肤" },
+  skip: { emoji: "⏭️", labelZh: "跳跃" },
+  skunk: { emoji: "🦨", labelZh: "臭鼬" },
+  skid: { emoji: "🛞", labelZh: "打滑" },
+  sled: { emoji: "🛷", labelZh: "雪橇" },
+  slip: { emoji: "🍌", labelZh: "滑倒" },
+  slug: { emoji: "🐌", labelZh: "蛞蝓" },
+  slam: { emoji: "🚪", labelZh: "猛关" },
+  smile: { emoji: "😊", labelZh: "微笑" },
+  smoke: { emoji: "💨", labelZh: "烟" },
+  smash: { emoji: "💥", labelZh: "砸碎" },
+  smug: { emoji: "😏", labelZh: "自鸣得意的" },
+  snake: { emoji: "🐍", labelZh: "蛇" },
+  snap: { emoji: "👌", labelZh: "啪地折断" },
+  snip: { emoji: "✂️", labelZh: "剪断" },
+  snug: { emoji: "🛋️", labelZh: "舒适温暖" },
+  spin: { emoji: "🌀", labelZh: "旋转" },
+  spot: { emoji: "🔴", labelZh: "斑点" },
+  sped: { emoji: "💨", labelZh: "飞奔" },
+  spun: { emoji: "🧶", labelZh: "纺纱" },
+  swing: { emoji: "🎡", labelZh: "秋千" },
+  swam: { emoji: "🏊", labelZh: "游泳(过去式)" },
+  swan: { emoji: "🦢", labelZh: "天鹅" },
+  swum: { emoji: "🏊", labelZh: "游过" },
+  trip: { emoji: "🧳", labelZh: "旅行" },
+  trap: { emoji: "🪤", labelZh: "陷阱" },
+  truck: { emoji: "🚚", labelZh: "卡车" },
+  trot: { emoji: "🐎", labelZh: "小跑" },
+  twin: { emoji: "👯", labelZh: "双胞胎" },
+  twig: { emoji: "🌿", labelZh: "小树枝" },
+  twang: { emoji: "🎸", labelZh: "拨弦声" },
+  tweed: { emoji: "🧥", labelZh: "粗花呢" },
+  car: { emoji: "🚗", labelZh: "汽车" },
+  star: { emoji: "⭐", labelZh: "星星" },
+  farm: { emoji: "🚜", labelZh: "农场" },
+  hard: { emoji: "🪨", labelZh: "困难的" },
+  for: { emoji: "🎁", labelZh: "为" },
+  horn: { emoji: "📯", labelZh: "号角" },
+  fork: { emoji: "🍴", labelZh: "叉子" },
+  corn: { emoji: "🌽", labelZh: "玉米" },
+  her: { emoji: "👧", labelZh: "她" },
+  fern: { emoji: "🌿", labelZh: "蕨类" },
+  term: { emoji: "📅", labelZh: "学期" },
+  verb: { emoji: "📖", labelZh: "动词" },
+  bird: { emoji: "🐦", labelZh: "鸟" },
+  girl: { emoji: "👧", labelZh: "女孩" },
+  first: { emoji: "🥇", labelZh: "第一" },
+  shirt: { emoji: "👕", labelZh: "衬衫" },
+  fur: { emoji: "🐾", labelZh: "毛皮" },
+  turn: { emoji: "🔄", labelZh: "转动" },
+  burn: { emoji: "🔥", labelZh: "燃烧" },
+  hurt: { emoji: "🩹", labelZh: "伤害" },
+};
+
+const FlashcardVisual: React.FC<{
+  word: string;
+  group: FamilyGroupId;
+  heightClass: string;
+}> = ({ word, heightClass }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+  useEffect(() => {
+    setImgFailed(false);
+  }, [word]);
+  const useStaticWebp = !imgFailed;
+
+  if (useStaticWebp) {
+    return (
+      <img
+        src={`/assets/phonics/flashcards/flashcard-${word}.webp`}
+        alt={word}
+        onError={() => setImgFailed(true)}
+        className={`${heightClass} w-full object-contain rounded-[8px] pointer-events-none`}
+        draggable={false}
+      />
+    );
+  }
+
+  const vis = NEW_WORD_VISUALS[word] || { emoji: "✨", labelZh: word };
+  return (
+    <div
+      className={`${heightClass} w-full rounded-[12px] bg-gradient-to-br from-[#F3FAF8] to-[#E3F2FD] border border-[#D3E4DE]/60 flex flex-col items-center justify-center gap-2 px-3 select-none`}
+      aria-label={vis.labelZh}
+    >
+      <span className="text-5xl sm:text-6xl leading-none" aria-hidden="true">
+        {vis.emoji}
+      </span>
+      <span className="text-sm sm:text-base font-black text-[#123B3C]">
+        {vis.labelZh}
+      </span>
+    </div>
+  );
 };
 
 type Step = "rime" | "build" | "listen" | "repeat" | "review" | "done";
@@ -1192,10 +2341,11 @@ function playWord(word: string, mark?: (w: string) => void) {
   if (mark) mark(word);
 }
 
-// 韵脚音频走预生成的静态文件（Azure 按 IPA 合成）：单词 TTS 会把 ap/ag 这类非词字母串读成字母名（2026-11-06 实测）
-function playRime(rime: string, mark?: (w: string) => void) {
+// 韵脚 / 声母组合音频走预生成的静态文件（Azure 按 IPA 合成）：单词 TTS 会把 ap/ag 这类非词字母串读成字母名（2026-11-06 实测）
+function playRime(rime: string, mark?: (w: string) => void, isBlend = false) {
   try {
-    const audio = new Audio(`/assets/phonics/rimes/${rime}-v2.mp3`);
+    const dir = isBlend ? "blends" : "rimes";
+    const audio = new Audio(`/assets/phonics/${dir}/${rime}-v2.mp3`);
     audio.play().catch(() => {});
   } catch (e) {}
   if (mark) mark(rime);
@@ -1279,8 +2429,21 @@ function scoreHeard(
   return best;
 }
 
-function speakLetter(letter: string, mark?: (pid: string) => void) {
-  const pid = PHONEME_ID[letter];
+function speakLetter(
+  letter: string,
+  mark?: (pid: string) => void,
+  longVowel = false
+) {
+  if (BLEND_CHUNKS.has(letter)) {
+    if (mark) mark(letter);
+    try {
+      const audio = new Audio(`/assets/phonics/blends/${letter}-v2.mp3`);
+      audio.play().catch(() => {});
+    } catch (e) {}
+    return;
+  }
+  const pid =
+    (longVowel && LONG_VOWEL_PHONEME_ID[letter]) || PHONEME_ID[letter];
   if (!pid) return;
   if (mark) mark(pid);
   playPhonemeSound(pid).catch(() => {});
@@ -1506,8 +2669,42 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
   const RIME = family.rime;
   const RIME_LETTERS = family.rimeLetters;
   const WORDS = family.words;
+  const isBlend = family.group === "blends";
+  const isLongVowel = family.group === "long-vowel";
+  const isRControlled = family.group === "r-controlled";
+  const hasSpellingContrast =
+    family.id === "er" || family.id === "ir" || family.id === "ur";
   const onsetOf = (word: string) =>
     WORDS.find((w) => w.word === word)?.onset ?? word[0];
+  const tailOf = (word: string) =>
+    WORDS.find((w) => w.word === word)?.tail ?? "";
+  const renderSplitWord = (word: string) => {
+    const onset = onsetOf(word);
+    if (isBlend) {
+      return (
+        <>
+          <span className="text-[#B81D56]">{onset}</span>
+          <span className="text-[#1565C0]">{word.slice(onset.length)}</span>
+        </>
+      );
+    }
+    if (isRControlled) {
+      const tail = tailOf(word);
+      return (
+        <>
+          <span className="text-[#B81D56]">{onset}</span>
+          <span className="text-[#1565C0]">{RIME}</span>
+          {tail ? <span className="text-[#0F7B7A]">{tail}</span> : null}
+        </>
+      );
+    }
+    return (
+      <>
+        <span className="text-[#B81D56]">{onset}</span>
+        <span className="text-[#1565C0]">{RIME}</span>
+      </>
+    );
+  };
   const LISTEN_ORDER = family.listenOrder;
   const REPEAT_WORDS = family.repeatWords;
   const REVIEW_ROUNDS = family.reviewRounds;
@@ -1555,6 +2752,9 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
   // 复习
   const [reviewIdx, setReviewIdx] = useState(0);
   const [reviewPlaced, setReviewPlaced] = useState(false);
+  const [reviewOnsetPlaced, setReviewOnsetPlaced] = useState<string[]>([]);
+  const [spellingPhase, setSpellingPhase] = useState(false);
+  const [spellingPlaced, setSpellingPlaced] = useState(false);
   const [reviewMisses, setReviewMisses] = useState(0);
   const reviewSlotRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -1634,14 +2834,14 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
   ]);
 
   const tapTeachLetter = (letter: string) => {
-    speakLetter(letter, setLastPhoneme);
+    speakLetter(letter, setLastPhoneme, isLongVowel);
     setTapped((prev) => (prev.includes(letter) ? prev : [...prev, letter]));
   };
 
   const tapBlend = () => {
     setSweepKey((k) => k + 1);
     window.setTimeout(() => {
-      playRime(RIME, setLastWordPlayed);
+      playRime(RIME, setLastWordPlayed, isBlend);
       setBlendPlayed(true);
     }, 450);
   };
@@ -1662,6 +2862,28 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
 
   const placeReviewTile = (letter: string) => {
     const round = REVIEW_ROUNDS[reviewIdx];
+    if (isBlend) {
+      const expected = [round.onset[0], round.onset[1]];
+      const nextIdx = reviewOnsetPlaced.length;
+      if (
+        !reviewPlaced &&
+        nextIdx < expected.length &&
+        letter === expected[nextIdx]
+      ) {
+        const nextPlaced = [...reviewOnsetPlaced, letter];
+        setReviewOnsetPlaced(nextPlaced);
+        if (nextPlaced.length >= expected.length) {
+          setReviewPlaced(true);
+          playWord(round.word, setLastWordPlayed);
+        } else {
+          speakLetter(letter, setLastPhoneme);
+        }
+        return;
+      }
+      setReviewMisses((m) => m + 1);
+      doShake(`rev-${reviewIdx}-${letter}`);
+      return;
+    }
     if (!reviewPlaced && letter === round.onset) {
       setReviewPlaced(true);
       // 声音规则与拼词步对齐：拖起/点选只发首音、落位只发整词音
@@ -1674,7 +2896,7 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
 
   const buildDrag = useDrag(
     (_key, _letter) => {
-      playRime(RIME, setLastWordPlayed);
+      playRime(RIME, setLastWordPlayed, isBlend);
     },
     (_key, _letter, x, y) => {
       const hit = hitSlot(buildSlotRefs.current, x, y);
@@ -1692,7 +2914,7 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
     },
     (_key, letter, x, y) => {
       const hit = hitSlot(reviewSlotRefs.current, x, y);
-      if (hit === 0) {
+      if (hit >= 0) {
         placeReviewTile(letter);
         return;
       }
@@ -1828,6 +3050,9 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
     setMicError(false);
     setReviewIdx(0);
     setReviewPlaced(false);
+    setReviewOnsetPlaced([]);
+    setSpellingPhase(false);
+    setSpellingPlaced(false);
     setReviewMisses(0);
     setLastPhoneme(null);
     setLastWordPlayed(null);
@@ -1873,7 +3098,11 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
 
       <div className="flex items-center justify-between gap-2 mb-4">
         <span className="text-sm font-black px-3.5 py-2 rounded-full bg-[#E3F2FD] text-[#1565C0]">
-          {step === "done" ? "本族练习完成！" : STEP_LABEL[step]}
+          {step === "done"
+            ? "本族练习完成！"
+            : step === "rime" && isBlend
+            ? "第 1 步 · 学声母组合"
+            : STEP_LABEL[step]}
         </span>
         <button
           onClick={onExit}
@@ -1896,7 +3125,7 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
                     data-tile={letter}
                     onClick={() => tapTeachLetter(letter)}
                     className="w-[64px] h-[64px] rounded-[20px] shadow-[0_8px_18px_rgba(18,59,60,0.18)] flex items-center justify-center text-4xl font-black text-white select-none active:scale-95 transition-transform cursor-pointer"
-                    style={{ background: TEACH_COLORS[letter] }}
+                    style={{ background: TEACH_COLORS[letter] || "#0277BD" }}
                   >
                     {letter}
                   </button>
@@ -1910,22 +3139,41 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
               type="button"
               data-blend={RIME}
               onClick={tapBlend}
-              aria-label={`合成韵脚 ${RIME}`}
+              aria-label={isBlend ? `合成声母组合 ${RIME}` : `合成韵脚 ${RIME}`}
               className="flex items-center justify-center rounded-[20px] bg-white border border-[#D3E4DE] px-8 py-4 cursor-pointer select-none shadow-[0_8px_20px_rgba(18,59,60,0.10)]"
             >
               <span
                 className="text-[65px] leading-none font-black"
-                style={{ color: TEACH_COLORS[RIME_LETTERS[0]] }}
+                style={{ color: TEACH_COLORS[RIME_LETTERS[0]] || "#C2185B" }}
               >
                 {RIME_LETTERS[0]}
               </span>
               <span
                 className="text-[65px] leading-none font-black"
-                style={{ color: TEACH_COLORS[RIME_LETTERS[1]] }}
+                style={{ color: TEACH_COLORS[RIME_LETTERS[1]] || "#0277BD" }}
               >
                 {RIME_LETTERS[1]}
               </span>
             </button>
+            {isBlend && WORDS[0] && (
+              <button
+                type="button"
+                data-blend-word={WORDS[0].word}
+                onClick={() => playWord(WORDS[0].word, setLastWordPlayed)}
+                className="mt-4 min-h-[44px] inline-flex items-center gap-2 rounded-full bg-white border border-[#D3E4DE] px-5 py-2 text-lg font-black shadow-xs hover:bg-[#E7F2EF]/50 cursor-pointer"
+              >
+                <span className="text-[#B81D56]">{WORDS[0].onset}</span>
+                <span className="text-[#4E6B69]">+</span>
+                <span className="text-[#1565C0]">
+                  {WORDS[0].word.slice(WORDS[0].onset.length)}
+                </span>
+                <span className="text-[#4E6B69]">=</span>
+                <span className="text-[#123B3C]">{WORDS[0].word}</span>
+              </button>
+            )}
+            <p className="mt-3 text-center text-xs sm:text-sm font-bold text-[#4E6B69] max-w-[460px]">
+              {family.blurb}
+            </p>
           </div>
           {blendBar}
           <div className="mt-6 flex justify-center min-h-[52px]">
@@ -1946,29 +3194,81 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
           {!buildRevealed ? (
             <div>
               <div className="mt-6 flex items-stretch justify-center gap-3">
-                <button
-                  type="button"
-                  aria-label={`听首音 ${WORDS[buildIdx].onset}`}
-                  className={`${CELL_BASE} bg-[#FDE7EF] text-[#B81D56] cursor-pointer`}
-                  onClick={() =>
-                    speakLetter(WORDS[buildIdx].onset, setLastPhoneme)
-                  }
-                >
-                  {WORDS[buildIdx].onset}
-                </button>
-                <div
-                  data-slot={0}
-                  ref={(el) => {
-                    buildSlotRefs.current[0] = el;
-                  }}
-                  className={`w-[152px] h-[72px] rounded-[20px] flex items-center justify-center text-4xl font-black select-none ${
-                    rimePlaced
-                      ? "bg-[#E3F2FD] text-[#1565C0]"
-                      : "border-[3px] border-dashed border-[#0277BD]/40 bg-white text-transparent"
-                  }`}
-                >
-                  {rimePlaced ? RIME : "·"}
-                </div>
+                {isBlend ? (
+                  <>
+                    <div
+                      data-slot={0}
+                      ref={(el) => {
+                        buildSlotRefs.current[0] = el;
+                      }}
+                      className={`w-[152px] h-[72px] rounded-[20px] flex items-center justify-center text-4xl font-black select-none ${
+                        rimePlaced
+                          ? "bg-[#FDE7EF] text-[#B81D56]"
+                          : "border-[3px] border-dashed border-[#C2185B]/40 bg-white text-transparent"
+                      }`}
+                    >
+                      {rimePlaced ? RIME : "·"}
+                    </div>
+                    {(() => {
+                      const cur = WORDS[buildIdx];
+                      const wordRime = cur.word.slice(cur.onset.length);
+                      return (
+                        <button
+                          type="button"
+                          aria-label={`听韵脚 ${wordRime}`}
+                          className="min-w-[96px] px-4 h-[72px] rounded-[20px] flex items-center justify-center text-4xl font-black select-none bg-[#E3F2FD] text-[#1565C0] cursor-pointer"
+                          onClick={() => {
+                            if (AVAILABLE_RIME_AUDIO.has(wordRime)) {
+                              playRime(wordRime, setLastWordPlayed, false);
+                            } else {
+                              playWord(cur.word, setLastWordPlayed);
+                            }
+                          }}
+                        >
+                          {wordRime}
+                        </button>
+                      );
+                    })()}
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      aria-label={`听首音 ${WORDS[buildIdx].onset}`}
+                      className={`${CELL_BASE} bg-[#FDE7EF] text-[#B81D56] cursor-pointer`}
+                      onClick={() =>
+                        speakLetter(WORDS[buildIdx].onset, setLastPhoneme)
+                      }
+                    >
+                      {WORDS[buildIdx].onset}
+                    </button>
+                    <div
+                      data-slot={0}
+                      ref={(el) => {
+                        buildSlotRefs.current[0] = el;
+                      }}
+                      className={`w-[152px] h-[72px] rounded-[20px] flex items-center justify-center text-4xl font-black select-none ${
+                        rimePlaced
+                          ? "bg-[#E3F2FD] text-[#1565C0]"
+                          : "border-[3px] border-dashed border-[#0277BD]/40 bg-white text-transparent"
+                      }`}
+                    >
+                      {rimePlaced ? RIME : "·"}
+                    </div>
+                    {WORDS[buildIdx].tail && (
+                      <button
+                        type="button"
+                        aria-label={`听尾音 ${WORDS[buildIdx].tail}`}
+                        className={`${CELL_BASE} bg-[#DFF5E9] text-[#0A5E5D] cursor-pointer`}
+                        onClick={() =>
+                          speakLetter(WORDS[buildIdx].tail!, setLastPhoneme)
+                        }
+                      >
+                        {WORDS[buildIdx].tail}
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
               {blendBar}
               <div className="mt-8 flex items-center justify-center gap-4 min-h-[84px]">
@@ -1981,7 +3281,11 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
                         type="button"
                         key={key}
                         data-tile={RIME}
-                        aria-label={`点选或拖拽韵脚 ${RIME} 完成拼词`}
+                        aria-label={
+                          isBlend
+                            ? `点选或拖拽声母组合 ${RIME} 完成拼词`
+                            : `点选或拖拽韵脚 ${RIME} 完成拼词`
+                        }
                         className="w-[152px] h-[76px] rounded-[20px] shadow-[0_8px_18px_rgba(18,59,60,0.18)] flex items-center justify-center text-4xl font-black text-white select-none touch-none cursor-grab active:cursor-grabbing"
                         onPointerDown={b.onPointerDown}
                         onPointerMove={b.onPointerMove}
@@ -1989,13 +3293,13 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
                         onPointerCancel={b.onPointerCancel}
                         onClick={(e) => {
                           if (e.detail === 0) {
-                            playRime(RIME, setLastWordPlayed);
+                            playRime(RIME, setLastWordPlayed, isBlend);
                             placeBuildRime();
                           }
                         }}
                         style={{
                           ...b.style,
-                          background: "#0277BD",
+                          background: isBlend ? "#C2185B" : "#0277BD",
                           animation:
                             shakeKey === key ? "dragshake .3s ease" : undefined,
                         }}
@@ -2010,15 +3314,13 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
           ) : (
             <div className="animate-in fade-in">
               <div className="mx-auto mt-4 w-full max-w-[560px] rounded-[20px] bg-white border border-[#D3E4DE] shadow-[0_8px_20px_rgba(18,59,60,0.08)] p-3">
-                <img
-                  src={`/assets/phonics/flashcards/flashcard-${WORDS[buildIdx].word}.webp`}
-                  alt={WORDS[buildIdx].word}
-                  className="h-[210px] w-full object-contain rounded-[8px]"
-                  draggable={false}
+                <FlashcardVisual
+                  word={WORDS[buildIdx].word}
+                  group={family.group}
+                  heightClass="h-[210px]"
                 />
                 <p className="mt-1 pb-1 text-center text-4xl font-black">
-                  <span className="text-[#B81D56]">{WORDS[buildIdx].onset}</span>
-                  <span className="text-[#1565C0]">{RIME}</span>
+                  {renderSplitWord(WORDS[buildIdx].word)}
                 </p>
               </div>
               <div className="mt-6 flex justify-center min-h-[52px]">
@@ -2077,21 +3379,13 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
                         : undefined,
                   }}
                 >
-                  <img
-                    src={`/assets/phonics/flashcards/flashcard-${word}.webp`}
-                    alt={word}
-                    className="h-[130px] w-full object-contain rounded-[8px] pointer-events-none"
-                    draggable={false}
+                  <FlashcardVisual
+                    word={word}
+                    group={family.group}
+                    heightClass="h-[130px]"
                   />
                   <p className="h-7 text-center text-xl font-black">
-                    {found ? (
-                      <>
-                        <span className="text-[#B81D56]">{onsetOf(word)}</span>
-                        <span className="text-[#1565C0]">{RIME}</span>
-                      </>
-                    ) : (
-                      ""
-                    )}
+                    {found ? renderSplitWord(word) : ""}
                   </p>
                   {found && (
                     <span className="absolute top-2 right-2 text-sm font-black px-2 py-0.5 rounded-full bg-[#DFF5E9] text-[#0A5E5D]">
@@ -2123,15 +3417,13 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
                   key={word}
                   className="rounded-[20px] bg-white border border-[#D3E4DE] shadow-[0_8px_20px_rgba(18,59,60,0.08)] p-3 flex flex-col items-center"
                 >
-                  <img
-                    src={`/assets/phonics/flashcards/flashcard-${word}.webp`}
-                    alt={word}
-                    className="h-[120px] w-full object-contain rounded-[8px]"
-                    draggable={false}
+                  <FlashcardVisual
+                    word={word}
+                    group={family.group}
+                    heightClass="h-[120px]"
                   />
                   <p className="mt-1 text-2xl font-black">
-                    <span className="text-[#B81D56]">{onsetOf(word)}</span>
-                    <span className="text-[#1565C0]">{RIME}</span>
+                    {renderSplitWord(word)}
                   </p>
                   <div className="mt-2 flex flex-wrap justify-center gap-2">
                     <button
@@ -2221,123 +3513,258 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
 
       {step === "review" && (
         <div>
-          {(() => {
-            const round = REVIEW_ROUNDS[reviewIdx];
-            return (
-              <div>
-                <div className="mx-auto w-full max-w-[430px] h-[180px] rounded-[20px] p-3 bg-white border border-[#D3E4DE] shadow-[0_8px_20px_rgba(18,59,60,0.08)] overflow-hidden">
-                  <img
-                    src={`/assets/phonics/flashcards/flashcard-${round.word}.webp`}
-                    alt={round.word}
-                    className="h-full w-full object-contain rounded-[8px]"
-                    draggable={false}
-                  />
-                </div>
-                <div className="mt-5 flex items-stretch justify-center gap-3">
-                  <div
-                    data-slot={0}
-                    ref={(el) => {
-                      reviewSlotRefs.current[0] = el;
-                    }}
-                    className="rounded-[20px]"
-                  >
-                    {onsetCell(round.onset, reviewPlaced)}
+          {hasSpellingContrast && spellingPhase ? (
+            (() => {
+              const targetObj = WORDS[1] || WORDS[0];
+              const spellingOptions = ["er", "ir", "ur"] as const;
+              return (
+                <div data-spelling-contrast={family.id}>
+                  <p className="text-center text-sm font-black text-[#4E6B69] mb-3">
+                    同音拼写对比（/ɜːr/）：看图选出正确拼写（不靠听音）
+                  </p>
+                  <div className="mx-auto w-full max-w-[430px] h-[180px] rounded-[20px] p-3 bg-white border border-[#D3E4DE] shadow-[0_8px_20px_rgba(18,59,60,0.08)] overflow-hidden">
+                    <FlashcardVisual
+                      word={targetObj.word}
+                      group={family.group}
+                      heightClass="h-full"
+                    />
                   </div>
-                  {rimeCells}
-                </div>
-                <div className="mt-8 flex items-center justify-center gap-4 min-h-[84px]">
-                  {!reviewPlaced &&
-                    round.tiles.map((letter) => {
-                      const key = `rev-${reviewIdx}-${letter}`;
-                      const b = reviewDrag.bind(key, letter, false);
-                      return (
+                  <div className="mt-5 flex items-stretch justify-center gap-3">
+                    <div className={`${CELL_BASE} bg-[#FDE7EF] text-[#B81D56]`}>
+                      {targetObj.onset}
+                    </div>
+                    <div
+                      data-slot="spelling"
+                      className={`w-[120px] h-[72px] rounded-[20px] flex items-center justify-center text-4xl font-black select-none ${
+                        spellingPlaced
+                          ? "bg-[#E3F2FD] text-[#1565C0]"
+                          : "border-[3px] border-dashed border-[#0277BD]/40 bg-white text-transparent"
+                      }`}
+                    >
+                      {spellingPlaced ? RIME : "·"}
+                    </div>
+                    {targetObj.tail && (
+                      <div className={`${CELL_BASE} bg-[#DFF5E9] text-[#0A5E5D]`}>
+                        {targetObj.tail}
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-8 flex items-center justify-center gap-4 min-h-[84px]">
+                    {!spellingPlaced &&
+                      spellingOptions.map((opt) => (
                         <button
                           type="button"
-                          key={key}
-                          data-tile={letter}
-                          aria-label={`选择首字母 ${letter}`}
-                          className={TILE_BASE}
-                          onPointerDown={b.onPointerDown}
-                          onPointerMove={b.onPointerMove}
-                          onPointerUp={b.onPointerUp}
-                          onPointerCancel={b.onPointerCancel}
-                          onClick={(e) => {
-                            if (e.detail === 0) {
-                              speakLetter(letter, setLastPhoneme);
-                              placeReviewTile(letter);
+                          key={opt}
+                          data-spelling-tile={opt}
+                          aria-label={`选择拼写块 ${opt}`}
+                          onClick={() => {
+                            if (opt === RIME) {
+                              setSpellingPlaced(true);
+                              playWord(targetObj.word, setLastWordPlayed);
+                            } else {
+                              setReviewMisses((m) => m + 1);
+                              doShake(`spell-${opt}`);
                             }
                           }}
+                          className="w-[88px] h-[76px] rounded-[20px] shadow-[0_8px_18px_rgba(18,59,60,0.18)] flex items-center justify-center text-3xl font-black text-white select-none cursor-pointer bg-[#0277BD] hover:bg-[#01579B] active:scale-95 transition-transform"
                           style={{
-                            ...b.style,
-                            background: ONSET_COLORS[letter],
                             animation:
-                              shakeKey === key
+                              shakeKey === `spell-${opt}`
                                 ? "dragshake .3s ease"
                                 : undefined,
                           }}
                         >
-                          {letter}
+                          {opt}
                         </button>
-                      );
-                    })}
-                </div>
-                <div className="mt-6 flex justify-center min-h-[52px]">
-                  {reviewPlaced &&
-                    (reviewIdx < REVIEW_ROUNDS.length - 1 ? (
-                      <button
-                        className={NEXT_BTN_CLS}
-                        onClick={() => {
-                          setReviewIdx(reviewIdx + 1);
-                          setReviewPlaced(false);
-                        }}
-                      >
-                        下一个
-                      </button>
-                    ) : (
+                      ))}
+                  </div>
+                  <div className="mt-6 flex justify-center min-h-[52px]">
+                    {spellingPlaced && (
                       <button
                         className={NEXT_BTN_CLS}
                         onClick={() => setStep("done")}
                       >
                         完成
                       </button>
-                    ))}
+                    )}
+                  </div>
                 </div>
-                {family.sentences && family.sentences.length > 0 && (
-                  <div
-                    data-family-sentences={family.id}
-                    className="mt-6 pt-5 border-t border-[#D3E4DE] max-w-[560px] mx-auto"
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-sm font-black text-[#123B3C]">
-                        拼读短句
-                      </span>
-                      <span className="text-xs font-bold text-[#4E6B69]">
-                        仅含已学音素 · 点击听整句
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-2.5">
-                      {family.sentences.map((sentence) => (
-                        <button
-                          key={sentence}
-                          type="button"
-                          data-sentence-item={sentence}
-                          onClick={() => playWord(sentence, setLastWordPlayed)}
-                          className="min-h-[44px] w-full flex items-center justify-between gap-3 rounded-[14px] bg-white border border-[#D3E4DE] px-4 py-2.5 text-left hover:bg-[#E7F2EF]/50 active:translate-y-0.5 transition-colors cursor-pointer"
+              );
+            })()
+          ) : (
+            (() => {
+              const round = REVIEW_ROUNDS[reviewIdx];
+              const roundTail = tailOf(round.word);
+              const blendRimeTail = isBlend
+                ? round.word.slice(round.onset.length)
+                : "";
+              const remainingTiles = isBlend
+                ? round.tiles.filter((t) => !reviewOnsetPlaced.includes(t))
+                : round.tiles;
+              return (
+                <div>
+                  <div className="mx-auto w-full max-w-[430px] h-[180px] rounded-[20px] p-3 bg-white border border-[#D3E4DE] shadow-[0_8px_20px_rgba(18,59,60,0.08)] overflow-hidden">
+                    <FlashcardVisual
+                      word={round.word}
+                      group={family.group}
+                      heightClass="h-full"
+                    />
+                  </div>
+                  <div className="mt-5 flex items-stretch justify-center gap-3">
+                    {isBlend ? (
+                      <>
+                        <div
+                          data-slot={0}
+                          ref={(el) => {
+                            reviewSlotRefs.current[0] = el;
+                          }}
+                          className="rounded-[20px]"
                         >
-                          <span className="text-base sm:text-lg font-bold text-[#123B3C]">
-                            {sentence}
-                          </span>
-                          <span className="shrink-0 text-xs font-black px-2.5 py-1 rounded-full bg-[#E3F2FD] text-[#1565C0]">
-                            听一听
-                          </span>
+                          {onsetCell(
+                            reviewOnsetPlaced[0] || null,
+                            reviewOnsetPlaced.length >= 1
+                          )}
+                        </div>
+                        <div
+                          data-slot={1}
+                          ref={(el) => {
+                            reviewSlotRefs.current[1] = el;
+                          }}
+                          className="rounded-[20px]"
+                        >
+                          {onsetCell(
+                            reviewOnsetPlaced[1] || null,
+                            reviewOnsetPlaced.length >= 2
+                          )}
+                        </div>
+                        <div className="min-w-[96px] px-4 h-[72px] rounded-[20px] flex items-center justify-center text-4xl font-black select-none bg-[#E3F2FD] text-[#1565C0]">
+                          {blendRimeTail}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div
+                          data-slot={0}
+                          ref={(el) => {
+                            reviewSlotRefs.current[0] = el;
+                          }}
+                          className="rounded-[20px]"
+                        >
+                          {onsetCell(round.onset, reviewPlaced)}
+                        </div>
+                        {rimeCells}
+                        {roundTail && (
+                          <div
+                            className={`${CELL_BASE} bg-[#DFF5E9] text-[#0A5E5D]`}
+                          >
+                            {roundTail}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <div className="mt-8 flex items-center justify-center gap-4 min-h-[84px]">
+                    {!reviewPlaced &&
+                      remainingTiles.map((letter) => {
+                        const key = `rev-${reviewIdx}-${letter}`;
+                        const b = reviewDrag.bind(key, letter, false);
+                        return (
+                          <button
+                            type="button"
+                            key={key}
+                            data-tile={letter}
+                            aria-label={`选择首字母 ${letter}`}
+                            className={TILE_BASE}
+                            onPointerDown={b.onPointerDown}
+                            onPointerMove={b.onPointerMove}
+                            onPointerUp={b.onPointerUp}
+                            onPointerCancel={b.onPointerCancel}
+                            onClick={(e) => {
+                              if (e.detail === 0) {
+                                speakLetter(letter, setLastPhoneme);
+                                placeReviewTile(letter);
+                              }
+                            }}
+                            style={{
+                              ...b.style,
+                              background: ONSET_COLORS[letter] || "#0277BD",
+                              animation:
+                                shakeKey === key
+                                  ? "dragshake .3s ease"
+                                  : undefined,
+                            }}
+                          >
+                            {letter}
+                          </button>
+                        );
+                      })}
+                  </div>
+                  <div className="mt-6 flex justify-center min-h-[52px]">
+                    {reviewPlaced &&
+                      (reviewIdx < REVIEW_ROUNDS.length - 1 ? (
+                        <button
+                          className={NEXT_BTN_CLS}
+                          onClick={() => {
+                            setReviewIdx(reviewIdx + 1);
+                            setReviewPlaced(false);
+                            setReviewOnsetPlaced([]);
+                          }}
+                        >
+                          下一个
+                        </button>
+                      ) : hasSpellingContrast ? (
+                        <button
+                          className={NEXT_BTN_CLS}
+                          onClick={() => setSpellingPhase(true)}
+                        >
+                          下一步 · 拼写对比
+                        </button>
+                      ) : (
+                        <button
+                          className={NEXT_BTN_CLS}
+                          onClick={() => setStep("done")}
+                        >
+                          完成
                         </button>
                       ))}
-                    </div>
                   </div>
-                )}
-              </div>
-            );
-          })()}
+                  {family.sentences && family.sentences.length > 0 && (
+                    <div
+                      data-family-sentences={family.id}
+                      className="mt-6 pt-5 border-t border-[#D3E4DE] max-w-[560px] mx-auto"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="text-sm font-black text-[#123B3C]">
+                          拼读短句
+                        </span>
+                        <span className="text-xs font-bold text-[#4E6B69]">
+                          仅含已学音素 · 点击听整句
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-2.5">
+                        {family.sentences.map((sentence) => (
+                          <button
+                            key={sentence}
+                            type="button"
+                            data-sentence-item={sentence}
+                            onClick={() => playWord(sentence, setLastWordPlayed)}
+                            className="min-h-[44px] w-full flex items-center justify-between gap-3 rounded-[14px] bg-white border border-[#D3E4DE] px-4 py-2.5 text-left hover:bg-[#E7F2EF]/50 active:translate-y-0.5 transition-colors cursor-pointer"
+                          >
+                            <span className="text-base sm:text-lg font-bold text-[#123B3C]">
+                              {sentence}
+                            </span>
+                            <span className="shrink-0 text-xs font-black px-2.5 py-1 rounded-full bg-[#E3F2FD] text-[#1565C0]">
+                              听一听
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()
+          )}
         </div>
       )}
 
@@ -2345,7 +3772,10 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
         <div>
           <div className="flex flex-col gap-2.5 max-w-[560px] mx-auto">
             {[
-              { label: `学韵脚 ${RIME}`, badge: "已学会" },
+              {
+                label: isBlend ? `学声母组合 ${RIME}-` : `学韵脚 ${RIME}`,
+                badge: "已学会",
+              },
               {
                 label: "换首音拼词",
                 badge: `${wordsBuilt.length} / ${WORDS.length} 词`,
@@ -2704,7 +4134,9 @@ export const FamilySampleSection: React.FC = () => {
                           data-family-card={fam.id}
                           data-family-status={st.status}
                           data-enter={fam.id}
-                          aria-label={`进入词族 -${fam.rime}（${fam.badge}），${
+                          aria-label={`进入词族 ${
+                            fam.group === "blends" ? `${fam.rime}-` : `-${fam.rime}`
+                          }（${fam.badge}），${
                             st.status === "learned"
                               ? st.avgStars !== null
                                 ? `已完成，平均 ${st.avgStars} 星`
@@ -2724,12 +4156,14 @@ export const FamilySampleSection: React.FC = () => {
                           </span>
 
                           <div className="flex items-baseline justify-center">
-                            <span
-                              data-family-letter
-                              className="text-2xl sm:text-3xl font-black text-[#4E6B69] leading-none select-none inline-block"
-                            >
-                              -
-                            </span>
+                            {fam.group !== "blends" && (
+                              <span
+                                data-family-letter
+                                className="text-2xl sm:text-3xl font-black text-[#4E6B69] leading-none select-none inline-block"
+                              >
+                                -
+                              </span>
+                            )}
                             <span
                               data-family-letter
                               className="text-2xl sm:text-3xl font-black text-[#C2185B] leading-none inline-block"
@@ -2742,6 +4176,14 @@ export const FamilySampleSection: React.FC = () => {
                             >
                               {fam.rime.slice(1)}
                             </span>
+                            {fam.group === "blends" && (
+                              <span
+                                data-family-letter
+                                className="text-2xl sm:text-3xl font-black text-[#4E6B69] leading-none select-none inline-block"
+                              >
+                                -
+                              </span>
+                            )}
                           </div>
 
                           <div className="flex items-center justify-center gap-1.5 flex-wrap">

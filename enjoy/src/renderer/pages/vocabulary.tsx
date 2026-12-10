@@ -531,6 +531,75 @@ export default function VocabularyPage() {
     return { byId, byWord };
   }, [allMeanings, meanings]);
 
+  // ===== 半自动：按来源词加入翻卡复习 =====
+  const [addingFlashIds, setAddingFlashIds] = useState<Record<string, boolean>>({});
+  const [addingAllFlash, setAddingAllFlash] = useState(false);
+  const flashWordSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of allMeanings ?? meanings) {
+      if (m.word) set.add(m.word.trim().toLowerCase());
+      if (m.id) set.add(`id:${m.id}`);
+    }
+    return set;
+  }, [allMeanings, meanings]);
+  const isInFlashcards = (item: AggregatedVocabItem) =>
+    flashWordSet.has(item.word.trim().toLowerCase()) ||
+    Boolean(item.meaningId && flashWordSet.has(`id:${item.meaningId}`));
+  const addToFlashcards = async (item: AggregatedVocabItem): Promise<boolean> => {
+    if (isInFlashcards(item) || addingFlashIds[item.id]) return false;
+    setAddingFlashIds((prev) => ({ ...prev, [item.id]: true }));
+    try {
+      const res = await webApi.lookup({
+        word: item.word,
+        context: "", // 空 context 让服务端自动 AI 生成例句+翻译
+        sourceType: item.source,
+      });
+      if (res && res.meaning) {
+        setMeanings((prev) =>
+          prev.some((m) => m.id === res.meaning.id) ? prev : [res.meaning, ...prev]
+        );
+        setAllMeanings((prev) =>
+          prev
+            ? prev.some((m) => m.id === res.meaning.id)
+              ? prev
+              : [res.meaning, ...prev]
+            : prev
+        );
+        return true;
+      }
+      return false;
+    } finally {
+      setAddingFlashIds((prev) => ({ ...prev, [item.id]: false }));
+    }
+  };
+  const handleAddOneFlash = async (item: AggregatedVocabItem) => {
+    try {
+      const ok = await addToFlashcards(item);
+      if (ok) toast.success(`已将 "${item.word}" 加入翻卡复习`);
+      else toast.error(`"${item.word}" 加入失败，请重试`);
+    } catch (err: any) {
+      toast.error(err?.message || "加入失败，请检查网络");
+    }
+  };
+  const handleAddAllFlash = async () => {
+    const pending = aggregatedList.filter((item) => !isInFlashcards(item));
+    if (pending.length === 0) {
+      toast.success("当前列表的词都已在翻卡复习中");
+      return;
+    }
+    setAddingAllFlash(true);
+    let okCount = 0;
+    for (const item of pending) {
+      try {
+        if (await addToFlashcards(item)) okCount++;
+      } catch {
+        // 单个失败不中断，继续下一个
+      }
+    }
+    setAddingAllFlash(false);
+    toast.success(`已加入 ${okCount}/${pending.length} 个词到翻卡复习`);
+  };
+
   // ===== 翻卡背词与原有 SRS 逻辑 =====
   const fetchMeanings = async (page: number = nextPage) => {
     if (!page) return;
@@ -1100,9 +1169,15 @@ export default function VocabularyPage() {
                 </button>
               </div>
 
-              <span className="text-xs font-bold text-muted-foreground">
-                只读聚合 · 点击词卡一键直达原课/原章
-              </span>
+              <button
+                type="button"
+                data-testid="agg-add-all-flash"
+                disabled={addingAllFlash}
+                onClick={handleAddAllFlash}
+                className="px-3.5 py-2 rounded-lg text-[13px] font-bold bg-sun-orange text-white hover:bg-sun-orange-hover transition-colors disabled:opacity-50 shadow-none"
+              >
+                {addingAllFlash ? "加入中…" : "全部加入翻卡复习"}
+              </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-sand-border/60 dark:border-slate-800">
@@ -1156,7 +1231,7 @@ export default function VocabularyPage() {
                 生词本还是空的
               </h3>
               <p className="text-xs text-warm-muted max-w-md mx-auto leading-relaxed">
-                在听故事、绘本或对话课里点击单词收藏，生词会自动收进这里；也可以点上方「添加生词」手动加入。
+                在经典听读、绘本或对话课里点击单词收藏，生词会自动收进这里；也可以点上方「添加生词」手动加入。
               </p>
               <div className="pt-2">
                 <Button
@@ -1165,7 +1240,7 @@ export default function VocabularyPage() {
                   onClick={() => navigate("/listening")}
                   className="rounded-lg bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
                 >
-                  去听故事
+                  去经典听读
                 </Button>
               </div>
             </div>
@@ -1376,6 +1451,33 @@ export default function VocabularyPage() {
                             </div>
                           )}
                         </div>
+                      )}
+                    </div>
+
+                    {/* 加入翻卡复习（半自动） */}
+                    <div className="mt-3" onClick={(e) => e.stopPropagation()}>
+                      {isInFlashcards(item) ? (
+                        <button
+                          type="button"
+                          disabled
+                          data-testid={`agg-flash-added-${item.word}`}
+                          className="w-full px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 cursor-default"
+                        >
+                          ✓ 已在翻卡复习
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={Boolean(addingFlashIds[item.id])}
+                          data-testid={`agg-flash-add-${item.word}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAddOneFlash(item);
+                          }}
+                          className="w-full px-3 py-1.5 rounded-lg text-xs font-bold border border-sun-orange bg-white text-sun-orange hover:bg-sun-orange hover:text-white dark:bg-slate-900 transition-colors disabled:opacity-50"
+                        >
+                          {addingFlashIds[item.id] ? "加入中…" : "＋ 加入翻卡复习"}
+                        </button>
                       )}
                     </div>
 
@@ -1892,7 +1994,7 @@ export default function VocabularyPage() {
                 </div>
                 <h2 className="text-2xl font-bold font-serif mb-2">生词本还是空的</h2>
                 <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-                  在听故事、绘本或对话课里点击单词收藏，生词会自动收进这里；也可以点上方「添加生词」手动加入。
+                  在经典听读、绘本或对话课里点击单词收藏，生词会自动收进这里；也可以点上方「添加生词」手动加入。
                 </p>
                 <Button
                   size="sm"

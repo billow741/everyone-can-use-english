@@ -172,7 +172,7 @@ export const DesktopBookshelf: React.FC = () => {
           ) : (
             <section data-testid="desktop-books-section">
               <div className="sb-group-head">
-                <h1>听故事书架</h1>
+                <h1>经典听读书架</h1>
                 <span>
                   共 {allBookSummaries.length} 本原版有声书 · {totalChaptersCount} 章
                 </span>

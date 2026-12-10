@@ -36,7 +36,7 @@ export const getDailySentence = (index?: number): TmmCuratedExercise => {
       translation: "阳光洒在大地上，我们的小小彩虹桥连通大世界。",
       phonicsFocus: "/ʌ/ 核心短元音 · /aɪ/ 饱满双元音",
       audioUrl: "",
-      source: "SunnyBridge 阳光桥金句",
+      source: "SunnyBridge 每日一句",
     }
   );
 };

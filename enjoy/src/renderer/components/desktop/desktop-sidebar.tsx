@@ -272,7 +272,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         </span>
       </Link>
 
-      <div className="sb-nav-label">学习版块</div>
+      <div className="sb-nav-label">学习资源</div>
       <Link
         to="/phonics/alphabet-song"
         className={`sb-nav-item ${currentTab === "phonemes" ? "active" : ""}`}
@@ -285,20 +285,20 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       <Link
         to="/listening"
         className={`sb-nav-item ${currentTab === "listening" ? "active" : ""}`}
-        title="听故事"
+        title="经典听读"
       >
         <Headphones className="size-5 shrink-0 text-primary" strokeWidth={2} />
-        <span className="name">听故事</span>
+        <span className="name">经典听读</span>
         <span className="lv sb-lv-a1">A1–B1</span>
       </Link>
       <Link
-        to="/world"
-        className={`sb-nav-item ${currentTab === "world" ? "active" : ""}`}
-        title="环球漫游"
+        to="/stories"
+        className={`sb-nav-item ${currentTab === "stories" ? "active" : ""}`}
+        title="牛津分级阅读"
       >
-        <Compass className="size-5 shrink-0 text-primary" strokeWidth={2} />
-        <span className="name">环球漫游</span>
-        <span className="lv sb-lv-a2">A2–B1</span>
+        <BookMarked className="size-5 shrink-0 text-primary" strokeWidth={2} />
+        <span className="name">牛津分级阅读</span>
+        <span className="lv sb-lv-a2">Oxford</span>
       </Link>
       <Link
         to="/dialogues"
@@ -312,10 +312,10 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       <Link
         to="/voa"
         className={`sb-nav-item ${currentTab === "voa" ? "active" : ""}`}
-        title="VOA 听力"
+        title="VOA 慢速听力"
       >
         <Radio className="size-5 shrink-0 text-primary" strokeWidth={2} />
-        <span className="name">VOA 听力</span>
+        <span className="name">VOA 慢速听力</span>
         <span className="lv sb-lv-a1">96 课</span>
       </Link>
       <Link
@@ -328,13 +328,13 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         <span className="lv sb-lv-a1">143 则</span>
       </Link>
       <Link
-        to="/stories"
-        className={`sb-nav-item ${currentTab === "stories" ? "active" : ""}`}
-        title="绘本"
+        to="/world"
+        className={`sb-nav-item ${currentTab === "world" ? "active" : ""}`}
+        title="英美漫游"
       >
-        <BookMarked className="size-5 shrink-0 text-primary" strokeWidth={2} />
-        <span className="name">绘本</span>
-        <span className="lv sb-lv-a2">Oxford</span>
+        <Compass className="size-5 shrink-0 text-primary" strokeWidth={2} />
+        <span className="name">英美漫游</span>
+        <span className="lv sb-lv-a2">A2–B1</span>
       </Link>
 
       <div className="sb-nav-label">工具</div>
@@ -352,16 +352,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
               : `${vocabBadge.count} 词`}
           </span>
         )}
-      </Link>
-
-      <div className="sb-nav-label">我的</div>
-      <Link
-        to="/profile"
-        className={`sb-nav-item ${currentTab === "profile" ? "active" : ""}`}
-        title="我的成就"
-      >
-        <Award className="size-5 shrink-0 text-primary" strokeWidth={2} />
-        <span className="name">我的成就</span>
       </Link>
 
       <div className="spacer" />
@@ -422,15 +412,28 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         </>
       )}
 
-      {/* 底部账号区：绑定真实用户名与首字，无名时兜底「学员」 */}
+      {/* 底部用户卡：合并原「我的成就」入口，整卡点击进个人页（成就区在个人页内） */}
       {(() => {
         const displayName = user?.name?.trim() || "学员";
         const displayInitial = Array.from(displayName)[0]?.toUpperCase() || "学";
         return (
-          <div className="sb-account account" title={displayName}>
+          <Link
+            to="/profile"
+            data-testid="sidebar-user-card"
+            className={`sb-account account sb-user-card ${currentTab === "profile" ? "active" : ""}`}
+            title={`${displayName} · 我的成就`}
+          >
             <span className="ava">{displayInitial}</span>
-            {!isCollapsed && <span className="who truncate">{displayName}</span>}
-          </div>
+            {!isCollapsed && (
+              <span className="sb-user-meta">
+                <span className="who truncate">{displayName}</span>
+                <span className="sb-user-sub">
+                  <Award className="size-3 shrink-0" strokeWidth={2.2} />
+                  我的成就 · 本周学习 {activeCount} 天
+                </span>
+              </span>
+            )}
+          </Link>
         );
       })()}
     </aside>

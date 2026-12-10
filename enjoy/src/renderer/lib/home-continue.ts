@@ -296,7 +296,7 @@ export function useHomeContinueData(user: UserType | null | undefined) {
     } else if (recentListening && recentListening.progressPercent < 100) {
       thirdCard = {
         id: "listening",
-        eyebrow: "听故事 · 续听",
+        eyebrow: "经典听读 · 续听",
         title: `《${recentListening.title}》`,
         subtitle: `进行中 · 已听 ${recentListening.progressPercent}%`,
         link: `/listening/${recentListening.book}/${recentListening.chapter}`,
@@ -307,7 +307,7 @@ export function useHomeContinueData(user: UserType | null | undefined) {
     } else {
       thirdCard = {
         id: "listening",
-        eyebrow: "听故事 · 第 3 步",
+        eyebrow: "经典听读 · 第 3 步",
         title: "原版故事磨耳入门",
         subtitle: "约 5 分钟 · 逐句听读经典故事",
         link: "/listening",

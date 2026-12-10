@@ -204,7 +204,7 @@ export default function PhonemesParentPage() {
 
   return (
     <div className="min-h-full max-w-5xl mx-auto px-4 pt-4 sm:py-6 sm:px-6 lg:px-8 space-y-6 pb-44 min-[1280px]:pb-16">
-      {/* 顶部家长信任锚深蓝标题栏 */}
+      {/* 顶部信任锚深蓝标题栏 */}
       <div className="rounded-[20px] bg-trust-blue text-white p-5 sm:p-6 shadow-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 flex-wrap sm:flex-nowrap">
           <Link to="/phonemes">
@@ -223,7 +223,7 @@ export default function PhonemesParentPage() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-white tracking-tight">
-                家长看板
+                学习看板
               </h1>
               <p className="text-xs text-white/85 font-normal">
                 39 音素练习进度、证据达标情况、可拼读词量与家庭辅导提示

@@ -41,7 +41,7 @@ export const PHONICS_ISLAND_ZONES: {
   {
     key: "all",
     name: "全部岛屿",
-    count: 39,
+    count: 41,
     icon: "🗺️",
     badge: "39 音通关",
     description: "探索 4 大发音岛屿 · 点亮 39 颗拼读通关星",
@@ -73,10 +73,10 @@ export const PHONICS_ISLAND_ZONES: {
   {
     key: "r_controlled",
     name: "r 音谷",
-    count: 3,
+    count: 5,
     icon: "🌲",
-    badge: "3 r音",
-    description: "神秘卷舌森林，ar, er, or 舌头轻轻往后卷",
+    badge: "5 r音",
+    description: "神秘卷舌森林，ar, er, ir, or, ur 舌头轻轻往后卷",
   },
 ];
 
@@ -347,6 +347,23 @@ export const PHONICS_ISLAND_39_ANCHORS: PhonicsAnchorItem[] = [
     ipaSymbol: "/aɪ/",
     ipaSlug: "ay",
     academicName: "开尾双元音",
+    voiced: true
+  },
+  {
+    id: "ir",
+    letter: "ir",
+    zone: "r_controlled",
+    zoneName: "r 音谷",
+    order: 40,
+    anchorWord: "bird",
+    anchorZh: "小鸟",
+    mnemonic: "小鸟吱吱唱高歌 ir-ir-ir",
+    imageFile: "anchor-bird.webp",
+    imageUrl: "/assets/phonics/anchors/anchor-bird.webp",
+    colorBg: "from-sky-100 to-emerald-200",
+    ipaSymbol: "/ɜːr/",
+    ipaSlug: "er",
+    academicName: "中卷舌元音",
     voiced: true
   },
   {
@@ -656,6 +673,23 @@ export const PHONICS_ISLAND_39_ANCHORS: PhonicsAnchorItem[] = [
     voiced: true
   },
   {
+    id: "ur",
+    letter: "ur",
+    zone: "r_controlled",
+    zoneName: "r 音谷",
+    order: 41,
+    anchorWord: "fur",
+    anchorZh: "毛皮",
+    mnemonic: "小猫毛皮软乎乎 ur-ur-ur",
+    imageFile: "anchor-cat.webp",
+    imageUrl: "/assets/phonics/anchors/anchor-cat.webp",
+    colorBg: "from-amber-100 to-rose-100",
+    ipaSymbol: "/ɜːr/",
+    ipaSlug: "er",
+    academicName: "中卷舌元音",
+    voiced: true
+  },
+  {
     id: "v",
     letter: "v",
     zone: "consonants",
@@ -767,10 +801,14 @@ const ANCHOR_BY_LETTER = new Map<string, PhonicsAnchorItem>();
 
 PHONICS_ISLAND_39_ANCHORS.forEach((item) => {
   ANCHOR_BY_ID.set(item.id, item);
-  ANCHOR_BY_SLUG.set(item.ipaSlug.toLowerCase(), item);
+  if (!ANCHOR_BY_SLUG.has(item.ipaSlug.toLowerCase())) {
+    ANCHOR_BY_SLUG.set(item.ipaSlug.toLowerCase(), item);
+  }
   ANCHOR_BY_LETTER.set(item.letter.toLowerCase(), item);
   const cleanIpa = item.ipaSymbol.replace(/[\/\[\]]/g, "");
-  ANCHOR_BY_IPA.set(cleanIpa, item);
+  if (!ANCHOR_BY_IPA.has(cleanIpa)) {
+    ANCHOR_BY_IPA.set(cleanIpa, item);
+  }
 });
 
 // 向下兼容接口
@@ -935,6 +973,7 @@ export const ANCHOR_WORD_BLOCKS: Record<string, AnchorWordBlock[]> = {
   car: [{ letters: "c", sound: "k" }, { letters: "ar", sound: "ɑːr" }],
   fern: [{ letters: "f", sound: "f" }, { letters: "er", sound: "ɜːr" }, { letters: "n", sound: "n" }],
   bird: [{ letters: "b", sound: "b" }, { letters: "ir", sound: "ɜːr" }, { letters: "d", sound: "d" }],
+  fur: [{ letters: "f", sound: "f" }, { letters: "ur", sound: "ɜːr" }],
   horse: [{ letters: "h", sound: "h" }, { letters: "or", sound: "ɔːr" }, { letters: "se", sound: "s" }],
 };
 

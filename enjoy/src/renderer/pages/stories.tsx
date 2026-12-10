@@ -512,7 +512,7 @@ const getPageTypeBadgeMeta = (
 ): { kind: "parent_tips" | "cover_guide" | "activity" | "illustration" | "story"; label: string } => {
   if (!page) return { kind: "illustration", label: "插画页" };
   if (isTipsForReadingPage(page) && (book?.stageId?.startsWith("home/") || (page.sentenceEn || "").trim())) {
-    return { kind: "parent_tips", label: "给家长的共读提示" };
+    return { kind: "parent_tips", label: "共读提示" };
   }
   if (isReadableStoryPage(page)) {
     return { kind: "story", label: "正文句" };
@@ -3040,7 +3040,7 @@ export default () => {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 md:gap-2 mb-0.5 md:mb-1">
                 <h1 className="text-lg md:text-3xl font-black text-ink tracking-tight truncate">
-                  牛津树分级绘本 · 344 册
+                  牛津分级阅读 · 344 册
                 </h1>
               </div>
               <p className="text-xs md:text-sm text-ink-muted leading-relaxed line-clamp-1 md:line-clamp-none">
@@ -3648,7 +3648,7 @@ export default () => {
                       <div className="flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
                           <LightbulbIcon className="size-3 shrink-0" aria-hidden="true" />
-                          <span>给家长的共读提示</span>
+                          <span>共读提示</span>
                         </span>
                         <span className="text-[11px] font-bold text-ink-muted">
                           第 {displayNum} 页
@@ -4082,7 +4082,7 @@ export default () => {
                     </div>
                   ) : (
                     <>
-                      {/* 家庭版 "Tips for Reading Together" 有文本时显式展示为「给家长的共读提示」 */}
+                      {/* 家庭版 "Tips for Reading Together" 有文本时显式展示为「共读提示」 */}
                       {parentTipsPages.length > 0 &&
                         readingMode === "page_tts" &&
                         skipNoSentencePages && (
@@ -4093,7 +4093,7 @@ export default () => {
                             <div className="flex items-center justify-between gap-2">
                               <span className="inline-flex items-center gap-1 text-[11px] font-black text-primary">
                                 <LightbulbIcon className="size-3.5 shrink-0" aria-hidden="true" />
-                                <span>给家长的共读提示</span>
+                                <span>共读提示</span>
                               </span>
                             </div>
                             <p className="text-xs text-ink/90 leading-relaxed line-clamp-3">

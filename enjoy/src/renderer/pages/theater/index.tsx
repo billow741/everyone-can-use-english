@@ -474,7 +474,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                 <span>SunnyBridge 阳光桥 · 跨文化素养探索</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                环球漫游 · 79 站英美文化
+                英美漫游 · 79 站英美文化
               </h1>
               <p className="text-sm sm:text-base text-white/90 leading-relaxed">
                 阅读英美名胜与风土文化短文，听原声跟读并完成文化小测，收集旅行邮戳。

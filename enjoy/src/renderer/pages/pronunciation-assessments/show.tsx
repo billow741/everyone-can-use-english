@@ -458,7 +458,7 @@ export default function PronunciationAssessmentShow() {
     bookId
       ? bookTitle
         ? `返回《${bookTitle}》第 ${pageParam || 1} 页 →`
-        : "返回绘本页面 →"
+        : "返回牛津分级阅读 →"
       : sourceParam === "phonics"
       ? "返回自然拼读 →"
       : sourceParam === "companion"

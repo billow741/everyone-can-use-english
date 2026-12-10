@@ -60,7 +60,7 @@ const BOOK_ZH_FALLBACK: Record<string, string> = {
   just_so_stories: "原来如此",
   winniethepooh_2201_librivox: "小熊维尼",
   childs_garden_verses_librivox: "儿童诗园",
-  world: "环球漫游",
+  world: "英美漫游",
 };
 
 const BOOK_EN_FALLBACK: Record<string, string> = {

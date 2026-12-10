@@ -114,7 +114,7 @@ function chapterKey(ch: ListeningChapter): string {
 const DEFAULT_BOOK_TITLES: Record<string, string> = {
   treasury_beatrixpotter_0910: "彼得兔合集",
   velveteenduet_librivox: "绒布小兔",
-  world: "环球漫游",
+  world: "英美漫游",
 };
 
 const STORAGE_KEY_SHOW_ZH = "sunnybridge_player_show_zh_v1";
@@ -945,7 +945,7 @@ export default function ListeningPlayer() {
     chapterData?.book ||
     book ||
     "";
-  const bookTitle = isVoa ? "VOA 听力" : isFables ? "伊索寓言" : rawBookTitle;
+  const bookTitle = isVoa ? "VOA 慢速听力" : isFables ? "伊索寓言" : rawBookTitle;
   const { chapterPosition, totalChapters, nextChapter } = React.useMemo(
     () => resolveBookChapterNav(catalogData, book || "", chapter || ""),
     [catalogData, book, chapter]
@@ -1282,7 +1282,7 @@ ${chapterData.sentences
           <>
             <Link to="/voa" className="hover:text-foreground flex items-center gap-1 shrink-0 min-h-[44px] py-2 font-medium">
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>VOA 听力</span>
+              <span>VOA 慢速听力</span>
             </Link>
             <span>/</span>
             <span className="text-foreground font-medium truncate">{chapterData.title}</span>
@@ -1472,7 +1472,7 @@ ${chapterData.sentences
                   />
                   <span>{voaTierLabel}</span>
                 </span>
-                <span className="text-[11px] font-semibold text-white/80">VOA 听力</span>
+                <span className="text-[11px] font-semibold text-white/80">VOA 慢速听力</span>
               </div>
               <div className="space-y-1 mt-3">
                 <div className="font-serif text-base md:text-lg font-bold leading-snug line-clamp-2 text-white">

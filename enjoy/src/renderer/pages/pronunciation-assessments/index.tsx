@@ -699,7 +699,7 @@ export default function PronunciationAssessmentsIndex() {
                   translation: TODAY_CHALLENGE.translation,
                   audioUrl: TODAY_CHALLENGE.audioUrl,
                   source: "quote",
-                  contextTitle: "今日金句跟读挑战",
+                  contextTitle: "每日一句跟读挑战",
                   archiveContext: {
                     source: "quote",
                     contextRef: `today_challenge#${todayDate}`,
@@ -711,7 +711,7 @@ export default function PronunciationAssessmentsIndex() {
                 });
               }}
             >
-              立即跟读今日推荐金句
+              立即跟读每日一句
             </Button>
           </div>
         ) : (
