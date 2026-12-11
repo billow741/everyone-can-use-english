@@ -31,7 +31,10 @@ import {
 } from "lucide-react";
 import { usePronunciationCoach } from "@renderer/context/pronunciation-coach-context";
 import { getPhonemeUserId } from "@renderer/lib/phoneme-cloud-sync";
-import { extractPlacementScore } from "@renderer/lib/oxford-c-phase";
+import {
+  AssessmentScorePanel,
+  extractPlacementScore,
+} from "@renderer/lib/oxford-c-phase";
 
 export type DiagnosticLevel = "A0" | "A1";
 export type DiagnosticBand = "green" | "yellow" | "red" | "untested";
@@ -246,6 +249,7 @@ export const DiagnosticDialog = ({
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [lastScore, setLastScore] = useState<number | null>(null);
   const [result, setResult] = useState<DiagnosticResult | null>(null);
   const correctRef = useRef<Record<string, { right: number; total: number }>>({});
   const readScoresRef = useRef<number[]>([]);
@@ -256,6 +260,7 @@ export const DiagnosticDialog = ({
     setIdx(0);
     setPicked(null);
     setNotice("");
+    setLastScore(null);
     setResult(null);
     correctRef.current = {};
     readScoresRef.current = [];
@@ -288,6 +293,7 @@ export const DiagnosticDialog = ({
   const advance = () => {
     setPicked(null);
     setNotice("");
+    setLastScore(null);
     if (idx + 1 < questions.length) {
       setIdx(idx + 1);
     } else {
@@ -332,7 +338,8 @@ export const DiagnosticDialog = ({
           return;
         }
         readScoresRef.current = [...readScoresRef.current, score];
-        advance();
+        // 先停留显示本次分数，用户点「下一题」再推进
+        setLastScore(score);
       },
       onCancel: () => {
         setNotice("已取消本次朗读，可以听一听示范再试，或跳过（跳过不计分）。");
@@ -441,6 +448,15 @@ export const DiagnosticDialog = ({
                     {notice}
                   </p>
                 )}
+                {lastScore !== null ? (
+                  <AssessmentScorePanel
+                    score={lastScore}
+                    nextLabel={
+                      idx + 1 < questions.length ? "下一题" : "查看诊断结果"
+                    }
+                    onNext={advance}
+                  />
+                ) : (
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
@@ -471,6 +487,7 @@ export const DiagnosticDialog = ({
                     跳过
                   </Button>
                 </div>
+                )}
               </>
             )}
           </div>

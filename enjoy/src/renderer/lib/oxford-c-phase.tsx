@@ -466,6 +466,55 @@ export const extractPlacementScore = (assessment: any): number | null => {
   return Math.round(score);
 };
 
+/** 评测回填后停留显示分数（诊断测/牛津定级共用）：大分数+达标判定+合格线，手动点下一题 */
+export const AssessmentScorePanel = ({
+  score,
+  passScore = PLACEMENT_PASS_SCORE,
+  nextLabel,
+  onNext,
+}: {
+  score: number;
+  passScore?: number;
+  nextLabel: string;
+  onNext: () => void;
+}) => {
+  const passed = score >= passScore;
+  return (
+    <div
+      data-testid="assessment-score-panel"
+      className={`rounded-[14px] border px-4 py-5 text-center space-y-2 ${
+        passed
+          ? "border-[#3FA46A] bg-[#EAF5EE]"
+          : "border-[#E0A02E] bg-[#FDF3E0]"
+      }`}
+    >
+      <p className="text-xs font-black text-ink-muted">本次得分</p>
+      <p
+        className={`text-5xl font-black tabular-nums leading-none ${
+          passed ? "text-[#2E7D52]" : "text-[#96690A]"
+        }`}
+        data-testid="assessment-score-value"
+      >
+        {score}
+        <span className="text-lg font-black ml-1">分</span>
+      </p>
+      <p className="text-sm font-black text-ink">
+        {passed
+          ? `达标！合格线 ${passScore} 分，读得很棒`
+          : `还差 ${passScore - score} 分达标（合格线 ${passScore} 分），继续加油`}
+      </p>
+      <Button
+        type="button"
+        data-testid="assessment-score-next-btn"
+        onClick={onNext}
+        className="min-h-[48px] px-6 rounded-[14px] font-black bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white"
+      >
+        {nextLabel}
+      </Button>
+    </div>
+  );
+};
+
 export const OxfordPlacementDialog = ({
   open,
   onClose,
@@ -492,6 +541,7 @@ export const OxfordPlacementDialog = ({
   const [step, setStep] = useState<"intro" | "reading" | "result">("intro");
   const [currentIdx, setCurrentIdx] = useState(0);
   const [scores, setScores] = useState<number[]>([]);
+  const [lastScore, setLastScore] = useState<number | null>(null);
   const [notice, setNotice] = useState<string>("");
   const [result, setResult] = useState<PlacementResult | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -501,6 +551,7 @@ export const OxfordPlacementDialog = ({
       setStep("intro");
       setCurrentIdx(0);
       setScores([]);
+      setLastScore(null);
       setNotice("");
       setResult(null);
     } else if (audioRef.current) {
@@ -539,27 +590,9 @@ export const OxfordPlacementDialog = ({
           setNotice("这次没有拿到真实评测分（可能是模拟评测或识别不可用），不计入定级，请再跟读一次。");
           return;
         }
-        const nextScores = [...scores, score];
-        setScores(nextScores);
-        if (currentIdx + 1 < sentences.length) {
-          setCurrentIdx(currentIdx + 1);
-          setNotice("");
-        } else {
-          const computed = computePlacement(nextScores);
-          const finalResult: PlacementResult = {
-            levelLabel: computed.levelLabel,
-            series: computed.series,
-            stageId: computed.stageId,
-            scores: nextScores,
-            passed: computed.passed,
-            at: Date.now(),
-          };
-          writePlacementResult(uid, finalResult);
-          dismissPlacementHint(uid);
-          setResult(finalResult);
-          setStep("result");
-          onResultSaved(finalResult);
-        }
+        // 先停留显示本次分数，用户点「下一句/查看结果」再推进
+        setLastScore(score);
+        setNotice("");
       },
       onCancel: () => {
         setNotice("已取消本次跟读，可以听一听示范再试。");
@@ -664,6 +697,38 @@ export const OxfordPlacementDialog = ({
                 {notice}
               </p>
             ) : null}
+            {lastScore !== null ? (
+              <AssessmentScorePanel
+                score={lastScore}
+                nextLabel={
+                  currentIdx + 1 < sentences.length ? "下一句" : "查看定级结果"
+                }
+                onNext={() => {
+                  const nextScores = [...scores, lastScore];
+                  setScores(nextScores);
+                  setLastScore(null);
+                  if (currentIdx + 1 < sentences.length) {
+                    setCurrentIdx(currentIdx + 1);
+                    setNotice("");
+                  } else {
+                    const computed = computePlacement(nextScores);
+                    const finalResult: PlacementResult = {
+                      levelLabel: computed.levelLabel,
+                      series: computed.series,
+                      stageId: computed.stageId,
+                      scores: nextScores,
+                      passed: computed.passed,
+                      at: Date.now(),
+                    };
+                    writePlacementResult(uid, finalResult);
+                    dismissPlacementHint(uid);
+                    setResult(finalResult);
+                    setStep("result");
+                    onResultSaved(finalResult);
+                  }
+                }}
+              />
+            ) : (
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Button
                 type="button"
@@ -687,6 +752,7 @@ export const OxfordPlacementDialog = ({
                 跟读打分
               </Button>
             </div>
+            )}
           </div>
         ) : step === "result" && result ? (
           <div className="space-y-4 text-center" data-testid="placement-result">
