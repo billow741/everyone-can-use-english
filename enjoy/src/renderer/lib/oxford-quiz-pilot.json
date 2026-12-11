@@ -1,0 +1,2046 @@
+{
+  "version": "home30-2026-12-11",
+  "note": "C2 理解题家庭版30本全量（90题）：home01-02 题面双语、home03-05 英文题面+中文选项提示（Roger 2026-12-11 定分龄双语）；page 为阅读器精读模式显示序（跳过无句页后），sourcePage 为数据原始 page 编号；每题答案已逐题核对对应页文本。样题 Missing Q1 干扰项 a fish 不在册内，已换同册词 a cage。待 Roger 抽看，未部署未 commit。",
+  "books": {
+    "ox_home_01_1a-funny-fish": {
+      "title": "1A Funny Fish",
+      "questions": [
+        {
+          "questionEn": "What did Kipper get?",
+          "questionZh": "Kipper 钓到了什么？",
+          "options": [
+            {
+              "text": "a hat",
+              "zh": "一顶帽子"
+            },
+            {
+              "text": "a crab",
+              "zh": "一只螃蟹"
+            },
+            {
+              "text": "a bucket",
+              "zh": "一个水桶"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 1,
+          "sourcePage": 4
+        },
+        {
+          "questionEn": "Who got an octopus?",
+          "questionZh": "谁钓到了章鱼？",
+          "options": [
+            {
+              "text": "Biff",
+              "zh": ""
+            },
+            {
+              "text": "Chip",
+              "zh": ""
+            },
+            {
+              "text": "Dad",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 1,
+          "page": 3,
+          "sourcePage": 6
+        },
+        {
+          "questionEn": "What did Dad get?",
+          "questionZh": "Dad 钓到了什么？",
+          "options": [
+            {
+              "text": "a hat",
+              "zh": "一顶帽子"
+            },
+            {
+              "text": "a crab",
+              "zh": "一只螃蟹"
+            },
+            {
+              "text": "a boot",
+              "zh": "一只靴子"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 6,
+          "sourcePage": 9
+        }
+      ]
+    },
+    "ox_home_01_1a-the-snowman": {
+      "title": "1A The Snowman",
+      "questions": [
+        {
+          "questionEn": "What colour was the snowman's nose?",
+          "questionZh": "雪人的鼻子是什么颜色？",
+          "options": [
+            {
+              "text": "red",
+              "zh": "红色"
+            },
+            {
+              "text": "blue",
+              "zh": "蓝色"
+            },
+            {
+              "text": "green",
+              "zh": "绿色"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 2,
+          "sourcePage": 7
+        },
+        {
+          "questionEn": "What colour was the snowman's scarf?",
+          "questionZh": "雪人的围巾是什么颜色？",
+          "options": [
+            {
+              "text": "black",
+              "zh": "黑色"
+            },
+            {
+              "text": "blue",
+              "zh": "蓝色"
+            },
+            {
+              "text": "green",
+              "zh": "绿色"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 3,
+          "sourcePage": 9
+        },
+        {
+          "questionEn": "Who did the hat fall on?",
+          "questionZh": "帽子掉到了谁身上？",
+          "options": [
+            {
+              "text": "Wilma",
+              "zh": ""
+            },
+            {
+              "text": "the snowman",
+              "zh": "雪人"
+            },
+            {
+              "text": "Floppy",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 2,
+          "page": 6,
+          "sourcePage": 15
+        }
+      ]
+    },
+    "ox_home_01_1b-picnic-time": {
+      "title": "1B Picnic Time",
+      "questions": [
+        {
+          "questionEn": "Who sat on a log?",
+          "questionZh": "谁坐在圆木上？",
+          "options": [
+            {
+              "text": "Biff",
+              "zh": ""
+            },
+            {
+              "text": "Kipper",
+              "zh": ""
+            },
+            {
+              "text": "Chip",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 0,
+          "page": 2,
+          "sourcePage": 4
+        },
+        {
+          "questionEn": "Which animals came first?",
+          "questionZh": "哪种动物先来？",
+          "options": [
+            {
+              "text": "ducks",
+              "zh": "鸭子"
+            },
+            {
+              "text": "donkeys",
+              "zh": "驴"
+            },
+            {
+              "text": "sheep",
+              "zh": "绵羊"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 3,
+          "sourcePage": 5
+        },
+        {
+          "questionEn": "What came at the end?",
+          "questionZh": "最后什么来了？",
+          "options": [
+            {
+              "text": "the sheep",
+              "zh": "绵羊"
+            },
+            {
+              "text": "the rain",
+              "zh": "雨"
+            },
+            {
+              "text": "the ducks",
+              "zh": "鸭子"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 13,
+          "sourcePage": 18
+        }
+      ]
+    },
+    "ox_home_01_1b-silly-races": {
+      "title": "1B Silly Races",
+      "questions": [
+        {
+          "questionEn": "What did Kipper get?",
+          "questionZh": "Kipper 得到了什么？",
+          "options": [
+            {
+              "text": "an apple",
+              "zh": "一个苹果"
+            },
+            {
+              "text": "a banana",
+              "zh": "一根香蕉"
+            },
+            {
+              "text": "an orange",
+              "zh": "一个橙子"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 1,
+          "sourcePage": 5
+        },
+        {
+          "questionEn": "What did Biff and Chip get?",
+          "questionZh": "Biff 和 Chip 得到了什么？",
+          "options": [
+            {
+              "text": "a banana",
+              "zh": "一根香蕉"
+            },
+            {
+              "text": "a duck",
+              "zh": "一只鸭子"
+            },
+            {
+              "text": "an orange",
+              "zh": "一个橙子"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 7,
+          "sourcePage": 13
+        },
+        {
+          "questionEn": "What did Dad get?",
+          "questionZh": "Dad 得到了什么？",
+          "options": [
+            {
+              "text": "a duck",
+              "zh": "一只鸭子"
+            },
+            {
+              "text": "an apple",
+              "zh": "一个苹果"
+            },
+            {
+              "text": "a banana",
+              "zh": "一根香蕉"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 11,
+          "sourcePage": 18
+        }
+      ]
+    },
+    "ox_home_01_1c-dad-s-birthday": {
+      "title": "1C Dad's Birthday",
+      "questions": [
+        {
+          "questionEn": "Whose birthday was it?",
+          "questionZh": "是谁的生日？",
+          "options": [
+            {
+              "text": "Biff's",
+              "zh": "Biff 的"
+            },
+            {
+              "text": "Dad's",
+              "zh": "Dad 的"
+            },
+            {
+              "text": "Kipper's",
+              "zh": "Kipper 的"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 1,
+          "sourcePage": 3
+        },
+        {
+          "questionEn": "Who said, \"Go on, Dad,\" first?",
+          "questionZh": "谁先说“Go on, Dad”？",
+          "options": [
+            {
+              "text": "Chip",
+              "zh": ""
+            },
+            {
+              "text": "Kipper",
+              "zh": ""
+            },
+            {
+              "text": "Biff",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 2,
+          "page": 5,
+          "sourcePage": 7
+        },
+        {
+          "questionEn": "What happened to Dad at the end?",
+          "questionZh": "最后 Dad 怎么了？",
+          "options": [
+            {
+              "text": "Dad fell off.",
+              "zh": "Dad 摔下来了"
+            },
+            {
+              "text": "Dad had a cake.",
+              "zh": "Dad 吃了蛋糕"
+            },
+            {
+              "text": "Dad got on the bike.",
+              "zh": "Dad 骑上了自行车"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 8,
+          "sourcePage": 10
+        }
+      ]
+    },
+    "ox_home_01_1c-mum-s-new-hat": {
+      "title": "1C Mum's New Hat",
+      "questions": [
+        {
+          "questionEn": "What blew Mum's hat off?",
+          "questionZh": "什么吹掉了 Mum 的帽子？",
+          "options": [
+            {
+              "text": "Dad",
+              "zh": ""
+            },
+            {
+              "text": "Kipper",
+              "zh": ""
+            },
+            {
+              "text": "the wind",
+              "zh": "风"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 3,
+          "sourcePage": 5
+        },
+        {
+          "questionEn": "Who ran after the hat first?",
+          "questionZh": "谁先跑去追帽子？",
+          "options": [
+            {
+              "text": "Kipper",
+              "zh": ""
+            },
+            {
+              "text": "Dad",
+              "zh": ""
+            },
+            {
+              "text": "Biff",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 1,
+          "page": 5,
+          "sourcePage": 7
+        },
+        {
+          "questionEn": "Who ran after the hat last?",
+          "questionZh": "谁最后跑去追帽子？",
+          "options": [
+            {
+              "text": "Dad",
+              "zh": ""
+            },
+            {
+              "text": "Biff",
+              "zh": ""
+            },
+            {
+              "text": "Kipper",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 1,
+          "page": 13,
+          "sourcePage": 15
+        }
+      ]
+    },
+    "ox_home_02_2a-poor-old-rabbit": {
+      "title": "2A Poor Old Rabbit",
+      "questions": [
+        {
+          "questionEn": "Who saw a toy rabbit?",
+          "questionZh": "谁看见了一只玩具兔子？",
+          "options": [
+            {
+              "text": "Kipper",
+              "zh": ""
+            },
+            {
+              "text": "Floppy",
+              "zh": ""
+            },
+            {
+              "text": "Mum",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 1,
+          "page": 1,
+          "sourcePage": 3
+        },
+        {
+          "questionEn": "Who washed the rabbit?",
+          "questionZh": "谁洗了兔子？",
+          "options": [
+            {
+              "text": "Dad",
+              "zh": ""
+            },
+            {
+              "text": "Kipper",
+              "zh": ""
+            },
+            {
+              "text": "Chip",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 0,
+          "page": 10,
+          "sourcePage": 13
+        },
+        {
+          "questionEn": "Who mended the rabbit?",
+          "questionZh": "谁修补了兔子？",
+          "options": [
+            {
+              "text": "Mum",
+              "zh": ""
+            },
+            {
+              "text": "Floppy",
+              "zh": ""
+            },
+            {
+              "text": "Chip and Wilma",
+              "zh": "Chip 和 Wilma"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 12,
+          "sourcePage": 15
+        }
+      ]
+    },
+    "ox_home_02_2a-super-dad": {
+      "title": "2A Super Dad",
+      "questions": [
+        {
+          "questionEn": "What did Dad put on?",
+          "questionZh": "Dad 戴上了什么？",
+          "options": [
+            {
+              "text": "a bucket",
+              "zh": "一个水桶"
+            },
+            {
+              "text": "a red nose",
+              "zh": "一个红鼻子"
+            },
+            {
+              "text": "a bike",
+              "zh": "一辆自行车"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 4,
+          "sourcePage": 6
+        },
+        {
+          "questionEn": "What did the man take?",
+          "questionZh": "那个男人拿走了什么？",
+          "options": [
+            {
+              "text": "Dad's money",
+              "zh": "Dad 的钱"
+            },
+            {
+              "text": "Dad's bucket",
+              "zh": "Dad 的水桶"
+            },
+            {
+              "text": "Dad's red nose",
+              "zh": "Dad 的红鼻子"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 8,
+          "sourcePage": 10
+        },
+        {
+          "questionEn": "Who said, \"Super Dad!\"?",
+          "questionZh": "谁说“Super Dad!”？",
+          "options": [
+            {
+              "text": "Wilf",
+              "zh": ""
+            },
+            {
+              "text": "Mum",
+              "zh": ""
+            },
+            {
+              "text": "Wilma",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 2,
+          "page": 16,
+          "sourcePage": 18
+        }
+      ]
+    },
+    "ox_home_02_2b-i-can-trick-a-tiger": {
+      "title": "2B I Can Trick a Tiger",
+      "questions": [
+        {
+          "questionEn": "Which animal jumped out first?",
+          "questionZh": "哪种动物先跳出来？",
+          "options": [
+            {
+              "text": "a crocodile",
+              "zh": "一条鳄鱼"
+            },
+            {
+              "text": "a tiger",
+              "zh": "一只老虎"
+            },
+            {
+              "text": "a snake",
+              "zh": "一条蛇"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 2,
+          "sourcePage": 4
+        },
+        {
+          "questionEn": "What did Floppy say was on the tiger's nose?",
+          "questionZh": "Floppy 说老虎鼻子上有什么？",
+          "options": [
+            {
+              "text": "a bee",
+              "zh": "一只蜜蜂"
+            },
+            {
+              "text": "a rabbit",
+              "zh": "一只兔子"
+            },
+            {
+              "text": "a snake",
+              "zh": "一条蛇"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 4,
+          "sourcePage": 6
+        },
+        {
+          "questionEn": "Who tricked Floppy at the end?",
+          "questionZh": "最后谁骗了 Floppy？",
+          "options": [
+            {
+              "text": "the tiger",
+              "zh": "老虎"
+            },
+            {
+              "text": "the crocodile",
+              "zh": "鳄鱼"
+            },
+            {
+              "text": "the rabbit",
+              "zh": "兔子"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 15,
+          "sourcePage": 17
+        }
+      ]
+    },
+    "ox_home_02_2b-the-monster-hunt": {
+      "title": "2B The Monster Hunt",
+      "questions": [
+        {
+          "questionEn": "Who took the children on a monster hunt?",
+          "questionZh": "谁带孩子们去找怪兽？",
+          "options": [
+            {
+              "text": "Gran",
+              "zh": "奶奶"
+            },
+            {
+              "text": "Chip",
+              "zh": ""
+            },
+            {
+              "text": "Biff",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 0,
+          "page": 1,
+          "sourcePage": 3
+        },
+        {
+          "questionEn": "Where did the monster hide?",
+          "questionZh": "怪兽躲在哪里？",
+          "options": [
+            {
+              "text": "up the hill",
+              "zh": "山上"
+            },
+            {
+              "text": "in the mill",
+              "zh": "磨坊里"
+            },
+            {
+              "text": "in a sack",
+              "zh": "袋子里"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 7,
+          "sourcePage": 9
+        },
+        {
+          "questionEn": "Who pulled the monster's tail?",
+          "questionZh": "谁拉了怪兽的尾巴？",
+          "options": [
+            {
+              "text": "Kipper",
+              "zh": ""
+            },
+            {
+              "text": "Chip",
+              "zh": ""
+            },
+            {
+              "text": "Gran",
+              "zh": "奶奶"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 11,
+          "sourcePage": 13
+        }
+      ]
+    },
+    "ox_home_02_2c-floppy-and-the-bone": {
+      "title": "2C Floppy and the Bone",
+      "questions": [
+        {
+          "questionEn": "What did Floppy see?",
+          "questionZh": "Floppy 看见了什么？",
+          "options": [
+            {
+              "text": "a big bone",
+              "zh": "一根大骨头"
+            },
+            {
+              "text": "a bridge",
+              "zh": "一座桥"
+            },
+            {
+              "text": "a wood",
+              "zh": "一片树林"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 1,
+          "sourcePage": 3
+        },
+        {
+          "questionEn": "Where did Floppy stop?",
+          "questionZh": "Floppy 在哪里停下？",
+          "options": [
+            {
+              "text": "up the hill",
+              "zh": "山上"
+            },
+            {
+              "text": "in a wood",
+              "zh": "树林里"
+            },
+            {
+              "text": "on a bridge",
+              "zh": "桥上"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 9,
+          "sourcePage": 11
+        },
+        {
+          "questionEn": "Where did Floppy see a dog?",
+          "questionZh": "Floppy 在哪里看见一只狗？",
+          "options": [
+            {
+              "text": "in the water",
+              "zh": "水里"
+            },
+            {
+              "text": "in a wood",
+              "zh": "树林里"
+            },
+            {
+              "text": "up the hill",
+              "zh": "山上"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 11,
+          "sourcePage": 13
+        }
+      ]
+    },
+    "ox_home_02_2c-ouch": {
+      "title": "2C Ouch!",
+      "questions": [
+        {
+          "questionEn": "Who was the girl on the horse?",
+          "questionZh": "骑马的女孩是谁？",
+          "options": [
+            {
+              "text": "Floppy",
+              "zh": ""
+            },
+            {
+              "text": "Biff",
+              "zh": ""
+            },
+            {
+              "text": "the horse",
+              "zh": "马"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 5,
+          "sourcePage": 7
+        },
+        {
+          "questionEn": "What was coming?",
+          "questionZh": "什么要来了？",
+          "options": [
+            {
+              "text": "the sand",
+              "zh": "沙子"
+            },
+            {
+              "text": "the wind",
+              "zh": "风"
+            },
+            {
+              "text": "a sandstorm",
+              "zh": "一场沙尘暴"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 7,
+          "sourcePage": 9
+        },
+        {
+          "questionEn": "What did Floppy fly off?",
+          "questionZh": "Floppy 从什么上面飞了出去？",
+          "options": [
+            {
+              "text": "the horse",
+              "zh": "马"
+            },
+            {
+              "text": "the sand",
+              "zh": "沙子"
+            },
+            {
+              "text": "the desert",
+              "zh": "沙漠"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 14,
+          "sourcePage": 16
+        }
+      ]
+    },
+    "ox_home_03_3a-missing": {
+      "title": "3A Missing",
+      "questions": [
+        {
+          "questionEn": "What is Jaws?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "a dog",
+              "zh": "一只狗"
+            },
+            {
+              "text": "a hamster",
+              "zh": "一只仓鼠"
+            },
+            {
+              "text": "a cage",
+              "zh": "一个笼子"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 1,
+          "sourcePage": 3
+        },
+        {
+          "questionEn": "Why did Jaws run away?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Nadim forgot to shut the cage door.",
+              "zh": "Nadim 忘了关笼门"
+            },
+            {
+              "text": "Floppy opened the cage.",
+              "zh": "Floppy 打开了笼子"
+            },
+            {
+              "text": "Jaws was hungry.",
+              "zh": "Jaws 饿了"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 3,
+          "sourcePage": 5
+        },
+        {
+          "questionEn": "Where was Jaws at last?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "under the sink",
+              "zh": "水槽下面"
+            },
+            {
+              "text": "in the fridge",
+              "zh": "冰箱里"
+            },
+            {
+              "text": "in the clothes basket",
+              "zh": "衣服篮里"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 15,
+          "sourcePage": 17
+        }
+      ]
+    },
+    "ox_home_03_3a-the-old-tree-stump": {
+      "title": "3A The Old Tree Stump",
+      "questions": [
+        {
+          "questionEn": "Who did Dad call to help first?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Biff",
+              "zh": ""
+            },
+            {
+              "text": "Mum",
+              "zh": ""
+            },
+            {
+              "text": "Chip",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 1,
+          "page": 3,
+          "sourcePage": 5
+        },
+        {
+          "questionEn": "Who was the last child to help pull?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Biff",
+              "zh": ""
+            },
+            {
+              "text": "Chip",
+              "zh": ""
+            },
+            {
+              "text": "Kipper",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 2,
+          "page": 10,
+          "sourcePage": 12
+        },
+        {
+          "questionEn": "Who dug by the stump?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Floppy",
+              "zh": ""
+            },
+            {
+              "text": "Dad",
+              "zh": ""
+            },
+            {
+              "text": "Mum",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 0,
+          "page": 14,
+          "sourcePage": 16
+        }
+      ]
+    },
+    "ox_home_03_3b-the-raft-race": {
+      "title": "3B The Raft Race",
+      "questions": [
+        {
+          "questionEn": "Who pushed the raft into the water?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Mum and Dad",
+              "zh": "Mum 和 Dad"
+            },
+            {
+              "text": "Wilma and Chip",
+              "zh": "Wilma 和 Chip"
+            },
+            {
+              "text": "Biff and Wilf",
+              "zh": "Biff 和 Wilf"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 4,
+          "sourcePage": 6
+        },
+        {
+          "questionEn": "What happened to Dad when the raft broke?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Dad fell in the water.",
+              "zh": "Dad 掉进了水里"
+            },
+            {
+              "text": "Dad won the race.",
+              "zh": "Dad 赢了比赛"
+            },
+            {
+              "text": "Dad kept going.",
+              "zh": "Dad 继续前进"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 9,
+          "sourcePage": 11
+        },
+        {
+          "questionEn": "Who won the race?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Dad",
+              "zh": ""
+            },
+            {
+              "text": "Wilma",
+              "zh": ""
+            },
+            {
+              "text": "Mum",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 2,
+          "page": 14,
+          "sourcePage": 16
+        }
+      ]
+    },
+    "ox_home_03_3b-the-real-floppy": {
+      "title": "3B The Real Floppy",
+      "questions": [
+        {
+          "questionEn": "Who threw a ball for Floppy?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Biff",
+              "zh": ""
+            },
+            {
+              "text": "Wilma",
+              "zh": ""
+            },
+            {
+              "text": "Dad",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 1,
+          "page": 3,
+          "sourcePage": 5
+        },
+        {
+          "questionEn": "Why did Mum take Floppy for a walk?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Dogs can't go on the sand.",
+              "zh": "狗不能上沙滩"
+            },
+            {
+              "text": "Floppy ran after a ball.",
+              "zh": "Floppy 追球去了"
+            },
+            {
+              "text": "The children were upset.",
+              "zh": "孩子们很难过"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 6,
+          "sourcePage": 8
+        },
+        {
+          "questionEn": "What did they make out of sand?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "a ball",
+              "zh": "一个球"
+            },
+            {
+              "text": "a pile of sand",
+              "zh": "一堆沙子"
+            },
+            {
+              "text": "a Floppy",
+              "zh": "一只 Floppy"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 15,
+          "sourcePage": 17
+        }
+      ]
+    },
+    "ox_home_03_3c-dragon-danger": {
+      "title": "3C Dragon Danger",
+      "questions": [
+        {
+          "questionEn": "Who was with the baby dragon?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "its mother",
+              "zh": "它的妈妈"
+            },
+            {
+              "text": "Floppy",
+              "zh": ""
+            },
+            {
+              "text": "a rock",
+              "zh": "一块岩石"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 2,
+          "sourcePage": 4
+        },
+        {
+          "questionEn": "What was on fire?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "the rock",
+              "zh": "岩石"
+            },
+            {
+              "text": "the bridge",
+              "zh": "桥"
+            },
+            {
+              "text": "the dragon",
+              "zh": "龙"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 9,
+          "sourcePage": 11
+        },
+        {
+          "questionEn": "Who did Floppy pull out of danger?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "the mother dragon",
+              "zh": "龙妈妈"
+            },
+            {
+              "text": "a rock",
+              "zh": "一块岩石"
+            },
+            {
+              "text": "the baby dragon",
+              "zh": "小龙"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 15,
+          "sourcePage": 17
+        }
+      ]
+    },
+    "ox_home_03_3c-the-spaceship": {
+      "title": "3C The Spaceship",
+      "questions": [
+        {
+          "questionEn": "What was the alien's name?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Zig",
+              "zh": ""
+            },
+            {
+              "text": "Kipper",
+              "zh": ""
+            },
+            {
+              "text": "Floppy",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 0,
+          "page": 3,
+          "sourcePage": 5
+        },
+        {
+          "questionEn": "What hit the spaceship?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "a spaceship",
+              "zh": "一艘飞船"
+            },
+            {
+              "text": "a fireball",
+              "zh": "一个火球"
+            },
+            {
+              "text": "space",
+              "zh": "太空"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 10,
+          "sourcePage": 12
+        },
+        {
+          "questionEn": "Who flew the spaceship out of danger?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Zig",
+              "zh": ""
+            },
+            {
+              "text": "Kipper",
+              "zh": ""
+            },
+            {
+              "text": "Floppy",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 2,
+          "page": 14,
+          "sourcePage": 16
+        }
+      ]
+    },
+    "ox_home_04_4a-arctic-adventure0002": {
+      "title": "4A Arctic Adventure",
+      "questions": [
+        {
+          "questionEn": "Why did Wilf wish they were in the Arctic?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "It was too hot to sleep.",
+              "zh": "太热睡不着"
+            },
+            {
+              "text": "There was snow everywhere.",
+              "zh": "到处都是雪"
+            },
+            {
+              "text": "To catch fish.",
+              "zh": "为了抓鱼"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 2,
+          "sourcePage": 4
+        },
+        {
+          "questionEn": "What was the girl's name?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Chip",
+              "zh": ""
+            },
+            {
+              "text": "Oona",
+              "zh": ""
+            },
+            {
+              "text": "Wilf",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 1,
+          "page": 8,
+          "sourcePage": 10
+        },
+        {
+          "questionEn": "What did the polar bear cub want?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "warm clothes",
+              "zh": "暖和的衣服"
+            },
+            {
+              "text": "snow",
+              "zh": "雪"
+            },
+            {
+              "text": "some fish",
+              "zh": "一些鱼"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 14,
+          "sourcePage": 16
+        }
+      ]
+    },
+    "ox_home_04_4a-looking-after-gran0002": {
+      "title": "4A Looking After Gran",
+      "questions": [
+        {
+          "questionEn": "Who looked after Floppy?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Gran",
+              "zh": "奶奶"
+            },
+            {
+              "text": "Dad",
+              "zh": ""
+            },
+            {
+              "text": "Mum",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 0,
+          "page": 2,
+          "sourcePage": 4
+        },
+        {
+          "questionEn": "Where did Floppy find Gran at last?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "in the butcher's shop",
+              "zh": "肉店里"
+            },
+            {
+              "text": "in the bread shop",
+              "zh": "面包店里"
+            },
+            {
+              "text": "in the hat shop",
+              "zh": "帽子店里"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 18,
+          "sourcePage": 20
+        },
+        {
+          "questionEn": "What did Floppy save?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Gran's hat",
+              "zh": "奶奶的帽子"
+            },
+            {
+              "text": "Gran's motorbike",
+              "zh": "奶奶的摩托车"
+            },
+            {
+              "text": "the front wheel",
+              "zh": "前轮"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 23,
+          "sourcePage": 25
+        }
+      ]
+    },
+    "ox_home_04_4b-hungry-floppy": {
+      "title": "4B Hungry Floppy",
+      "questions": [
+        {
+          "questionEn": "Why did Floppy run off?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "He was hungry.",
+              "zh": "他饿了"
+            },
+            {
+              "text": "He was lost.",
+              "zh": "他迷路了"
+            },
+            {
+              "text": "He looked for a tent.",
+              "zh": "他在找帐篷"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 3,
+          "sourcePage": 5
+        },
+        {
+          "questionEn": "Which slice of cake did Floppy eat first?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "the smaller slice",
+              "zh": "较小的一块"
+            },
+            {
+              "text": "the very small slice",
+              "zh": "很小的一块"
+            },
+            {
+              "text": "the big slice",
+              "zh": "大的一块"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 11,
+          "sourcePage": 14
+        },
+        {
+          "questionEn": "Which bed was just right for Floppy?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "the blue bed",
+              "zh": "蓝色的床"
+            },
+            {
+              "text": "the red bed",
+              "zh": "红色的床"
+            },
+            {
+              "text": "the green bed",
+              "zh": "绿色的床"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 16,
+          "sourcePage": 19
+        }
+      ]
+    },
+    "ox_home_04_4b-shrinking-powder": {
+      "title": "4B Shrinking Powder",
+      "questions": [
+        {
+          "questionEn": "Why did the clothes shrink?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "The wash was too hot.",
+              "zh": "洗涤水太热了"
+            },
+            {
+              "text": "Jake shook powder on them.",
+              "zh": "Jake 在上面撒了粉"
+            },
+            {
+              "text": "Kipper made a joke.",
+              "zh": "Kipper 开了个玩笑"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 3,
+          "sourcePage": 5
+        },
+        {
+          "questionEn": "What was Jake learning to be?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "a boy",
+              "zh": "一个男孩"
+            },
+            {
+              "text": "a wizard",
+              "zh": "一个巫师"
+            },
+            {
+              "text": "a joke",
+              "zh": "一个笑话"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 10,
+          "sourcePage": 12
+        },
+        {
+          "questionEn": "Who did Jake shake the shrinking powder over?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Biff",
+              "zh": ""
+            },
+            {
+              "text": "Chip",
+              "zh": ""
+            },
+            {
+              "text": "Kipper",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 2,
+          "page": 13,
+          "sourcePage": 15
+        }
+      ]
+    },
+    "ox_home_04_4c-husky-adventure": {
+      "title": "4C Husky Adventure",
+      "questions": [
+        {
+          "questionEn": "What did Kipper want Floppy to pull?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "his sled",
+              "zh": "他的雪橇"
+            },
+            {
+              "text": "a tree",
+              "zh": "一棵树"
+            },
+            {
+              "text": "the straps",
+              "zh": "绳带"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 1,
+          "sourcePage": 3
+        },
+        {
+          "questionEn": "Why did the man need another dog?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "The wolves growled at Floppy.",
+              "zh": "狼对 Floppy 低吼"
+            },
+            {
+              "text": "His boy was sick.",
+              "zh": "他的孩子病了"
+            },
+            {
+              "text": "Floppy hit a tree.",
+              "zh": "Floppy 撞到了树"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 13,
+          "sourcePage": 15
+        },
+        {
+          "questionEn": "What were the dogs with the sled?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "wolves",
+              "zh": "狼"
+            },
+            {
+              "text": "husky dogs",
+              "zh": "哈士奇犬"
+            },
+            {
+              "text": "a pack of wolves",
+              "zh": "一群狼"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 15,
+          "sourcePage": 17
+        }
+      ]
+    },
+    "ox_home_04_4c-trapped-0002": {
+      "title": "4C Trapped!",
+      "questions": [
+        {
+          "questionEn": "What did Chip point to?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "a gate",
+              "zh": "一扇铁门"
+            },
+            {
+              "text": "a window at the top",
+              "zh": "顶上的一扇窗户"
+            },
+            {
+              "text": "the stairs",
+              "zh": "楼梯"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 3,
+          "sourcePage": 5
+        },
+        {
+          "questionEn": "What banged shut and trapped Gran?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "a small door",
+              "zh": "一扇小门"
+            },
+            {
+              "text": "an old chest",
+              "zh": "一个旧箱子"
+            },
+            {
+              "text": "the gate",
+              "zh": "铁门"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 9,
+          "sourcePage": 11
+        },
+        {
+          "questionEn": "What was the face at the window?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "a gate",
+              "zh": "一扇铁门"
+            },
+            {
+              "text": "a chest",
+              "zh": "一个箱子"
+            },
+            {
+              "text": "an owl",
+              "zh": "一只猫头鹰"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 20,
+          "sourcePage": 22
+        }
+      ]
+    },
+    "ox_home_05_5a-the-golden-touch": {
+      "title": "5A The Golden Touch",
+      "questions": [
+        {
+          "questionEn": "What did Kipper wish at the start?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Everything he touched would turn into chocolate.",
+              "zh": "他碰到的东西都变成巧克力"
+            },
+            {
+              "text": "Everything he touched would turn into gold.",
+              "zh": "他碰到的东西都变成金子"
+            },
+            {
+              "text": "He could eat strawberries every day.",
+              "zh": "他每天都能吃草莓"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 3,
+          "sourcePage": 5
+        },
+        {
+          "questionEn": "What happened when King Midas patted Floppy?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Floppy ran away.",
+              "zh": "Floppy 跑掉了"
+            },
+            {
+              "text": "Floppy turned into gold.",
+              "zh": "Floppy 变成了金子"
+            },
+            {
+              "text": "Floppy turned into chocolate.",
+              "zh": "Floppy 变成了巧克力"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 13,
+          "sourcePage": 15
+        },
+        {
+          "questionEn": "How did they turn the gold things back?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "They poured river water onto them.",
+              "zh": "把河水浇上去"
+            },
+            {
+              "text": "They asked the magic key for help.",
+              "zh": "请魔法钥匙帮忙"
+            },
+            {
+              "text": "They waited until the next day.",
+              "zh": "等到第二天"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 20,
+          "sourcePage": 22
+        }
+      ]
+    },
+    "ox_home_05_5a-the-hairy-scary-monster": {
+      "title": "5A The Hairy Scary Monster",
+      "questions": [
+        {
+          "questionEn": "Where did Kipper say the monster was first?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "behind the curtains",
+              "zh": "窗帘后面"
+            },
+            {
+              "text": "in the wardrobe",
+              "zh": "衣柜里"
+            },
+            {
+              "text": "under the bed",
+              "zh": "床底下"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 7,
+          "sourcePage": 9
+        },
+        {
+          "questionEn": "Where did Kipper say the monster was the second time?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "behind the curtains",
+              "zh": "窗帘后面"
+            },
+            {
+              "text": "in the wardrobe",
+              "zh": "衣柜里"
+            },
+            {
+              "text": "under the bed",
+              "zh": "床底下"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 16,
+          "sourcePage": 18
+        },
+        {
+          "questionEn": "Who was the monster under the bed?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Dad",
+              "zh": ""
+            },
+            {
+              "text": "Mum",
+              "zh": ""
+            },
+            {
+              "text": "Floppy",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 2,
+          "page": 24,
+          "sourcePage": 26
+        }
+      ]
+    },
+    "ox_home_05_5b-the-lost-voice": {
+      "title": "5B The Lost Voice",
+      "questions": [
+        {
+          "questionEn": "Why couldn't Chip talk?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "His throat was sore.",
+              "zh": "他的喉咙痛"
+            },
+            {
+              "text": "He was at school.",
+              "zh": "他在学校"
+            },
+            {
+              "text": "Floppy was on his own.",
+              "zh": "Floppy 独自一个"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 1,
+          "sourcePage": 3
+        },
+        {
+          "questionEn": "Where did Floppy look for Chip's voice first?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "in the toy box",
+              "zh": "玩具箱里"
+            },
+            {
+              "text": "under the bed",
+              "zh": "床底下"
+            },
+            {
+              "text": "in the television",
+              "zh": "电视里"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 6,
+          "sourcePage": 8
+        },
+        {
+          "questionEn": "Who lost her voice at the end?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Chip",
+              "zh": ""
+            },
+            {
+              "text": "Floppy",
+              "zh": ""
+            },
+            {
+              "text": "Biff",
+              "zh": ""
+            }
+          ],
+          "answerIndex": 2,
+          "page": 24,
+          "sourcePage": 26
+        }
+      ]
+    },
+    "ox_home_05_5b-the-palace-statues": {
+      "title": "5B The Palace Statues",
+      "questions": [
+        {
+          "questionEn": "What was Chip's idea?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Aran could dress up as a golden statue.",
+              "zh": "Aran 可以扮成金色雕像"
+            },
+            {
+              "text": "Eva could give Aran her necklace.",
+              "zh": "Eva 可以把项链给 Aran"
+            },
+            {
+              "text": "The guards could go to the garden door.",
+              "zh": "守卫可以去花园门"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 7,
+          "sourcePage": 9
+        },
+        {
+          "questionEn": "Who gave Aran a necklace?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "Chip",
+              "zh": ""
+            },
+            {
+              "text": "Eva",
+              "zh": ""
+            },
+            {
+              "text": "the robber",
+              "zh": "强盗"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 9,
+          "sourcePage": 11
+        },
+        {
+          "questionEn": "Who did the robbers run into?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "the children",
+              "zh": "孩子们"
+            },
+            {
+              "text": "Aran",
+              "zh": ""
+            },
+            {
+              "text": "the guards",
+              "zh": "守卫"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 22,
+          "sourcePage": 24
+        }
+      ]
+    },
+    "ox_home_05_5c-mountain-rescue": {
+      "title": "5C Mountain Rescue",
+      "questions": [
+        {
+          "questionEn": "What was the big wooden horn used for?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "to send for the Mountain Rescue helicopter",
+              "zh": "召唤山地救援直升机"
+            },
+            {
+              "text": "to see an eagle's nest",
+              "zh": "看鹰巢"
+            },
+            {
+              "text": "to climb a steep rock",
+              "zh": "爬陡峭的岩石"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 4,
+          "sourcePage": 6
+        },
+        {
+          "questionEn": "What did the man put into his bag?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "a horn",
+              "zh": "一个号角"
+            },
+            {
+              "text": "the eagle's egg",
+              "zh": "鹰蛋"
+            },
+            {
+              "text": "a jacket",
+              "zh": "一件夹克"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 11,
+          "sourcePage": 13
+        },
+        {
+          "questionEn": "Where had the man hidden the egg?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "in his bag",
+              "zh": "他的包里"
+            },
+            {
+              "text": "in his jacket",
+              "zh": "他的夹克里"
+            },
+            {
+              "text": "in the horn",
+              "zh": "号角里"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 18,
+          "sourcePage": 20
+        }
+      ]
+    },
+    "ox_home_05_5c-the-secret-of-the-sands": {
+      "title": "5C The Secret Of the Sands",
+      "questions": [
+        {
+          "questionEn": "What had Ali's father hidden in the village?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "some treasure",
+              "zh": "一些宝藏"
+            },
+            {
+              "text": "a map",
+              "zh": "一张地图"
+            },
+            {
+              "text": "a camel",
+              "zh": "一头骆驼"
+            }
+          ],
+          "answerIndex": 0,
+          "page": 8,
+          "sourcePage": 10
+        },
+        {
+          "questionEn": "What was in the treasure chest?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "sand and sticks",
+              "zh": "沙子和树枝"
+            },
+            {
+              "text": "gold and jewels",
+              "zh": "金子和珠宝"
+            },
+            {
+              "text": "cooler clothes",
+              "zh": "凉快的衣服"
+            }
+          ],
+          "answerIndex": 1,
+          "page": 17,
+          "sourcePage": 20
+        },
+        {
+          "questionEn": "What did Ali give Floppy?",
+          "questionZh": "",
+          "options": [
+            {
+              "text": "a treasure chest",
+              "zh": "一个宝箱"
+            },
+            {
+              "text": "a torch",
+              "zh": "一个手电筒"
+            },
+            {
+              "text": "a golden camel",
+              "zh": "一头金骆驼"
+            }
+          ],
+          "answerIndex": 2,
+          "page": 22,
+          "sourcePage": 25
+        }
+      ]
+    }
+  }
+}
