@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import dayjs from "@renderer/lib/dayjs";
 import { usePronunciationCoach } from "@renderer/context";
-import { Button } from "@renderer/components/ui";
+import { Button, toast } from "@renderer/components/ui";
+import { useDailyLoop, recordDailyLoop, DAILY_LOOP_PASS_SCORE } from "@renderer/lib/daily-loop";
 import { useDailySentence } from "@renderer/lib/daily-sentence";
 import { playStandardTts } from "@renderer/lib/phonetics-coach";
 import {
@@ -34,6 +35,8 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
 }) => {
   const { openAssessment } = usePronunciationCoach();
   const [isPlaying, setIsPlaying] = useState(false);
+  const [collected, setCollected] = useState<Set<string>>(new Set());
+  const { doneToday, streak } = useDailyLoop();
   const {
     index: currentIndex,
     sentence: currentSentence,
@@ -83,10 +86,40 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
         source: "quote",
         contextRef: quoteRef,
       },
-      onSuccess: () => {
+      onSuccess: (assessment: any) => {
+        const result = typeof assessment?.result === "string" ? (() => { try { return JSON.parse(assessment.result); } catch { return null; } })() : assessment?.result;
+        if (result?.evaluationSource !== "simulated-fallback") {
+          const score = assessment?.pronunciationScore;
+          if (recordDailyLoop(score, currentSentence.id)) {
+            toast.success(`打卡完成！${Math.round(score)} 分，今日金句闭环达成`);
+          } else if (typeof score === "number") {
+            toast.info(`本次 ${Math.round(score)} 分，达到 ${DAILY_LOOP_PASS_SCORE} 分即可打卡，再试一次`);
+          }
+        }
         onAssessmentSuccess?.();
       },
     });
+  };
+
+  const handleCollectWord = async (raw: string) => {
+    const word = raw.replace(/[^A-Za-z'-]/g, "").toLowerCase();
+    if (!word || collected.has(word)) return;
+    try {
+      const res = await fetch("https://app.sunnybridge.qzz.io/api/lookups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ word, pronunciation: "", translation: "", context: "", source_type: "daily_sentence" }),
+      });
+      if (res.ok) {
+        setCollected((prev) => new Set(prev).add(word));
+        toast.success(`已收藏「${word}」到生词本`);
+      } else {
+        toast.info(`「${word}」已在生词本中`);
+        setCollected((prev) => new Set(prev).add(word));
+      }
+    } catch {
+      toast.error("收藏失败，请检查网络后重试");
+    }
   };
 
   const isRail = variant === "rail";
@@ -120,6 +153,9 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
                   原声示范
                 </span>
               )}
+              <span data-testid="daily-loop-badge" className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 border ${doneToday ? "bg-emerald-500 text-white border-transparent" : "bg-white text-[#4E6B69] border-[#D3E4DE]"}`}>
+                {doneToday ? `✓ 今日已打卡` : "今日待打卡"}{streak > 0 ? ` · 连续 ${streak} 天` : ""}
+              </span>
             </div>
             {!isRail && (
               <p className="text-xs font-semibold text-muted-foreground mt-0.5 leading-relaxed">
@@ -151,7 +187,17 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
               </div>
             )}
             <div className={`${isRail ? "text-[18px]" : "text-lg sm:text-xl"} font-bold text-[#123B3C] dark:text-slate-100 font-serif tracking-normal leading-snug`}>
-              &ldquo;{currentSentence.text}&rdquo;
+              &ldquo;{currentSentence.text.split(/(\s+)/).map((part, i) =>
+                  /^\s+$/.test(part) || !/[A-Za-z]/.test(part) ? (
+                    <span key={i}>{part}</span>
+                  ) : (
+                    <button key={i} type="button" data-testid="daily-word" title="收藏到生词本"
+                      onClick={() => handleCollectWord(part)}
+                      className={`cursor-pointer rounded px-0.5 -mx-0.5 hover:bg-[#0F7B7A]/10 ${collected.has(part.replace(/[^A-Za-z'-]/g, "").toLowerCase()) ? "text-emerald-600 underline decoration-emerald-400 underline-offset-4" : ""}`}>
+                      {part}
+                    </button>
+                  )
+                )}&rdquo;
             </div>
             {variant === "pronunciation" && ipa && (
               <div className="ipa text-base sm:text-lg font-normal text-[#4E6B69] dark:text-amber-200/80 tracking-wide font-sans">
