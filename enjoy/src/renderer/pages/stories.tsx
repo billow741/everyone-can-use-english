@@ -46,6 +46,17 @@ import {
 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AppSettingsProviderContext, usePronunciationCoach } from "@renderer/context";
+import {
+  SHELF_PAGE_SIZE,
+  ShelfLoadMore,
+  OxfordPlacementDialog,
+  OxfordQuizDialog,
+  getOxfordQuiz,
+  readPlacementResult,
+  isPlacementHintDismissed,
+  dismissPlacementHint,
+  type PlacementResult,
+} from "@renderer/lib/oxford-c-phase";
 
 export interface OxfordPage {
   page: number;
@@ -830,6 +841,7 @@ const BookCard = ({
             src={book.coverImage}
             alt={cleanTitle}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-top rounded-[10px] outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 group-hover:scale-[1.03] transition-transform duration-300"
             onError={(e) => {
               const target = e.target as HTMLImageElement;
@@ -1262,6 +1274,7 @@ const StageFocusBand = ({
                       src={book.coverImage}
                       alt={cleanTitle}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover object-top rounded-[10px] outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                       onError={(e) => {
                         const target = e.target as HTMLImageElement;
@@ -1900,6 +1913,102 @@ export default () => {
     () => selectPilotStageIds(schoolStageGroups),
     [schoolStageGroups]
   );
+
+  // ===== C 期先行：书架分页渲染（首批 24 + 续批；筛选/搜索/切系列重置）=====
+  const [shelfVisibleCount, setShelfVisibleCount] = useState<number>(SHELF_PAGE_SIZE);
+  useEffect(() => {
+    setShelfVisibleCount(SHELF_PAGE_SIZE);
+  }, [activeSeries, searchKeyword]);
+  const loadMoreShelfBooks = useCallback(() => {
+    setShelfVisibleCount((prev) => prev + SHELF_PAGE_SIZE);
+  }, []);
+  // 平铺模式（搜索结果 / 家庭版）按批次切片
+  const pagedDisplayedBooks = useMemo(
+    () => displayedBooks.slice(0, shelfVisibleCount),
+    [displayedBooks, shelfVisibleCount]
+  );
+  // 学校版分组模式：批次预算按 Stage 顺序累计分配，预算外分组暂不渲染；
+  // 组内展开/焦点带逻辑不变，只是可见书目受预算切片（展开后靠续批看全）。
+  const schoolPagedGroups = useMemo(() => {
+    let budget = shelfVisibleCount;
+    const result: Array<(typeof schoolStageGroups)[number] & { totalCount: number }> = [];
+    for (const group of schoolStageGroups) {
+      if (budget <= 0) break;
+      const take = Math.min(budget, group.books.length);
+      result.push({ ...group, books: group.books.slice(0, take), totalCount: group.books.length });
+      budget -= take;
+    }
+    return result;
+  }, [schoolStageGroups, shelfVisibleCount]);
+  const shelfShownCount =
+    activeSeries === "school" && !searchKeyword.trim()
+      ? schoolPagedGroups.reduce((sum, g) => sum + g.books.length, 0)
+      : pagedDisplayedBooks.length;
+
+  // ===== C 期先行：试读定级 + 理解题状态 =====
+  const placementUid = useMemo(
+    () => (user?.id ? String(user.id) : getPhonemeUserId()),
+    [user?.id]
+  );
+  const [placementOpen, setPlacementOpen] = useState<boolean>(false);
+  const [quizOpen, setQuizOpen] = useState<boolean>(false);
+  const [placementResult, setPlacementResult] = useState<PlacementResult | null>(null);
+  const [placementHintDismissed, setPlacementHintDismissed] = useState<boolean>(true);
+  useEffect(() => {
+    setPlacementResult(readPlacementResult(placementUid));
+    setPlacementHintDismissed(isPlacementHintDismissed(placementUid));
+  }, [placementUid]);
+
+  const handleJumpToPlacementStage = useCallback(
+    (result: PlacementResult) => {
+      setSearchKeyword("");
+      handleSelectSeries(result.series);
+      if (result.series === "school") {
+        setExpandedStageGroups((prev) => ({ ...prev, [result.stageId]: true }));
+        // 批次预算扩到覆盖目标 Stage 全部书目，确保分组已渲染
+        const schoolBooks = sortBooksByOrder(
+          allStoriesRef.current.filter((b) => (b.stageId || "").startsWith("school/")),
+          "school"
+        );
+        const targetEnd = schoolBooks.reduce(
+          (acc, b, idx) => (b.stageId === result.stageId ? idx + 1 : acc),
+          0
+        );
+        if (targetEnd > 0) {
+          setShelfVisibleCount(Math.max(SHELF_PAGE_SIZE, targetEnd));
+        }
+        const stageNum = parseInt(result.stageId.split("/")[1] || "1", 10);
+        window.setTimeout(() => {
+          document
+            .querySelector(`[data-testid="stage-group-${stageNum}"]`)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 350);
+      } else {
+        window.setTimeout(() => {
+          document
+            .querySelector('[data-testid="series-tab-home"]')
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 350);
+      }
+    },
+    // handleSelectSeries 为组件内普通函数，依赖以实际引用为准
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  const handleStartPlacementBook = useCallback((result: PlacementResult) => {
+    const stageBooks = sortBooksByOrder(
+      allStoriesRef.current.filter((b) => b.stageId === result.stageId),
+      result.series
+    );
+    const firstBook =
+      stageBooks.find((b) => !progressMapRef.current[b.id]?.finished) || stageBooks[0];
+    if (firstBook) {
+      setPreviewModalBook(firstBook);
+    } else {
+      toast.info("推荐级别的绘本还在加载中，请稍后再试");
+    }
+  }, []);
 
   const stopSampleAudio = useCallback(() => {
     if (sampleAudioTimerRef.current) {
@@ -3060,6 +3169,17 @@ export default () => {
                 onChange={(e) => setSearchKeyword(e.target.value)}
               />
             </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="placement-entry-btn"
+              onClick={() => setPlacementOpen(true)}
+              className="shrink-0 min-h-[44px] h-10 md:h-11 px-3.5 rounded-xl font-black text-xs border-primary/50 text-primary hover:bg-primary/10 gap-1.5 cursor-pointer"
+            >
+              <CompassIcon className="size-4" aria-hidden="true" />
+              <span>测一测适合读哪一级</span>
+            </Button>
           </div>
         </div>
       </div>
@@ -3083,6 +3203,68 @@ export default () => {
             >
               刷新
             </button>
+          </div>
+        )}
+
+        {/* C 期：定级首次提示（可关闭、不强弹）/ 推荐级别小标 */}
+        {!placementHintDismissed && !placementResult && !loading && (
+          <div
+            data-testid="placement-hint"
+            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-primary/5 border border-primary/25 text-xs font-bold text-ink"
+          >
+            <span className="inline-flex items-center gap-1.5 min-w-0">
+              <CompassIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+              <span className="truncate">不知道从哪一级开始？跟读 3 句话测一测。</span>
+            </span>
+            <span className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setPlacementOpen(true)}
+                className="text-primary underline hover:no-underline cursor-pointer"
+              >
+                去测一测
+              </button>
+              <button
+                type="button"
+                aria-label="关闭定级提示"
+                onClick={() => {
+                  dismissPlacementHint(placementUid);
+                  setPlacementHintDismissed(true);
+                }}
+                className="size-8 rounded-full flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-muted cursor-pointer"
+              >
+                <XIcon className="size-3.5" aria-hidden="true" />
+              </button>
+            </span>
+          </div>
+        )}
+        {placementResult && (
+          <div
+            data-testid="placement-recommendation"
+            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surface border border-hairline text-xs font-bold text-ink"
+          >
+            <span className="inline-flex items-center gap-1.5 min-w-0">
+              <AwardIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                你的推荐级别：{placementResult.levelLabel}
+              </span>
+            </span>
+            <span className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleJumpToPlacementStage(placementResult)}
+                className="text-primary underline hover:no-underline cursor-pointer"
+              >
+                跳到这一级
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlacementOpen(true)}
+                className="text-ink-muted underline hover:no-underline hover:text-ink cursor-pointer"
+              >
+                重测
+              </button>
+            </span>
           </div>
         )}
 
@@ -3136,6 +3318,7 @@ export default () => {
                       src={book.coverImage}
                       alt={formatBookTitle(book.title)}
                       loading="lazy"
+                      decoding="async"
                       className="size-11 md:size-13 rounded-[10px] object-cover bg-surface-muted/40 outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 shrink-0"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = "/assets/qiaobao_sunny240.png";
@@ -3216,7 +3399,7 @@ export default () => {
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-                {displayedBooks.map((book) => (
+                {pagedDisplayedBooks.map((book) => (
                   <BookCard
                     key={book.id}
                     book={book}
@@ -3276,7 +3459,7 @@ export default () => {
             ) : activeSeries === "school" ? (
               /* 学校版分组书架：Stage 1..16，>6 册组收起态焦点卡片带 + 展开全部，<=6 册组直接网格 */
               <div className="space-y-5 md:space-y-6">
-                {schoolStageGroups.map((group) => {
+                {schoolPagedGroups.map((group) => {
                   const isBandGroup = pilotStageIds.has(group.stageId);
                   const isExpanded = Boolean(expandedStageGroups[group.stageId]);
                   const isPilotBand = isBandGroup && !isExpanded;
@@ -3303,7 +3486,7 @@ export default () => {
                               {group.meta.bookBand} · {group.meta.ukGrade}
                             </span>
                             <span className="text-[11px] font-bold text-primary tabular-nums">
-                              {group.books.length} 册
+                              {group.totalCount} 册
                             </span>
                           </div>
                           <p className="text-xs text-ink-muted truncate">
@@ -3323,7 +3506,7 @@ export default () => {
                             }`}
                           >
                             <span>
-                              {isExpanded ? "收起" : `展开全部 (${group.books.length})`}
+                              {isExpanded ? "收起" : `展开全部 (${group.totalCount})`}
                             </span>
                             {isExpanded ? (
                               <ChevronUpIcon className="size-3.5" aria-hidden="true" />
@@ -3362,7 +3545,7 @@ export default () => {
             ) : (
               /* 家庭版维持平铺（30 本，按 Stage 与序号升序） */
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-                {displayedBooks.map((book) => (
+                {pagedDisplayedBooks.map((book) => (
                   <BookCard
                     key={book.id}
                     book={book}
@@ -3376,6 +3559,17 @@ export default () => {
           </div>
         )}
       </div>
+
+      {/* C 期：书架分页续批（搜索/家庭平铺与学校分组共用批次预算） */}
+      {!loading && !catalogLoadError && displayedBooks.length > 0 && (
+        <div className="max-w-6xl mx-auto px-3 md:px-8">
+          <ShelfLoadMore
+            shown={shelfShownCount}
+            total={displayedBooks.length}
+            onLoadMore={loadMoreShelfBooks}
+          />
+        </div>
+      )}
 
       {/* ============================================================== */}
       {/* 绘本封面与阅读模式选择弹窗 (大封面 + 模板简介 + 模式教学提示) */}
@@ -4036,6 +4230,19 @@ export default () => {
                           <span>跟读本册句子</span>
                         </Button>
 
+                        {getOxfordQuiz(activeReadingBook.id) && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            data-testid="finish-quiz-btn"
+                            className="min-h-[44px] h-11 px-4 rounded-xl font-bold border-primary/50 text-primary hover:bg-primary/10 gap-1.5 cursor-pointer"
+                            onClick={() => setQuizOpen(true)}
+                          >
+                            <LightbulbIcon className="size-4" aria-hidden="true" />
+                            <span>小问题</span>
+                          </Button>
+                        )}
+
                         <Button
                           size="sm"
                           variant="outline"
@@ -4690,6 +4897,29 @@ export default () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* C 期：试读定级弹窗 */}
+      <OxfordPlacementDialog
+        open={placementOpen}
+        onClose={() => setPlacementOpen(false)}
+        books={allStories}
+        uid={placementUid}
+        openAssessment={openAssessment}
+        onJumpToStage={handleJumpToPlacementStage}
+        onStartBook={handleStartPlacementBook}
+        onResultSaved={(result) => {
+          setPlacementResult(result);
+          setPlacementHintDismissed(true);
+        }}
+      />
+
+      {/* C 期：理解题弹窗（收尾卡入口，无题的书不显示入口） */}
+      <OxfordQuizDialog
+        bookId={activeReadingBook?.id || null}
+        bookTitle={activeReadingBook ? formatBookTitle(activeReadingBook.title) : ""}
+        open={quizOpen}
+        onClose={() => setQuizOpen(false)}
+      />
     </div>
   );
 };
