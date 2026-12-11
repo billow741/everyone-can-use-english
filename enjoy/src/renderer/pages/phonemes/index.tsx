@@ -87,6 +87,14 @@ const SEARCH_ALIASES: Record<string, string[]> = {
   th_voiced: ["th", "齿间", "浊辅音"],
 };
 
+// 字典评审 P1-1/P2-1/P2-2：扩展区条目（可查、不编号、不计星标；条目数据现成）
+const EXTENSION_PHONEMES = [
+  { slug: "uh", symbol: "/ʊ/", word: "book", note: "短圆唇音，如 book、look、good" },
+  { slug: "aw_dip", symbol: "/aʊ/", word: "cow", note: "合双元音，如 cow、house、now" },
+  { slug: "oy", symbol: "/ɔɪ/", word: "boy", note: "圆展双元音，如 boy、toy、voice" },
+  { slug: "schwa", symbol: "/ə/", word: "ago", note: "弱读说明条：非重读音节里最常见的省力音" },
+];
+
 const ANCHOR_SEARCH_HAYSTACK: Record<string, string> = (() => {
   const bySlug = new Map(ALL_39_PHONEMES.map((p) => [p.slug, p]));
   const map: Record<string, string> = {};
@@ -455,6 +463,13 @@ export default function PhonemesIndex() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3 bg-white dark:bg-card p-2.5 sm:p-3 rounded-[14px] border border-[#D3E4DE] shadow-none">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#4E6B69] dark:text-muted-foreground">
             <CompassIcon className="size-4 text-[#0F7B7A] shrink-0" />
+            <a
+              href="#parent-dashboard"
+              data-testid="parent-dashboard-anchor"
+              className="inline-flex items-center min-h-[44px] px-2 -my-2 rounded-[10px] font-bold text-[#0A5E5D] dark:text-emerald-300 hover:bg-[#E7F2EF] transition-colors shrink-0"
+            >
+              家长看板 ↓
+            </a>
             <span>
               当前分组：
               <strong className="text-[#123B3C] dark:text-foreground ml-1">
@@ -801,8 +816,38 @@ export default function PhonemesIndex() {
       )}
 
 
+      {/* 扩展区：查得到、不计星标（字典评审 P1-1/P2-1/P2-2） */}
+      <section data-testid="phoneme-extension" className="space-y-2.5">
+        <div className="flex items-baseline gap-2 px-1 flex-wrap">
+          <h2 className="text-sm font-black text-[#123B3C] dark:text-foreground">扩展音 · 随查</h2>
+          <span className="text-[11px] text-[#4E6B69]">这几个音没有单独的卡，点开一样能查，不计星标</span>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {EXTENSION_PHONEMES.map((ext) => (
+            <Link
+              key={ext.slug}
+              to={`/phonemes/${ext.slug}`}
+              data-testid={`extension-${ext.slug}`}
+              className="p-3.5 rounded-[16px] bg-white dark:bg-card border border-dashed border-[#B9D2CA] hover:border-[#0F7B7A] transition-colors min-h-[44px]"
+            >
+              <div className="flex items-baseline gap-2">
+                <span className="text-lg font-black font-mono text-[#123B3C] dark:text-foreground">{ext.symbol}</span>
+                <span className="text-sm font-bold font-mono text-[#0A5E5D] dark:text-emerald-300">{ext.word}</span>
+              </div>
+              <p className="text-[11px] text-[#4E6B69] mt-1 leading-snug">{ext.note}</p>
+            </Link>
+          ))}
+        </div>
+        {/* 凡例一行（字典评审 P1-8） */}
+        <p className="text-[11px] text-[#4E6B69] px-1 leading-relaxed">
+          凡例：音标按美音转写；星标分自评星（手动点亮）与证据星（练习达标），只计上方音素卡，扩展音不计。
+        </p>
+      </section>
+
       {/* 学习看板（已并入本页，与 音素卡同一部分） */}
-      <ParentDashboardSection />
+      <div id="parent-dashboard" className="scroll-mt-4">
+        <ParentDashboardSection />
+      </div>
 
     </div>
   );

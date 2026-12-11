@@ -67,6 +67,7 @@ export interface PhonemeItem {
   practiceWords: PracticeWord[];
   benchmarkWords: PhonicsBenchmarkWord[]; // 3个自然拼读代表词拆解
   minimalPair: MinimalPairGroup;
+  extraMinimalPairs?: MinimalPairGroup[]; // 第二对比组（避坑—对立一致性，如 æ vs /ʌ/、ð vs /z/）
 }
 
 export const PHONEME_GROUPS: { key: PhonemeGroupKey; name: string; count: number; description: string }[] = [
@@ -93,7 +94,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "sampleWord": "tree",
     "phonicsSpell": "t-r-ee",
     "wordIpa": "/triː/",
-    "chineseExplanation": "嘴角向左右平拉至最大限度（如微笑或喊'茄子'），舌前部极度贴近硬腭向上抬起，声音清亮饱满且拉长。",
+    "chineseExplanation": "嘴角向左右平拉至最大限度（如微笑或喊'茄子'），舌前部向上贴近硬腭，声音清亮饱满且拉长。",
     "englishExplanation": "The lips are spread horizontally in a wide smile. The front of the tongue is raised very high toward the hard palate without causing audible friction. The vocal cords vibrate.",
     "steps": [
       "嘴角像拍照喊'茄子'一样，向左右两侧彻底拉开",
@@ -549,8 +550,8 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "chineseExplanation": "口型纵向大开两指宽，嘴角向两侧平拉，舌前部低平下沉，舌尖抵住下门牙根部，发音干脆有爆发力。",
     "englishExplanation": "The mouth opens wide (two-finger width). The lips are neutral to slightly spread. The front of the tongue is low and flat with the tip touching the bottom teeth.",
     "steps": [
-      "嘴巴张大到极致！能垂直塞进食指与中指两根手指的宽度",
-      "嘴角像哈哈大笑一样使劲往两边拉开",
+      "嘴巴张大，能垂直塞进食指与中指两根手指的宽度",
+      "嘴角像哈哈大笑一样向两边拉开",
       "舌尖平贴抵住下牙齿根部，发音饱满清脆响亮"
     ],
     "tip": "口型尽量张大，能竖着放进两根手指！嘴角向两侧像大笑一样咧开，舌尖抵下齿，发音短促饱满！",
@@ -609,6 +610,19 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
         }
       ]
     },
+    "extraMinimalPairs": [
+      {
+        "targetPhoneme": "ʌ",
+        "targetSymbol": "/ʌ/",
+        "pairTitle": "梅花大口音 /æ/ vs 短中元音 /ʌ/",
+        "pairs": [
+          { "word1": "bad", "ipa1": "/bæd/", "word2": "bud", "ipa2": "/bʌd/" },
+          { "word1": "cat", "ipa1": "/kæt/", "word2": "cut", "ipa2": "/kʌt/" },
+          { "word1": "bag", "ipa1": "/bæɡ/", "word2": "bug", "ipa2": "/bʌɡ/" },
+          { "word1": "cap", "ipa1": "/kæp/", "word2": "cup", "ipa2": "/kʌp/" }
+        ]
+      }
+    ],
     "benchmarkWords": [
       {
         "word": "apple",
@@ -853,7 +867,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "steps": [
       "嘴巴大张，下巴自然下沉，舌身平沉在口腔底部并微微后缩",
       "舌尖向后上方卷起悬空，不要碰到上腭",
-      "声带振动，发出深沉洪亮的长音，像小汽车发动机的轰鸣"
+      "声带振动，发出深沉洪亮的长音，最后加 r 收尾，不要只发 /ɑ/ 就停住"
     ],
     "tip": "舌尖上卷不碰上腭，声音从喉咙深处洪亮送出。",
     "mistake": "舌尖平放只发 /ɑ/，丢掉了卷舌的 r 尾音",
@@ -989,7 +1003,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "sampleWord": "orange",
     "phonicsSpell": "or-ange",
     "wordIpa": "/ˈɔːrɪndʒ/",
-    "chineseExplanation": "嘴巴张大呈立椭圆形，双唇明显收拢向前撅圆，舌后部向软腭抬起，声音深沉浑厚。",
+    "chineseExplanation": "嘴巴张大呈立椭圆形，双唇明显收拢向前撅圆，舌后部向软腭抬起，声音深沉浑厚。小注：美音里 hot、box 的 /ɑ/ 和本音很接近，听到 /ɑː/ 不用慌，口型大张、不收圆即可。",
     "englishExplanation": "The lips are rounded and protruded into an oval shape. The back of the tongue elevates towards the velum.",
     "steps": [
       "嘴巴张大呈立椭圆形，双唇明显收拢向前撅圆",
@@ -1145,7 +1159,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "steps": [
       "双唇收圆成小圆圈，微微向前突出",
       "舌身后缩，舌尖向后上方卷起悬空",
-      "声带振动，发出圆润饱满的长音"
+      "声带振动，发出圆润饱满的长音，最后加 r 收尾，不要只发 /ɔ/ 就停住"
     ],
     "tip": "嘴唇收圆前突，舌尖后卷，声音圆润送出。",
     "mistake": "嘴唇不收圆，读成了 /ɑːr/ 或短促的 /ɔ/",
@@ -1442,10 +1456,10 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "sampleWord": "boot",
     "phonicsSpell": "b-oo-t",
     "wordIpa": "/buːt/",
-    "chineseExplanation": "嘴唇极度收圆突出成一个小孔，像吹蜡烛一样，舌后根大幅度高高抬起贴近软腭，声音悠长圆润。",
+    "chineseExplanation": "嘴唇收圆突出成一个小孔，像吹蜡烛一样，舌后根大幅度高高抬起贴近软腭，声音悠长圆润。",
     "englishExplanation": "The lips are tightly rounded and pursed into a tiny opening. The back of the tongue rises high towards the velum.",
     "steps": [
-      "嘴唇极度收圆突出成一个小孔，像要亲吻或吹蜡烛一样",
+      "嘴唇收圆突出成一个小孔，像要亲吻或吹蜡烛一样",
       "舌后根大幅度高高抬起贴近软腭",
       "发出悠长、圆润且明亮的长音，声带持续振动"
     ],
@@ -1730,7 +1744,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "order": 10,
     "id": "ɜ",
     "slug": "er",
-    "symbol": "/ɜ/",
+    "symbol": "/ɜːr/",
     "name": "卷舌/中长元音 (如 bird, girl, nurse)",
     "category": "长元音",
     "group": "monophthongs",
@@ -1742,7 +1756,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "chineseExplanation": "嘴唇微开保持中性，舌身中部平抬，舌尖向上后方微微卷起悬空，声带发出浑厚饱满的长音。拼写小贴士：ir、ur 也发这个音，如 bird、turn。",
     "englishExplanation": "The lips are neutral and relaxed. The center of the tongue rises mid-high, producing a deep, sustained central vowel.",
     "steps": [
-      "嘴唇微开保持中性，舌身中部平抬，舌尖向上后方微微卷起悬空",
+      "嘴唇微开保持中性，舌尖微微卷起或舌身中部隆起，两种做法都可以，不要碰到上腭",
       "保持舌体肌肉收紧，声带发出浑厚饱满的长音",
       "声音像汽车低速巡航的马达声，饱满持久"
     ],
@@ -1890,12 +1904,12 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "sampleWord": "ago",
     "phonicsSpell": "a-g-o",
     "wordIpa": "/əˈɡoʊ/",
-    "chineseExplanation": "全身上下发音器官进入彻底放松状态，嘴唇微张，舌位居中平放，极度轻短一晃而过。",
+    "chineseExplanation": "全身上下发音器官进入彻底放松状态，嘴唇微张，舌位居中平放，非常轻短一晃而过。它是英语里最常见的弱读音：很多元音到了非重读音节都会弱化成它，如 ago、banana、sofa 里不重读的那个音。",
     "englishExplanation": "The schwa is the most relaxed English vowel. Lips and tongue rest in neutral position with minimal muscular effort.",
     "steps": [
       "全身上下发音器官进入'彻底放松'状态，嘴唇自然微张",
       "舌头平放在嘴里什么动作都不用做",
-      "极度轻短、一晃而过地发出微弱的声音，英语中最省力的音！"
+      "非常轻短、一晃而过地发出微弱的声音，英语中最省力的音！"
     ],
     "tip": "全口腔肌肉完全放松，极其轻弱、短促地一晃而过，不要加重音！",
     "mistake": "用力过猛或误读成汉语重音拼音 a/e",
@@ -1958,7 +1972,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
         "ipa": "/bəˈnænə/",
         "translation": "香蕉",
         "phonicsSpell": "b - a - n - a - n - a",
-        "rule": "首尾 a 均处非重读音节，极度轻柔放松",
+        "rule": "首尾 a 均处非重读音节，轻轻放松",
         "blocks": [
           {
             "letters": "b",
@@ -2074,10 +2088,10 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
       "pairTitle": "前合双元音 /eɪ/ vs 短单元音 /ɛ/",
       "pairs": [
         {
-          "word1": "bake",
-          "ipa1": "/beɪk/",
-          "word2": "beck",
-          "ipa2": "/bek/"
+          "word1": "gate",
+          "ipa1": "/ɡeɪt/",
+          "word2": "get",
+          "ipa2": "/ɡɛt/"
         },
         {
           "word1": "late",
@@ -2525,10 +2539,10 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
           "ipa2": "/kɔːrn/"
         },
         {
-          "word1": "voice",
-          "ipa1": "/vɔɪs/",
-          "word2": "vase",
-          "ipa2": "/veɪs/"
+          "word1": "oil",
+          "ipa1": "/ɔɪl/",
+          "word2": "all",
+          "ipa2": "/ɔl/"
         }
       ]
     },
@@ -2557,7 +2571,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
         "ipa": "/tɔɪ/",
         "translation": "玩具",
         "phonicsSpell": "t - oy",
-        "rule": "嘴唇由极度收圆向前，顺畅滑动至平展微咧",
+        "rule": "嘴唇由收圆向前，顺畅滑动至平展微咧",
         "blocks": [
           {
             "letters": "t",
@@ -3818,7 +3832,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "sampleWord": "van",
     "phonicsSpell": "v-a-n",
     "wordIpa": "/væn/",
-    "chineseExplanation": "保持与 /f/ 完全相同的上牙轻咬下唇姿势，送气的同时声带剧烈振动，像小马达运转般震颤。",
+    "chineseExplanation": "保持与 /f/ 完全相同的上牙轻咬下唇姿势，送气的同时声带明显振动，像小马达运转般震颤。",
     "englishExplanation": "Same labiodental contact as /f/, accompanied by continuous vocal cord vibration.",
     "steps": [
       "上门牙轻触下嘴唇内侧，保持标准唇齿阻气通道",
@@ -3856,10 +3870,10 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
       "pairTitle": "咬唇 /v/ vs 圆唇 /w/",
       "pairs": [
         {
-          "word1": "very",
-          "ipa1": "/ˈveri/",
-          "word2": "worry",
-          "ipa2": "/ˈwɜːri/"
+          "word1": "vent",
+          "ipa1": "/vɛnt/",
+          "word2": "went",
+          "ipa2": "/wɛnt/"
         },
         {
           "word1": "vest",
@@ -3966,8 +3980,8 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "id": "θ",
     "slug": "th",
     "symbol": "/θ/",
-    "name": "咬舌清辅音 (如 think, three, teeth)",
-    "category": "咬舌音",
+    "name": "齿间清擦音 (如 think, three, teeth)",
+    "category": "齿间擦音",
     "group": "fricatives",
     "groupName": "摩擦辅音",
     "voiced": false,
@@ -3982,7 +3996,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
       "轻轻从齿缝持续吹气，喉咙不振动，像微风吹过树梢的沙沙声"
     ],
     "tip": "舌尖轻抵上下门牙之间，微露舌尖，轻柔送气，声带不振动。千万别读成了汉字'四' (/s/) 哦！",
-    "mistake": "最常见错误是用 /s/ 或 /f/ 代替咬舌音",
+    "mistake": "最常见错误是用 /s/ 或 /f/ 代替齿间音",
     "mouthShape": "上下门牙微张，舌尖轻夹齿缝",
     "practiceWords": [
       {
@@ -4009,7 +4023,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "minimalPair": {
       "targetPhoneme": "s",
       "targetSymbol": "/s/",
-      "pairTitle": "咬舌 /θ/ vs 齿龈 /s/",
+      "pairTitle": "齿间音 /θ/ vs 齿龈 /s/",
       "pairs": [
         {
           "word1": "think",
@@ -4043,7 +4057,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
         "ipa": "/θɪŋk/",
         "translation": "思考",
         "phonicsSpell": "th - i - nk",
-        "rule": "字母组合 th 在实词词首发清咬舌音 /θ/",
+        "rule": "字母组合 th 在实词词首发清齿间音 /θ/",
         "blocks": [
           {
             "letters": "th",
@@ -4067,7 +4081,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
         "ipa": "/θriː/",
         "translation": "数字三",
         "phonicsSpell": "th - r - ee",
-        "rule": "th 咬舌后紧跟卷舌音 r，舌位快速回缩",
+        "rule": "th 齿间音后紧跟卷舌音 r，舌位快速回缩",
         "blocks": [
           {
             "letters": "th",
@@ -4117,18 +4131,18 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "id": "ð",
     "slug": "dh",
     "symbol": "/ð/",
-    "name": "咬舌浊辅音 (如 this, that, mother)",
-    "category": "咬舌音",
+    "name": "齿间浊擦音 (如 this, that, mother)",
+    "category": "齿间擦音",
     "group": "fricatives",
     "groupName": "摩擦辅音",
     "voiced": true,
     "sampleWord": "feather",
     "phonicsSpell": "fea-ther",
     "wordIpa": "/ˈfeðər/",
-    "chineseExplanation": "舌位与 /θ/ 完全相同，舌尖微露于齿缝。送气的同时声带剧烈振动，摸喉部有明显的蜂鸣震颤感。",
+    "chineseExplanation": "舌位与 /θ/ 完全相同，舌尖微露于齿缝。送气的同时声带明显振动，摸喉部有明显的蜂鸣震颤感。",
     "englishExplanation": "The tip of the tongue is placed between the teeth as in /θ/. Friction is accompanied by vibration of the vocal cords.",
     "steps": [
-      "舌尖微露于门牙缝隙，保持与 /θ/ 相同的咬舌位置",
+      "舌尖微露于门牙缝隙，保持与 /θ/ 相同的齿间位置",
       "送气的同时声带动起来！摸脖子有明显的小蜜蜂嗡嗡振动",
       "不要收口过早发成汉语拼音的'得' (/d/) 或 /z/"
     ],
@@ -4160,7 +4174,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "minimalPair": {
       "targetPhoneme": "d",
       "targetSymbol": "/d/",
-      "pairTitle": "咬舌浊音 /ð/ vs 齿龈爆破 /d/",
+      "pairTitle": "齿间浊音 /ð/ vs 齿龈爆破 /d/",
       "pairs": [
         {
           "word1": "then",
@@ -4188,13 +4202,25 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
         }
       ]
     },
+    "extraMinimalPairs": [
+      {
+        "targetPhoneme": "z",
+        "targetSymbol": "/z/",
+        "pairTitle": "齿间浊音 /ð/ vs 齿龈浊擦音 /z/",
+        "pairs": [
+          { "word1": "breathe", "ipa1": "/briːð/", "word2": "breeze", "ipa2": "/briːz/" },
+          { "word1": "teethe", "ipa1": "/tiːð/", "word2": "tease", "ipa2": "/tiːz/" },
+          { "word1": "then", "ipa1": "/ðɛn/", "word2": "zen", "ipa2": "/zɛn/" }
+        ]
+      }
+    ],
     "benchmarkWords": [
       {
         "word": "this",
         "ipa": "/ðɪs/",
         "translation": "这一个",
         "phonicsSpell": "th - i - s",
-        "rule": "字母组合 th 在代词词首发浊咬舌音 /ð/",
+        "rule": "字母组合 th 在代词词首发浊齿间音 /ð/",
         "blocks": [
           {
             "letters": "th",
@@ -4242,7 +4268,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
         "ipa": "/ˈmʌðər/",
         "translation": "妈妈",
         "phonicsSpell": "m - o - th - er",
-        "rule": "字母组合 th 在词中发浊咬舌音 /ð/",
+        "rule": "字母组合 th 在词中发浊齿间音 /ð/",
         "blocks": [
           {
             "letters": "m",
@@ -4281,15 +4307,15 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "sampleWord": "sun",
     "phonicsSpell": "s-u-n",
     "wordIpa": "/sʌn/",
-    "chineseExplanation": "上下齿自然闭合对齐，舌尖极度靠近上齿龈留有细如发丝的狭缝，强气流摩擦喷出清脆的丝丝声，声带不振。",
+    "chineseExplanation": "上下齿自然闭合对齐，舌尖靠近上齿龈留有细如发丝的狭缝，强气流摩擦喷出清脆的丝丝声，声带不振。",
     "englishExplanation": "The teeth are closely aligned. The tongue tip forms a narrow groove against the alveolar ridge creating a sharp hiss without voicing.",
     "steps": [
       "上下门牙轻轻挨近对齐，不要咬死",
       "舌尖向上抬高，非常贴近上门牙后方的齿龈，留一道细细的小狭缝",
       "像小蛇吐信子一样吹出嘶嘶声，摸脖子不振动"
     ],
-    "tip": "上下齿微合，舌尖极度贴近上齿龈留细缝，吹出清脆丝丝声，声带不振动。",
-    "mistake": "舌尖伸出门牙变成咬舌音 /θ/，或气流无力",
+    "tip": "上下齿微合，舌尖贴近上齿龈留细缝，吹出清脆丝丝声，声带不振动。",
+    "mistake": "舌尖伸出门牙变成齿间音 /θ/，或气流无力",
     "mouthShape": "上下齿对齐留细隙，嘴角微展",
     "practiceWords": [
       {
@@ -4434,7 +4460,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
       "在送气的同时让声带大声唱起来！",
       "摸摸脖子感受强烈的麻麻震颤感，像小蜜蜂在耳边嗡嗡叫"
     ],
-    "tip": "口型舌位与 /s/ 相同，送气同时声带剧烈振动，像小蜜蜂嗡嗡振翅。",
+    "tip": "口型舌位与 /s/ 相同，送气同时声带明显振动，像小蜜蜂嗡嗡振翅。",
     "mistake": "丢失声带振动发成 /s/，或发成汉语拼音 z",
     "mouthShape": "上下齿对齐留细隙，声带振动",
     "practiceWords": [
@@ -5497,7 +5523,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "chineseExplanation": "舌后部向软腭抬起闭合堵住口腔通道，气流经由鼻腔送出，产生强烈的后鼻腔共鸣，声带振动。",
     "englishExplanation": "The back of the tongue presses against the soft palate. The air stream is directed through the nose. The vocal cords vibrate.",
     "steps": [
-      "舌尖自然放下，舌根部使劲向上向后抬起，紧贴软腭天花板",
+      "舌尖自然放下，舌根部向上向后抬起，紧贴软腭天花板",
       "口腔通道完全被舌后根封住，引导气流全部从鼻腔后方哼出",
       "声带振动，摸摸鼻梁深处有强烈的麻麻共鸣，千万别偷懒漏发"
     ],
@@ -5538,10 +5564,10 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
           "ipa2": "/sɪn/"
         },
         {
-          "word1": "ring",
-          "ipa1": "/rɪŋ/",
-          "word2": "rin",
-          "ipa2": "/rɪn/"
+          "word1": "king",
+          "ipa1": "/kɪŋ/",
+          "word2": "kin",
+          "ipa2": "/kɪn/"
         },
         {
           "word1": "wing",
@@ -5655,10 +5681,10 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "sampleWord": "lion",
     "phonicsSpell": "li-on",
     "wordIpa": "/ˈlaɪən/",
-    "chineseExplanation": "舌尖紧抵在上齿龈的后边，舌前向硬腭抬起，气流从舌头两侧送出。声带伴随强烈振动。",
+    "chineseExplanation": "舌尖紧抵在上齿龈的后边，舌前向硬腭抬起，气流从舌头两侧送出，声带明显振动。词尾的 l 不一样（如 ball、apple）：舌后部抬起，舌尖轻轻碰或不碰齿龈都可以，但不能把 l 吞掉。",
     "englishExplanation": "The tip of the tongue is placed behind the upper alveolar ridge. The sides of the tongue drop to allow air to pass around both sides. The vocal cords vibrate.",
     "steps": [
-      "舌尖像小跳板一样，使劲顶在上门牙后面的齿龈天花板上",
+      "舌尖像小跳板一样，顶在上门牙后面的齿龈上",
       "舌头中间挡住出气口，引导气流从舌头两边像小河流一样溜出",
       "发音同时声带振动，摸摸脖子有明显的小蜜蜂嗡嗡声"
     ],
@@ -5809,7 +5835,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "chineseExplanation": "舌尖悬空向上向后方卷起，注意千万不要碰到上腭天花板！双唇稍向前突出撅圆，声带振动。",
     "englishExplanation": "The tip of the tongue curls up and slightly backwards into the alveolar area without touching the roof of the mouth. The lips are slightly rounded and protruded. The vocal cords vibrate.",
     "steps": [
-      "舌尖悬空向上后方卷起，注意：千万别碰到上天花板（硬腭）！",
+      "舌尖悬空微微卷起，或舌身中部隆起，注意：千万别碰到上天花板（硬腭）！",
       "嘴唇稍稍向前突出撅圆，像吹喇叭准备吹气",
       "发出浑厚有力的红色小跑车轰鸣引擎声，声带振动"
     ],
@@ -5957,16 +5983,16 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
     "sampleWord": "whale",
     "phonicsSpell": "wh-a-l-e",
     "wordIpa": "/weɪl/",
-    "chineseExplanation": "双唇极度收小撅圆成一个小圆孔，舌后部同时向上隆起，随即迅速向后面的元音滑开。声带振动。",
+    "chineseExplanation": "双唇收小撅圆成一个小圆孔，舌后部同时向上隆起，随即迅速向后面的元音滑开。声带振动。",
     "englishExplanation": "The lips are closely rounded and protruded into a tight circle while the back of the tongue elevates toward the velum. The vocal cords vibrate as it glides into the vowel.",
     "steps": [
-      "嘴唇使劲向前撅起，缩成一个像吸管口一样的小圆圈",
+      "嘴唇向前撅起，缩成一个像吸管口一样的小圆圈",
       "舌头后半截向上稍稍抬起",
       "发音瞬间声带振动，同时嘴唇迅速向两边放松滑开"
     ],
     "tip": "双唇收成一个小圆孔并向前突出，声带振动，随后肌肉迅速放松滑向后面的元音。",
     "mistake": "唇形不够圆或误咬嘴唇变成 /v/",
-    "mouthShape": "双唇极度收圆突出呈小圆孔",
+    "mouthShape": "双唇收圆突出呈小圆孔",
     "practiceWords": [
       {
         "word": "water",
@@ -6026,7 +6052,7 @@ export const ALL_39_PHONEMES: PhonemeItem[] = [
         "ipa": "/ˈwɔːtər/",
         "translation": "水",
         "phonicsSpell": "w - a - t - er",
-        "rule": "字母 w 在词首双唇极度收圆突出为小吸管口",
+        "rule": "字母 w 在词首双唇收圆突出为小吸管口",
         "blocks": [
           {
             "letters": "w",

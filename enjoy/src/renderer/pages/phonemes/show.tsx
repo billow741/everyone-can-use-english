@@ -290,6 +290,7 @@ export default function PhonemeShow() {
             onClick={handleManualSync}
           />
 
+          {guideAnchor && (
           <Button
             size="sm"
             variant={isMastered ? "default" : "outline"}
@@ -303,6 +304,7 @@ export default function PhonemeShow() {
             <StarIcon className={`size-3.5 ${isMastered ? "fill-[#F2A93B] text-[#F2A93B]" : ""}`} />
             <span>{isMastered ? "自评已标" : "标记自评"}</span>
           </Button>
+          )}
         </div>
       </div>
 
@@ -684,6 +686,25 @@ export default function PhonemeShow() {
 
       {/* 最小对立体实战辨析 */}
       <MinimalPairsChallenge key={`mp-${currentPhoneme.id}`} phoneme={currentPhoneme} />
+      {(currentPhoneme.extraMinimalPairs || []).map((group) => (
+        <MinimalPairsChallenge
+          key={`mp-${currentPhoneme.id}-${group.targetPhoneme}`}
+          phoneme={currentPhoneme}
+          pairGroup={group}
+        />
+      ))}
+
+      {/* 页尾单条导流：去练这个音的词族（字典评审 P1-7，核心区不放导流） */}
+      <div className="flex justify-center pt-1 pb-2">
+        <Link
+          to="/families"
+          data-testid="phoneme-to-families"
+          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[12px] border border-[#D3E4DE] bg-white dark:bg-card text-[#0A5E5D] dark:text-emerald-300 text-xs font-black hover:bg-[#E7F2EF] transition-colors"
+        >
+          <span>去练这个音的词族</span>
+          <ArrowRightIcon className="size-3.5" />
+        </Link>
+      </div>
     </div>
   );
 }

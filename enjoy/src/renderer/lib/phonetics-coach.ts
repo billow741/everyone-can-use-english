@@ -60,9 +60,9 @@ export const PHONEME_COACHING_GUIDES: Record<string, PhonemeGuide> = {
     mouthShape: "上门牙轻触下唇内侧，声带振动",
   },
   "θ": {
-    name: "咬舌清辅音 (如 think, three, teeth)",
+    name: "齿间清擦音 (如 think, three, teeth)",
     tip: "舌尖轻抵上下门牙之间，微露舌尖，轻柔送气，声带不振动。千万别读成了汉字'四' (/s/) 哦！",
-    mistake: "最常见错误是用 /s/ 或 /f/ 代替咬舌音",
+    mistake: "最常见错误是用 /s/ 或 /f/ 代替齿间音",
     mouthShape: "上下门牙微张，舌尖轻夹齿缝",
   },
   "ð": {

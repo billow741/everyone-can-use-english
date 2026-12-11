@@ -27,10 +27,11 @@ import {
   TabsContent,
 } from "@renderer/components/ui";
 import { playStandardTts } from "@renderer/lib/phonetics-coach";
-import { PhonemeItem } from "@renderer/lib/phoneme-data";
+import { PhonemeItem, MinimalPairGroup } from "@renderer/lib/phoneme-data";
 
 interface MinimalPairsChallengeProps {
   phoneme: PhonemeItem;
+  pairGroup?: MinimalPairGroup;
   className?: string;
 }
 
@@ -72,9 +73,10 @@ function playChime(isSuccess: boolean) {
 
 export const MinimalPairsChallenge: React.FC<MinimalPairsChallengeProps> = ({
   phoneme,
+  pairGroup,
   className = "",
 }) => {
-  const minimalPair = phoneme.minimalPair;
+  const minimalPair = pairGroup || phoneme.minimalPair;
   if (!minimalPair || !minimalPair.pairs || minimalPair.pairs.length === 0) {
     return null;
   }
@@ -107,7 +109,7 @@ export const MinimalPairsChallenge: React.FC<MinimalPairsChallengeProps> = ({
     setTotalAnswered(0);
     setCorrectAnswers(0);
     setUserSelection(null);
-  }, [phoneme.id]);
+  }, [phoneme.id, minimalPair.targetPhoneme]);
 
   // 抽一题（尽量不与上一题重复），返回目标词供自动播放
   const dealQuestion = (excludeIdx?: number): string | null => {
