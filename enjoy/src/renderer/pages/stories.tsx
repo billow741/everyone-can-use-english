@@ -103,6 +103,17 @@ const OXFORD_SHOW_ZH_STORAGE_KEY = "sb_oxford_show_zh_v1";
 const OXFORD_SLIM_CACHE_KEY = "sb_oxford_slim_v2";
 const OXFORD_CONTENT_API_URL = "https://app.sunnybridge.qzz.io/api/oxford/content?all=true";
 
+// 有 slim 缓存时把大体积全量/词典请求延后到浏览器空闲，避免进页即拉取+解析卡顿；返回取消函数
+const scheduleIdleTask = (task: () => void, fallbackDelayMs = 2000): (() => void) => {
+  const w = window as any;
+  if (typeof w.requestIdleCallback === "function") {
+    const id = w.requestIdleCallback(() => task(), { timeout: fallbackDelayMs });
+    return () => w.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(task, fallbackDelayMs);
+  return () => window.clearTimeout(id);
+};
+
 export const formatBookTitle = (title?: string): string => {
   if (!title) return "";
   return title.replace(/^\[.*?\]\s*/, "").trim() || title;
@@ -1608,6 +1619,9 @@ export default () => {
   const [readerLoadFailed, setReaderLoadFailed] = useState<boolean>(false);
   const readerLoadTimerRef = useRef<any>(null);
   const isFetchingLibraryRef = useRef<boolean>(false);
+  const deferredLibraryCancelRef = useRef<(() => void) | null>(null);
+  const deferredDictCancelRef = useRef<(() => void) | null>(null);
+  const dictLoadStartedRef = useRef<boolean>(false);
   const [showFinishCard, setShowFinishCard] = useState<boolean>(false);
   const [currentPageIndex, setCurrentPageIndex] = useState<number>(0);
   const [isSpreadMode, setIsSpreadMode] = useState<boolean>(() => {
@@ -1678,6 +1692,8 @@ export default () => {
   const [fullAudioCurrentTime, setFullAudioCurrentTime] = useState<number>(0);
   const [fullAudioDuration, setFullAudioDuration] = useState<number>(0);
   const [fullAudioRate, setFullAudioRate] = useState<number>(1.0);
+  const [fullAudioBuffering, setFullAudioBuffering] = useState<boolean>(false);
+  const fullAudioLastSecondRef = useRef<number>(-1);
   const fullAudioRef = useRef<HTMLAudioElement | null>(null);
   const wordAudioRef = useRef<HTMLAudioElement | null>(null);
   const [syncedPageIndex, setSyncedPageIndex] = useState<number | null>(null);
@@ -1723,17 +1739,37 @@ export default () => {
     }
   };
 
-  // 异步预加载本地高频词典文件
-  useEffect(() => {
+  // 本地高频词典（约 1.5MB）：延后到浏览器空闲或打开阅读器时再拉，只拉一次
+  const loadOxfordDict = useCallback(() => {
+    if (dictLoadStartedRef.current || localOxfordDictRef.current) return;
+    dictLoadStartedRef.current = true;
+    if (deferredDictCancelRef.current) {
+      deferredDictCancelRef.current();
+      deferredDictCancelRef.current = null;
+    }
     fetch("/assets/oxford_dict.json")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && typeof data === "object") {
           localOxfordDictRef.current = data;
+        } else {
+          dictLoadStartedRef.current = false;
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        dictLoadStartedRef.current = false;
+      });
   }, []);
+
+  useEffect(() => {
+    deferredDictCancelRef.current = scheduleIdleTask(loadOxfordDict);
+    return () => {
+      if (deferredDictCancelRef.current) {
+        deferredDictCancelRef.current();
+        deferredDictCancelRef.current = null;
+      }
+    };
+  }, [loadOxfordDict]);
 
   // 高阶长文本智能分句跟读面板状态
   const [shadowSentenceModalData, setShadowSentenceModalData] = useState<{
@@ -1817,7 +1853,29 @@ export default () => {
     }
   }, []);
 
+  // 用户开书/重试时立即触发全量加载（取消待执行的空闲延后任务，避免重复拉取）
+  const ensureOxfordLibraryLoaded = useCallback(() => {
+    if (deferredLibraryCancelRef.current) {
+      deferredLibraryCancelRef.current();
+      deferredLibraryCancelRef.current = null;
+    }
+    loadOxfordLibrary();
+  }, [loadOxfordLibrary]);
+
+  // 有 slim 缓存时书架先渲染，全量（约 4.8MB）延后到空闲再拉；无缓存照常立即拉
   useEffect(() => {
+    if (initialCachedStoriesRef.current.length > 0) {
+      deferredLibraryCancelRef.current = scheduleIdleTask(() => {
+        deferredLibraryCancelRef.current = null;
+        loadOxfordLibrary();
+      });
+      return () => {
+        if (deferredLibraryCancelRef.current) {
+          deferredLibraryCancelRef.current();
+          deferredLibraryCancelRef.current = null;
+        }
+      };
+    }
     loadOxfordLibrary();
   }, [loadOxfordLibrary]);
 
@@ -2126,6 +2184,8 @@ export default () => {
     setPageAudioPlaying(false);
     setPlayingPageNum(null);
     setFullAudioPlaying(false);
+    setFullAudioBuffering(false);
+    fullAudioLastSecondRef.current = -1;
     setFullAudioCurrentTime(0);
     setFullAudioDuration(0);
     setSyncedPageIndex(null);
@@ -2284,7 +2344,7 @@ export default () => {
 
   // 共用原版长音频初始化（用于连读播放、模式切换、开启阅读器）
   const setupFullAudio = useCallback(
-    (book: OxfordStory, autoPlay: boolean) => {
+    (book: OxfordStory, autoPlay: boolean, onlyIfNotStarted = false) => {
       if (!book.audioUrl) return;
       const targetUrl = book.audioUrl;
       const currentSrc = fullAudioRef.current?.src || "";
@@ -2301,11 +2361,17 @@ export default () => {
         }
         lastAutoSyncedMatchRef.current = -1;
         setSyncedPageIndex(null);
+        fullAudioLastSecondRef.current = -1;
         const audio = new Audio(targetUrl);
         fullAudioRef.current = audio;
         audio.playbackRate = fullAudioRate;
         audio.ontimeupdate = () => {
-          setFullAudioCurrentTime(audio.currentTime);
+          // 节流：整秒变化才 setState，避免每帧重渲染整页；同步逻辑不变
+          const sec = Math.floor(audio.currentTime);
+          if (sec !== fullAudioLastSecondRef.current) {
+            fullAudioLastSecondRef.current = sec;
+            setFullAudioCurrentTime(audio.currentTime);
+          }
           const curBook = activeBookRef.current;
           if (curBook && readingModeRef.current === "full_audio") {
             syncFullAudioToTime(curBook, audio.currentTime, false);
@@ -2314,8 +2380,25 @@ export default () => {
         audio.onloadedmetadata = () => {
           setFullAudioDuration(audio.duration || 0);
         };
+        // 大文件缓冲态：waiting 显示缓冲、canplay/playing 清除，避免像没反应
+        audio.onwaiting = () => {
+          if (fullAudioRef.current === audio) setFullAudioBuffering(true);
+        };
+        audio.oncanplay = () => {
+          if (fullAudioRef.current === audio) setFullAudioBuffering(false);
+        };
+        audio.onplaying = () => {
+          if (fullAudioRef.current === audio) {
+            setFullAudioBuffering(false);
+            setFullAudioPlaying(true);
+          }
+        };
+        audio.onpause = () => {
+          if (fullAudioRef.current === audio) setFullAudioBuffering(false);
+        };
         audio.onended = () => {
           setFullAudioPlaying(false);
+          setFullAudioBuffering(false);
           setSyncedPageIndex(null);
           lastAutoSyncedMatchRef.current = -1;
           const curBook = activeBookRef.current;
@@ -2334,19 +2417,39 @@ export default () => {
         };
         audio.onerror = () => {
           setFullAudioPlaying(false);
+          setFullAudioBuffering(false);
           toast.error("原版长音频加载失败，请检查网络");
         };
       }
 
       if (autoPlay) {
-        fullAudioRef.current
-          ?.play()
+        const audio = fullAudioRef.current;
+        if (!audio) return;
+        // 同一本书已在播：不重复 play、不打断（全量数据到达时尤其重要）
+        if (isSameBook && !audio.paused) {
+          setFullAudioPlaying(true);
+          return;
+        }
+        // 全量到达的补启动：slim 开书时已建过音频（在播或被自动播放拦截）就不再重试，
+        // 避免非用户手势下重复失败、重复弹提示；用户点播放按钮即可开始
+        if (isSameBook && onlyIfNotStarted) return;
+        setFullAudioBuffering(true);
+        audio
+          .play()
           .then(() => {
-            setFullAudioPlaying(true);
+            if (fullAudioRef.current === audio) {
+              setFullAudioPlaying(true);
+            }
           })
           .catch((e) => {
             console.warn("Full audio play error:", e);
+            if (fullAudioRef.current !== audio) return;
             setFullAudioPlaying(false);
+            setFullAudioBuffering(false);
+            // AbortError 多为用户主动暂停/切书打断 play()，不弹提示；其余（如自动播放拦截）明确告知
+            if (e?.name !== "AbortError") {
+              toast.info("原声未能自动播放，点播放按钮开始");
+            }
           });
       }
     },
@@ -2368,9 +2471,10 @@ export default () => {
       setPlayingPageNum(null);
     }
 
-    if (fullAudioPlaying) {
+    if (fullAudioPlaying || fullAudioBuffering) {
       fullAudioRef.current?.pause();
       setFullAudioPlaying(false);
+      setFullAudioBuffering(false);
     } else {
       setupFullAudio(activeReadingBook, true);
     }
@@ -2380,6 +2484,7 @@ export default () => {
     if (fullAudioRef.current) {
       lastAutoSyncedMatchRef.current = -1;
       fullAudioRef.current.currentTime = time;
+      fullAudioLastSecondRef.current = Math.floor(time);
       setFullAudioCurrentTime(time);
       const curBook = activeBookRef.current;
       if (curBook && readingModeRef.current === "full_audio") {
@@ -2488,6 +2593,8 @@ export default () => {
   ) => {
     stopSampleAudio();
     stopAllReadingAudios();
+    // 打开阅读器即触发词典加载（空闲延后任务会被取消，只拉一次）
+    loadOxfordDict();
     if (readerLoadTimerRef.current) {
       clearTimeout(readerLoadTimerRef.current);
       readerLoadTimerRef.current = null;
@@ -2526,7 +2633,13 @@ export default () => {
       setReaderLoadingPages(true);
       setReaderLoadFailed(false);
       startReaderWaitTimer();
-      loadOxfordLibrary();
+      // 开书立即触发全量加载（不等空闲延后）
+      ensureOxfordLibraryLoaded();
+      // slim 缓存已有 audioUrl：原声在用户手势内立即启动，不等全量 pages 到达，
+      // 否则全量到达后的非手势 play() 会被浏览器自动播放策略拦截而无声
+      if (initialMode === "full_audio" && target.audioUrl) {
+        setupFullAudio(target, true);
+      }
       return;
     }
 
@@ -2593,7 +2706,8 @@ export default () => {
     }));
 
     if (mode === "full_audio") {
-      if (fullBook.audioUrl) setupFullAudio(fullBook, true);
+      // onlyIfNotStarted：slim 开书时已启动的同一本书不重复启动/打断
+      if (fullBook.audioUrl) setupFullAudio(fullBook, true, true);
     } else if (autoPlayPageAudio && fullBook.pages?.[clampedPage]) {
       pageAudioChainTimerRef.current = setTimeout(
         () => playPageTtsAudio(fullBook.pages[clampedPage]),
@@ -2711,6 +2825,10 @@ export default () => {
       const restoreKey = `${targetBookId}_${targetPageStr}_${targetShadowModal}_${book.pages.length}`;
       if (lastRestoredKeyRef.current === restoreKey) return;
       lastRestoredKeyRef.current = restoreKey;
+
+      // 阅读器已打开同一本书（如 slim 缓存先开书、全量数据后到达）：不要重复恢复开书，
+      // 否则 handleOpenBookReader 里的 stopAllReadingAudios 会打断正在播的原声并从头重播
+      if (activeBookRef.current?.id === book.id) return;
 
       const pageIdx = targetPageStr ? Math.max(0, parseInt(targetPageStr, 10) - 1) : 0;
       handleOpenBookReader(book, restoredMode, pageIdx);
@@ -3238,7 +3356,7 @@ export default () => {
             </span>
             <button
               type="button"
-              onClick={() => loadOxfordLibrary()}
+              onClick={() => ensureOxfordLibraryLoaded()}
               className="text-primary underline hover:no-underline cursor-pointer shrink-0"
             >
               刷新
@@ -3398,7 +3516,7 @@ export default () => {
             <Button
               size="sm"
               data-testid="catalog-retry-btn"
-              onClick={() => loadOxfordLibrary()}
+              onClick={() => ensureOxfordLibraryLoaded()}
               className="rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1.5 cursor-pointer"
             >
               <RefreshCwIcon className="size-3.5" aria-hidden="true" />
@@ -3661,6 +3779,8 @@ export default () => {
                   <img
                     src={previewModalBook.coverImage}
                     alt={formatBookTitle(previewModalBook.title)}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-top rounded-[14px] outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
@@ -4203,7 +4323,7 @@ export default () => {
                             onClick={() => {
                               setReaderLoadFailed(false);
                               startReaderWaitTimer();
-                              loadOxfordLibrary();
+                              ensureOxfordLibraryLoaded();
                             }}
                             className="min-h-[44px] h-11 px-4 rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1.5 cursor-pointer"
                           >
@@ -4215,6 +4335,17 @@ export default () => {
                         <div data-testid="reader-loading" className="flex flex-col items-center gap-3">
                           <div className="size-9 border-3 border-primary border-t-transparent rounded-full animate-spin" />
                           <p className="text-sm font-bold text-ink-muted">正在加载这本书…</p>
+                          {readingMode === "full_audio" &&
+                            (fullAudioBuffering || fullAudioPlaying) && (
+                              <p
+                                data-testid="reader-audio-status"
+                                className="text-xs font-semibold text-primary"
+                              >
+                                {fullAudioBuffering
+                                  ? "原声缓冲中…"
+                                  : "原声播放中，内页加载中…"}
+                              </p>
+                            )}
                         </div>
                       )}
                     </div>
@@ -4591,12 +4722,31 @@ export default () => {
                         {/* 播放 / 暂停 */}
                         <Button
                           size="sm"
-                          aria-label={fullAudioPlaying ? "暂停整本原声" : "播放整本原声"}
+                          data-testid="full-audio-toggle"
+                          aria-label={
+                            fullAudioBuffering
+                              ? "原声缓冲中"
+                              : fullAudioPlaying
+                                ? "暂停整本原声"
+                                : "播放整本原声"
+                          }
                           className="min-h-[44px] min-w-[44px] size-11 rounded-full bg-primary hover:bg-primary-dark text-primary-foreground p-0 shrink-0 shadow-xs cursor-pointer"
                           onClick={toggleFullAudio}
-                          title={fullAudioPlaying ? "暂停 (空格键)" : "播放 (空格键)"}
+                          title={
+                            fullAudioBuffering
+                              ? "原声缓冲中"
+                              : fullAudioPlaying
+                                ? "暂停 (空格键)"
+                                : "播放 (空格键)"
+                          }
                         >
-                          {fullAudioPlaying ? (
+                          {fullAudioBuffering ? (
+                            <span
+                              data-testid="full-audio-buffering"
+                              className="size-4 border-2 border-current border-t-transparent rounded-full animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : fullAudioPlaying ? (
                             <PauseIcon className="size-4 fill-current" aria-hidden="true" />
                           ) : (
                             <PlayIcon className="size-4 fill-current ml-0.5" aria-hidden="true" />
@@ -4610,6 +4760,7 @@ export default () => {
                               第 {activeNavPos + 1} {isSpreadMode && nextPage ? `- ${activeNavPos + 2}` : ""} 页 / 共 {activePagesCount} 页
                             </span>
                             <span className="font-mono text-xs shrink-0 text-primary tabular-nums">
+                              {fullAudioBuffering ? "缓冲中 · " : ""}
                               {formatAudioTime(fullAudioCurrentTime)} / {formatAudioTime(fullAudioDuration)}
                             </span>
                           </div>
