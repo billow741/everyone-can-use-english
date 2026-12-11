@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import dayjs from "@renderer/lib/dayjs";
 import { usePronunciationCoach } from "@renderer/context";
 import { Button, toast } from "@renderer/components/ui";
@@ -23,7 +23,7 @@ export interface SunnyBridgeDailySentenceProps {
 
 /**
  * 今日金句跟读与声学评测组件
- * 句源口径：60 句 TMM 库（TMM_CURATED_EXERCISES，按年积日轮换，换一句在 60 句内循环）
+ * 句源口径：842 句外教原声 TMM 库（TMM_CURATED_EXERCISES，按年积日轮换，换一句在 842 句内循环；2026-12-11 Roger 定移除 279 条情景对话 TTS 配音）
  * 评测参数：referenceText, translation, audioUrl, phonicsFocus, source: "quote"
  * W6b 状态：onSentenceDone 已移除，不恢复
  */
@@ -44,24 +44,40 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
     totalCount,
   } = useDailySentence();
 
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const stopAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.removeAttribute("src");
+      audioRef.current.load();
+      audioRef.current = null;
+    }
+    setIsPlaying(false);
+  };
+  // 换一句/卸载时停掉上一句原声，避免旧音频串到新句上
+  useEffect(() => { stopAudio(); }, [currentIndex]);
+  useEffect(() => () => { audioRef.current?.pause(); }, []);
+
   const handlePlayAudio = () => {
     if (isPlaying) {
-      setIsPlaying(false);
+      stopAudio();
       return;
     }
-
+    stopAudio();
     if (currentSentence.audioUrl) {
       const audio = new Audio(currentSentence.audioUrl);
+      audioRef.current = audio;
       setIsPlaying(true);
-      audio.onended = () => setIsPlaying(false);
-      audio.onerror = () => fallbackSpeech();
-      audio.play().catch(() => fallbackSpeech());
+      audio.onended = () => { if (audioRef.current === audio) stopAudio(); };
+      audio.onerror = () => { if (audioRef.current === audio) fallbackSpeech(); };
+      audio.play().catch(() => { if (audioRef.current === audio) fallbackSpeech(); });
     } else {
       fallbackSpeech();
     }
   };
 
   const fallbackSpeech = () => {
+    toast.info("示范音加载失败，已改用合成音");
     setIsPlaying(true);
     playStandardTts(currentSentence.text, {
       voice: "en-GB-SoniaNeural",
@@ -123,6 +139,8 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
   };
 
   const isRail = variant === "rail";
+  // 池内只留外教原声（2026-12-11 Roger 定移除情景对话 TTS 配音），标签统一原声示范
+  const demoLabel = "原声示范";
 
   return (
     <div
@@ -150,7 +168,7 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
                 </span>
               ) : (
                 <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] dark:text-amber-200 border border-[#D3E4DE] shrink-0">
-                  原声示范
+                  {demoLabel}
                 </span>
               )}
               <span data-testid="daily-loop-badge" className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 border ${doneToday ? "bg-emerald-500 text-white border-transparent" : "bg-white text-[#4E6B69] border-[#D3E4DE]"}`}>
@@ -246,14 +264,14 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
 
           <div className="flex items-center justify-center gap-2 text-xs font-bold text-muted-foreground pt-3 border-t border-sand-border/40">
             <CheckCircle2Icon className="size-4 text-emerald-500 shrink-0" />
-            <span>原声示范</span>
+            <span>{demoLabel}</span>
           </div>
         </div>
       ) : (
         <div className={`flex flex-col ${isRail ? "items-stretch" : "sm:flex-row items-stretch sm:items-center"} justify-between gap-3`}>
           <div className="flex items-center gap-2 text-xs font-semibold text-[#4E6B69]">
             <CheckCircle2Icon className="size-4 text-[#0F7B7A] shrink-0" />
-            <span>原声示范 · AI 逐词打分</span>
+            <span>{demoLabel} · AI 逐词打分</span>
           </div>
 
           <Button
