@@ -582,6 +582,7 @@ export const OxfordPlacementDialog = ({
       audioUrl: `https://app.sunnybridge.qzz.io/api/ai/tts?text=${encodeURIComponent(current.sentence)}&voice=en-GB-SoniaNeural&rate=-5%`,
       source: "story",
       stayInPlace: true,
+      quotaExempt: true,
       contextTitle: `试读定级 · ${current.stageLabel}`,
       onSuccess: (assessment: any) => {
         const score = extractPlacementScore(assessment);

@@ -178,6 +178,7 @@ export const PronunciationAssessmentForm = (props?: {
     returnToModal?: boolean | string;
   };
   className?: string;
+  quotaExempt?: boolean;
   onSuccess?: (created?: any) => void;
   onCancel?: () => void;
 }) => {
@@ -358,6 +359,7 @@ export const PronunciationAssessmentForm = (props?: {
       reference: referenceText,
       recording,
       archiveContext: resolvedArchiveContext,
+      quotaExempt: props?.quotaExempt,
     })
       .then((created: any) => {
         let createdResult: any = (created as any)?.result;

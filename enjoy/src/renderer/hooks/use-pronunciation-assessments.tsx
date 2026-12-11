@@ -114,7 +114,7 @@ export interface PronunciationArchivePayload {
   };
   words?: PronunciationArchiveWord[];
   raw?: any;
-  measurementMode?: "full" | "sampled";
+  measurementMode?: "full" | "sampled" | "exempt";
 }
 
 export const submitPronunciationArchive = async (
@@ -283,6 +283,7 @@ export const usePronunciationAssessments = () => {
     targetId?: string;
     targetType?: string;
     archiveContext?: PronunciationArchiveContext;
+    quotaExempt?: boolean;
   }) => {
     let { recording, targetId, targetType } = params;
     if (targetId && targetType && !recording) {
@@ -343,6 +344,7 @@ export const usePronunciationAssessments = () => {
           targetId,
           targetType,
           measurement_gate: true,
+          measurement_exempt: params.quotaExempt === true,
           user_id: userId,
         }),
       });
@@ -369,11 +371,13 @@ export const usePronunciationAssessments = () => {
       }
     }
 
-    const measurementMode: "full" | "sampled" | "quota" =
+    const measurementMode: "full" | "sampled" | "quota" | "exempt" =
       tokenInfo?.measurementMode === "quota"
         ? "quota"
         : tokenInfo?.measurementMode === "sampled"
         ? "sampled"
+        : tokenInfo?.measurementMode === "exempt"
+        ? "exempt"
         : "full";
 
     if (measurementMode === "quota") {

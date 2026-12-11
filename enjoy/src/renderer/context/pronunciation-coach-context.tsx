@@ -24,6 +24,8 @@ export interface PronunciationCoachOptions {
   onCancel?: () => void;
   /** true 时评测成功后只关弹窗回填分数，不跳评测详情页（如诊断测弹窗内完成） */
   stayInPlace?: boolean;
+  /** true 时免深度评测配额（诊断测/牛津定级），仍真实测量入档不占日常次数 */
+  quotaExempt?: boolean;
 }
 
 interface PronunciationCoachContextType {

@@ -329,6 +329,7 @@ export const DiagnosticDialog = ({
       source: "custom",
       contextTitle: `${level} 诊断测`,
       stayInPlace: true,
+      quotaExempt: true,
       onSuccess: (assessment: any) => {
         const score = extractPlacementScore(assessment);
         if (score === null) {

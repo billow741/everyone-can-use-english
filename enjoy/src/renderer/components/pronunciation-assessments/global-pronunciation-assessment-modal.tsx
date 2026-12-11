@@ -55,6 +55,7 @@ export const GlobalPronunciationAssessmentModal: React.FC = () => {
           bookMeta={options.bookMeta}
           source={options.source}
           archiveContext={options.archiveContext}
+          quotaExempt={options.quotaExempt}
           className="flex-1 min-h-0 flex flex-col"
           onCancel={closeAssessment}
           onSuccess={(created) => {
