@@ -47,8 +47,6 @@ import {
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AppSettingsProviderContext, usePronunciationCoach } from "@renderer/context";
 import {
-  SHELF_PAGE_SIZE,
-  ShelfLoadMore,
   OxfordPlacementDialog,
   OxfordQuizDialog,
   getOxfordQuiz,
@@ -102,6 +100,7 @@ export interface OxfordBookProgress {
 
 const OXFORD_PROGRESS_BASE_KEY = "sb_oxford_progress_v1";
 const OXFORD_SERIES_STORAGE_KEY = "sb_oxford_series_v1";
+const OXFORD_STAGE_STORAGE_KEY = "sb_oxford_stage_v1";
 const OXFORD_READING_MODE_STORAGE_KEY = "sb_oxford_reading_mode_v1";
 const OXFORD_SHOW_ZH_STORAGE_KEY = "sb_oxford_show_zh_v1";
 const OXFORD_SLIM_CACHE_KEY = "sb_oxford_slim_v3";
@@ -145,6 +144,10 @@ export const extractBookSeqLabel = (book: OxfordStory): string => {
   if (schoolMatch) {
     return `${schoolMatch[1]}-${schoolMatch[2]}${schoolMatch[3] || ""}`;
   }
+  const homeMatch = cleanTitle.match(/^(\d+)([A-Za-z])(?=\s|_|$)/);
+  if (homeMatch) {
+    return `${homeMatch[1]}${homeMatch[2].toUpperCase()}`;
+  }
   return "";
 };
 
@@ -163,78 +166,6 @@ const findNextUnfinishedAfterBook = (
       ? [...stageBooks.slice(curIdx + 1), ...stageBooks.slice(0, curIdx)]
       : stageBooks;
   return ordered.find((b) => b.id !== currentBookId && !progressMap[b.id]?.finished) || null;
-};
-
-/**
- * 焦点带初始锚点：优先延续最近阅读且未完结的绘本；若最近一本已读完则按 nextUnfinishedBookInStage 逻辑取下一本未读；
- * 无阅读时间戳时取书架顺序第一本未读；全组均已读完则返回 null（带子停第一本且不标「从这里继续」）。
- */
-const findStageAnchorBook = (
-  stageBooks: OxfordStory[],
-  progressMap: Record<string, OxfordBookProgress>
-): OxfordStory | null => {
-  if (stageBooks.length === 0) return null;
-  let latestBook: OxfordStory | null = null;
-  let latestTime = 0;
-  for (const book of stageBooks) {
-    const prog = progressMap[book.id];
-    if (prog && (prog.lastReadAt || 0) > latestTime) {
-      latestTime = prog.lastReadAt || 0;
-      latestBook = book;
-    }
-  }
-  if (latestBook) {
-    if (!progressMap[latestBook.id]?.finished) {
-      return latestBook;
-    }
-    return findNextUnfinishedAfterBook(stageBooks, latestBook.id, progressMap);
-  }
-  return stageBooks.find((b) => !progressMap[b.id]?.finished) || null;
-};
-
-const BAND_MIN_BOOK_COUNT = 7;
-
-/**
- * 按册数规则选定启用焦点卡片带的 Stage 组：
- * 册数 > 6 启用焦点卡片带，册数 <= 6 直接网格展示。
- */
-const selectPilotStageIds = (
-  groups: Array<{ stageId: string; stageNum: number; books: OxfordStory[] }>
-): Set<string> => {
-  const selected = new Set<string>();
-  for (const g of groups) {
-    if (g.books.length >= BAND_MIN_BOOK_COUNT) {
-      selected.add(g.stageId);
-    }
-  }
-  return selected;
-};
-
-const getBandCardTransformVars = (
-  signedOffset: number
-): { scale: number; opacity: number; rotateY: string } => {
-  const distance = Math.abs(signedOffset);
-  if (distance === 0) return { scale: 1, opacity: 1, rotateY: "0deg" };
-  const isLeft = signedOffset < 0;
-  if (distance === 1) {
-    return {
-      scale: 0.92,
-      opacity: 0.94,
-      rotateY: isLeft ? "var(--band-tilt-1, 8deg)" : "calc(-1 * var(--band-tilt-1, 8deg))",
-    };
-  }
-  if (distance === 2) {
-    return {
-      scale: 0.88,
-      opacity: 0.88,
-      rotateY: isLeft ? "var(--band-tilt-2, 12deg)" : "calc(-1 * var(--band-tilt-2, 12deg))",
-    };
-  }
-  return {
-    scale: 0.85,
-    opacity: 0.84,
-    rotateY: isLeft ? "var(--band-tilt-far, 14deg)" : "calc(-1 * var(--band-tilt-far, 14deg))",
-  };
 };
 
 export interface BookSortKey {
@@ -818,9 +749,9 @@ const ExpandableTranslation = ({
 const ShelfSkeletonGrid = () => (
   <div
     data-testid="shelf-skeleton-grid"
-    className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5"
+    className="grid grid-cols-3 md:grid-cols-6 gap-2.5 md:gap-4"
   >
-    {Array.from({ length: 8 }).map((_, idx) => (
+    {Array.from({ length: 12 }).map((_, idx) => (
       <div
         key={idx}
         className="flex flex-col p-2.5 rounded-[20px] bg-surface border border-hairline space-y-2.5 animate-pulse"
@@ -841,7 +772,6 @@ const BookCard = ({
   progress,
   showSeriesTag = false,
   onSelectBook,
-  onOpenModeModal,
 }: {
   book: OxfordStory;
   progress?: OxfordBookProgress;
@@ -849,666 +779,127 @@ const BookCard = ({
   onSelectBook: (book: OxfordStory) => void;
   onOpenModeModal?: (book: OxfordStory) => void;
 }) => {
-  const classification = getBookClassification(book);
-  const { meta, badge, badgeClass } = classification;
+  const meta = getStageMeta(book.stageId);
   const cleanTitle = formatBookTitle(book.title);
-  const seriesLabel = book.stageId?.startsWith("home/") ? "家庭版" : "学校版";
-  const totalPages = book.pageCount || book.pages?.length || 0;
-  const readablePages = getReadablePageCount(book);
-  const levelSignals = useMemo(() => computeBookLevelSignals(book), [book]);
+  const seqLabel = extractBookSeqLabel(book);
+  const stageNum = parseInt(book.stageId?.split("/")[1] || "1", 10);
+  const stageTag = book.stageId?.startsWith("home/")
+    ? `家庭版 L${stageNum}`
+    : `学校版 S${stageNum}`;
 
   return (
     <div
       onClick={() => onSelectBook(book)}
       data-testid={`oxford-book-${book.id}`}
-      className="group relative flex flex-col justify-between p-2.5 rounded-[20px] bg-surface border border-hairline hover:border-primary/70 transition-all duration-200 hover:shadow-[0_4px_12px_rgba(18,59,60,0.08),0_16px_32px_rgba(18,59,60,0.10)] hover:-translate-y-1 cursor-pointer overflow-hidden"
+      className="group relative flex flex-col p-2 rounded-[16px] bg-surface border border-hairline hover:border-primary/70 transition-all duration-200 hover:shadow-[0_4px_12px_rgba(18,59,60,0.08),0_16px_32px_rgba(18,59,60,0.10)] hover:-translate-y-1 cursor-pointer overflow-hidden"
     >
-      <div className="space-y-2">
-        {/* 封面图片：统一 3:4 裁切比例 + 1px 纯黑/白低透明度内描边 */}
-        <div className="relative aspect-[3/4] rounded-[10px] overflow-hidden bg-surface-muted/40 flex items-center justify-center">
-          <img
-            src={getOxfordCoverSrc(book)}
-            alt={cleanTitle}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover object-top rounded-[10px] outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 group-hover:scale-[1.03] transition-transform duration-300"
-            onError={(e) => handleOxfordCoverError(e, book)}
-          />
-
-          {/* 页码胶囊（总页数 · 可跟读页数双口径） */}
-          <div className="absolute bottom-2 right-2 max-w-[calc(100%-1rem)] truncate inline-flex items-center gap-1 bg-black/65 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-            <BookOpenIcon className="size-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">{totalPages} 页 · 可跟读 {readablePages} 页</span>
-          </div>
-
-          {/* 等级签（EFL 标官方 CEFR；牛津树标 Oxford Level，不标 CEFR） */}
-          <div className={`absolute top-2 left-2 text-[10px] font-black px-2 py-0.5 rounded-full backdrop-blur-sm border ${badgeClass}`}>
-            {badge}
-          </div>
-
-          {/* 阅读状态角标 */}
-          {progress?.finished ? (
-            <div
-              data-testid={`book-progress-${book.id}`}
-              className="absolute top-2 right-2 inline-flex items-center gap-0.5 bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-2xs"
-            >
-              <CheckCircle2Icon className="size-3" aria-hidden="true" />
-              <span>已读完</span>
-            </div>
-          ) : progress && progress.page >= 1 ? (
-            <div
-              data-testid={`book-progress-${book.id}`}
-              className="absolute top-2 right-2 bg-primary/95 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-2xs"
-            >
-              第 {progress.page} 页
-            </div>
-          ) : null}
-        </div>
-
-        {/* 书名、元信息与选级难度信号 */}
-        <div className="space-y-1 pb-0.5">
-          <div className="flex items-center justify-between gap-1">
-            <h3 className="font-black text-sm text-ink group-hover:text-primary transition-colors line-clamp-1 tracking-tight">
-              {cleanTitle}
-            </h3>
-            {showSeriesTag && (
-              <span className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-surface-muted text-ink-muted border border-hairline">
-                {seriesLabel}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center justify-between gap-1 text-[10px] text-ink-muted">
-            <div className="flex items-center gap-1.5 min-w-0 truncate">
-              <span className={`inline-block size-2 rounded-full shrink-0 ${meta.bandColor}`} />
-              <span className="truncate">{meta.bookBand}</span>
-              <span className="hidden sm:inline">·</span>
-              <span className="hidden sm:inline shrink-0">{meta.ukGrade}</span>
-            </div>
-            {onOpenModeModal && (
-              <button
-                type="button"
-                data-testid={`book-mode-btn-${book.id}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenModeModal(book);
-                }}
-                className="shrink-0 text-[10px] font-bold text-primary hover:underline px-1.5 py-0.5 rounded-lg bg-primary/10 hover:bg-primary/15 cursor-pointer"
-              >
-                换个读法
-              </button>
-            )}
-          </div>
-          <p
-            data-testid={`book-level-signals-${book.id}`}
-            className="text-[11px] text-ink-muted truncate tabular-nums font-medium"
-            title={levelSignals.label}
-          >
-            {levelSignals.label}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const StageFocusBand = ({
-  stageNum,
-  books,
-  progressMap,
-  onSelectBook,
-  onOpenModeModal,
-}: {
-  stageNum: number;
-  books: OxfordStory[];
-  progressMap: Record<string, OxfordBookProgress>;
-  onSelectBook: (book: OxfordStory) => void;
-  onOpenModeModal: (book: OxfordStory) => void;
-}) => {
-  const anchorBook = useMemo(
-    () => findStageAnchorBook(books, progressMap),
-    [books, progressMap]
-  );
-  const anchorIndex = useMemo(() => {
-    if (!anchorBook) return 0;
-    const idx = books.findIndex((b) => b.id === anchorBook.id);
-    return idx >= 0 ? idx : 0;
-  }, [books, anchorBook]);
-
-  const [centeredIndex, setCenteredIndex] = useState<number>(anchorIndex);
-  const [hasInteracted, setHasInteracted] = useState<boolean>(false);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const intersectingRef = useRef<Set<number>>(new Set());
-  const userInteractedRef = useRef<boolean>(false);
-  const lastAnchoredSigRef = useRef<string>("");
-  const pendingTargetRef = useRef<number | null>(null);
-  const pendingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const anchorLockRef = useRef<boolean>(false);
-  const anchorLockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const anchorLockTrackRef = useRef<HTMLDivElement | null>(null);
-  const prevBtnRef = useRef<HTMLButtonElement | null>(null);
-  const nextBtnRef = useRef<HTMLButtonElement | null>(null);
-
-  const clampedCenteredIndex =
-    books.length > 0 ? Math.max(0, Math.min(centeredIndex, books.length - 1)) : 0;
-
-  const anchorSignature = `${stageNum}:${books.length}:${anchorIndex}`;
-
-  const clearAnchorLock = useCallback(() => {
-    anchorLockRef.current = false;
-    if (anchorLockTimerRef.current) {
-      clearTimeout(anchorLockTimerRef.current);
-      anchorLockTimerRef.current = null;
-    }
-    const lockedTrack = anchorLockTrackRef.current;
-    if (lockedTrack) {
-      lockedTrack.removeEventListener("scrollend", clearAnchorLock);
-      anchorLockTrackRef.current = null;
-    }
-  }, []);
-
-  const armAnchorLock = useCallback(
-    (track: HTMLDivElement) => {
-      clearAnchorLock();
-      anchorLockRef.current = true;
-      anchorLockTrackRef.current = track;
-      track.addEventListener("scrollend", clearAnchorLock, { once: true });
-      anchorLockTimerRef.current = setTimeout(() => {
-        clearAnchorLock();
-      }, 800);
-    },
-    [clearAnchorLock]
-  );
-
-  const positionTrackToIndex = useCallback(
-    (idx: number, smooth: boolean, lockUntilSettled = false) => {
-      const track = trackRef.current;
-      const card = cardRefs.current[idx];
-      if (!track || !card || track.clientWidth === 0) return false;
-      const targetLeft = Math.max(
-        0,
-        card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2
-      );
-      const prefersReduced =
-        typeof window !== "undefined" &&
-        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-      const moved = Math.abs(track.scrollLeft - targetLeft) > 1;
-      if (lockUntilSettled && moved) {
-        armAnchorLock(track);
-      }
-      if (smooth && !prefersReduced) {
-        track.scrollTo({ left: targetLeft, behavior: "smooth" });
-      } else {
-        track.scrollLeft = targetLeft;
-      }
-      return true;
-    },
-    [armAnchorLock]
-  );
-
-  useLayoutEffect(() => {
-    if (books.length === 0) return;
-    if (userInteractedRef.current && lastAnchoredSigRef.current !== "") return;
-    if (lastAnchoredSigRef.current === anchorSignature) return;
-    if (positionTrackToIndex(anchorIndex, false, true)) {
-      setCenteredIndex(anchorIndex);
-      lastAnchoredSigRef.current = anchorSignature;
-    }
-  }, [anchorSignature, anchorIndex, books.length, positionTrackToIndex]);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track || books.length === 0) return;
-
-    intersectingRef.current.clear();
-
-    const pickClosestFromIntersecting = () => {
-      const set = intersectingRef.current;
-      if (set.size === 0) return;
-      const viewportCenter = track.scrollLeft + track.clientWidth / 2;
-      let bestIdx = -1;
-      let bestDist = Infinity;
-      for (const idx of set) {
-        const el = cardRefs.current[idx];
-        if (!el) continue;
-        const cardCenter = el.offsetLeft + el.offsetWidth / 2;
-        const dist = Math.abs(cardCenter - viewportCenter);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = idx;
-        }
-      }
-      if (bestIdx >= 0) {
-        if (pendingTargetRef.current === bestIdx) {
-          pendingTargetRef.current = null;
-        }
-        setCenteredIndex((prev) => {
-          if (prev === bestIdx) return prev;
-          if (bestIdx === 0 && document.activeElement === prevBtnRef.current) {
-            nextBtnRef.current?.focus();
-          } else if (
-            bestIdx === books.length - 1 &&
-            document.activeElement === nextBtnRef.current
-          ) {
-            prevBtnRef.current?.focus();
-          }
-          return bestIdx;
-        });
-      }
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const idxStr = (entry.target as HTMLElement).dataset.bandIndex;
-          if (idxStr === undefined) continue;
-          const idx = parseInt(idxStr, 10);
-          if (!Number.isFinite(idx)) continue;
-          if (entry.isIntersecting) {
-            intersectingRef.current.add(idx);
-          } else {
-            intersectingRef.current.delete(idx);
-          }
-        }
-        pickClosestFromIntersecting();
-      },
-      {
-        root: track,
-        rootMargin: "0px -49% 0px -49%",
-        threshold: 0,
-      }
-    );
-
-    cardRefs.current.slice(0, books.length).forEach((el) => {
-      if (el) observer.observe(el);
-    });
-
-    const resizeObserver =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(() => {
-            if (!userInteractedRef.current && lastAnchoredSigRef.current !== anchorSignature) {
-              if (positionTrackToIndex(anchorIndex, false, true)) {
-                setCenteredIndex(anchorIndex);
-                lastAnchoredSigRef.current = anchorSignature;
-              }
-            }
-          })
-        : null;
-    resizeObserver?.observe(track);
-
-    return () => {
-      observer.disconnect();
-      resizeObserver?.disconnect();
-    };
-  }, [books, anchorIndex, anchorSignature, positionTrackToIndex]);
-
-  useEffect(() => {
-    return () => {
-      if (pendingTimerRef.current) clearTimeout(pendingTimerRef.current);
-      clearAnchorLock();
-    };
-  }, [clearAnchorLock]);
-
-  const markInteracted = useCallback(() => {
-    if (!userInteractedRef.current) {
-      userInteractedRef.current = true;
-      setHasInteracted(true);
-    }
-    pendingTargetRef.current = null;
-  }, []);
-
-  const scrollToCard = useCallback(
-    (idx: number) => {
-      const clamped = Math.max(0, Math.min(idx, books.length - 1));
-      if (!userInteractedRef.current) {
-        userInteractedRef.current = true;
-        setHasInteracted(true);
-      }
-      positionTrackToIndex(clamped, true);
-    },
-    [books.length, positionTrackToIndex]
-  );
-
-  const handleStep = useCallback(
-    (delta: -1 | 1) => {
-      const base = pendingTargetRef.current ?? clampedCenteredIndex;
-      const target = Math.max(0, Math.min(base + delta, books.length - 1));
-      pendingTargetRef.current = target;
-      if (pendingTimerRef.current) clearTimeout(pendingTimerRef.current);
-      pendingTimerRef.current = setTimeout(() => {
-        pendingTargetRef.current = null;
-      }, 450);
-      scrollToCard(target);
-    },
-    [clampedCenteredIndex, books.length, scrollToCard]
-  );
-
-  const handleTrackKeyDown = useCallback(
-    (e: ReactKeyboardEvent<HTMLDivElement>) => {
-      if (e.target !== trackRef.current) return;
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        handleStep(-1);
-      } else if (e.key === "ArrowRight") {
-        e.preventDefault();
-        handleStep(1);
-      }
-    },
-    [handleStep]
-  );
-
-  const centeredBook = books[clampedCenteredIndex];
-  const centeredSeqLabel = centeredBook ? extractBookSeqLabel(centeredBook) : "";
-  const progressRatio =
-    books.length > 0 ? Math.min(1, Math.max(0, (clampedCenteredIndex + 1) / books.length)) : 0;
-
-  return (
-    <div className="space-y-2.5">
-      <div className="relative">
-        <div className="hidden md:flex items-center absolute left-2 inset-y-0 z-20 pointer-events-none">
-          <button
-            ref={prevBtnRef}
-            type="button"
-            data-testid={`band-prev-${stageNum}`}
-            aria-label={`Stage ${stageNum} 上一本`}
-            disabled={clampedCenteredIndex <= 0}
-            onClick={() => handleStep(-1)}
-            className="pointer-events-auto size-10 rounded-full bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-hairline shadow-md text-ink hover:bg-surface-muted hover:border-primary/60 inline-flex items-center justify-center cursor-pointer"
-          >
-            <ChevronLeftIcon className="size-5" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div
-          ref={trackRef}
-          data-testid={`stage-band-${stageNum}`}
-          role="region"
-          aria-roledescription="carousel"
-          aria-label={`Stage ${stageNum} 绘本焦点卡片带`}
-          tabIndex={0}
-          onPointerDown={markInteracted}
-          onWheel={markInteracted}
-          onTouchStart={markInteracted}
-          onKeyDown={handleTrackKeyDown}
-          className="sb-band-track relative flex items-stretch gap-3 md:gap-4 overflow-x-auto py-3"
-        >
-          {books.map((book, idx) => {
-            const isCentered = idx === clampedCenteredIndex;
-            const isAnchor = Boolean(anchorBook && anchorBook.id === book.id);
-            const signedOffset = idx - clampedCenteredIndex;
-            const { scale, opacity, rotateY } = getBandCardTransformVars(signedOffset);
-            const cleanTitle = formatBookTitle(book.title);
-            const seqLabel = extractBookSeqLabel(book);
-            const progress = progressMap[book.id];
-            const meta = getStageMeta(book.stageId);
-            const levelSignals = computeBookLevelSignals(book);
-
-            return (
-              <div
-                key={book.id}
-                ref={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
-                data-band-index={idx}
-                data-centered={isCentered ? "true" : "false"}
-                data-anchor={isAnchor ? "true" : "false"}
-                data-testid={`oxford-book-${book.id}`}
-                role="button"
-                tabIndex={0}
-                aria-roledescription="slide"
-                aria-label={`${idx + 1} / ${books.length} ${cleanTitle}`}
-                aria-current={isCentered ? "true" : undefined}
-                onClick={() => {
-                  if (anchorLockRef.current) return;
-                  if (isCentered) {
-                    onSelectBook(book);
-                  } else {
-                    scrollToCard(idx);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    if (anchorLockRef.current) return;
-                    if (isCentered) {
-                      onSelectBook(book);
-                    } else {
-                      scrollToCard(idx);
-                    }
-                  }
-                }}
-                style={
-                  {
-                    "--band-scale": String(scale),
-                    "--band-opacity": String(opacity),
-                    "--band-rotate-y": rotateY,
-                  } as CSSProperties
-                }
-                className={`sb-band-card group relative flex flex-col justify-between p-2.5 rounded-[20px] bg-surface border cursor-pointer overflow-hidden text-left select-none ${
-                  isCentered
-                    ? "border-primary/70 shadow-[0_6px_20px_rgba(18,59,60,0.12)]"
-                    : "border-hairline shadow-2xs hover:border-primary/40"
-                }`}
-              >
-                <div className="space-y-2">
-                  <div className="relative aspect-[3/4] rounded-[10px] overflow-hidden bg-surface-muted/40 flex items-center justify-center">
-                    <img
-                      src={getOxfordCoverSrc(book)}
-                      alt={cleanTitle}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover object-top rounded-[10px] outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-                      onError={(e) => handleOxfordCoverError(e, book)}
-                    />
-
-                    {seqLabel && (
-                      <div
-                        data-testid={`band-seq-${book.id}`}
-                        className="absolute top-2 left-2 text-[10px] font-black px-2 py-0.5 rounded-full bg-white/95 dark:bg-slate-900/90 text-ink border border-hairline shadow-sm backdrop-blur-sm tabular-nums"
-                      >
-                        {seqLabel}
-                      </div>
-                    )}
-
-                    {progress?.finished ? (
-                      <div
-                        data-testid={`book-progress-${book.id}`}
-                        className="absolute top-2 right-2 inline-flex items-center gap-0.5 bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-2xs"
-                      >
-                        <CheckCircle2Icon className="size-3" aria-hidden="true" />
-                        <span>已读完</span>
-                      </div>
-                    ) : progress && progress.page >= 1 ? (
-                      <div
-                        data-testid={`book-progress-${book.id}`}
-                        className="absolute top-2 right-2 bg-primary/95 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-2xs"
-                      >
-                        第 {progress.page} 页
-                      </div>
-                    ) : null}
-
-                    {isAnchor && (
-                      <div
-                        data-testid={`band-anchor-badge-${book.id}`}
-                        className="absolute bottom-2 left-2 inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full bg-accent text-ink shadow-sm"
-                      >
-                        从这里继续
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-1 pb-0.5">
-                    <h3
-                      className={`font-black text-xs md:text-sm line-clamp-1 tracking-tight ${
-                        isCentered ? "text-ink group-hover:text-primary" : "text-ink/90"
-                      }`}
-                    >
-                      {cleanTitle}
-                    </h3>
-
-                    <div
-                      aria-hidden={!isCentered}
-                      className={`sb-band-meta space-y-1 ${
-                        isCentered
-                          ? "opacity-100"
-                          : "opacity-0 invisible pointer-events-none"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1 text-[10px] text-ink-muted">
-                        <div className="flex items-center gap-1.5 min-w-0 truncate">
-                          <span className={`inline-block size-2 rounded-full shrink-0 ${meta.bandColor}`} />
-                          <span className="truncate">{meta.bookBand}</span>
-                        </div>
-                        <button
-                          type="button"
-                          data-testid={`book-mode-btn-${book.id}`}
-                          tabIndex={isCentered ? 0 : -1}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (anchorLockRef.current) return;
-                            if (isCentered) {
-                              onOpenModeModal(book);
-                            } else {
-                              scrollToCard(idx);
-                            }
-                          }}
-                          className="shrink-0 text-[10px] font-bold text-primary hover:underline px-1.5 py-0.5 rounded-lg bg-primary/10 hover:bg-primary/15 cursor-pointer"
-                        >
-                          换个读法
-                        </button>
-                      </div>
-                      <p
-                        data-testid={`book-level-signals-${book.id}`}
-                        className="text-[11px] text-ink-muted truncate tabular-nums font-medium"
-                        title={levelSignals.label}
-                      >
-                        {levelSignals.label}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="hidden md:flex items-center absolute right-2 inset-y-0 z-20 pointer-events-none">
-          <button
-            ref={nextBtnRef}
-            type="button"
-            data-testid={`band-next-${stageNum}`}
-            aria-label={`Stage ${stageNum} 下一本`}
-            disabled={clampedCenteredIndex >= books.length - 1}
-            onClick={() => handleStep(1)}
-            className="pointer-events-auto size-10 rounded-full bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-hairline shadow-md text-ink hover:bg-surface-muted hover:border-primary/60 inline-flex items-center justify-center cursor-pointer"
-          >
-            <ChevronRightIcon className="size-5" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-
-      <div
-        data-testid={`band-position-${stageNum}`}
-        className="flex flex-wrap items-center justify-center gap-3 pt-0.5"
-      >
-        <span className="text-xs font-bold text-ink-muted tabular-nums">
-          第 {clampedCenteredIndex + 1} / {books.length} 本{centeredSeqLabel ? ` · ${centeredSeqLabel}` : ""}
-        </span>
-        <div
-          role="progressbar"
-          aria-label={`Stage ${stageNum} 浏览进度`}
-          aria-valuenow={clampedCenteredIndex + 1}
-          aria-valuemin={1}
-          aria-valuemax={books.length}
-          className="h-1.5 w-36 sm:w-48 rounded-full bg-surface-muted overflow-hidden"
-        >
-          <div
-            className="sb-band-progress-fill h-full w-full rounded-full bg-primary"
-            style={{ transform: `scaleX(${progressRatio})` }}
-          />
-        </div>
-      </div>
-
-      <p className="sr-only" role="status" aria-live="polite">
-        {hasInteracted && centeredBook
-          ? `第 ${clampedCenteredIndex + 1} / ${books.length} 本，${formatBookTitle(centeredBook.title)}`
-          : ""}
-      </p>
-    </div>
-  );
-};
-
-/**
- * 组级懒渲染容器：仅在组接近视口（rootMargin 600px）时挂载 StageFocusBand，
- * 未进入预加载窗口前保留等高占位以避免滚动跳动。
- */
-const LazyStageBand = ({
-  stageNum,
-  books,
-  progressMap,
-  onSelectBook,
-  onOpenModeModal,
-}: {
-  stageNum: number;
-  books: OxfordStory[];
-  progressMap: Record<string, OxfordBookProgress>;
-  onSelectBook: (book: OxfordStory) => void;
-  onOpenModeModal: (book: OxfordStory) => void;
-}) => {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [shouldRender, setShouldRender] = useState<boolean>(
-    () => typeof IntersectionObserver === "undefined"
-  );
-
-  useEffect(() => {
-    if (shouldRender) return;
-    const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setShouldRender(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setShouldRender(true);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      {
-        root: null,
-        rootMargin: "600px 0px",
-        threshold: 0,
-      }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [shouldRender]);
-
-  return (
-    <div ref={containerRef}>
-      {shouldRender ? (
-        <StageFocusBand
-          stageNum={stageNum}
-          books={books}
-          progressMap={progressMap}
-          onSelectBook={onSelectBook}
-          onOpenModeModal={onOpenModeModal}
+      <div className="relative aspect-[3/4] rounded-[10px] overflow-hidden bg-surface-muted/40 flex items-center justify-center">
+        <img
+          src={getOxfordCoverSrc(book)}
+          alt={cleanTitle}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover object-top rounded-[10px] outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 group-hover:scale-[1.03] transition-transform duration-300"
+          onError={(e) => handleOxfordCoverError(e, book)}
         />
-      ) : (
-        <div
-          data-testid={`stage-band-placeholder-${stageNum}`}
-          aria-hidden="true"
-          className="sb-band-placeholder flex items-center justify-center overflow-hidden py-3"
-        >
-          <div className="w-[164px] md:w-[188px] shrink-0 aspect-[3/4] rounded-[20px] bg-surface-muted/60 border border-hairline" />
-        </div>
+        {seqLabel && (
+          <div className="absolute top-1.5 left-1.5 text-[10px] font-black px-1.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm text-white tabular-nums">
+            {seqLabel}
+          </div>
+        )}
+        {progress?.finished ? (
+          <div
+            data-testid={`book-progress-${book.id}`}
+            className="absolute top-1.5 right-1.5 inline-flex items-center gap-0.5 bg-primary text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-2xs"
+          >
+            <CheckCircle2Icon className="size-3" aria-hidden="true" />
+            <span>已读</span>
+          </div>
+        ) : progress && progress.page >= 1 ? (
+          <div
+            data-testid={`book-progress-${book.id}`}
+            className="absolute top-1.5 right-1.5 bg-primary/95 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-2xs tabular-nums"
+          >
+            第 {progress.page} 页
+          </div>
+        ) : null}
+      </div>
+      <h3 className="mt-1.5 font-black text-xs md:text-sm leading-snug text-ink group-hover:text-primary transition-colors line-clamp-2 min-h-[2.2em] tracking-tight">
+        {cleanTitle}
+      </h3>
+      {showSeriesTag && (
+        <span className="self-start text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-surface-muted text-ink-muted border border-hairline">
+          {stageTag}
+        </span>
       )}
+      <div className={`mt-1.5 h-1 rounded-full ${meta.bandColor}`} aria-hidden="true" />
     </div>
+  );
+};
+
+// 级内 / 搜索分页条（页数多时只露当前页附近窗口）
+const PaginationBar = ({
+  page,
+  totalPages,
+  onChange,
+  testIdPrefix,
+}: {
+  page: number;
+  totalPages: number;
+  onChange: (page: number) => void;
+  testIdPrefix: string;
+}) => {
+  if (totalPages <= 1) return null;
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1).filter(
+    (n) => n === 1 || n === totalPages || Math.abs(n - page) <= 2
+  );
+  return (
+    <nav
+      data-testid={`${testIdPrefix}-pagination`}
+      aria-label="分页"
+      className="flex items-center justify-center gap-1.5 flex-wrap"
+    >
+      <button
+        type="button"
+        data-testid={`${testIdPrefix}-prev-page`}
+        aria-label="上一页"
+        disabled={page <= 1}
+        onClick={() => onChange(page - 1)}
+        className="size-9 rounded-full border border-hairline bg-surface text-ink flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-default hover:border-primary/60"
+      >
+        <ChevronLeftIcon className="size-4" aria-hidden="true" />
+      </button>
+      {pages.map((n, idx) => (
+        <Fragment key={n}>
+          {idx > 0 && pages[idx - 1] < n - 1 && (
+            <span className="text-ink-muted text-xs px-0.5">…</span>
+          )}
+          <button
+            type="button"
+            data-testid={`${testIdPrefix}-page-${n}`}
+            aria-current={n === page ? "page" : undefined}
+            onClick={() => onChange(n)}
+            className={`size-9 rounded-full text-xs font-black tabular-nums cursor-pointer border ${
+              n === page
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-surface text-ink border-hairline hover:border-primary/60"
+            }`}
+          >
+            {n}
+          </button>
+        </Fragment>
+      ))}
+      <button
+        type="button"
+        data-testid={`${testIdPrefix}-next-page`}
+        aria-label="下一页"
+        disabled={page >= totalPages}
+        onClick={() => onChange(page + 1)}
+        className="size-9 rounded-full border border-hairline bg-surface text-ink flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-default hover:border-primary/60"
+      >
+        <ChevronRightIcon className="size-4" aria-hidden="true" />
+      </button>
+    </nav>
   );
 };
 
@@ -1594,15 +985,14 @@ export default () => {
     setPreviewSelectedMode(prog?.mode || savedReadingMode || "page_tts");
   }, [previewModalBook, savedReadingMode]);
 
-  // 学校版按 Stage 分组折叠/展开状态（默认每组先露 4 本；不写入 localStorage，刷新回默认收起）
-  const [expandedStageGroups, setExpandedStageGroups] = useState<Record<string, boolean>>({});
-
-  const toggleStageGroup = (stageId: string) => {
-    setExpandedStageGroups((prev) => ({
-      ...prev,
-      [stageId]: !prev[stageId],
-    }));
-  };
+  // 分级 Tab + 级内分页（2026-12-12 排版单）：一次只看一级
+  const [activeStageId, setActiveStageId] = useState<string | null>(null);
+  const [stagePage, setStagePage] = useState<number>(1);
+  const [searchPage, setSearchPage] = useState<number>(1);
+  const [readFilter, setReadFilter] = useState<"all" | "unread" | "read">("all");
+  const [showAllLevels, setShowAllLevels] = useState<boolean>(false);
+  const landingDoneRef = useRef<boolean>(false);
+  const preSearchScrollRef = useRef<number | null>(null);
 
   // 伴读试听控制器
   const [playingAudioUrl, setPlayingAudioUrl] = useState<string | null>(null);
@@ -1980,9 +1370,23 @@ export default () => {
         const t = (book.title || "").toLowerCase();
         const en = (book.sentenceEn || "").toLowerCase();
         const zh = (book.sentenceZh || "").toLowerCase();
-        return t.includes(kw) || en.includes(kw) || zh.includes(kw);
+        const seq = extractBookSeqLabel(book).toLowerCase();
+        const seqNoPad = seq.replace(/-(0+)(\d)/, "-$2");
+        return (
+          t.includes(kw) ||
+          en.includes(kw) ||
+          zh.includes(kw) ||
+          seq === kw ||
+          seqNoPad === kw
+        );
       });
-      return sortBooksByOrder(matched, activeSeries);
+      const sorted = sortBooksByOrder(matched, activeSeries);
+      // 编号直达：精确编号（如 1-07）排最前
+      return sorted.sort((a, b) => {
+        const ea = extractBookSeqLabel(a).toLowerCase() === kw ? 0 : 1;
+        const eb = extractBookSeqLabel(b).toLowerCase() === kw ? 0 : 1;
+        return ea - eb;
+      });
     }
     return categoryFilteredBooks;
   }, [allStories, categoryFilteredBooks, searchKeyword, activeSeries]);
@@ -2008,80 +1412,138 @@ export default () => {
     return findNextUnfinishedAfterBook(stageBooks, activeReadingBook.id, progressMap);
   }, [allStories, activeReadingBook, progressMap]);
 
-  // 切换系列时重置分组展开状态，仅记住系列偏好
-  const handleSelectSeries = (seriesId: string) => {
+  // 切到某一级（系列随 stageId 前缀走），并记住落点
+  const selectStage = useCallback((stageId: string, page = 1) => {
+    const seriesId = stageId.startsWith("home/") ? "home" : "school";
     setActiveSeries(seriesId);
-    setExpandedStageGroups({});
+    setActiveStageId(stageId);
+    setStagePage(Math.max(1, page));
+    setReadFilter("all");
+    setShowAllLevels(false);
     try {
       localStorage.setItem(OXFORD_SERIES_STORAGE_KEY, seriesId);
+      localStorage.setItem(OXFORD_STAGE_STORAGE_KEY, stageId);
     } catch (_) {}
+  }, []);
+
+  // 切换系列：落到该系列第一级第 1 页
+  const handleSelectSeries = (seriesId: string) => {
+    selectStage(seriesId === "home" ? "home/01" : "school/01", 1);
   };
 
-  // 学校版按 Stage 1..16 分组（组内按序号升序）
-  const schoolStageGroups = useMemo(() => {
-    if (activeSeries !== "school") return [];
+  // 当前系列按级分组（学校版 16 级 / 家庭版 5 级，组内按序号升序）；
+  // 用 categoryFilteredBooks 而非 displayedBooks，搜索态下 chips 本数保持稳定
+  const stageGroups = useMemo(() => {
     const map = new Map<string, OxfordStory[]>();
-    displayedBooks.forEach((book) => {
+    categoryFilteredBooks.forEach((book) => {
       const st = book.stageId || "school/01";
       const arr = map.get(st);
-      if (arr) {
-        arr.push(book);
-      } else {
-        map.set(st, [book]);
-      }
+      if (arr) arr.push(book);
+      else map.set(st, [book]);
     });
     return Array.from(map.entries())
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([stageId, books]) => {
         const stageNum = parseInt(stageId.split("/")[1] || "1", 10);
         const meta = getStageMeta(stageId);
-        const shelf = SHELVES.find((s) => s.stages.includes(stageId));
+        const shelf = SHELVES.find((sh) => sh.stages.includes(stageId));
+        const sorted = sortBooksByOrder(books, activeSeries);
+        const readCount = sorted.filter((b) => progressMap[b.id]?.finished).length;
         return {
           stageId,
           stageNum,
           meta,
           desc: shelf?.desc || meta.age,
-          books: sortBooksByOrder(books, activeSeries),
+          books: sorted,
+          totalCount: sorted.length,
+          readCount,
         };
       });
-  }, [activeSeries, displayedBooks]);
+  }, [activeSeries, categoryFilteredBooks, progressMap]);
 
-  // 册数 > 6 的 Stage 组在收起态启用焦点卡片带，<= 6 直接网格；展开态保持网格
-  const pilotStageIds = useMemo(
-    () => selectPilotStageIds(schoolStageGroups),
-    [schoolStageGroups]
+  const activeGroup =
+    stageGroups.find((g) => g.stageId === activeStageId) || stageGroups[0] || null;
+  const activeGroupIndex = activeGroup
+    ? stageGroups.findIndex((g) => g.stageId === activeGroup.stageId)
+    : -1;
+  const nextGroup =
+    activeGroupIndex >= 0 && activeGroupIndex < stageGroups.length - 1
+      ? stageGroups[activeGroupIndex + 1]
+      : null;
+  const prevGroup = activeGroupIndex > 0 ? stageGroups[activeGroupIndex - 1] : null;
+
+  // 桌面 6 列 24 本/页；移动学校版 3 列 18 本/页（家庭版每级 6 本一页装完）
+  const shelfPageSize = isMobileScreen ? 18 : 24;
+
+  const filteredStageBooks = useMemo(() => {
+    if (!activeGroup) return [];
+    if (readFilter === "read")
+      return activeGroup.books.filter((b) => progressMap[b.id]?.finished);
+    if (readFilter === "unread")
+      return activeGroup.books.filter((b) => !progressMap[b.id]?.finished);
+    return activeGroup.books;
+  }, [activeGroup, readFilter, progressMap]);
+  const stageTotalPages = Math.max(
+    1,
+    Math.ceil(filteredStageBooks.length / shelfPageSize)
+  );
+  const clampedStagePage = Math.min(stagePage, stageTotalPages);
+  const pagedStageBooks = filteredStageBooks.slice(
+    (clampedStagePage - 1) * shelfPageSize,
+    clampedStagePage * shelfPageSize
   );
 
-  // ===== C 期先行：书架分页渲染（首批 24 + 续批；筛选/搜索/切系列重置）=====
-  const [shelfVisibleCount, setShelfVisibleCount] = useState<number>(SHELF_PAGE_SIZE);
+  // 级标题行聚合难度信号（词数范围），不再每卡重复
+  const activeGroupWordRange = useMemo(() => {
+    if (!activeGroup) return "";
+    const words = activeGroup.books
+      .map((b) => computeBookLevelSignals(b).totalWords)
+      .filter((n) => n > 0);
+    if (words.length === 0) return "";
+    const min = Math.min(...words);
+    const max = Math.max(...words);
+    return min === max ? `每册约 ${min} 词` : `每册 ${min}–${max} 词`;
+  }, [activeGroup]);
+
+  // 搜索独立跨级态：同网格分页，清空恢复进入前的级/页/滚动位置
+  const searchTotalPages = Math.max(
+    1,
+    Math.ceil(displayedBooks.length / shelfPageSize)
+  );
+  const clampedSearchPage = Math.min(searchPage, searchTotalPages);
+  const pagedSearchBooks = displayedBooks.slice(
+    (clampedSearchPage - 1) * shelfPageSize,
+    clampedSearchPage * shelfPageSize
+  );
+  const prevSearchKeywordRef = useRef<string>("");
   useEffect(() => {
-    setShelfVisibleCount(SHELF_PAGE_SIZE);
-  }, [activeSeries, searchKeyword]);
-  const loadMoreShelfBooks = useCallback(() => {
-    setShelfVisibleCount((prev) => prev + SHELF_PAGE_SIZE);
-  }, []);
-  // 平铺模式（搜索结果 / 家庭版）按批次切片
-  const pagedDisplayedBooks = useMemo(
-    () => displayedBooks.slice(0, shelfVisibleCount),
-    [displayedBooks, shelfVisibleCount]
-  );
-  // 学校版分组模式：批次预算按 Stage 顺序累计分配，预算外分组暂不渲染；
-  // 组内展开/焦点带逻辑不变，只是可见书目受预算切片（展开后靠续批看全）。
-  const schoolPagedGroups = useMemo(() => {
-    let budget = shelfVisibleCount;
-    const result: Array<(typeof schoolStageGroups)[number] & { totalCount: number }> = [];
-    for (const group of schoolStageGroups) {
-      if (budget <= 0) break;
-      const take = Math.min(budget, group.books.length);
-      result.push({ ...group, books: group.books.slice(0, take), totalCount: group.books.length });
-      budget -= take;
+    const prev = prevSearchKeywordRef.current;
+    const cur = searchKeyword.trim();
+    prevSearchKeywordRef.current = cur;
+    if (!prev && cur) {
+      preSearchScrollRef.current = window.scrollY;
+      setSearchPage(1);
+    } else if (prev && !cur && preSearchScrollRef.current !== null) {
+      const y = preSearchScrollRef.current;
+      preSearchScrollRef.current = null;
+      window.setTimeout(() => window.scrollTo({ top: y }), 50);
+    } else if (cur) {
+      setSearchPage(1);
     }
-    return result;
-  }, [schoolStageGroups, shelfVisibleCount]);
-  const shelfShownCount =
-    activeSeries === "school" && !searchKeyword.trim()
-      ? schoolPagedGroups.reduce((sum, g) => sum + g.books.length, 0)
-      : pagedDisplayedBooks.length;
+  }, [searchKeyword]);
+
+  const scrollShelfToTop = useCallback(() => {
+    document
+      .querySelector('[data-testid="stage-chips"]')
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+  const handleStagePageChange = useCallback(
+    (page: number) => {
+      setStagePage(page);
+      scrollShelfToTop();
+    },
+    [scrollShelfToTop]
+  );
 
   // ===== C 期先行：试读定级 + 理解题状态 =====
   const placementUid = useMemo(
@@ -2134,39 +1596,62 @@ export default () => {
   const handleJumpToPlacementStage = useCallback(
     (result: PlacementResult) => {
       setSearchKeyword("");
-      handleSelectSeries(result.series);
-      if (result.series === "school") {
-        setExpandedStageGroups((prev) => ({ ...prev, [result.stageId]: true }));
-        // 批次预算扩到覆盖目标 Stage 全部书目，确保分组已渲染
-        const schoolBooks = sortBooksByOrder(
-          allStoriesRef.current.filter((b) => (b.stageId || "").startsWith("school/")),
-          "school"
-        );
-        const targetEnd = schoolBooks.reduce(
-          (acc, b, idx) => (b.stageId === result.stageId ? idx + 1 : acc),
-          0
-        );
-        if (targetEnd > 0) {
-          setShelfVisibleCount(Math.max(SHELF_PAGE_SIZE, targetEnd));
-        }
-        const stageNum = parseInt(result.stageId.split("/")[1] || "1", 10);
-        window.setTimeout(() => {
-          document
-            .querySelector(`[data-testid="stage-group-${stageNum}"]`)
-            ?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 350);
-      } else {
-        window.setTimeout(() => {
-          document
-            .querySelector('[data-testid="series-tab-home"]')
-            ?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 350);
-      }
+      selectStage(result.stageId, 1);
+      window.setTimeout(() => {
+        document
+          .querySelector('[data-testid="stage-chips"]')
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
     },
-    // handleSelectSeries 为组件内普通函数，依赖以实际引用为准
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [selectStage]
   );
+
+  // 默认落点：已定级直达推荐级 > 有阅读史回上次级（以最近一本为锚算页码）
+  // > 上次浏览的级 > 新用户家庭版 L1（定级横幅引导）
+  useEffect(() => {
+    if (landingDoneRef.current || allStories.length === 0) return;
+    if (searchParams.get("level")) {
+      landingDoneRef.current = true;
+      return;
+    }
+    landingDoneRef.current = true;
+    const placement = readPlacementResult(placementUid);
+    if (placement?.stageId) {
+      selectStage(placement.stageId, 1);
+      return;
+    }
+    let latestBook: OxfordStory | null = null;
+    let latestTime = 0;
+    for (const book of allStories) {
+      const t = progressMap[book.id]?.lastReadAt || 0;
+      if (t > latestTime) {
+        latestTime = t;
+        latestBook = book;
+      }
+    }
+    if (latestBook?.stageId) {
+      const stageBooks = sortBooksByOrder(
+        allStories.filter((b) => b.stageId === latestBook.stageId)
+      );
+      const idx = stageBooks.findIndex((b) => b.id === latestBook.id);
+      const pageSize = isMobileScreen ? 18 : 24;
+      selectStage(
+        latestBook.stageId,
+        idx >= 0 ? Math.floor(idx / pageSize) + 1 : 1
+      );
+      return;
+    }
+    let savedStage = "";
+    try {
+      savedStage = localStorage.getItem(OXFORD_STAGE_STORAGE_KEY) || "";
+    } catch (_) {}
+    if (savedStage && allStories.some((b) => b.stageId === savedStage)) {
+      selectStage(savedStage, 1);
+      return;
+    }
+    selectStage("home/01", 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allStories.length]);
 
   // 学伴二期⑥：绘本推荐入口 /stories?level=3（或 Stage 3 / school/03）跳到对应级别
   const companionLevelJumpedRef = useRef<string | null>(null);
@@ -3595,6 +3080,111 @@ export default () => {
           })}
         </div>
 
+        {/* 1.2 分级导航：单行横滚 chips 吸顶 + 全部级别总览（搜索态隐藏） */}
+        {!loading && !catalogLoadError && !searchKeyword.trim() && stageGroups.length > 0 && (
+          <div className="sticky top-0 z-20 -mx-3 px-3 md:-mx-8 md:px-8 py-2 bg-canvas/95 backdrop-blur-sm space-y-2">
+            <div
+              data-testid="stage-chips"
+              className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {stageGroups.map((group) => {
+                const isActive = activeGroup?.stageId === group.stageId;
+                return (
+                  <button
+                    key={group.stageId}
+                    type="button"
+                    data-testid={`stage-chip-${group.stageNum}`}
+                    aria-pressed={isActive}
+                    onClick={() => selectStage(group.stageId, 1)}
+                    className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black tabular-nums cursor-pointer border transition-colors ${
+                      isActive
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-surface text-ink border-hairline hover:border-primary/60"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block size-2 rounded-full shrink-0 ${group.meta.bandColor}`}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {activeSeries === "home" ? `L${group.stageNum}` : `S${group.stageNum}`} · {group.totalCount}
+                    </span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                data-testid="all-levels-btn"
+                aria-expanded={showAllLevels}
+                onClick={() => setShowAllLevels((v) => !v)}
+                className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-black cursor-pointer border transition-colors ${
+                  showAllLevels
+                    ? "bg-primary/10 text-primary border-primary/50"
+                    : "bg-surface text-ink border-hairline hover:border-primary/60"
+                }`}
+              >
+                <span>全部级别</span>
+                {showAllLevels ? (
+                  <ChevronUpIcon className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronDownIcon className="size-3.5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            {showAllLevels && (
+              <div
+                data-testid="all-levels-panel"
+                className="grid grid-cols-4 gap-2 rounded-[16px] bg-surface border border-hairline p-2.5 md:p-3"
+              >
+                {stageGroups.map((group) => {
+                  const isActive = activeGroup?.stageId === group.stageId;
+                  const pct =
+                    group.totalCount > 0
+                      ? Math.round((group.readCount / group.totalCount) * 100)
+                      : 0;
+                  return (
+                    <button
+                      key={group.stageId}
+                      type="button"
+                      data-testid={`all-levels-cell-${group.stageNum}`}
+                      onClick={() => selectStage(group.stageId, 1)}
+                      className={`text-left rounded-[12px] border p-2 md:p-2.5 cursor-pointer transition-colors ${
+                        isActive
+                          ? "border-primary bg-primary/5"
+                          : "border-hairline bg-canvas hover:border-primary/60"
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`inline-block size-2 rounded-full shrink-0 ${group.meta.bandColor}`}
+                          aria-hidden="true"
+                        />
+                        <span className="text-xs md:text-sm font-black text-ink tabular-nums">
+                          {activeSeries === "home"
+                            ? `L${group.stageNum}`
+                            : `Stage ${group.stageNum}`}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-[10px] md:text-[11px] font-bold text-ink-muted truncate">
+                        {group.meta.bookBand} · {group.meta.age}
+                      </div>
+                      <div className="mt-1 text-[10px] md:text-[11px] font-bold text-ink tabular-nums">
+                        {group.totalCount} 本 · 已读 {group.readCount}
+                      </div>
+                      <div className="mt-1 h-1.5 w-full rounded-full bg-surface-muted overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-primary transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* 1.5 继续阅读横排（最近读过且未读完的最多 3 本） */}
         {!loading && !catalogLoadError && continueReadingBooks.length > 0 && (
           <div data-testid="continue-reading-row" className="space-y-2">
@@ -3669,23 +3259,23 @@ export default () => {
             </Button>
           </div>
         ) : searchKeyword.trim() ? (
-          /* A. 搜索结果模式（跨家庭版 + 学校版全量检索，按系列/Stage/序号升序平铺） */
+          /* A. 搜索独立跨级态：明示分母，同网格 + 级徽标，清空恢复进入前的级/页/滚动 */
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-hairline">
-              <div className="flex items-center gap-2">
-                <SearchIcon className="size-4 text-primary" aria-hidden="true" />
-                <h2 className="text-sm md:text-base font-black text-ink">
-                  搜索 “{searchKeyword}” 的匹配绘本
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-hairline">
+              <div className="flex items-center gap-2 min-w-0">
+                <SearchIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
+                <h2 className="text-sm md:text-base font-black text-ink truncate">
+                  全部 {allStories.length} 本中搜到 {displayedBooks.length} 本
                 </h2>
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
-                  共 {displayedBooks.length} 册
+                <span className="hidden sm:inline text-xs font-bold text-ink-muted truncate">
+                  “{searchKeyword}”
                 </span>
               </div>
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={() => setSearchKeyword("")}
-                className="text-xs text-ink-muted hover:text-ink h-8 cursor-pointer"
+                className="text-xs text-ink-muted hover:text-ink h-8 cursor-pointer shrink-0"
               >
                 清除搜索返回书架
               </Button>
@@ -3695,184 +3285,172 @@ export default () => {
               <div className="text-center py-20 bg-surface rounded-[20px] border border-dashed border-hairline p-6 space-y-3">
                 <BookOpenIcon className="size-12 text-ink-muted/40 mx-auto" aria-hidden="true" />
                 <p className="text-sm font-bold text-ink">未找到匹配 “{searchKeyword}” 的绘本</p>
-                <p className="text-xs text-ink-muted">试试搜索“Floppy”或“Dragon”吧</p>
+                <p className="text-xs text-ink-muted">试试搜索“Floppy”或“Dragon”，或输入编号如“1-07”</p>
                 <Button size="sm" variant="outline" onClick={() => setSearchKeyword("")}>
                   清除搜索条件
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-                {pagedDisplayedBooks.map((book) => (
-                  <BookCard
-                    key={book.id}
-                    book={book}
-                    progress={progressMap[book.id]}
-                    showSeriesTag={true}
-                    onSelectBook={handleSelectBookCard}
-                    onOpenModeModal={(b) => setPreviewModalBook(b)}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-3 md:grid-cols-6 gap-2.5 md:gap-4">
+                  {pagedSearchBooks.map((book) => (
+                    <BookCard
+                      key={book.id}
+                      book={book}
+                      progress={progressMap[book.id]}
+                      showSeriesTag={true}
+                      onSelectBook={handleSelectBookCard}
+                    />
+                  ))}
+                </div>
+                <PaginationBar
+                  page={clampedSearchPage}
+                  totalPages={searchTotalPages}
+                  onChange={setSearchPage}
+                  testIdPrefix="search"
+                />
+              </>
             )}
           </div>
         ) : (
-          /* B. 系列书架展示：学校版按 Stage 1..16 分组（每组默认 4 本 + 展开全部）；家庭版平铺 30 本 */
-          <div className="space-y-4 md:space-y-6">
-            {/* 分类说明横幅 */}
-            {(() => {
-              const curCat = SERIES_CATEGORIES.find((c) => c.id === activeSeries);
-              const titleText =
-                activeSeries === "home"
-                  ? "牛津树家庭版 · 分级双语阅读"
-                  : "牛津树学校版 · 原版分级精读";
-              const stagesText =
-                activeSeries === "home" ? "家庭版 1–5 级" : "校园版 1–16 级";
-              const descText =
-                curCat?.desc || "支持整本原声连读与逐页精读跟读";
-              return (
-                <div className="px-3.5 py-2.5 md:p-5 rounded-[14px] md:rounded-[20px] bg-surface border border-hairline flex flex-row items-center justify-between gap-2 md:gap-4">
-                  <div className="min-w-0 space-y-0.5 md:space-y-1">
-                    <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
-                      <span className="text-primary shrink-0">
-                        {renderShelfIcon(activeSeries === "home" ? "sprout" : "school", "size-4 md:size-5")}
-                      </span>
-                      <h2 className="text-xs md:text-lg font-black text-ink truncate">
-                        {titleText}
-                      </h2>
-                      <span className="hidden sm:inline-flex text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0">
-                        {stagesText}
-                      </span>
-                    </div>
-                    <p className="hidden md:block text-xs text-ink-muted">
-                      {descText}
-                    </p>
-                  </div>
-                  <div className="text-[11px] md:text-xs font-bold text-ink-muted shrink-0 whitespace-nowrap tabular-nums">
-                    共 {categoryFilteredBooks.length} 册
-                  </div>
-                </div>
-              );
-            })()}
-
-            {displayedBooks.length === 0 ? (
+          /* B. 分级书架：一次只看一级，级内分页（桌面 24 / 移动 18 本每页） */
+          <div className="space-y-3 md:space-y-4">
+            {displayedBooks.length === 0 || !activeGroup ? (
               <div className="text-center py-16 bg-surface rounded-[20px] border border-dashed border-hairline p-6 space-y-3">
                 <BookOpenIcon className="size-10 text-ink-muted/40 mx-auto" aria-hidden="true" />
                 <p className="text-sm font-bold text-ink">暂无符合条件的绘本</p>
               </div>
-            ) : activeSeries === "school" ? (
-              /* 学校版分组书架：Stage 1..16，>6 册组收起态焦点卡片带 + 展开全部，<=6 册组直接网格 */
-              <div className="space-y-5 md:space-y-6">
-                {schoolPagedGroups.map((group) => {
-                  const isBandGroup = pilotStageIds.has(group.stageId);
-                  const isExpanded = Boolean(expandedStageGroups[group.stageId]);
-                  const isPilotBand = isBandGroup && !isExpanded;
-                  const visibleBooks = isExpanded || !isBandGroup ? group.books : group.books.slice(0, 4);
-                  const canToggleExpand = isBandGroup;
-
-                  return (
-                    <section
-                      key={group.stageId}
-                      data-testid={`stage-group-${group.stageNum}`}
-                      className="space-y-3.5 rounded-[20px] p-3.5 md:p-5 bg-surface border border-hairline"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-hairline">
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span
-                              className={`inline-block size-2.5 rounded-full shrink-0 ${group.meta.bandColor}`}
-                              aria-hidden="true"
-                            />
-                            <h3 className="text-sm md:text-base font-black text-ink tracking-tight">
-                              Stage {group.stageNum} · {group.meta.oxfordLevel}
-                            </h3>
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface-muted text-ink-muted border border-hairline">
-                              {group.meta.bookBand} · {group.meta.ukGrade}
-                            </span>
-                            <span className="text-[11px] font-bold text-primary tabular-nums">
-                              {group.totalCount} 册
-                            </span>
-                          </div>
-                          <p className="text-xs text-ink-muted truncate">
-                            {group.desc}
-                          </p>
-                        </div>
-
-                        {canToggleExpand && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            data-testid={`stage-expand-${group.stageNum}`}
-                            onClick={() => toggleStageGroup(group.stageId)}
-                            className={`h-8 px-3 rounded-md text-xs font-bold gap-1 border-hairline hover:bg-surface-muted cursor-pointer shrink-0 ${
-                              isExpanded ? "text-primary border-primary/50 bg-primary/5" : "text-ink"
-                            }`}
-                          >
-                            <span>
-                              {isExpanded ? "收起" : `展开全部 (${group.totalCount})`}
-                            </span>
-                            {isExpanded ? (
-                              <ChevronUpIcon className="size-3.5" aria-hidden="true" />
-                            ) : (
-                              <ChevronDownIcon className="size-3.5" aria-hidden="true" />
-                            )}
-                          </Button>
-                        )}
-                      </div>
-
-                      {isPilotBand ? (
-                        <LazyStageBand
-                          stageNum={group.stageNum}
-                          books={group.books}
-                          progressMap={progressMap}
-                          onSelectBook={handleSelectBookCard}
-                          onOpenModeModal={(b) => setPreviewModalBook(b)}
-                        />
-                      ) : (
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-                          {visibleBooks.map((book) => (
-                            <BookCard
-                              key={book.id}
-                              book={book}
-                              progress={progressMap[book.id]}
-                              onSelectBook={handleSelectBookCard}
-                              onOpenModeModal={(b) => setPreviewModalBook(b)}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </section>
-                  );
-                })}
-              </div>
             ) : (
-              /* 家庭版维持平铺（30 本，按 Stage 与序号升序） */
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-                {pagedDisplayedBooks.map((book) => (
-                  <BookCard
-                    key={book.id}
-                    book={book}
-                    progress={progressMap[book.id]}
-                    onSelectBook={handleSelectBookCard}
-                    onOpenModeModal={(b) => setPreviewModalBook(b)}
+              <section
+                data-testid={`stage-group-${activeGroup.stageNum}`}
+                className="space-y-3"
+              >
+                {/* 级标题行：难度信号聚合到这里，不再每卡重复 */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                    <span
+                      className={`inline-block size-2.5 rounded-full shrink-0 ${activeGroup.meta.bandColor}`}
+                      aria-hidden="true"
+                    />
+                    <h2 className="text-sm md:text-base font-black text-ink tracking-tight">
+                      {activeSeries === "home"
+                        ? `家庭版 L${activeGroup.stageNum}`
+                        : `Stage ${activeGroup.stageNum}`}{" "}
+                      · {activeGroup.meta.bookBand}
+                    </h2>
+                    <span className="text-[11px] md:text-xs font-bold text-ink-muted tabular-nums">
+                      {activeGroup.totalCount} 本 · 已读 {activeGroup.readCount} 本
+                      <span className="hidden sm:inline">
+                        {" "}· {activeGroup.meta.age} · {activeGroup.meta.ukGrade}
+                        {activeGroupWordRange ? ` · ${activeGroupWordRange}` : ""}
+                      </span>
+                    </span>
+                  </div>
+                  <div
+                    data-testid="read-filter"
+                    className="flex items-center gap-1 rounded-full border border-hairline bg-surface p-0.5"
+                  >
+                    {(
+                      [
+                        ["all", "全部", activeGroup.totalCount],
+                        ["unread", "未读", activeGroup.totalCount - activeGroup.readCount],
+                        ["read", "已读", activeGroup.readCount],
+                      ] as const
+                    ).map(([key, label, count]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        data-testid={`read-filter-${key}`}
+                        aria-pressed={readFilter === key}
+                        onClick={() => {
+                          setReadFilter(key);
+                          setStagePage(1);
+                        }}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-black tabular-nums cursor-pointer ${
+                          readFilter === key
+                            ? "bg-primary text-primary-foreground"
+                            : "text-ink-muted hover:text-ink"
+                        }`}
+                      >
+                        {label} {count}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {filteredStageBooks.length === 0 ? (
+                  <div className="text-center py-14 bg-surface rounded-[20px] border border-dashed border-hairline p-6">
+                    <p className="text-sm font-bold text-ink">
+                      {readFilter === "read"
+                        ? "这一级还没有读完的绘本"
+                        : "这一级全部读完了，去下一级看看吧"}
+                    </p>
+                  </div>
+                ) : (
+                  <div
+                    className={`grid gap-2.5 md:gap-4 ${
+                      activeSeries === "home"
+                        ? "grid-cols-2 md:grid-cols-6"
+                        : "grid-cols-3 md:grid-cols-6"
+                    }`}
+                  >
+                    {pagedStageBooks.map((book) => (
+                      <BookCard
+                        key={book.id}
+                        book={book}
+                        progress={progressMap[book.id]}
+                        onSelectBook={handleSelectBookCard}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* 分页 + 级末出口 */}
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+                  <PaginationBar
+                    page={clampedStagePage}
+                    totalPages={stageTotalPages}
+                    onChange={handleStagePageChange}
+                    testIdPrefix="stage"
                   />
-                ))}
-              </div>
+                  <div className="flex items-center gap-3">
+                    {prevGroup && (
+                      <button
+                        type="button"
+                        data-testid="prev-stage-btn"
+                        onClick={() => selectStage(prevGroup.stageId, 1)}
+                        className="text-xs font-bold text-ink-muted hover:text-primary cursor-pointer"
+                      >
+                        ← 回{" "}
+                        {activeSeries === "home"
+                          ? `L${prevGroup.stageNum}`
+                          : `Stage ${prevGroup.stageNum}`}
+                      </button>
+                    )}
+                    {nextGroup ? (
+                      <button
+                        type="button"
+                        data-testid="next-stage-btn"
+                        onClick={() => selectStage(nextGroup.stageId, 1)}
+                        className="text-xs font-black text-primary hover:underline cursor-pointer"
+                      >
+                        读完本级 → 去{" "}
+                        {activeSeries === "home"
+                          ? `L${nextGroup.stageNum}`
+                          : `Stage ${nextGroup.stageNum}`}
+                      </button>
+                    ) : (
+                      <span className="text-xs font-bold text-ink-muted">
+                        已是{activeSeries === "home" ? "家庭版" : "学校版"}最高一级
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </section>
             )}
           </div>
         )}
       </div>
-
-      {/* C 期：书架分页续批（搜索/家庭平铺与学校分组共用批次预算） */}
-      {!loading && !catalogLoadError && displayedBooks.length > 0 && (
-        <div className="max-w-6xl mx-auto px-3 md:px-8">
-          <ShelfLoadMore
-            shown={shelfShownCount}
-            total={displayedBooks.length}
-            onLoadMore={loadMoreShelfBooks}
-          />
-        </div>
-      )}
 
       {/* ============================================================== */}
       {/* 绘本封面与阅读模式选择弹窗 (大封面 + 模板简介 + 模式教学提示) */}
