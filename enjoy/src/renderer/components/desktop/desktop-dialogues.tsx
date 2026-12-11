@@ -20,6 +20,7 @@ import {
   MEDAL_EMOJI,
 } from "@renderer/lib/clear-counts";
 import { useCardStagger } from "@renderer/lib/motion";
+import { DiagnosticTestCard } from "@renderer/components/levels/diagnostic-test-card";
 import {
   DIALOGUE_LEGEND_TEXT,
   DIALOGUE_LEVEL_GROUPS,
@@ -420,15 +421,10 @@ export const DesktopDialogues: React.FC = () => {
           </React.Fragment>
         ))}
 
-        {/* 诊断测卡（移至课程分组之后，不占首屏第一位；只测不锁，筹备中） */}
+        {/* 诊断测卡（移至课程分组之后，不占首屏第一位；只测不锁，A1 已接真实诊断骨架） */}
         {(selectedFilter === "all" || selectedFilter === "a1") && (
           <div className="diag">
-            <div className="txt">
-              <h2>第 1 课 · 级别诊断</h2>
-              <div className="soon">A1 诊断测筹备中</div>
-              <p>专属发音与朗读能力诊断，只测不锁</p>
-            </div>
-            <span className="diag-status">内容分批上线</span>
+            <DiagnosticTestCard levelCode="A1" />
           </div>
         )}
 
