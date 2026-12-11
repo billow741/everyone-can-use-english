@@ -2,6 +2,7 @@
 // 提供针对中国英语学习者常见发音痛点的逐音素剖析、口型指导以及真人高保真 TTS 示范
 
 import wordIpaData from "../../../assets/tmm-dialogues/word-ipa.json";
+import { md5 } from "js-md5";
 
 export interface PhonemeGuide {
   name: string;
@@ -745,6 +746,21 @@ export const stopStandardTts = (): void => {
 };
 
 // 全局高保真 TTS 示范播放器 (首选云端微软 Edge Neural Sonia 纯正英音女声，兜底 Web Speech API)
+
+// TTS 静态缓存直出（2026-12-11）：与服务端 get_edge_tts_audio 同算法算 md5 键，
+// 先拼静态 URL（nginx immutable 长缓存），404 回落 /api/ai/tts 合成并落盘。
+export const ttsStaticUrl = (text: string, voice: string, rate: string): string => {
+  const clean = text
+    .replace(/[\u{10000}-\u{10ffff}]/gu, "")
+    .replace(/[*_#`~]/g, "")
+    .trim();
+  if (!clean) return "";
+  const effectiveVoice = /^[A-Za-z][A-Za-z'\-.]*$/.test(clean)
+    ? "en-US-JennyNeural"
+    : voice;
+  return `/oxford/tts_cache/${md5(`${clean}_${effectiveVoice}_${rate}`)}.mp3`;
+};
+
 export const playStandardTts = (
   text: string,
   options?: {
@@ -769,10 +785,12 @@ export const playStandardTts = (
 
     onStart?.();
 
-    const ttsUrl = `/api/ai/tts?text=${encodeURIComponent(
+    const apiUrl = `/api/ai/tts?text=${encodeURIComponent(
       text
     )}&voice=${encodeURIComponent(voice)}&rate=${encodeURIComponent(rate)}`;
-    const audio = new Audio(ttsUrl);
+    const staticUrl = ttsStaticUrl(text, voice, rate);
+    let triedApi = !staticUrl;
+    const audio = new Audio(staticUrl || apiUrl);
     currentStandardTtsAudio = audio;
 
     let finished = false;
@@ -796,6 +814,15 @@ export const playStandardTts = (
     audio.onerror = () => {
       if (finished || currentStandardTtsAudio !== audio) {
         cleanup();
+        return;
+      }
+      if (!triedApi) {
+        // 静态未命中（404）：回落 API 合成，服务端落盘后下次静态命中
+        triedApi = true;
+        audio.src = apiUrl;
+        audio.play().catch(() => {
+          if (!finished && currentStandardTtsAudio === audio) audio.onerror(null as any);
+        });
         return;
       }
       // 降级使用 Web SpeechSynthesis，锁定英音 Sonia / en-GB
