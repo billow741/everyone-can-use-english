@@ -52,6 +52,7 @@ import {
   OxfordPlacementDialog,
   OxfordQuizDialog,
   getOxfordQuiz,
+  pickPlacementSentences,
   readPlacementResult,
   isPlacementHintDismissed,
   dismissPlacementHint,
@@ -76,15 +77,18 @@ export interface OxfordStory {
   title: string;
   stageId: string;
   level: string;
-  coverEmoji: string;
+  coverEmoji?: string;
   coverImage: string;
+  coverThumb?: string;
   audioUrl: string;
   sentenceEn: string;
   sentenceZh: string;
-  tip: string;
+  tip?: string;
   pageCount: number;
   readablePageCount?: number;
-  pages: OxfordPage[];
+  levelSignals?: BookLevelSignals;
+  // slim 目录不含 pages，开书时按单本接口拉取后填充
+  pages?: OxfordPage[];
 }
 
 export interface OxfordBookProgress {
@@ -100,18 +104,31 @@ const OXFORD_PROGRESS_BASE_KEY = "sb_oxford_progress_v1";
 const OXFORD_SERIES_STORAGE_KEY = "sb_oxford_series_v1";
 const OXFORD_READING_MODE_STORAGE_KEY = "sb_oxford_reading_mode_v1";
 const OXFORD_SHOW_ZH_STORAGE_KEY = "sb_oxford_show_zh_v1";
-const OXFORD_SLIM_CACHE_KEY = "sb_oxford_slim_v2";
-const OXFORD_CONTENT_API_URL = "https://app.sunnybridge.qzz.io/api/oxford/content?all=true";
+const OXFORD_SLIM_CACHE_KEY = "sb_oxford_slim_v3";
+const OXFORD_CONTENT_API_URL =
+  "https://app.sunnybridge.qzz.io/api/oxford/content?all=true&slim=1";
+const OXFORD_BOOK_API_URL = "https://app.sunnybridge.qzz.io/api/oxford/book";
+const OXFORD_COVER_FALLBACK = "/assets/qiaobao_sunny240.png";
 
-// 有 slim 缓存时把大体积全量/词典请求延后到浏览器空闲，避免进页即拉取+解析卡顿；返回取消函数
-const scheduleIdleTask = (task: () => void, fallbackDelayMs = 2000): (() => void) => {
-  const w = window as any;
-  if (typeof w.requestIdleCallback === "function") {
-    const id = w.requestIdleCallback(() => task(), { timeout: fallbackDelayMs });
-    return () => w.cancelIdleCallback(id);
+// 封面优先缩略图；加载失败依次回落原图、兜底图
+const getOxfordCoverSrc = (book: OxfordStory): string =>
+  book.coverThumb || book.coverImage || OXFORD_COVER_FALLBACK;
+
+const handleOxfordCoverError = (
+  e: { target: EventTarget },
+  book: OxfordStory
+) => {
+  const target = e.target as HTMLImageElement;
+  if (
+    book.coverThumb &&
+    target.src === book.coverThumb &&
+    book.coverImage &&
+    book.coverImage !== book.coverThumb
+  ) {
+    target.src = book.coverImage;
+  } else if (!target.src.endsWith(OXFORD_COVER_FALLBACK)) {
+    target.src = OXFORD_COVER_FALLBACK;
   }
-  const id = window.setTimeout(task, fallbackDelayMs);
-  return () => window.clearTimeout(id);
 };
 
 export const formatBookTitle = (title?: string): string => {
@@ -364,7 +381,7 @@ const countWordsInText = (text: string): number => {
 };
 
 export const computeBookLevelSignals = (book: OxfordStory): BookLevelSignals => {
-  const cachedSignals = (book as OxfordStory & { levelSignals?: BookLevelSignals }).levelSignals;
+  const cachedSignals = book.levelSignals;
   const pages = Array.isArray(book.pages) ? book.pages : [];
 
   if (pages.length === 0 && cachedSignals && typeof cachedSignals.totalWords === "number") {
@@ -850,19 +867,12 @@ const BookCard = ({
         {/* 封面图片：统一 3:4 裁切比例 + 1px 纯黑/白低透明度内描边 */}
         <div className="relative aspect-[3/4] rounded-[10px] overflow-hidden bg-surface-muted/40 flex items-center justify-center">
           <img
-            src={book.coverImage}
+            src={getOxfordCoverSrc(book)}
             alt={cleanTitle}
             loading="lazy"
             decoding="async"
             className="w-full h-full object-cover object-top rounded-[10px] outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 group-hover:scale-[1.03] transition-transform duration-300"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              if (book.pages && book.pages[0]?.image && target.src !== book.pages[0].image) {
-                target.src = book.pages[0].image;
-              } else {
-                target.src = "/assets/qiaobao_sunny240.png";
-              }
-            }}
+            onError={(e) => handleOxfordCoverError(e, book)}
           />
 
           {/* 页码胶囊（总页数 · 可跟读页数双口径） */}
@@ -1283,23 +1293,12 @@ const StageFocusBand = ({
                 <div className="space-y-2">
                   <div className="relative aspect-[3/4] rounded-[10px] overflow-hidden bg-surface-muted/40 flex items-center justify-center">
                     <img
-                      src={book.coverImage}
+                      src={getOxfordCoverSrc(book)}
                       alt={cleanTitle}
                       loading="lazy"
                       decoding="async"
                       className="w-full h-full object-cover object-top rounded-[10px] outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        if (
-                          book.pages &&
-                          book.pages[0]?.image &&
-                          target.src !== book.pages[0].image
-                        ) {
-                          target.src = book.pages[0].image;
-                        } else {
-                          target.src = "/assets/qiaobao_sunny240.png";
-                        }
-                      }}
+                      onError={(e) => handleOxfordCoverError(e, book)}
                     />
 
                     {seqLabel && (
@@ -1525,6 +1524,8 @@ export default () => {
   const [loading, setLoading] = useState<boolean>(() => initialCachedStoriesRef.current.length === 0);
   const [isOfflineCatalog, setIsOfflineCatalog] = useState<boolean>(false);
   const [catalogLoadError, setCatalogLoadError] = useState<boolean>(false);
+  // slim 目录是否已到齐（网络成功，或失败但有本地缓存兜底）；URL/session 恢复等它
+  const [catalogLoaded, setCatalogLoaded] = useState<boolean>(false);
   const [activeSeries, setActiveSeries] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(OXFORD_SERIES_STORAGE_KEY);
@@ -1618,10 +1619,12 @@ export default () => {
   const [readerLoadingPages, setReaderLoadingPages] = useState<boolean>(false);
   const [readerLoadFailed, setReaderLoadFailed] = useState<boolean>(false);
   const readerLoadTimerRef = useRef<any>(null);
-  const isFetchingLibraryRef = useRef<boolean>(false);
-  const deferredLibraryCancelRef = useRef<(() => void) | null>(null);
-  const deferredDictCancelRef = useRef<(() => void) | null>(null);
+  const isFetchingCatalogRef = useRef<boolean>(false);
   const dictLoadStartedRef = useRef<boolean>(false);
+  // 单本全字段（含 pages）内存缓存：按 id 与 slug 双键索引；在途请求去重
+  const fetchedBooksRef = useRef<Map<string, OxfordStory>>(new Map());
+  const inflightBookRef = useRef<Map<string, Promise<OxfordStory | null>>>(new Map());
+  const lastRestoredKeyRef = useRef<string>("");
   const [showFinishCard, setShowFinishCard] = useState<boolean>(false);
   const [currentPageIndex, setCurrentPageIndex] = useState<number>(0);
   const [isSpreadMode, setIsSpreadMode] = useState<boolean>(() => {
@@ -1739,14 +1742,10 @@ export default () => {
     }
   };
 
-  // 本地高频词典（约 1.5MB）：延后到浏览器空闲或打开阅读器时再拉，只拉一次
+  // 本地高频词典（约 1.5MB）：只在打开阅读器时拉取（不空闲预拉），只拉一次
   const loadOxfordDict = useCallback(() => {
     if (dictLoadStartedRef.current || localOxfordDictRef.current) return;
     dictLoadStartedRef.current = true;
-    if (deferredDictCancelRef.current) {
-      deferredDictCancelRef.current();
-      deferredDictCancelRef.current = null;
-    }
     fetch("/assets/oxford_dict.json")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -1761,17 +1760,7 @@ export default () => {
       });
   }, []);
 
-  useEffect(() => {
-    deferredDictCancelRef.current = scheduleIdleTask(loadOxfordDict);
-    return () => {
-      if (deferredDictCancelRef.current) {
-        deferredDictCancelRef.current();
-        deferredDictCancelRef.current = null;
-      }
-    };
-  }, [loadOxfordDict]);
 
-  // 高阶长文本智能分句跟读面板状态
   const [shadowSentenceModalData, setShadowSentenceModalData] = useState<{
     bookTitle: string;
     pageNum: number;
@@ -1779,14 +1768,15 @@ export default () => {
     sentences: string[];
   } | null>(null);
 
-  // 1. 加载云端 344 册牛津全量绘本
-  const loadOxfordLibrary = useCallback(async () => {
-    if (isFetchingLibraryRef.current) return;
-    isFetchingLibraryRef.current = true;
+  // 1. 加载云端 344 册牛津 slim 目录（gzip 约 48KB，含 coverThumb/readablePageCount/levelSignals，无 pages）
+  const loadOxfordSlimCatalog = useCallback(async () => {
+    if (isFetchingCatalogRef.current) return;
+    isFetchingCatalogRef.current = true;
 
-    // 清理可能导致浏览器存储爆仓的旧大体积缓存键
+    // 清理旧版缓存键（全量大缓存与 slim v2），避免存储爆仓/读到旧口径
     try {
       localStorage.removeItem("sb_oxford_library_cache_v1");
+      localStorage.removeItem("sb_oxford_slim_v2");
     } catch (_) {}
 
     const cached = readCachedSlimStories();
@@ -1801,19 +1791,37 @@ export default () => {
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.stories)) {
-          // 过滤掉纯标题分割卡，提取纯书籍
-          const pure = data.stories.filter(
-            (s: any) => !String(s.id).startsWith("divider_") && s.pageCount > 0
-          );
+          // 过滤掉纯标题分割卡，提取纯书籍；已拉过单本的书保留其 pages
+          const pure: OxfordStory[] = data.stories
+            .filter(
+              (s: any) => !String(s.id).startsWith("divider_") && s.pageCount > 0
+            )
+            .map((b: any) => {
+              const fetched = fetchedBooksRef.current.get(b.id);
+              const slimBook: OxfordStory = {
+                ...b,
+                coverEmoji: b.coverEmoji || fetched?.coverEmoji || "",
+                tip: b.tip || fetched?.tip || "",
+                readablePageCount:
+                  typeof b.readablePageCount === "number"
+                    ? b.readablePageCount
+                    : fetched?.readablePageCount,
+                levelSignals: b.levelSignals || fetched?.levelSignals,
+              };
+              return fetched
+                ? { ...slimBook, pages: fetched.pages }
+                : slimBook;
+            });
           if (pure.length > 0) {
             setAllStories(pure);
             setIsOfflineCatalog(false);
             setCatalogLoadError(false);
             setLoading(false);
+            setCatalogLoaded(true);
 
-            // 安全写入轻量元数据索引，绝不抛出 Quota 异常打断业务
+            // 安全写入 slim 目录缓存，绝不抛出 Quota 异常打断业务
             try {
-              const slim = pure.map((b: any) => ({
+              const slim = pure.map((b) => ({
                 id: b.id,
                 slug: b.slug,
                 title: b.title,
@@ -1821,13 +1829,17 @@ export default () => {
                 level: b.level,
                 coverEmoji: b.coverEmoji,
                 coverImage: b.coverImage,
+                coverThumb: b.coverThumb,
                 audioUrl: b.audioUrl,
                 sentenceEn: b.sentenceEn,
                 sentenceZh: b.sentenceZh,
                 tip: b.tip,
                 pageCount: b.pageCount,
-                readablePageCount: getReadablePageCount(b),
-                levelSignals: computeBookLevelSignals(b),
+                readablePageCount:
+                  typeof b.readablePageCount === "number"
+                    ? b.readablePageCount
+                    : getReadablePageCount(b),
+                levelSignals: b.levelSignals || computeBookLevelSignals(b),
               }));
               localStorage.setItem(OXFORD_SLIM_CACHE_KEY, JSON.stringify(slim));
             } catch (_) {}
@@ -1837,47 +1849,114 @@ export default () => {
       }
       if (hasCache) {
         setIsOfflineCatalog(true);
+        setCatalogLoaded(true);
       } else {
         setCatalogLoadError(true);
       }
     } catch (err) {
-      console.warn("Fetch oxford library network error:", err);
+      console.warn("Fetch oxford slim catalog network error:", err);
       if (hasCache) {
         setIsOfflineCatalog(true);
+        setCatalogLoaded(true);
       } else {
         setCatalogLoadError(true);
       }
     } finally {
-      isFetchingLibraryRef.current = false;
+      isFetchingCatalogRef.current = false;
       setLoading(false);
     }
   }, []);
 
-  // 用户开书/重试时立即触发全量加载（取消待执行的空闲延后任务，避免重复拉取）
-  const ensureOxfordLibraryLoaded = useCallback(() => {
-    if (deferredLibraryCancelRef.current) {
-      deferredLibraryCancelRef.current();
-      deferredLibraryCancelRef.current = null;
-    }
-    loadOxfordLibrary();
-  }, [loadOxfordLibrary]);
+  // 按 id（或 slug）拉单本全字段（含 pages）：内存 Map 缓存 + 在途去重，
+  // 成功后合并回目录与预览弹窗；失败返回 null（不缓存失败，可重试）
+  const fetchBook = useCallback(
+    (bookOrKey: OxfordStory | string): Promise<OxfordStory | null> => {
+      const known = typeof bookOrKey === "string" ? null : bookOrKey;
+      const key = known ? known.id : (bookOrKey as string);
+      if (!key) return Promise.resolve(null);
 
-  // 有 slim 缓存时书架先渲染，全量（约 4.8MB）延后到空闲再拉；无缓存照常立即拉
-  useEffect(() => {
-    if (initialCachedStoriesRef.current.length > 0) {
-      deferredLibraryCancelRef.current = scheduleIdleTask(() => {
-        deferredLibraryCancelRef.current = null;
-        loadOxfordLibrary();
-      });
-      return () => {
-        if (deferredLibraryCancelRef.current) {
-          deferredLibraryCancelRef.current();
-          deferredLibraryCancelRef.current = null;
+      const cachedBook =
+        fetchedBooksRef.current.get(key) ||
+        (known?.slug ? fetchedBooksRef.current.get(known.slug) : undefined);
+      if (cachedBook?.pages && cachedBook.pages.length > 0) {
+        return Promise.resolve(cachedBook);
+      }
+      if (known?.pages && known.pages.length > 0) {
+        fetchedBooksRef.current.set(known.id, known);
+        if (known.slug) fetchedBooksRef.current.set(known.slug, known);
+        return Promise.resolve(known);
+      }
+      const inflight = inflightBookRef.current.get(key);
+      if (inflight) return inflight;
+
+      const request = (async (): Promise<OxfordStory | null> => {
+        const base =
+          known ||
+          allStoriesRef.current.find((s) => s.id === key || s.slug === key) ||
+          null;
+        const fetchBy = async (param: "id" | "slug", value: string) => {
+          const res = await fetch(
+            `${OXFORD_BOOK_API_URL}?${param}=${encodeURIComponent(value)}`
+          );
+          if (!res.ok) return null;
+          const data = await res.json();
+          return data?.success && data.book?.pages ? data.book : null;
+        };
+        try {
+          let full = await fetchBy("id", base?.id || key);
+          if (!full && (base?.slug || !base)) {
+            full = await fetchBy("slug", base?.slug || key);
+          }
+          if (!full) return null;
+          const merged: OxfordStory = {
+            ...(base || {}),
+            ...full,
+            coverThumb: full.coverThumb || base?.coverThumb,
+            readablePageCount:
+              typeof base?.readablePageCount === "number"
+                ? base.readablePageCount
+                : full.readablePageCount,
+            levelSignals: base?.levelSignals || full.levelSignals,
+            pages: full.pages,
+          };
+          fetchedBooksRef.current.set(merged.id, merged);
+          if (merged.slug) fetchedBooksRef.current.set(merged.slug, merged);
+          setAllStories((prev) =>
+            prev.map((s) => (s.id === merged.id ? merged : s))
+          );
+          setPreviewModalBook((prev) =>
+            prev && prev.id === merged.id ? merged : prev
+          );
+          return merged;
+        } catch (err) {
+          console.warn("Fetch oxford book network error:", err);
+          return null;
+        } finally {
+          inflightBookRef.current.delete(key);
+          if (base?.slug) inflightBookRef.current.delete(base.slug);
+          if (base?.id) inflightBookRef.current.delete(base.id);
         }
-      };
+      })();
+      inflightBookRef.current.set(key, request);
+      if (known?.slug && known.slug !== key) {
+        inflightBookRef.current.set(known.slug, request);
+      }
+      return request;
+    },
+    []
+  );
+
+  // 预览弹窗打开即预取单本，开书时 pages 多半已到齐
+  useEffect(() => {
+    if (previewModalBook && !(previewModalBook.pages?.length)) {
+      fetchBook(previewModalBook);
     }
-    loadOxfordLibrary();
-  }, [loadOxfordLibrary]);
+  }, [previewModalBook, fetchBook]);
+
+  // 进页立即拉 slim 目录（约 48KB，不再空闲延后拉全量）；有缓存时先渲染书架
+  useEffect(() => {
+    loadOxfordSlimCatalog();
+  }, [loadOxfordSlimCatalog]);
 
   // 2. 依据大类归类筛选（home/school 两套切换：home 01–05 共 30 册、school 01–16 共 314 册）
   const categoryFilteredBooks = useMemo(() => {
@@ -2017,6 +2096,40 @@ export default () => {
     setPlacementResult(readPlacementResult(placementUid));
     setPlacementHintDismissed(isPlacementHintDismissed(placementUid));
   }, [placementUid]);
+
+  // 定级选句：slim 的 sentenceEn 回落能选满 3 句则不拉任何单本；
+  // 选不满时开弹窗按需逐本拉候选单本（pages 合并回目录后弹窗自动重选）
+  const placementFetchAttemptedRef = useRef<boolean>(false);
+  const placementOpenRef = useRef<boolean>(false);
+  placementOpenRef.current = placementOpen;
+  useEffect(() => {
+    if (!placementOpen) {
+      placementFetchAttemptedRef.current = false;
+      return;
+    }
+    if (placementFetchAttemptedRef.current || allStories.length === 0) return;
+    if (pickPlacementSentences(allStories).length >= 3) return;
+    placementFetchAttemptedRef.current = true;
+    (async () => {
+      let local = allStoriesRef.current;
+      const missingStages = ["home/02", "school/04", "school/07"].filter(
+        (stageId) =>
+          !pickPlacementSentences(local).some((x) => x.stageId === stageId)
+      );
+      const candidates = missingStages.flatMap((stageId) =>
+        local
+          .filter((b) => b.stageId === stageId && !(b.pages?.length))
+          .slice(0, 8)
+      );
+      for (const candidate of candidates) {
+        if (!placementOpenRef.current || pickPlacementSentences(local).length >= 3) break;
+        const full = await fetchBook(candidate);
+        if (full) {
+          local = local.map((b) => (b.id === full.id ? full : b));
+        }
+      }
+    })();
+  }, [placementOpen, allStories, fetchBook]);
 
   const handleJumpToPlacementStage = useCallback(
     (result: PlacementResult) => {
@@ -2425,12 +2538,12 @@ export default () => {
       if (autoPlay) {
         const audio = fullAudioRef.current;
         if (!audio) return;
-        // 同一本书已在播：不重复 play、不打断（全量数据到达时尤其重要）
+        // 同一本书已在播：不重复 play、不打断（单本 pages 到达时尤其重要）
         if (isSameBook && !audio.paused) {
           setFullAudioPlaying(true);
           return;
         }
-        // 全量到达的补启动：slim 开书时已建过音频（在播或被自动播放拦截）就不再重试，
+        // 单本到达的补启动：slim 开书时已建过音频（在播或被自动播放拦截）就不再重试，
         // 避免非用户手势下重复失败、重复弹提示；用户点播放按钮即可开始
         if (isSameBook && onlyIfNotStarted) return;
         setFullAudioBuffering(true);
@@ -2585,7 +2698,49 @@ export default () => {
     []
   );
 
-  // 开启大屏沉浸阅读器（支持指定起始页 initialPage 与缺页竞态加载兜底）
+  // 单本 pages 到达后填充正在等待的阅读器（仍是同一本书才填充，防关书/切书竞态）
+  const applyFetchedBookToReader = useCallback(
+    (fullBook: OxfordStory): boolean => {
+      if (activeBookRef.current?.id !== fullBook.id) return false;
+      if (readerLoadTimerRef.current) {
+        clearTimeout(readerLoadTimerRef.current);
+        readerLoadTimerRef.current = null;
+      }
+      const mode = readingModeRef.current;
+      const clampedPage = resolveInitialRawIndex(
+        fullBook,
+        mode,
+        pendingInitialOffsetRef.current
+      );
+      setActiveReadingBook(fullBook);
+      setCurrentPageIndex(clampedPage);
+      currentPageIndexRef.current = clampedPage;
+      setReaderLoadingPages(false);
+      setReaderLoadFailed(false);
+      updateBookProgress(fullBook.id, (prev) => ({
+        page: getReadableProgressPage(fullBook, clampedPage),
+        mode,
+        finished: Boolean(prev?.finished),
+        lastReadAt: Date.now(),
+        shadowedPages: prev?.shadowedPages || [],
+        lookupCount: prev?.lookupCount || 0,
+      }));
+      if (mode === "full_audio") {
+        // onlyIfNotStarted：slim 开书时已启动的同一本书不重复启动/打断
+        if (fullBook.audioUrl) setupFullAudio(fullBook, true, true);
+      } else if (autoPlayPageAudio && fullBook.pages?.[clampedPage]) {
+        const page = fullBook.pages[clampedPage];
+        pageAudioChainTimerRef.current = setTimeout(
+          () => playPageTtsAudio(page),
+          300
+        );
+      }
+      return true;
+    },
+    [autoPlayPageAudio, resolveInitialRawIndex, setupFullAudio, updateBookProgress]
+  );
+
+  // 开启大屏沉浸阅读器（支持指定起始页 initialPage；无 pages 时手势内启原声并拉单本填充）
   const handleOpenBookReader = (
     book: OxfordStory,
     initialMode: "page_tts" | "full_audio" = "page_tts",
@@ -2593,7 +2748,7 @@ export default () => {
   ) => {
     stopSampleAudio();
     stopAllReadingAudios();
-    // 打开阅读器即触发词典加载（空闲延后任务会被取消，只拉一次）
+    // 打开阅读器才触发词典加载（不空闲预拉，只拉一次）
     loadOxfordDict();
     if (readerLoadTimerRef.current) {
       clearTimeout(readerLoadTimerRef.current);
@@ -2602,10 +2757,12 @@ export default () => {
 
     let target = book;
     if (!book.pages || book.pages.length === 0) {
-      const found = allStoriesRef.current.find(
-        (s) => s.id === book.id && s.pages && s.pages.length > 0
-      );
-      if (found) target = found;
+      const found =
+        fetchedBooksRef.current.get(book.id) ||
+        allStoriesRef.current.find(
+          (s) => s.id === book.id && s.pages && s.pages.length > 0
+        );
+      if (found?.pages?.length) target = found;
     }
 
     const hasPages = Boolean(target.pages && target.pages.length > 0);
@@ -2615,6 +2772,8 @@ export default () => {
       : Math.max(0, initialPage);
 
     setActiveReadingBook(target);
+    // 同步 ref：单本可能在下一次渲染前就返回，填充判断要认这本
+    activeBookRef.current = target;
     setShowFinishCard(false);
     setSkipNoSentencePages(true);
     skipNoSentencePagesRef.current = true;
@@ -2633,13 +2792,19 @@ export default () => {
       setReaderLoadingPages(true);
       setReaderLoadFailed(false);
       startReaderWaitTimer();
-      // 开书立即触发全量加载（不等空闲延后）
-      ensureOxfordLibraryLoaded();
-      // slim 缓存已有 audioUrl：原声在用户手势内立即启动，不等全量 pages 到达，
-      // 否则全量到达后的非手势 play() 会被浏览器自动播放策略拦截而无声
+      // slim 已有 audioUrl：原声在用户手势内立即启动，不等单本 pages 到达，
+      // 否则到达后的非手势 play() 会被浏览器自动播放策略拦截而无声
       if (initialMode === "full_audio" && target.audioUrl) {
         setupFullAudio(target, true);
       }
+      fetchBook(target).then((full) => {
+        if (full) {
+          applyFetchedBookToReader(full);
+        } else if (activeBookRef.current?.id === target.id) {
+          setReaderLoadingPages(false);
+          setReaderLoadFailed(true);
+        }
+      });
       return;
     }
 
@@ -2661,60 +2826,31 @@ export default () => {
     } else {
       // 模式2逐页精读，若开启自动朗读则立即播放指定页
       if (autoPlayPageAudio && target.pages?.[clampedPage]) {
+        const page = target.pages[clampedPage];
         pageAudioChainTimerRef.current = setTimeout(
-          () => playPageTtsAudio(target.pages[clampedPage]),
+          () => playPageTtsAudio(page),
           300
         );
       }
     }
   };
 
-  // 全量 API 数据到达后自动填充正在等待 pages 的阅读器
-  useEffect(() => {
-    if (!activeReadingBook) return;
-    if (activeReadingBook.pages && activeReadingBook.pages.length > 0) return;
-
-    const fullBook = allStories.find(
-      (s) => s.id === activeReadingBook.id && s.pages && s.pages.length > 0
-    );
-    if (!fullBook) return;
-
-    if (readerLoadTimerRef.current) {
-      clearTimeout(readerLoadTimerRef.current);
-      readerLoadTimerRef.current = null;
-    }
-
-    const mode = readingModeRef.current;
-    const clampedPage = resolveInitialRawIndex(
-      fullBook,
-      mode,
-      pendingInitialOffsetRef.current
-    );
-    setActiveReadingBook(fullBook);
-    setCurrentPageIndex(clampedPage);
-    currentPageIndexRef.current = clampedPage;
-    setReaderLoadingPages(false);
+  // 阅读器内页加载失败重试：只重拉当前单本
+  const handleRetryReaderLoad = () => {
+    const current = activeBookRef.current;
+    if (!current) return;
     setReaderLoadFailed(false);
-
-    updateBookProgress(fullBook.id, (prev) => ({
-      page: getReadableProgressPage(fullBook, clampedPage),
-      mode,
-      finished: Boolean(prev?.finished),
-      lastReadAt: Date.now(),
-      shadowedPages: prev?.shadowedPages || [],
-      lookupCount: prev?.lookupCount || 0,
-    }));
-
-    if (mode === "full_audio") {
-      // onlyIfNotStarted：slim 开书时已启动的同一本书不重复启动/打断
-      if (fullBook.audioUrl) setupFullAudio(fullBook, true, true);
-    } else if (autoPlayPageAudio && fullBook.pages?.[clampedPage]) {
-      pageAudioChainTimerRef.current = setTimeout(
-        () => playPageTtsAudio(fullBook.pages[clampedPage]),
-        300
-      );
-    }
-  }, [allStories, activeReadingBook, autoPlayPageAudio, resolveInitialRawIndex, setupFullAudio, updateBookProgress]);
+    setReaderLoadingPages(true);
+    startReaderWaitTimer();
+    fetchBook(current).then((full) => {
+      if (full) {
+        applyFetchedBookToReader(full);
+      } else if (activeBookRef.current?.id === current.id) {
+        setReaderLoadingPages(false);
+        setReaderLoadFailed(true);
+      }
+    });
+  };
 
   const handleCloseBookReader = (reopenPreview = false) => {
     const currentBook = activeBookRef.current;
@@ -2734,6 +2870,8 @@ export default () => {
       }));
     }
     setActiveReadingBook(null);
+    activeBookRef.current = null;
+    lastRestoredKeyRef.current = "";
     setReaderLoadingPages(false);
     setReaderLoadFailed(false);
     setShowFinishCard(false);
@@ -2781,10 +2919,10 @@ export default () => {
     }
   }, [activeReadingBook, currentPageIndex, readingMode, shadowSentenceModalData]);
 
-  // 从 URL 参数 (?bookId=...&page=...&shadowModal=true) 或 sessionStorage 恢复阅读状态
-  const lastRestoredKeyRef = useRef<string>("");
+  // 从 URL 参数 (?bookId=...&page=...&shadowModal=true) 或 sessionStorage 恢复阅读状态：
+  // 等 slim 目录到齐后按 id/slug 定位，再拉单本填充（目录里没有则直接按 id/slug 拉单本）
   useEffect(() => {
-    if (allStories.length === 0) return;
+    if (!catalogLoaded) return;
 
     let targetBookId = searchParams.get("bookId");
     let targetPageStr = searchParams.get("page");
@@ -2808,48 +2946,57 @@ export default () => {
       } catch (_) {}
     }
 
-    if (targetBookId) {
-      const book = allStories.find(
-        (b) =>
-          b.id === targetBookId ||
-          b.slug === targetBookId ||
-          b.title === targetBookId ||
-          b.title.includes(targetBookId)
-      );
+    if (!targetBookId) return;
+    const restoreKey = `${targetBookId}_${targetPageStr}_${targetShadowModal}`;
+    if (lastRestoredKeyRef.current === restoreKey) return;
 
-      // 若当前只有封面元数据，等待全量 pages 加载后再执行恢复，确保页码与分句内容完备
-      if (!book || !book.pages || book.pages.length === 0) {
-        return;
-      }
-
-      const restoreKey = `${targetBookId}_${targetPageStr}_${targetShadowModal}_${book.pages.length}`;
-      if (lastRestoredKeyRef.current === restoreKey) return;
+    const book = allStories.find(
+      (b) =>
+        b.id === targetBookId ||
+        b.slug === targetBookId ||
+        b.title === targetBookId ||
+        b.title.includes(targetBookId)
+    );
+    // 阅读器已打开同一本书：不要重复恢复开书，
+    // 否则 handleOpenBookReader 里的 stopAllReadingAudios 会打断正在播的原声并从头重播
+    if (book && activeBookRef.current?.id === book.id) {
       lastRestoredKeyRef.current = restoreKey;
+      return;
+    }
+    lastRestoredKeyRef.current = restoreKey;
+    const pageIdx = targetPageStr ? Math.max(0, parseInt(targetPageStr, 10) - 1) : 0;
 
-      // 阅读器已打开同一本书（如 slim 缓存先开书、全量数据后到达）：不要重复恢复开书，
-      // 否则 handleOpenBookReader 里的 stopAllReadingAudios 会打断正在播的原声并从头重播
-      if (activeBookRef.current?.id === book.id) return;
-
-      const pageIdx = targetPageStr ? Math.max(0, parseInt(targetPageStr, 10) - 1) : 0;
-      handleOpenBookReader(book, restoredMode, pageIdx);
-
+    const openRestored = (target: OxfordStory) => {
+      if (activeBookRef.current?.id === target.id) return;
+      handleOpenBookReader(target, restoredMode, pageIdx);
       if (targetShadowModal) {
-        setTimeout(() => {
-          const p = book.pages?.[pageIdx];
+        fetchBook(target).then((full) => {
+          const p = (full || target).pages?.[pageIdx];
           if (p?.sentenceEn) {
             const clean = p.sentenceEn.trim();
             const sents = splitTextIntoSentences(clean);
             setShadowSentenceModalData({
-              bookTitle: formatBookTitle(book.title),
+              bookTitle: formatBookTitle(target.title),
               pageNum: pageIdx + 1,
               fullText: clean,
               sentences: sents.length > 1 ? sents : [clean],
             });
           }
-        }, 350);
+        });
       }
+    };
+
+    if (book) {
+      openRestored(book);
+    } else {
+      // slim 目录里没有（或标题对不上）：直接按 id/slug 拉单本
+      fetchBook(targetBookId).then((full) => {
+        if (full) openRestored(full);
+      });
     }
-  }, [allStories, searchParams, savedReadingMode]);
+    // handleOpenBookReader 为组件内普通函数，恢复只由目录到齐/参数变化触发
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalogLoaded, allStories, searchParams, savedReadingMode, fetchBook]);
 
   // 翻页逻辑（精读默认跳过无句页；连读手动翻页不锁死，下次时间跨页自动重对齐）
   const handlePrevPage = () => {
@@ -3356,7 +3503,7 @@ export default () => {
             </span>
             <button
               type="button"
-              onClick={() => ensureOxfordLibraryLoaded()}
+              onClick={() => loadOxfordSlimCatalog()}
               className="text-primary underline hover:no-underline cursor-pointer shrink-0"
             >
               刷新
@@ -3473,14 +3620,12 @@ export default () => {
                     className="shrink-0 w-[230px] md:w-auto flex items-center gap-2.5 p-2 md:p-2.5 rounded-[14px] bg-surface border border-hairline hover:border-primary hover:bg-surface-muted/40 transition-all text-left cursor-pointer shadow-2xs"
                   >
                     <img
-                      src={book.coverImage}
+                      src={getOxfordCoverSrc(book)}
                       alt={formatBookTitle(book.title)}
                       loading="lazy"
                       decoding="async"
                       className="size-11 md:size-13 rounded-[10px] object-cover bg-surface-muted/40 outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 shrink-0"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src = "/assets/qiaobao_sunny240.png";
-                      }}
+                      onError={(e) => handleOxfordCoverError(e, book)}
                     />
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="text-xs font-black text-ink truncate">
@@ -3516,7 +3661,7 @@ export default () => {
             <Button
               size="sm"
               data-testid="catalog-retry-btn"
-              onClick={() => ensureOxfordLibraryLoaded()}
+              onClick={() => loadOxfordSlimCatalog()}
               className="rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1.5 cursor-pointer"
             >
               <RefreshCwIcon className="size-3.5" aria-hidden="true" />
@@ -3777,19 +3922,12 @@ export default () => {
                 {/* 大封面图（3:4 统一比例 + 1px 黑/白低透明度描边） */}
                 <div className="relative aspect-[3/4] w-[196px] sm:w-[216px] mx-auto rounded-[14px] overflow-hidden bg-surface-muted/40 flex items-center justify-center shadow-sm">
                   <img
-                    src={previewModalBook.coverImage}
+                    src={getOxfordCoverSrc(previewModalBook)}
                     alt={formatBookTitle(previewModalBook.title)}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover object-top rounded-[14px] outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      if (previewModalBook.pages?.[0]?.image && target.src !== previewModalBook.pages[0].image) {
-                        target.src = previewModalBook.pages[0].image;
-                      } else {
-                        target.src = "/assets/qiaobao_sunny240.png";
-                      }
-                    }}
+                    onError={(e) => handleOxfordCoverError(e, previewModalBook)}
                   />
                 </div>
 
@@ -4320,11 +4458,7 @@ export default () => {
                           <Button
                             size="sm"
                             data-testid="reader-load-retry"
-                            onClick={() => {
-                              setReaderLoadFailed(false);
-                              startReaderWaitTimer();
-                              ensureOxfordLibraryLoaded();
-                            }}
+                            onClick={handleRetryReaderLoad}
                             className="min-h-[44px] h-11 px-4 rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1.5 cursor-pointer"
                           >
                             <RefreshCwIcon className="size-3.5" aria-hidden="true" />

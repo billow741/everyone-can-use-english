@@ -155,11 +155,10 @@ export const OxfordQuizDialog = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, bookId]);
 
-  if (!quiz) return null;
-  const correctCount = quiz.questions.filter(
-    (q, i) => picked[i] === q.answerIndex
-  ).length;
-  const allCorrect = correctCount === quiz.questions.length;
+  const correctCount = quiz
+    ? quiz.questions.filter((q, i) => picked[i] === q.answerIndex).length
+    : 0;
+  const allCorrect = Boolean(quiz) && correctCount === quiz?.questions.length;
 
   useEffect(() => {
     if (allCorrect) {
@@ -168,6 +167,8 @@ export const OxfordQuizDialog = ({
         ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [allCorrect]);
+
+  if (!quiz) return null;
 
   const handlePick = (qIdx: number, optIdx: number) => {
     const q = quiz.questions[qIdx];
