@@ -234,7 +234,7 @@ export default function PhonemeShow() {
                     className="inline-flex items-center gap-1 min-h-[44px] px-2 font-semibold text-[#4E6B69] hover:text-[#123B3C]"
                   >
                     <ArrowLeftIcon className="size-3.5" />
-                    <span>39 音素卡</span>
+                    <span>音素卡</span>
                   </Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>

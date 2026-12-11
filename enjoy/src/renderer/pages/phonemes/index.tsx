@@ -410,7 +410,7 @@ export default function PhonemesIndex() {
 
   return (
     <div className="min-h-full px-3 sm:px-4 pt-3 sm:pt-6 pb-44 min-[1280px]:pb-8 lg:px-8 max-w-7xl mx-auto space-y-3 sm:space-y-5">
-      {/* 控制台：音素分组 Tabs + 实时搜索（39 音素卡查询参考） */}
+      {/* 控制台：音素分组 Tabs + 实时搜索（音素卡查询参考） */}
       <div className="space-y-2.5 sm:space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           {/* 4 大岛区 Tabs（触控热区 ≥44px） */}
@@ -547,7 +547,7 @@ export default function PhonemesIndex() {
         )}
       </div>
 
-      {/* 🎴 39 音素卡网格（发音区第一位：A0 诊断测入口；其后为字母音音素卡） */}
+      {/* 🎴 音素卡网格（发音区第一位：A0 诊断测入口；其后为字母音音素卡） */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4.5">
           <DiagnosticTestCard levelCode="A0" />
           {displayAnchors.map((item) => {
@@ -801,7 +801,7 @@ export default function PhonemesIndex() {
       )}
 
 
-      {/* 学习看板（已并入本页，与 39 音素卡同一部分） */}
+      {/* 学习看板（已并入本页，与 音素卡同一部分） */}
       <ParentDashboardSection />
 
     </div>

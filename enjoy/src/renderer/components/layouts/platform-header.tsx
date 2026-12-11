@@ -59,7 +59,7 @@ export const PlatformHeader = () => {
       return { domain: "自然拼读", page: "词族练习", color: "text-amber-500" };
     }
     if (pathname.startsWith("/phonemes")) {
-      return { domain: "自然拼读", page: "39 音素卡", color: "text-amber-500" };
+      return { domain: "自然拼读", page: "音素卡", color: "text-amber-500" };
     }
     if (pathname.startsWith("/pronunciation_assessments")) {
       return { domain: "开口工具", page: "发音纠错", color: "text-orange-500" };
@@ -132,7 +132,7 @@ export const PlatformHeader = () => {
         <Link
           to="/phonemes"
           className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-800 dark:text-amber-200 text-xs font-black shadow-2xs transition-transform active:scale-95"
-          title="点击查看 39 音素卡"
+          title="点击查看 音素卡"
         >
           <AwardIcon className="size-3.5 text-amber-600 dark:text-amber-400" />
           <span>音素进度 {masteredCount}/39</span>
