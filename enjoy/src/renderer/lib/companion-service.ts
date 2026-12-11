@@ -5,17 +5,29 @@ export const COMPANION_BANNER_DISMISS_PREFIX = "sunnybridge_companion_banner_dis
 export const COMPANION_BANNER_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface CompanionStudent {
-  student_id: string;
+  student_id: string | number;
   display_name: string;
   bound_at?: string;
   textbook_code?: string;
   teacher_name?: string;
+  // 学伴二期②课表只读：CRM study-pack 扩字段，缺失时前端不显示
+  scheduled_at?: string;
+  remaining_lessons?: number;
+}
+
+/** 学伴二期②：下节课课表（字段全部可选，容错缺失） */
+export interface CompanionSchedule {
+  scheduled_at?: string;
+  teacher_name?: string;
+  remaining_lessons?: number;
 }
 
 export interface CompanionStatus {
   status: string;
   bound: boolean;
   student?: CompanionStudent;
+  // 学伴二期③多孩：全部绑定学员（旧后端缺失时前端回落 student 单个）
+  bindings?: CompanionStudent[];
 }
 
 export interface CompanionBindPreview {
@@ -34,6 +46,7 @@ export interface CompanionBindConfirm {
   status?: string;
   bound?: boolean;
   student?: CompanionStudent;
+  bindings?: CompanionStudent[];
   error?: string;
   message?: string;
 }
@@ -41,9 +54,123 @@ export interface CompanionBindConfirm {
 export interface CompanionUnbindResult {
   status?: string;
   bound?: boolean;
+  bindings?: CompanionStudent[];
   crm_notified?: boolean;
   error?: string;
   message?: string;
+}
+
+/** 学伴二期④：老师作业（CRM assignments[] 原样透传，字段容错归一） */
+export interface CompanionAssignment {
+  id?: string | number;
+  assignment_id?: string | number;
+  kind?: string;
+  type?: string;
+  title?: string;
+  items?: unknown[];
+  words?: unknown[];
+  vocab?: unknown[];
+  patterns?: unknown[];
+  sentences?: unknown[];
+  book_id?: string | number;
+  book_title?: string;
+  level?: string | number;
+  due_date?: string;
+  due_at?: string;
+  status?: string;
+  completed?: boolean;
+  class_id?: string | number;
+  note?: string;
+  description?: string;
+  [key: string]: unknown;
+}
+
+export type CompanionAssignmentKind = "vocab" | "pattern" | "reading" | "other";
+
+export interface NormalizedAssignment {
+  id: string;
+  kind: CompanionAssignmentKind;
+  title: string;
+  items: string[];
+  bookId?: string;
+  bookTitle?: string;
+  level?: string | number;
+  dueDate?: string;
+  completed: boolean;
+  classId?: string | number;
+  note?: string;
+}
+
+const assignmentItemText = (item: unknown): string => {
+  if (typeof item === "string") return item.trim();
+  if (item && typeof item === "object") {
+    const o = item as Record<string, unknown>;
+    const v = o.word ?? o.text ?? o.sentence ?? o.title;
+    return typeof v === "string" ? v.trim() : "";
+  }
+  return "";
+};
+
+/** 作业归一：kind/type 中英文容错，items 多字段名容错；无 id 的作业用标题兜底（完成回流需 id，缺 id 时不回流） */
+export const normalizeAssignment = (
+  raw: CompanionAssignment,
+  idx: number
+): NormalizedAssignment => {
+  const idRaw = raw.assignment_id ?? raw.id;
+  const id = idRaw !== undefined && idRaw !== null ? String(idRaw) : "";
+  const kindRaw = String(raw.kind ?? raw.type ?? "").toLowerCase();
+  const itemSources = [raw.items, raw.words, raw.vocab, raw.patterns, raw.sentences];
+  const items: string[] = [];
+  for (const src of itemSources) {
+    if (Array.isArray(src)) {
+      for (const it of src) {
+        const t = assignmentItemText(it);
+        if (t && !items.includes(t)) items.push(t);
+      }
+    }
+  }
+  let kind: CompanionAssignmentKind = "other";
+  if (/vocab|word|生词|单词/.test(kindRaw)) kind = "vocab";
+  else if (/pattern|sentence|句型|句子/.test(kindRaw)) kind = "pattern";
+  else if (/reading|book|绘本|阅读/.test(kindRaw)) kind = "reading";
+  else if (raw.book_id || raw.book_title) kind = "reading";
+  else if (Array.isArray(raw.patterns) || Array.isArray(raw.sentences)) kind = "pattern";
+  else if (items.length > 0) kind = "vocab";
+  const kindLabel =
+    kind === "vocab" ? "生词作业" : kind === "pattern" ? "句型作业" : kind === "reading" ? "绘本作业" : "老师作业";
+  return {
+    id: id || `idx-${idx}`,
+    kind,
+    title: (typeof raw.title === "string" && raw.title.trim()) || kindLabel,
+    items,
+    bookId: raw.book_id !== undefined && raw.book_id !== null ? String(raw.book_id) : undefined,
+    bookTitle: typeof raw.book_title === "string" ? raw.book_title : undefined,
+    level: raw.level,
+    dueDate:
+      (typeof raw.due_date === "string" && raw.due_date) ||
+      (typeof raw.due_at === "string" && raw.due_at) ||
+      undefined,
+    completed: Boolean(raw.completed) || String(raw.status || "").toLowerCase() === "completed",
+    classId: raw.class_id,
+    note:
+      (typeof raw.note === "string" && raw.note) ||
+      (typeof raw.description === "string" && raw.description) ||
+      undefined,
+  };
+};
+
+/** 学伴二期⑤：纠音词达标状态（Oracle 现算，原始分最佳 >=75 达标） */
+export interface CompanionCorrectionWord {
+  word: string;
+  passed: boolean;
+  best_score?: number | null;
+}
+
+/** 学伴二期⑥：绘本推荐（CRM 教材进度对齐级别） */
+export interface CompanionReadingRecommendation {
+  level?: string | number | null;
+  reason?: string | null;
+  [key: string]: unknown;
 }
 
 export type CompanionVocabItem =
@@ -98,14 +225,25 @@ export interface CompanionReviewPack {
 export interface CompanionPreviewPack extends CompanionReviewPack {
   scheduled_date?: string;
   preview_note?: string;
+  // 学伴二期②：下节课时间/老师/剩余课时（CRM 扩字段，缺失不显示）
+  scheduled_at?: string;
+  teacher_name?: string;
+  remaining_lessons?: number;
 }
 
 export interface TodayPack {
   status: string;
   bound: boolean;
   student?: CompanionStudent;
+  // 学伴二期③④⑤⑥
+  student_id?: string | number;
+  bindings?: CompanionStudent[];
+  assignments?: CompanionAssignment[];
+  reading_recommendation?: CompanionReadingRecommendation | null;
+  correction_words?: CompanionCorrectionWord[];
   review?: CompanionReviewPack | null;
   preview?: CompanionPreviewPack | null;
+  schedule?: CompanionSchedule | null;
   stale?: boolean;
   synced_at?: string | number | null;
   data_version?: string | number;
@@ -199,13 +337,19 @@ export const confirmBindCode = async (
   }
 };
 
-export const unbindCompanion = async (): Promise<CompanionUnbindResult | null> => {
+export const unbindCompanion = async (
+  studentId?: string | number | null
+): Promise<CompanionUnbindResult | null> => {
   try {
     const apiBase = getApiBase();
     const res = await fetch(`${apiBase}/api/v1/companion/bind/unbind`, {
       method: "POST",
       headers: buildHeaders(true),
-      body: JSON.stringify({}),
+      body: JSON.stringify(
+        studentId !== undefined && studentId !== null && studentId !== ""
+          ? { student_id: studentId }
+          : {}
+      ),
     });
     const data = await safeParseJson<CompanionUnbindResult>(res);
     if (!res.ok) {
@@ -213,6 +357,8 @@ export const unbindCompanion = async (): Promise<CompanionUnbindResult | null> =
     }
     if (data && data.bound === false) {
       emitCompanionStatusChanged(false);
+    } else if (data?.bound) {
+      emitCompanionStatusChanged(true);
     }
     return data;
   } catch {
@@ -221,11 +367,18 @@ export const unbindCompanion = async (): Promise<CompanionUnbindResult | null> =
 };
 
 export const fetchTodayPack = async (
-  forceRefresh = false
+  forceRefresh = false,
+  studentId?: string | number | null
 ): Promise<TodayPack | null> => {
   try {
     const apiBase = getApiBase();
-    const qs = forceRefresh ? "?refresh=1" : "";
+    const params = new URLSearchParams();
+    if (forceRefresh) params.set("refresh", "1");
+    // 学伴二期③：按当前学员取课单
+    if (studentId !== undefined && studentId !== null && studentId !== "") {
+      params.set("student_id", String(studentId));
+    }
+    const qs = params.toString() ? `?${params.toString()}` : "";
     const res = await fetch(`${apiBase}/api/v1/companion/today-pack${qs}`, {
       method: "GET",
       headers: buildHeaders(false),
@@ -235,6 +388,80 @@ export const fetchTodayPack = async (
     return data;
   } catch {
     return null;
+  }
+};
+
+/**
+ * 学伴二期②：从 today-pack 多个可能位置归一课表字段
+ * （schedule 顶层 > preview 下节课 > student 摘要），逐字段容错：
+ * 类型不对/为空一律视为缺失，调用方按缺失不显示。
+ */
+export const resolveCompanionSchedule = (
+  pack: TodayPack | null | undefined
+): CompanionSchedule => {
+  const pickString = (...vals: unknown[]): string | undefined => {
+    for (const v of vals) {
+      if (typeof v === "string" && v.trim()) return v.trim();
+    }
+    return undefined;
+  };
+  const pickRemaining = (...vals: unknown[]): number | undefined => {
+    for (const v of vals) {
+      const n =
+        typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+      if (Number.isFinite(n) && n >= 0) return n;
+    }
+    return undefined;
+  };
+  return {
+    scheduled_at: pickString(
+      pack?.schedule?.scheduled_at,
+      pack?.preview?.scheduled_at
+    ),
+    teacher_name: pickString(
+      pack?.schedule?.teacher_name,
+      pack?.preview?.teacher_name,
+      pack?.student?.teacher_name
+    ),
+    remaining_lessons: pickRemaining(
+      pack?.schedule?.remaining_lessons,
+      pack?.preview?.remaining_lessons,
+      pack?.student?.remaining_lessons
+    ),
+  };
+};
+
+/**
+ * 学伴二期①：跟读完成后触发 Oracle 聚合回流 CRM（fire-and-forget）。
+ * 评测存档本身也是异步提交，延迟 3 秒再触发，避免聚合时最新一条还没入档；
+ * Oracle 侧入档钩子是主通道，这里是冗余触发，服务端幂等、失败落盘重试。
+ * 模拟评测不入档，调用方须先排除 simulated-fallback 再调用。
+ */
+export const reportCompanionPractice = (
+  classId: string | number | undefined | null,
+  studentId?: string | number | null
+): void => {
+  if (classId === undefined || classId === null || classId === "") return;
+  const fire = () => {
+    try {
+      const apiBase = getApiBase();
+      fetch(`${apiBase}/api/v1/companion/practice-report`, {
+        method: "POST",
+        headers: buildHeaders(true),
+        body: JSON.stringify({
+          class_id: classId,
+          // 学伴二期③：练习归属当前学员
+          ...(studentId !== undefined && studentId !== null && studentId !== ""
+            ? { student_id: studentId }
+            : {}),
+        }),
+      }).catch(() => {});
+    } catch {}
+  };
+  if (typeof window !== "undefined") {
+    window.setTimeout(fire, 3000);
+  } else {
+    fire();
   }
 };
 
@@ -259,4 +486,145 @@ export const dismissCompanionBanner = (userId?: string | null) => {
       String(Date.now())
     );
   } catch {}
+};
+
+/** 学伴二期③：当前学员选择（按登录用户存本机，切换后 today-pack/练习按该学员） */
+export const COMPANION_CURRENT_STUDENT_PREFIX = "sunnybridge_companion_current_student:";
+
+export const getCompanionCurrentStudent = (
+  userId?: string | null
+): string | null => {
+  if (!userId || typeof localStorage === "undefined") return null;
+  try {
+    return localStorage.getItem(`${COMPANION_CURRENT_STUDENT_PREFIX}${userId}`) || null;
+  } catch {
+    return null;
+  }
+};
+
+export const setCompanionCurrentStudent = (
+  userId: string | null | undefined,
+  studentId: string | number | null
+) => {
+  if (!userId || typeof localStorage === "undefined") return;
+  try {
+    if (studentId === null || studentId === "") {
+      localStorage.removeItem(`${COMPANION_CURRENT_STUDENT_PREFIX}${userId}`);
+    } else {
+      localStorage.setItem(
+        `${COMPANION_CURRENT_STUDENT_PREFIX}${userId}`,
+        String(studentId)
+      );
+    }
+  } catch {}
+};
+
+/** 学伴二期④：作业完成回流（Oracle 落盘队列 HMAC 推 CRM，fire-and-forget） */
+export const reportAssignmentComplete = (
+  assignmentId: string | number,
+  studentId?: string | number | null,
+  detail?: Record<string, unknown>
+): void => {
+  if (assignmentId === "" || assignmentId === null || assignmentId === undefined) return;
+  try {
+    const apiBase = getApiBase();
+    fetch(`${apiBase}/api/v1/companion/assignment-complete`, {
+      method: "POST",
+      headers: buildHeaders(true),
+      body: JSON.stringify({
+        assignment_id: assignmentId,
+        ...(studentId !== undefined && studentId !== null && studentId !== ""
+          ? { student_id: studentId }
+          : {}),
+        ...(detail ? { detail } : {}),
+      }),
+    }).catch(() => {});
+  } catch {}
+};
+
+/** 学伴二期⑥：绘本读完回流（随 practice-report，Oracle 附带推 CRM） */
+export const reportCompanionReading = (
+  reading: { book_id?: string | number; book_title?: string; completed: boolean },
+  studentId?: string | number | null
+): void => {
+  try {
+    const apiBase = getApiBase();
+    const sid =
+      studentId !== undefined && studentId !== null && studentId !== ""
+        ? studentId
+        : getCompanionCurrentStudent(getPhonemeUserId());
+    fetch(`${apiBase}/api/v1/companion/practice-report`, {
+      method: "POST",
+      headers: buildHeaders(true),
+      body: JSON.stringify({
+        reading,
+        ...(sid ? { student_id: sid } : {}),
+      }),
+    }).catch(() => {});
+  } catch {}
+};
+
+/** 学伴二期④：作业单项完成进度存本机（按用户+学员+作业），全项完成判定后回流 */
+export const COMPANION_ASSIGNMENT_DONE_PREFIX = "sunnybridge_companion_assignment_done:";
+
+export const getAssignmentDoneItems = (
+  userId: string | null | undefined,
+  studentId: string | number | null | undefined,
+  assignmentId: string
+): string[] => {
+  if (!userId || typeof localStorage === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(
+      `${COMPANION_ASSIGNMENT_DONE_PREFIX}${userId}:${studentId ?? ""}:${assignmentId}`
+    );
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+};
+
+export const setAssignmentDoneItems = (
+  userId: string | null | undefined,
+  studentId: string | number | null | undefined,
+  assignmentId: string,
+  done: string[]
+) => {
+  if (!userId || typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(
+      `${COMPANION_ASSIGNMENT_DONE_PREFIX}${userId}:${studentId ?? ""}:${assignmentId}`,
+      JSON.stringify(done)
+    );
+  } catch {}
+};
+
+/** 从评测结果提取分数与模拟标记（模拟分不计完成/达标） */
+export const extractAssessmentScore = (
+  assessment: unknown
+): { score: number | null; simulated: boolean } => {
+  const a = assessment as {
+    result?: unknown;
+    pronunciationScore?: unknown;
+  } | null;
+  let result = a?.result;
+  if (typeof result === "string") {
+    try {
+      result = JSON.parse(result);
+    } catch {
+      result = null;
+    }
+  }
+  const simulated =
+    (result as { evaluationSource?: string } | null)?.evaluationSource ===
+    "simulated-fallback";
+  const raw =
+    typeof a?.pronunciationScore === "number"
+      ? a.pronunciationScore
+      : typeof (result as { pronunciationAssessment?: { pronScore?: unknown } } | null)
+            ?.pronunciationAssessment?.pronScore === "number"
+        ? ((result as { pronunciationAssessment: { pronScore: number } })
+            .pronunciationAssessment.pronScore as number)
+        : null;
+  return { score: raw !== null && Number.isFinite(raw) ? raw : null, simulated };
 };

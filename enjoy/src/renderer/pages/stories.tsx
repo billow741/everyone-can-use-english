@@ -57,6 +57,7 @@ import {
   dismissPlacementHint,
   type PlacementResult,
 } from "@renderer/lib/oxford-c-phase";
+import { reportCompanionReading } from "@renderer/lib/companion-service";
 
 export interface OxfordPage {
   page: number;
@@ -1996,6 +1997,42 @@ export default () => {
     []
   );
 
+  // 学伴二期⑥：绘本推荐入口 /stories?level=3（或 Stage 3 / school/03）跳到对应级别
+  const companionLevelJumpedRef = useRef<string | null>(null);
+  useEffect(() => {
+    const rawLevel = searchParams.get("level");
+    if (!rawLevel || allStories.length === 0) return;
+    if (companionLevelJumpedRef.current === rawLevel) return;
+    const direct = rawLevel.trim().match(/^(home|school)\/(\d{1,2})$/i);
+    let series: "home" | "school" = /home|家庭/i.test(rawLevel) ? "home" : "school";
+    let stageNum = direct ? parseInt(direct[2], 10) : parseInt(rawLevel.replace(/[^0-9]/g, ""), 10);
+    if (direct) series = direct[1].toLowerCase() as "home" | "school";
+    if (!Number.isFinite(stageNum) || stageNum < 1) return;
+    stageNum = series === "home" ? Math.min(stageNum, 5) : Math.min(stageNum, 16);
+    companionLevelJumpedRef.current = rawLevel;
+    handleJumpToPlacementStage({
+      levelLabel: `${series === "home" ? "家庭版" : "学校版"} Stage ${stageNum}`,
+      series,
+      stageId: `${series}/${String(stageNum).padStart(2, "0")}`,
+      scores: [],
+      passed: [],
+      at: Date.now(),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, allStories.length]);
+
+  // 学伴二期⑥：绘本读完回流（随 practice-report，当前学员由 companion-service 本机选择定）
+  const reportedReadingBooksRef = useRef<Set<string>>(new Set());
+  const reportReadingFinished = useCallback((book: OxfordStory | null | undefined) => {
+    if (!book?.id || reportedReadingBooksRef.current.has(book.id)) return;
+    reportedReadingBooksRef.current.add(book.id);
+    reportCompanionReading({
+      book_id: book.id,
+      book_title: book.title,
+      completed: true,
+    });
+  }, []);
+
   const handleStartPlacementBook = useCallback((result: PlacementResult) => {
     const stageBooks = sortBooksByOrder(
       allStoriesRef.current.filter((b) => b.stageId === result.stageId),
@@ -2292,6 +2329,7 @@ export default () => {
               lookupCount: prev?.lookupCount || 0,
             }));
           }
+          reportReadingFinished(curBook);
           setShowFinishCard(true);
         };
         audio.onerror = () => {
@@ -2772,6 +2810,7 @@ export default () => {
           shadowedPages: prev?.shadowedPages || [],
           lookupCount: prev?.lookupCount || 0,
         }));
+        reportReadingFinished(activeReadingBook);
         setShowFinishCard(true);
       }
       return;
@@ -2810,6 +2849,7 @@ export default () => {
     }));
 
     if (reachedEnd) {
+      reportReadingFinished(activeReadingBook);
       setShowFinishCard(true);
     } else if (readingMode === "page_tts" && autoPlayPageAudio) {
       // 模式2逐页精读且开启自动伴读时，翻页自动朗读新页（仅朗读新页）

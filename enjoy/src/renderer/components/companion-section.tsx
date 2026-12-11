@@ -5,15 +5,18 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   CalendarIcon,
+  CheckCircle2Icon,
   CheckIcon,
   ClipboardListIcon,
   GraduationCapIcon,
   LinkIcon,
   Loader2Icon,
   MicIcon,
+  PlusIcon,
   RefreshCwIcon,
   SparklesIcon,
   UnlinkIcon,
+  UsersIcon,
   Volume2Icon,
 } from "lucide-react";
 import {
@@ -37,12 +40,23 @@ import {
   CompanionPronunciationError,
   CompanionReviewPack,
   CompanionStatus,
+  CompanionStudent,
   CompanionVocabItem,
+  NormalizedAssignment,
   confirmBindCode,
+  extractAssessmentScore,
   fetchCompanionStatus,
   fetchTodayPack,
+  getAssignmentDoneItems,
+  getCompanionCurrentStudent,
+  normalizeAssignment,
   normalizeBindCode,
   previewBindCode,
+  reportAssignmentComplete,
+  reportCompanionPractice,
+  resolveCompanionSchedule,
+  setAssignmentDoneItems,
+  setCompanionCurrentStudent,
   TodayPack,
   unbindCompanion,
 } from "@renderer/lib/companion-service";
@@ -93,6 +107,51 @@ const readHashBindCode = (searchParams: URLSearchParams): string => {
   return "";
 };
 
+/** 学伴二期②：下节课时间格式化。ISO/“YYYY-MM-DD HH:mm”→“12月13日 周六 19:00”（设备本地时区）；解析不了原样显示 */
+const formatScheduledAt = (raw: string): string => {
+  const normalized = raw.trim().replace(" ", "T");
+  const d = new Date(normalized);
+  if (Number.isNaN(d.getTime())) return raw.trim();
+  const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${weekdays[d.getDay()]} ${hh}:${mm}`;
+};
+
+/** 学伴二期①③：跟读完成触发回流（带当前学员）；模拟评测不计 */
+const handlePracticeSuccess = (
+  assessment: unknown,
+  classId: string | number,
+  studentId?: string | number | null
+) => {
+  if (extractAssessmentScore(assessment).simulated) return;
+  reportCompanionPractice(classId, studentId);
+};
+
+/** 学伴二期④：绘本作业判定——查绘本阅读进度存档是否已读完该书 */
+const isOxfordBookFinished = (
+  userId: string | null | undefined,
+  bookId?: string
+): boolean => {
+  if (!bookId || typeof localStorage === "undefined") return false;
+  try {
+    const keys = userId
+      ? [`sb_oxford_progress_v1:${userId}`]
+      : Object.keys(localStorage).filter((k) =>
+          k.startsWith("sb_oxford_progress_v1:")
+        );
+    for (const key of keys) {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const store = JSON.parse(raw);
+      if (store && typeof store === "object" && store[bookId]?.finished) {
+        return true;
+      }
+    }
+  } catch {}
+  return false;
+};
+
 const formatClassHeading = (
   pack: Pick<CompanionReviewPack, "textbook_code" | "unit_number">
 ): string => {
@@ -128,18 +187,53 @@ export const CompanionSection: React.FC = () => {
   const [unbindModalOpen, setUnbindModalOpen] = useState(false);
   const [unbindLoading, setUnbindLoading] = useState(false);
 
+  // 学伴二期③多孩：当前学员 / 添加学员表单展开
+  const [currentStudentId, setCurrentStudentId] = useState<string | null>(null);
+  const [showAddBind, setShowAddBind] = useState(false);
+  // 学伴二期④⑤：作业单项完成（本机）/ 纠音本地最佳分（乐观展示，服务端现算为准）
+  const [assignmentDone, setAssignmentDone] = useState<Record<string, string[]>>({});
+  const [correctionLocalBest, setCorrectionLocalBest] = useState<Record<string, number>>({});
+
   const autoPreviewedCodeRef = useRef<string | null>(null);
 
-  const loadBoundData = async (forceRefresh = false) => {
+  const bindingsOf = (st: CompanionStatus | null): CompanionStudent[] => {
+    if (!st?.bound) return [];
+    if (Array.isArray(st.bindings) && st.bindings.length > 0) return st.bindings;
+    return st.student ? [st.student] : [];
+  };
+
+  /** 学伴二期③：定当前学员——指定 > 本机存的选择（仍在绑定内）> 首个绑定 */
+  const pickCurrentStudent = (
+    st: CompanionStatus | null,
+    preferred?: string | number | null
+  ): string | null => {
+    const list = bindingsOf(st);
+    if (list.length === 0) return null;
+    const ids = list.map((b) => String(b.student_id));
+    if (preferred !== undefined && preferred !== null && ids.includes(String(preferred))) {
+      return String(preferred);
+    }
+    const stored = getCompanionCurrentStudent(user?.id);
+    if (stored && ids.includes(stored)) return stored;
+    return ids[0];
+  };
+
+  const loadBoundData = async (
+    forceRefresh = false,
+    studentId?: string | number | null
+  ) => {
     setPackLoading(true);
-    const pack = await fetchTodayPack(forceRefresh);
+    const pack = await fetchTodayPack(forceRefresh, studentId ?? currentStudentId);
     if (pack) {
       setTodayPack(pack);
     }
     setPackLoading(false);
   };
 
-  const refreshStatusAndPack = async (forceRefresh = false) => {
+  const refreshStatusAndPack = async (
+    forceRefresh = false,
+    preferredStudentId?: string | number | null
+  ) => {
     if (isGuestUser) {
       setStatus({ status: "ok", bound: false });
       setTodayPack(null);
@@ -150,8 +244,12 @@ export const CompanionSection: React.FC = () => {
     if (nextStatus) {
       setStatus(nextStatus);
       if (nextStatus.bound) {
-        await loadBoundData(forceRefresh);
+        const sid = pickCurrentStudent(nextStatus, preferredStudentId);
+        setCurrentStudentId(sid);
+        setCompanionCurrentStudent(user?.id, sid);
+        await loadBoundData(forceRefresh, sid);
       } else {
+        setCurrentStudentId(null);
         setTodayPack(null);
       }
     } else {
@@ -159,6 +257,17 @@ export const CompanionSection: React.FC = () => {
       setTodayPack(null);
     }
     setStatusLoaded(true);
+  };
+
+  /** 学伴二期③：切换当前学员，today-pack/练习随之切换 */
+  const handleSwitchStudent = async (studentId: string | number) => {
+    const sid = String(studentId);
+    if (sid === currentStudentId) return;
+    setCurrentStudentId(sid);
+    setCompanionCurrentStudent(user?.id, sid);
+    setTodayPack(null);
+    setCorrectionLocalBest({});
+    await loadBoundData(false, sid);
   };
 
   useEffect(() => {
@@ -176,8 +285,10 @@ export const CompanionSection: React.FC = () => {
       if (nextStatus) {
         setStatus(nextStatus);
         if (nextStatus.bound) {
+          const sid = pickCurrentStudent(nextStatus);
+          setCurrentStudentId(sid);
           setPackLoading(true);
-          const pack = await fetchTodayPack(false);
+          const pack = await fetchTodayPack(false, sid);
           if (active) {
             if (pack) setTodayPack(pack);
             setPackLoading(false);
@@ -194,6 +305,7 @@ export const CompanionSection: React.FC = () => {
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isGuestUser, user?.id]);
 
   const handlePreview = async (overrideCode?: string) => {
@@ -246,12 +358,13 @@ export const CompanionSection: React.FC = () => {
   // 支持 #/profile?bind_code=XXXXXX 自动填码并触发 preview
   useEffect(() => {
     if (!statusLoaded) return;
-    if (status?.bound) return;
     const urlCode = readHashBindCode(searchParams);
     if (!urlCode || autoPreviewedCodeRef.current === urlCode) return;
     autoPreviewedCodeRef.current = urlCode;
     setBindCode(urlCode);
+    if (status?.bound) setShowAddBind(true);
     handlePreview(urlCode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusLoaded, status?.bound, searchParams]);
 
   const handleConfirmBind = async () => {
@@ -276,33 +389,59 @@ export const CompanionSection: React.FC = () => {
     setPreviewData(null);
     setBindCode("");
     setBindError(null);
-    await refreshStatusAndPack(true);
+    setShowAddBind(false);
+    // 学伴二期③：新绑学员切为当前学员
+    await refreshStatusAndPack(true, res.student?.student_id);
   };
 
   const handleConfirmUnbind = async () => {
     setUnbindLoading(true);
-    const res = await unbindCompanion();
+    // 学伴二期③：只解绑当前学员，其余绑定保留
+    const res = await unbindCompanion(currentStudentId);
     setUnbindLoading(false);
 
-    if (!res || res.bound !== false) {
+    if (!res || res.error) {
       toast.error(res?.message || "解绑失败，请稍后重试");
       return;
     }
 
-    toast.success("已解除外教课学员绑定");
+    toast.success("已解除该学员绑定");
     setUnbindModalOpen(false);
-    setTodayPack(null);
-    setStatus({ status: "ok", bound: false });
+    setCorrectionLocalBest({});
+    if (res.bound && Array.isArray(res.bindings) && res.bindings.length > 0) {
+      await refreshStatusAndPack(true, res.bindings[0].student_id);
+    } else if (res.bound) {
+      await refreshStatusAndPack(true);
+    } else {
+      setTodayPack(null);
+      setCurrentStudentId(null);
+      setCompanionCurrentStudent(user?.id, null);
+      setStatus({ status: "ok", bound: false, bindings: [] });
+    }
   };
 
   const isBound = Boolean(status?.bound);
+  const bindings = bindingsOf(status);
+  const currentBinding =
+    bindings.find((b) => String(b.student_id) === String(currentStudentId)) ||
+    bindings[0];
   const studentName =
-    todayPack?.student?.display_name || status?.student?.display_name || "外教课学员";
+    todayPack?.student?.display_name ||
+    currentBinding?.display_name ||
+    status?.student?.display_name ||
+    "外教课学员";
   const textbookCode = todayPack?.student?.textbook_code;
   const teacherName = todayPack?.student?.teacher_name;
 
   const review: CompanionReviewPack | null | undefined = todayPack?.review;
   const preview: CompanionPreviewPack | null | undefined = todayPack?.preview;
+  // 学伴二期②课表只读：字段缺失逐项不显示，全缺失整行不渲染
+  const schedule = resolveCompanionSchedule(todayPack);
+  const hasSchedule = Boolean(
+    schedule.scheduled_at ||
+      schedule.teacher_name ||
+      schedule.remaining_lessons !== undefined
+  );
 
   const renderPhonicsEntry = (reviewPack: CompanionReviewPack) => {
     const phonics = reviewPack.phonics;
@@ -375,7 +514,8 @@ export const CompanionSection: React.FC = () => {
   };
 
   const renderPronunciationErrors = (
-    errors: CompanionReviewPack["pronunciation_errors"]
+    errors: CompanionReviewPack["pronunciation_errors"],
+    classId?: string | number
   ) => {
     if (!errors) return null;
     if (typeof errors === "string") {
@@ -398,10 +538,12 @@ export const CompanionSection: React.FC = () => {
       <div className="rounded-xl border border-amber-300/60 bg-amber-50/70 p-3 space-y-2">
         <div className="text-xs font-bold text-[#96690A] flex items-center gap-1.5">
           <AlertCircleIcon className="size-3.5" />
-          <span>老师纠音</span>
+          <span>老师纠音（跟读 75 分达标，老师下节课复查）</span>
         </div>
         <div className="space-y-1.5">
-          {errors.map((err: CompanionPronunciationError, idx) => (
+          {errors.map((err: CompanionPronunciationError, idx) => {
+            const corr = err.right ? correctionStatusOf(err.right) : null;
+            return (
             <div
               key={idx}
               className="flex flex-wrap items-center gap-2 text-xs text-[#123B3C]"
@@ -424,11 +566,59 @@ export const CompanionSection: React.FC = () => {
                   <span>{err.right}</span>
                 </button>
               )}
+              {err.right && corr && (
+                <span
+                  data-testid="companion-correction-status"
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    corr.passed
+                      ? "bg-[#E7F2EF] text-[#0F7B7A]"
+                      : "bg-white text-[#96690A] border border-amber-300/60"
+                  }`}
+                >
+                  {corr.passed ? (
+                    <>
+                      <CheckCircle2Icon className="size-3" />
+                      <span>
+                        已达标{corr.bestScore !== null ? ` ${Math.round(corr.bestScore)} 分` : ""}
+                      </span>
+                    </>
+                  ) : (
+                    <span>
+                      未达标{corr.bestScore !== null ? ` · 最佳 ${Math.round(corr.bestScore)} 分` : ""}
+                    </span>
+                  )}
+                </span>
+              )}
+              {err.right && classId !== undefined && (
+                <button
+                  type="button"
+                  data-testid="companion-correction-shadow-btn"
+                  onClick={() =>
+                    openAssessment({
+                      referenceText: err.right!,
+                      source: "companion",
+                      contextTitle: "老师纠音跟读",
+                      contextRef: `crm/${classId}/correction/${err.right}`,
+                      archiveContext: {
+                        source: "companion",
+                        contextRef: `crm/${classId}/correction/${err.right}`,
+                      },
+                      onSuccess: (assessment: unknown) =>
+                        handleCorrectionSuccess(assessment, classId, err.right!),
+                    })
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#F2A93B]/25 hover:bg-[#F2A93B] px-2 py-0.5 text-[11px] font-bold text-[#123B3C] transition-colors cursor-pointer"
+                >
+                  <MicIcon className="size-3" />
+                  <span>跟读纠音</span>
+                </button>
+              )}
               {err.note && (
                 <span className="text-[11px] text-[#4E6B69]">{err.note}</span>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     );
@@ -450,6 +640,437 @@ export const CompanionSection: React.FC = () => {
       </div>
     );
   };
+
+  // 学伴二期⑤：纠音达标状态（服务端 correction_words 现算 + 本地乐观最佳分）
+  const correctionStatusOf = (word: string) => {
+    const server = (todayPack?.correction_words || []).find(
+      (c) => c.word.toLowerCase() === word.toLowerCase()
+    );
+    const local = correctionLocalBest[word.toLowerCase()];
+    const best = Math.max(
+      server?.best_score ?? -1,
+      local ?? -1
+    );
+    return {
+      passed: Boolean(server?.passed) || best >= 75,
+      bestScore: best >= 0 ? best : null,
+    };
+  };
+
+  const handleCorrectionSuccess = (
+    assessment: unknown,
+    classId: string | number,
+    word: string
+  ) => {
+    const { score, simulated } = extractAssessmentScore(assessment);
+    if (simulated) return;
+    if (score !== null) {
+      setCorrectionLocalBest((prev) => ({
+        ...prev,
+        [word.toLowerCase()]: Math.max(prev[word.toLowerCase()] ?? 0, score),
+      }));
+      if (score >= 75) toast.success(`纠音词 ${word} 已达标（${Math.round(score)} 分）`);
+    }
+    reportCompanionPractice(classId, currentStudentId);
+  };
+
+  // 学伴二期④：老师作业完成判定（单项跟读非模拟即完成；全项完成回流 CRM）
+  const assignmentDoneOf = (a: NormalizedAssignment): string[] =>
+    assignmentDone[a.id] ??
+    getAssignmentDoneItems(user?.id, currentStudentId, a.id);
+
+  const markAssignmentItemDone = (a: NormalizedAssignment, item: string) => {
+    const prev = assignmentDoneOf(a);
+    if (prev.includes(item)) return;
+    const next = [...prev, item];
+    setAssignmentDone((s) => ({ ...s, [a.id]: next }));
+    setAssignmentDoneItems(user?.id, currentStudentId, a.id, next);
+    const total = a.kind === "reading" ? 1 : a.items.length;
+    const doneCount = a.kind === "reading" ? 1 : next.length;
+    if (total > 0 && doneCount >= total && !a.completed) {
+      toast.success(`老师作业「${a.title}」已完成`);
+      // 无真实 id（idx- 兜底）的作业不回流，避免 CRM 收到假 id
+      if (!a.id.startsWith("idx-")) {
+        reportAssignmentComplete(a.id, currentStudentId, {
+          kind: a.kind,
+          done: doneCount,
+          total,
+        });
+      }
+    }
+  };
+
+  const handleAssignmentItemSuccess = (
+    assessment: unknown,
+    a: NormalizedAssignment,
+    item: string
+  ) => {
+    if (extractAssessmentScore(assessment).simulated) return;
+    markAssignmentItemDone(a, item);
+    const classId = a.classId ?? review?.class_id;
+    if (classId !== undefined && classId !== null) {
+      reportCompanionPractice(classId, currentStudentId);
+    }
+  };
+
+  const renderAssignments = () => {
+    const list = (todayPack?.assignments || []).map((raw, idx) =>
+      normalizeAssignment(raw, idx)
+    );
+    if (list.length === 0) return null;
+    return (
+      <div
+        data-testid="companion-assignments-card"
+        className="rounded-2xl border border-[#F2A93B]/50 bg-[#FFF8EC] p-4 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center rounded-lg bg-[#F2A93B] px-2 py-0.5 text-[11px] font-bold text-[#123B3C]">
+              老师作业
+            </span>
+            <h3 className="text-sm font-black text-[#123B3C]">
+              {studentName} 的作业（{list.length} 项）
+            </h3>
+          </div>
+        </div>
+        <div className="space-y-2.5">
+          {list.map((a) => {
+            const doneItems = assignmentDoneOf(a);
+            const readingFinished =
+              a.kind === "reading" &&
+              (doneItems.includes("__reading__") ||
+                isOxfordBookFinished(user?.id, a.bookId));
+            const total = a.kind === "reading" ? 1 : a.items.length;
+            const doneCount =
+              a.kind === "reading"
+                ? readingFinished
+                  ? 1
+                  : 0
+                : a.items.filter((it) => doneItems.includes(it)).length;
+            const allDone = a.completed || (total > 0 && doneCount >= total);
+            return (
+              <div
+                key={a.id}
+                data-testid="companion-assignment-row"
+                className="rounded-xl border border-[#D3E4DE] bg-white p-3 space-y-2"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-black text-[#123B3C] flex items-center gap-1.5">
+                    {allDone ? (
+                      <CheckCircle2Icon className="size-4 text-[#0F7B7A]" />
+                    ) : (
+                      <ClipboardListIcon className="size-4 text-[#D69128]" />
+                    )}
+                    <span>{a.title}</span>
+                    <span className="text-[11px] font-semibold text-[#4E6B69]">
+                      {a.kind === "vocab"
+                        ? "生词"
+                        : a.kind === "pattern"
+                          ? "句型"
+                          : a.kind === "reading"
+                            ? "绘本"
+                            : ""}
+                      {total > 0 ? ` · ${doneCount}/${total}` : ""}
+                    </span>
+                  </span>
+                  {allDone ? (
+                    <span className="inline-flex items-center rounded-full bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-bold text-[#0F7B7A]">
+                      已完成
+                    </span>
+                  ) : (
+                    a.dueDate && (
+                      <span className="text-[11px] font-semibold text-[#96690A]">
+                        截止 {a.dueDate}
+                      </span>
+                    )
+                  )}
+                </div>
+                {a.note && (
+                  <p className="text-xs text-[#4E6B69] leading-relaxed">{a.note}</p>
+                )}
+                {(a.kind === "vocab" || a.kind === "pattern") &&
+                  a.items.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {a.items.map((item, idx) => {
+                        const done = doneItems.includes(item);
+                        return (
+                          <div
+                            key={`${item}-${idx}`}
+                            className={`inline-flex items-center rounded-xl border overflow-hidden ${
+                              done
+                                ? "border-[#0F7B7A]/40 bg-[#E7F2EF]"
+                                : "border-[#D3E4DE] bg-white"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => playStandardTts(item)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-[#123B3C] hover:bg-[#E7F2EF] transition-colors cursor-pointer"
+                              title="点击播放标准发音"
+                            >
+                              {done ? (
+                                <CheckIcon className="size-3.5 text-[#0F7B7A]" />
+                              ) : (
+                                <Volume2Icon className="size-3.5 text-[#0F7B7A]" />
+                              )}
+                              <span>{item}</span>
+                            </button>
+                            <button
+                              type="button"
+                              data-testid="companion-assignment-shadow-btn"
+                              onClick={() =>
+                                openAssessment({
+                                  referenceText: item,
+                                  source: "companion",
+                                  contextTitle: `老师作业跟读`,
+                                  contextRef: (a.classId ?? review?.class_id) ? `crm/${a.classId ?? review?.class_id}/assignment/${a.id}/${idx}` : `assignment/${a.id}/${idx}`,
+                                  archiveContext: {
+                                    source: "companion",
+                                    contextRef: (a.classId ?? review?.class_id) ? `crm/${a.classId ?? review?.class_id}/assignment/${a.id}/${idx}` : `assignment/${a.id}/${idx}`,
+                                  },
+                                  onSuccess: (assessment: unknown) =>
+                                    handleAssignmentItemSuccess(assessment, a, item),
+                                })
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 border-l border-[#D3E4DE] bg-[#F2A93B]/20 hover:bg-[#F2A93B] text-[#123B3C] text-[11px] font-bold transition-colors cursor-pointer"
+                            >
+                              <MicIcon className="size-3" />
+                              <span>{done ? "再练" : "跟读"}</span>
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                {a.kind === "reading" && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-[#123B3C] flex items-center gap-1.5">
+                      <BookOpenIcon className="size-3.5 text-[#0F7B7A]" />
+                      <span>{a.bookTitle || "指定绘本"}</span>
+                      {a.level !== undefined && a.level !== null && (
+                        <span className="text-[11px] font-semibold text-[#4E6B69]">
+                          Level {a.level}
+                        </span>
+                      )}
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      data-testid="companion-assignment-reading-btn"
+                      onClick={() =>
+                        navigate(
+                          a.bookId
+                            ? `/stories?bookId=${encodeURIComponent(a.bookId)}`
+                            : a.level !== undefined && a.level !== null
+                              ? `/stories?level=${encodeURIComponent(String(a.level))}`
+                              : "/stories"
+                        )
+                      }
+                      className="h-8 rounded-lg bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
+                    >
+                      <span>去读绘本</span>
+                      <ArrowRightIcon className="size-3.5" />
+                    </Button>
+                    {!allDone && !a.bookId && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => markAssignmentItemDone(a, "__reading__")}
+                        className="h-8 rounded-lg border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#F3FAF8] cursor-pointer"
+                      >
+                        我已读完
+                      </Button>
+                    )}
+                    {!allDone && a.bookId && (
+                      <span className="text-[11px] text-[#4E6B69]">
+                        读完后回来刷新，自动判定完成
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  // 学伴二期⑥：绘本推荐入口（跳绘本页对应级别）
+  const renderReadingRecommendation = () => {
+    const rec = todayPack?.reading_recommendation;
+    if (!rec || rec.level === undefined || rec.level === null || rec.level === "") {
+      return null;
+    }
+    return (
+      <div
+        data-testid="companion-reading-recommendation"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] px-3.5 py-2.5"
+      >
+        <span className="text-xs text-[#123B3C] flex items-center gap-1.5 min-w-0">
+          <BookOpenIcon className="size-4 shrink-0 text-[#0F7B7A]" />
+          <span>
+            <span className="font-black">绘本推荐 Level {rec.level}</span>
+            {rec.reason && (
+              <span className="text-[#4E6B69]"> · {rec.reason}</span>
+            )}
+          </span>
+        </span>
+        <Button
+          type="button"
+          size="sm"
+          data-testid="companion-reading-jump-btn"
+          onClick={() =>
+            navigate(`/stories?level=${encodeURIComponent(String(rec.level))}`)
+          }
+          className="h-8 rounded-lg bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
+        >
+          <span>去读这一级</span>
+          <ArrowRightIcon className="size-3.5" />
+        </Button>
+      </div>
+    );
+  };
+
+
+  // 学伴二期④：绘本作业读完（进度存档判定）自动回流一次
+  const reportedReadingAssignmentsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const list = (todayPack?.assignments || []).map((raw, idx) =>
+      normalizeAssignment(raw, idx)
+    );
+    for (const a of list) {
+      if (
+        a.kind === "reading" &&
+        !a.completed &&
+        !a.id.startsWith("idx-") &&
+        a.bookId &&
+        isOxfordBookFinished(user?.id, a.bookId) &&
+        !reportedReadingAssignmentsRef.current.has(a.id)
+      ) {
+        reportedReadingAssignmentsRef.current.add(a.id);
+        reportAssignmentComplete(a.id, currentStudentId, {
+          kind: a.kind,
+          done: 1,
+          total: 1,
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [todayPack?.assignments, currentStudentId, user?.id]);
+
+  // 学伴二期③：绑定表单/确认弹窗共用（未绑定首绑 + 已绑定添加另一位学员）
+  const renderBindForm = () => (
+    <>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        handlePreview();
+      }}
+      className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+    >
+      <Input
+        data-testid="companion-code-input"
+        aria-label="外教课绑定码"
+        value={bindCode}
+        maxLength={6}
+        onChange={(e) => {
+          setBindCode(normalizeBindCode(e.target.value));
+          if (bindError) setBindError(null);
+        }}
+        placeholder="输入 6 位绑定码（如 A1B2C3）"
+        className="h-10 rounded-xl border-[#D3E4DE] bg-[#F3FAF8]/60 font-mono text-sm font-bold tracking-widest uppercase sm:max-w-xs"
+      />
+      <Button
+        type="submit"
+        data-testid="companion-preview-btn"
+        disabled={previewLoading}
+        className="h-10 px-5 rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold text-xs cursor-pointer shadow-none border-none"
+      >
+        {previewLoading && (
+          <Loader2Icon className="size-3.5 mr-1.5 animate-spin" />
+        )}
+        <span>验证</span>
+      </Button>
+    </form>
+
+    {bindError && (
+      <p className="text-xs font-semibold text-rose-600 flex items-center gap-1.5">
+        <AlertCircleIcon className="size-3.5 shrink-0" />
+        <span>{bindError}</span>
+      </p>
+    )}
+    </>
+  );
+
+  const renderBindDialog = () => (
+    <Dialog open={previewModalOpen} onOpenChange={setPreviewModalOpen}>
+      <DialogContent className="sm:max-w-md rounded-[20px] border-[#D3E4DE] bg-white overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-base font-black text-[#123B3C]">
+            <GraduationCapIcon className="size-5 text-[#0F7B7A]" />
+            <span>确认绑定外教课学员</span>
+          </DialogTitle>
+          <DialogDescription className="text-xs text-[#4E6B69]">
+            请核对以下学员信息，确认无误后完成绑定。
+          </DialogDescription>
+        </DialogHeader>
+
+        {previewData && (
+          <div className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 space-y-2 text-xs text-[#123B3C]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[#4E6B69]">学员姓名</span>
+              <span className="font-bold">
+                {previewData.display_name || "—"}
+                {previewData.masked_name ? `（${previewData.masked_name}）` : ""}
+              </span>
+            </div>
+            {previewData.textbook_code && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#4E6B69]">在读教材</span>
+                <span className="font-bold text-[#0F7B7A]">
+                  {previewData.textbook_code}
+                </span>
+              </div>
+            )}
+            {previewData.already_bound && (
+              <p className="pt-1 text-[11px] font-semibold text-amber-700">
+                提示：该学员此前已关联过设备，确认后将同步到当前账号。
+              </p>
+            )}
+          </div>
+        )}
+
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="rounded-xl border-[#D3E4DE]"
+            onClick={() => setPreviewModalOpen(false)}
+          >
+            取消
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            data-testid="companion-confirm-btn"
+            disabled={confirmLoading}
+            onClick={handleConfirmBind}
+            className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold gap-1.5 cursor-pointer shadow-none border-none"
+          >
+            {confirmLoading ? (
+              <Loader2Icon className="size-3.5 animate-spin" />
+            ) : (
+              <CheckIcon className="size-4" />
+            )}
+            <span>确认绑定</span>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 
   if (!isBound) {
     return (
@@ -474,112 +1095,10 @@ export const CompanionSection: React.FC = () => {
             </div>
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handlePreview();
-            }}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
-          >
-            <Input
-              data-testid="companion-code-input"
-              aria-label="外教课绑定码"
-              value={bindCode}
-              maxLength={6}
-              onChange={(e) => {
-                setBindCode(normalizeBindCode(e.target.value));
-                if (bindError) setBindError(null);
-              }}
-              placeholder="输入 6 位绑定码（如 A1B2C3）"
-              className="h-10 rounded-xl border-[#D3E4DE] bg-[#F3FAF8]/60 font-mono text-sm font-bold tracking-widest uppercase sm:max-w-xs"
-            />
-            <Button
-              type="submit"
-              data-testid="companion-preview-btn"
-              disabled={previewLoading}
-              className="h-10 px-5 rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold text-xs cursor-pointer shadow-none border-none"
-            >
-              {previewLoading && (
-                <Loader2Icon className="size-3.5 mr-1.5 animate-spin" />
-              )}
-              <span>验证</span>
-            </Button>
-          </form>
-
-          {bindError && (
-            <p className="text-xs font-semibold text-rose-600 flex items-center gap-1.5">
-              <AlertCircleIcon className="size-3.5 shrink-0" />
-              <span>{bindError}</span>
-            </p>
-          )}
+          {renderBindForm()}
         </div>
 
-        {/* 绑定信息确认弹窗 */}
-        <Dialog open={previewModalOpen} onOpenChange={setPreviewModalOpen}>
-          <DialogContent className="sm:max-w-md rounded-[20px] border-[#D3E4DE] bg-white overscroll-contain">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-base font-black text-[#123B3C]">
-                <GraduationCapIcon className="size-5 text-[#0F7B7A]" />
-                <span>确认绑定外教课学员</span>
-              </DialogTitle>
-              <DialogDescription className="text-xs text-[#4E6B69]">
-                请核对以下学员信息，确认无误后完成绑定。
-              </DialogDescription>
-            </DialogHeader>
-
-            {previewData && (
-              <div className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 space-y-2 text-xs text-[#123B3C]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#4E6B69]">学员姓名</span>
-                  <span className="font-bold">
-                    {previewData.display_name || "—"}
-                    {previewData.masked_name ? `（${previewData.masked_name}）` : ""}
-                  </span>
-                </div>
-                {previewData.textbook_code && (
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#4E6B69]">在读教材</span>
-                    <span className="font-bold text-[#0F7B7A]">
-                      {previewData.textbook_code}
-                    </span>
-                  </div>
-                )}
-                {previewData.already_bound && (
-                  <p className="pt-1 text-[11px] font-semibold text-amber-700">
-                    提示：该学员此前已关联过设备，确认后将同步到当前账号。
-                  </p>
-                )}
-              </div>
-            )}
-
-            <DialogFooter className="gap-2 sm:gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="rounded-xl border-[#D3E4DE]"
-                onClick={() => setPreviewModalOpen(false)}
-              >
-                取消
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                data-testid="companion-confirm-btn"
-                disabled={confirmLoading}
-                onClick={handleConfirmBind}
-                className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold gap-1.5 cursor-pointer shadow-none border-none"
-              >
-                {confirmLoading ? (
-                  <Loader2Icon className="size-3.5 animate-spin" />
-                ) : (
-                  <CheckIcon className="size-4" />
-                )}
-                <span>确认绑定</span>
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        {renderBindDialog()}
       </>
     );
   }
@@ -629,7 +1148,7 @@ export const CompanionSection: React.FC = () => {
               variant="outline"
               size="sm"
               disabled={packLoading}
-              onClick={() => loadBoundData(true)}
+              onClick={() => loadBoundData(true, currentStudentId)}
               className="h-8 rounded-xl border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#F3FAF8] gap-1 cursor-pointer"
             >
               <RefreshCwIcon
@@ -646,10 +1165,93 @@ export const CompanionSection: React.FC = () => {
               className="h-8 rounded-xl border-[#D3E4DE] text-xs font-semibold text-[#4E6B69] hover:text-rose-600 hover:border-rose-300 gap-1 cursor-pointer"
             >
               <UnlinkIcon className="size-3.5" />
-              <span>解绑</span>
+              <span>{bindings.length > 1 ? "解绑当前学员" : "解绑"}</span>
             </Button>
           </div>
         </div>
+
+        {/* 学伴二期③多孩：学员切换 + 添加另一位学员 */}
+        <div
+          data-testid="companion-student-switcher"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <span className="text-xs font-bold text-[#4E6B69] flex items-center gap-1.5">
+            <UsersIcon className="size-3.5 text-[#0F7B7A]" />
+            <span>当前学员</span>
+          </span>
+          {bindings.map((b) => {
+            const active = String(b.student_id) === String(currentStudentId);
+            return (
+              <button
+                key={String(b.student_id)}
+                type="button"
+                data-testid="companion-student-chip"
+                onClick={() => handleSwitchStudent(b.student_id)}
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer border ${
+                  active
+                    ? "bg-[#0F7B7A] text-white border-[#0F7B7A]"
+                    : "bg-[#F3FAF8] text-[#0F7B7A] border-[#D3E4DE] hover:border-[#0F7B7A]"
+                }`}
+              >
+                {active && <CheckIcon className="size-3" />}
+                <span>{b.display_name || `学员 ${b.student_id}`}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            data-testid="companion-add-student-btn"
+            onClick={() => setShowAddBind((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-[#96690A] border border-dashed border-[#F2A93B] bg-[#FFF8EC] hover:bg-[#F2A93B]/20 transition-colors cursor-pointer"
+          >
+            <PlusIcon className="size-3" />
+            <span>添加学员</span>
+          </button>
+        </div>
+        {showAddBind && (
+          <div
+            data-testid="companion-add-bind-panel"
+            className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8]/60 p-3.5 space-y-2.5"
+          >
+            <p className="text-xs text-[#4E6B69]">
+              输入另一位学员的 6 位绑定码，绑定后可切换查看各自课单与作业
+            </p>
+            {renderBindForm()}
+          </div>
+        )}
+
+        {/* 学伴二期②课表只读行：下节课时间 · 老师 · 剩余课时（缺字段逐项隐藏） */}
+        {hasSchedule && (
+          <div
+            data-testid="companion-schedule-row"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] px-3.5 py-2.5 text-xs text-[#123B3C]"
+          >
+            {schedule.scheduled_at && (
+              <span className="inline-flex items-center gap-1.5 font-bold">
+                <CalendarIcon className="size-3.5 text-[#0F7B7A]" />
+                <span>下节课 {formatScheduledAt(schedule.scheduled_at)}</span>
+              </span>
+            )}
+            {schedule.teacher_name && (
+              <span className="font-semibold text-[#4E6B69]">
+                授课 {schedule.teacher_name}
+              </span>
+            )}
+            {schedule.remaining_lessons !== undefined && (
+              <span className="font-semibold text-[#4E6B69]">
+                剩余{" "}
+                <span className="font-black text-[#0F7B7A]">
+                  {schedule.remaining_lessons}
+                </span>{" "}
+                课时
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* 学伴二期④老师作业 + ⑥绘本推荐 */}
+        {renderAssignments()}
+        {renderReadingRecommendation()}
 
         {/* 课单加载状态 */}
         {packLoading && !todayPack && (
@@ -727,6 +1329,12 @@ export const CompanionSection: React.FC = () => {
                                 source: "companion",
                                 contextRef: `crm/${review.class_id}/vocab/${word}`,
                               },
+                              onSuccess: (assessment: unknown) =>
+                                handlePracticeSuccess(
+                                  assessment,
+                                  review.class_id,
+                                  currentStudentId
+                                ),
                             })
                           }
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 border-l border-[#D3E4DE] bg-[#F2A93B]/20 hover:bg-[#F2A93B] text-[#123B3C] text-[11px] font-bold transition-colors cursor-pointer"
@@ -789,6 +1397,12 @@ export const CompanionSection: React.FC = () => {
                                   source: "companion",
                                   contextRef: `crm/${review.class_id}/pattern/${idx}`,
                                 },
+                                onSuccess: (assessment: unknown) =>
+                                  handlePracticeSuccess(
+                                    assessment,
+                                    review.class_id,
+                                    currentStudentId
+                                  ),
                               })
                             }
                             className="h-8 rounded-lg bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
@@ -805,7 +1419,7 @@ export const CompanionSection: React.FC = () => {
             )}
 
             {/* 老师纠音 */}
-            {renderPronunciationErrors(review.pronunciation_errors)}
+            {renderPronunciationErrors(review.pronunciation_errors, review.class_id)}
 
             {/* 课后作业 */}
             {renderHomework(review.homework)}
@@ -876,12 +1490,14 @@ export const CompanionSection: React.FC = () => {
         )}
 
         {/* 已绑定但暂无课单 */}
-        {!packLoading && !review && !preview && (
+        {!packLoading && !review && !preview && !(todayPack?.assignments?.length) && !todayPack?.reading_recommendation?.level && (
           <div className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 text-xs text-[#4E6B69]">
             暂无外教课课单，课程结束后将自动同步复习与预习内容。
           </div>
         )}
       </div>
+
+      {renderBindDialog()}
 
       {/* 解绑二次确认弹窗 */}
       <Dialog open={unbindModalOpen} onOpenChange={setUnbindModalOpen}>
@@ -891,7 +1507,8 @@ export const CompanionSection: React.FC = () => {
               解除外教课绑定
             </DialogTitle>
             <DialogDescription className="text-xs text-[#4E6B69] pt-1">
-              解绑后将不再同步课单
+              解绑 {studentName} 后将不再同步该学员课单
+              {bindings.length > 1 ? "，其他学员绑定不受影响" : ""}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-2">
