@@ -167,7 +167,7 @@ export const WordCard: React.FC<WordCardProps> = ({
       style={cardStyle}
       data-testid="world-word-card"
       onClick={(e) => e.stopPropagation()}
-      className="fixed z-50 w-80 max-w-[90vw] max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain bg-white border border-[#D3E4DE] rounded-2xl shadow-2xl p-4 space-y-3"
+      className="fixed z-50 w-80 max-w-[90vw] max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain bg-white border border-[#D3E4DE] rounded-xl shadow-2xl p-4 space-y-3"
     >
       {/* 词头栏：单词 + 音标 + 发音 + 收藏 + 关闭 */}
       <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-[#E7F2EF]">
@@ -235,7 +235,7 @@ export const WordCard: React.FC<WordCardProps> = ({
         <div className="text-sm space-y-1">
           <p className="text-xs text-[#4E6B69] font-bold tracking-wide">短语搭配</p>
           {matchedPhrases.map((p, i) => (
-            <div key={i} className="bg-[#E7F2EF] rounded-lg px-2.5 py-1 text-xs text-[#123B3C]">
+            <div key={i} className="bg-[#E7F2EF] rounded-2xl px-2.5 py-1 text-xs text-[#123B3C]">
               <span className="font-bold">{p.en}</span>
               <span className="text-[#4E6B69] ml-2">{p.zh}</span>
             </div>

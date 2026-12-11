@@ -126,9 +126,13 @@ module.exports = {
         "parchment-gold": "var(--parchment-gold)",
       },
       borderRadius: {
+        // 圆角阶梯（2026-12-11 理顺：单调递增，像素集合与改名前一致，零视觉变化）
         sm: "8px", // 小元素 8px
-        md: "14px", // 标准卡片 14px
-        lg: "20px", // 大型特征区 20px 封顶
+        md: "12px",
+        lg: "14px", // 标准卡片 14px
+        xl: "16px",
+        "2xl": "20px", // 大型特征区 20px
+        "3xl": "24px",
         card: "14px",
         section: "20px",
         pill: "9999px",

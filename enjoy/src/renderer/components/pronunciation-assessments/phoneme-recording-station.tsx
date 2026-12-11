@@ -487,12 +487,12 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
 
         {/* 3. 评测结果即时呈现报告卡片 (评分大轮盘 + 4 维指标 + 音素级纠错) */}
         {assessmentResult && (
-          <div className="p-4 sm:p-5 rounded-2xl border border-emerald-500/30 bg-gradient-to-b from-emerald-500/10 via-background to-background space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="p-4 sm:p-5 rounded-xl border border-emerald-500/30 bg-gradient-to-b from-emerald-500/10 via-background to-background space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
             {/* 顶栏：总分徽章与鼓励语 */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/80">
               <div className="flex items-center gap-3">
                 <div
-                  className={`size-14 rounded-2xl flex flex-col items-center justify-center font-black shadow-md ${
+                  className={`size-14 rounded-xl flex flex-col items-center justify-center font-black shadow-md ${
                     isHighScore
                       ? "bg-emerald-500 text-slate-950 shadow-emerald-500/30"
                       : isMidScore
@@ -520,7 +520,7 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
                   size="sm"
                   variant="outline"
                   onClick={handleResetRecording}
-                  className="h-8 rounded-xl text-xs font-bold gap-1 cursor-pointer"
+                  className="h-8 rounded-md text-xs font-bold gap-1 cursor-pointer"
                 >
                   <RotateCcwIcon className="size-3" />
                   <span>再练一次</span>
@@ -536,7 +536,7 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
                 { label: "完整度", val: assessmentResult.completenessScore || score },
                 { label: "语调", val: assessmentResult.prosodyScore || score },
               ].map((dim, dIdx) => (
-                <div key={dIdx} className="p-2.5 rounded-xl bg-muted/30 border border-border/60">
+                <div key={dIdx} className="p-2.5 rounded-md bg-muted/30 border border-border/60">
                   <div className="text-[10px] text-muted-foreground font-medium">{dim.label}</div>
                   <div className="text-base font-black font-mono text-foreground mt-0.5">{dim.val}</div>
                   <Progress value={dim.val} className="h-1.5 mt-1.5 bg-muted" />
@@ -546,7 +546,7 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
 
             {/* 音素级诊断拆解 (Phoneme Breakdown) */}
             {assessmentResult.result?.words?.[0]?.phonemes && (
-              <div className="p-3 rounded-xl bg-muted/40 border border-border space-y-2">
+              <div className="p-3 rounded-md bg-muted/40 border border-border space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-foreground">
                   <span className="flex items-center gap-1">
                     <SparklesIcon className="size-3.5 text-[#96690A] dark:text-amber-300" />
@@ -561,7 +561,7 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
                     return (
                       <div
                         key={pIdx}
-                        className={`px-3 py-1.5 rounded-xl border flex items-center gap-1.5 font-mono ${
+                        className={`px-3 py-1.5 rounded-md border flex items-center gap-1.5 font-mono ${
                           isPhonemeGood
                             ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
                             : "bg-[#F2A93B]/15 border-[#F2A93B]/40 text-[#96690A] dark:text-amber-300"

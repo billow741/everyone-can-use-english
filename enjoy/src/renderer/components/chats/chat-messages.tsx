@@ -88,7 +88,7 @@ const ChatAgentMessageLoading = (props: {
       <div className="mb-2 flex">
         <ChatAgentAvatar chatMember={chatMember} onClick={onClick} />
       </div>
-      <div className="py-2 mb-2 rounded-lg w-full">
+      <div className="py-2 mb-2 rounded-2xl w-full">
         <LoaderSpin />
       </div>
     </div>

@@ -269,13 +269,13 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
     <div className="min-h-full max-w-6xl mx-auto px-4 py-6 space-y-6">
       {/* 顶部主切换 Tab (一体化微剧场与漫游枢纽) */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="p-1.5 rounded-2xl bg-muted/60 border border-border flex items-center gap-1.5 shadow-2xs">
+        <div className="p-1.5 rounded-xl bg-muted/60 border border-border flex items-center gap-1.5 shadow-2xs">
           {/* 0 批：微剧场页签已屏蔽（仅断 UI 入口，剧场数据与下方 theater 分支代码保留） */}
 
           <button
             type="button"
             onClick={() => handleTabChange("world")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-md text-xs sm:text-sm font-black transition-all cursor-pointer ${
               activeTab === "world"
                 ? "bg-[#0F7B7A] text-white shadow-sm scale-[1.02]"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -292,11 +292,11 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
         {/* 右侧累计荣誉与成就（仅短剧页签显示，避免与 world Hero 计数重复且不串台） */}
         {activeTab === "theater" && (
           <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
-            <span className="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-300/40 text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+            <span className="px-3 py-1.5 rounded-md bg-amber-500/10 border border-amber-300/40 text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
               <Trophy className="size-3.5 text-amber-500" />
               <span>通关短剧: {theaterProgress.completedTheaters.length}</span>
             </span>
-            <span className="px-3 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-300/40 text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+            <span className="px-3 py-1.5 rounded-md bg-indigo-500/10 border border-indigo-300/40 text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
               <span>📮</span>
               <span>集得印章: {passport.collectedStamps.length}</span>
             </span>
@@ -326,15 +326,15 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-4 text-xs sm:text-sm font-semibold">
-                <div className="flex items-center gap-1.5 bg-black/20 px-3 py-1.5 rounded-xl backdrop-blur-sm">
+                <div className="flex items-center gap-1.5 bg-black/20 px-3 py-1.5 rounded-md backdrop-blur-sm">
                   <Clapperboard className="w-4 h-4 text-yellow-300" />
                   <span>精选生活短剧: {scenarios.length} 部</span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-black/20 px-3 py-1.5 rounded-xl backdrop-blur-sm">
+                <div className="flex items-center gap-1.5 bg-black/20 px-3 py-1.5 rounded-md backdrop-blur-sm">
                   <Trophy className="w-4 h-4 text-amber-300" />
                   <span>已通关演职: {theaterProgress.completedTheaters.length} 部</span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-black/20 px-3 py-1.5 rounded-xl backdrop-blur-sm">
+                <div className="flex items-center gap-1.5 bg-black/20 px-3 py-1.5 rounded-md backdrop-blur-sm">
                   <Star className="w-4 h-4 fill-yellow-300 text-yellow-300" />
                   <span>荣誉小星章: {theaterProgress.totalStars} 颗</span>
                 </div>
@@ -350,7 +350,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                 <button
                   key={cat.id}
                   onClick={() => setSelectedTheaterCat(cat.id)}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer ${
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer ${
                     active
                       ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-orange-500/20 scale-[1.02]"
                       : "bg-card text-foreground hover:bg-muted border border-border"
@@ -481,15 +481,15 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-3 text-xs sm:text-sm font-bold">
-                <div className="flex items-center gap-1.5 bg-white border border-[#D3E4DE] text-[#123B3C] px-3 py-1.5 rounded-xl shadow-2xs">
+                <div className="flex items-center gap-1.5 bg-white border border-[#D3E4DE] text-[#123B3C] px-3 py-1.5 rounded-md shadow-2xs">
                   <Compass className="w-4 h-4 text-[#0F7B7A]" />
                   <span className="tabular-nums">探索站点：{slides.length} 站</span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-white border border-[#D3E4DE] text-[#123B3C] px-3 py-1.5 rounded-xl shadow-2xs">
+                <div className="flex items-center gap-1.5 bg-white border border-[#D3E4DE] text-[#123B3C] px-3 py-1.5 rounded-md shadow-2xs">
                   <span>📮</span>
                   <span className="tabular-nums">已收集邮戳：{passport.collectedStamps.length} 枚</span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-white border border-[#D3E4DE] text-[#123B3C] px-3 py-1.5 rounded-xl shadow-2xs">
+                <div className="flex items-center gap-1.5 bg-white border border-[#D3E4DE] text-[#123B3C] px-3 py-1.5 rounded-md shadow-2xs">
                   <Coins className="w-4 h-4 text-[#96690A]" />
                   <span className="tabular-nums">旅行金币：{passport.totalCoins} 枚</span>
                 </div>
@@ -502,9 +502,9 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
             <Link
               to={`/world/${continueSlide.id}`}
               data-testid="world-continue-card"
-              className="group rounded-2xl bg-white border border-[#D3E4DE] hover:border-[#0F7B7A] p-3.5 sm:p-4 flex items-center gap-3.5 shadow-2xs hover:shadow-md transition-all"
+              className="group rounded-xl bg-white border border-[#D3E4DE] hover:border-[#0F7B7A] p-3.5 sm:p-4 flex items-center gap-3.5 shadow-2xs hover:shadow-md transition-all"
             >
-              <div className="w-16 h-12 sm:w-24 sm:h-16 shrink-0 rounded-xl overflow-hidden bg-[#E7F2EF] border border-[#D3E4DE]/60">
+              <div className="w-16 h-12 sm:w-24 sm:h-16 shrink-0 rounded-md overflow-hidden bg-[#E7F2EF] border border-[#D3E4DE]/60">
                 <img
                   src={continueSlide.imageUrl}
                   alt={continueSlide.title}
@@ -535,7 +535,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                   {continueSlide.title} · {continueSlide.region.split("·")[0]}
                 </p>
               </div>
-              <span className="h-9 px-3 sm:px-4 rounded-xl bg-[#F2A93B] group-hover:bg-[#D69128] text-[#123B3C] text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
+              <span className="h-9 px-3 sm:px-4 rounded-md bg-[#F2A93B] group-hover:bg-[#D69128] text-[#123B3C] text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
                 <span>继续探索</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
@@ -560,7 +560,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="搜索英文名、中文标题或简介..."
                   data-testid="world-search-input"
-                  className="w-full h-10 pl-10 pr-9 rounded-2xl bg-white border border-[#D3E4DE] text-sm text-[#123B3C] placeholder:text-[#4E6B69]/70 focus:border-[#0F7B7A] focus:outline-none transition-colors"
+                  className="w-full h-10 pl-10 pr-9 rounded-xl bg-white border border-[#D3E4DE] text-sm text-[#123B3C] placeholder:text-[#4E6B69]/70 focus:border-[#0F7B7A] focus:outline-none transition-colors"
                 />
                 {searchQuery && (
                   <button
@@ -579,7 +579,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                 aria-pressed={onlyUncollected}
                 onClick={() => setOnlyUncollected((prev) => !prev)}
                 data-testid="world-uncollected-toggle"
-                className={`h-10 px-3.5 rounded-2xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 border transition-colors shrink-0 cursor-pointer ${
+                className={`h-10 px-3.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 border transition-colors shrink-0 cursor-pointer ${
                   onlyUncollected
                     ? "bg-[#0F7B7A] border-[#0F7B7A] text-white shadow-sm"
                     : "bg-white border-[#D3E4DE] text-[#123B3C] hover:bg-[#E7F2EF]"
@@ -613,7 +613,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setSelectedWorldRegion(reg.id)}
-                      className={`flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer ${
+                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer ${
                         active
                           ? "bg-[#0F7B7A] text-white shadow-sm scale-[1.02]"
                           : "bg-white text-[#123B3C] hover:bg-[#E7F2EF] border border-[#D3E4DE]"
@@ -719,7 +719,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                     }`}
                   >
                     {/* 拍立得照片 */}
-                    <div className="relative aspect-4/3 w-full rounded-2xl overflow-hidden bg-[#E7F2EF] mb-3 shadow-inner">
+                    <div className="relative aspect-4/3 w-full rounded-xl overflow-hidden bg-[#E7F2EF] mb-3 shadow-inner">
                       <img
                         src={slide.imageUrl}
                         alt={slide.title}
@@ -736,7 +736,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
 
                       {/* 地区标签 */}
                       <div className="absolute bottom-2 left-2">
-                        <span className="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-white text-[10px] font-bold flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-lg bg-black/60 backdrop-blur-md text-white text-[10px] font-bold flex items-center gap-1">
                           <MapPin className="w-2.5 h-2.5 text-[#F2A93B]" />
                           {slide.region.split("·")[0]}
                         </span>

@@ -424,7 +424,7 @@ export default function DialogueShow() {
     return (
       <div className="flex h-full min-h-[400px] w-full flex-col items-center justify-center space-y-4 bg-canvas p-6 text-center">
         <p className="text-base font-bold text-rose-700">{error || "课程不存在"}</p>
-        <Button onClick={() => navigate("/dialogues")} className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold">
+        <Button onClick={() => navigate("/dialogues")} className="rounded-md bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold">
           返回课程列表
         </Button>
       </div>
@@ -463,7 +463,7 @@ export default function DialogueShow() {
               {lesson.sceneZh}
               {partLabel ? `（${partLabel}）` : ""}
             </h1>
-            <span className="shrink-0 whitespace-nowrap rounded-md bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-bold text-[#123B3C] border border-[#D3E4DE]">
+            <span className="shrink-0 whitespace-nowrap rounded-lg bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-bold text-[#123B3C] border border-[#D3E4DE]">
               {lesson.theme}
             </span>
           </div>
@@ -487,7 +487,7 @@ export default function DialogueShow() {
                   key={step}
                   disabled={!isUnlocked}
                   onClick={() => isUnlocked && goToStep(step)}
-                  className={`flex items-center justify-center gap-1 rounded-xl py-1.5 px-1 text-center transition-all ${
+                  className={`flex items-center justify-center gap-1 rounded-md py-1.5 px-1 text-center transition-all ${
                     isCurrent
                       ? "bg-[#0F7B7A] text-white font-black shadow-xs"
                       : isCompleted
@@ -844,7 +844,7 @@ function DialogueVoiceRecorder({
             variant="outline"
             onClick={handlePlayTeacher}
             disabled={isRecording}
-            className="rounded-2xl border-[#D3E4DE] bg-white text-[#123B3C] font-bold hover:bg-[#E7F2EF] flex items-center gap-1.5 h-10 px-3.5"
+            className="rounded-xl border-[#D3E4DE] bg-white text-[#123B3C] font-bold hover:bg-[#E7F2EF] flex items-center gap-1.5 h-10 px-3.5"
           >
             <Volume2Icon className={`size-4 text-[#0F7B7A] ${isPlayingTeacher ? "animate-pulse" : ""}`} />
             <span>{isPlayingTeacher ? "停止原声" : "听原声"}</span>
@@ -856,7 +856,7 @@ function DialogueVoiceRecorder({
             type="button"
             size="sm"
             onClick={handleStartRecord}
-            className="rounded-2xl bg-[#0F7B7A] hover:bg-[#0A5E5D] font-black text-white shadow-sm flex items-center gap-1.5 px-4 h-10"
+            className="rounded-xl bg-[#0F7B7A] hover:bg-[#0A5E5D] font-black text-white shadow-sm flex items-center gap-1.5 px-4 h-10"
           >
             <MicIcon className="size-4" />
             <span>{recordedUrl ? "重新模仿" : "录音模仿"}</span>
@@ -866,7 +866,7 @@ function DialogueVoiceRecorder({
             type="button"
             size="sm"
             onClick={stopRecording}
-            className="rounded-2xl bg-rose-500 hover:bg-rose-600 font-black text-white shadow-sm flex items-center gap-1.5 px-4 h-10 animate-pulse"
+            className="rounded-xl bg-rose-500 hover:bg-rose-600 font-black text-white shadow-sm flex items-center gap-1.5 px-4 h-10 animate-pulse"
           >
             <SquareIcon className="size-4 fill-white" />
             <span>完成录音 ({recordingTime}s)</span>
@@ -880,7 +880,7 @@ function DialogueVoiceRecorder({
               size="sm"
               variant="outline"
               onClick={handlePlayMyRecording}
-              className="rounded-2xl border-[#D3E4DE] bg-white text-[#123B3C] font-bold hover:bg-[#E7F2EF] flex items-center gap-1.5 h-10 px-3.5"
+              className="rounded-xl border-[#D3E4DE] bg-white text-[#123B3C] font-bold hover:bg-[#E7F2EF] flex items-center gap-1.5 h-10 px-3.5"
             >
               <Volume2Icon className={`size-4 text-[#0F7B7A] ${isPlayingRecorded ? "animate-pulse" : ""}`} />
               <span>{isPlayingRecorded ? "暂停回放" : "听我的录音"}</span>
@@ -892,14 +892,14 @@ function DialogueVoiceRecorder({
                 size="sm"
                 variant="outline"
                 onClick={handleComparePlayback}
-                className="rounded-2xl border-[#0F7B7A]/40 bg-[#E7F2EF] text-[#0A5E5D] font-black hover:bg-[#D3E4DE]/60 flex items-center gap-1.5 h-10 px-3.5"
+                className="rounded-xl border-[#0F7B7A]/40 bg-[#E7F2EF] text-[#0A5E5D] font-black hover:bg-[#D3E4DE]/60 flex items-center gap-1.5 h-10 px-3.5"
               >
                 <PlayIcon className="size-3.5 text-[#0F7B7A]" />
                 <span>{isComparing ? "停止对比" : "原声 → 我的对比"}</span>
               </Button>
             )}
 
-            <span className="inline-flex items-center gap-1 rounded-xl border border-[#0F7B7A]/30 bg-[#E7F2EF] px-2.5 py-1 text-xs font-black text-[#0A5E5D]">
+            <span className="inline-flex items-center gap-1 rounded-md border border-[#0F7B7A]/30 bg-[#E7F2EF] px-2.5 py-1 text-xs font-black text-[#0A5E5D]">
               <CheckCircle2Icon className="size-3.5 text-[#0F7B7A]" />
               <span>已跟读对比</span>
             </span>
@@ -918,7 +918,7 @@ function DialogueVoiceRecorder({
             size="sm"
             onClick={handleStartRecord}
             disabled={isSubmitting}
-            className="rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] shadow-sm flex items-center gap-1.5 px-4 h-10"
+            className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] shadow-sm flex items-center gap-1.5 px-4 h-10"
           >
             <MicIcon className="size-4" />
             <span>{latestScore !== null ? "重新跟读" : "开始跟读评测"}</span>
@@ -927,7 +927,7 @@ function DialogueVoiceRecorder({
           <Button
             size="sm"
             onClick={stopRecording}
-            className="rounded-2xl bg-rose-500 hover:bg-rose-600 font-black text-white shadow-sm flex items-center gap-1.5 px-4 h-10 animate-pulse"
+            className="rounded-xl bg-rose-500 hover:bg-rose-600 font-black text-white shadow-sm flex items-center gap-1.5 px-4 h-10 animate-pulse"
           >
             <SquareIcon className="size-4 fill-white" />
             <span>完成录音 ({recordingTime}s)</span>
@@ -940,7 +940,7 @@ function DialogueVoiceRecorder({
             size="sm"
             variant="outline"
             onClick={handlePlayMyRecording}
-            className="rounded-2xl border-[#D3E4DE] bg-[#F3FAF8] text-[#123B3C] font-bold hover:bg-[#E7F2EF] flex items-center gap-1.5 h-10 px-3"
+            className="rounded-xl border-[#D3E4DE] bg-[#F3FAF8] text-[#123B3C] font-bold hover:bg-[#E7F2EF] flex items-center gap-1.5 h-10 px-3"
           >
             <Volume2Icon className="size-4 text-[#0F7B7A]" />
             <span>{isPlayingRecorded ? "暂停回放" : "听我的录音"}</span>
@@ -949,7 +949,7 @@ function DialogueVoiceRecorder({
 
         {/* 评测中状态 */}
         {isSubmitting && (
-          <div className="flex items-center gap-2 text-xs font-black text-[#0A5E5D] bg-[#E7F2EF] px-3 py-1.5 rounded-xl border border-[#D3E4DE]">
+          <div className="flex items-center gap-2 text-xs font-black text-[#0A5E5D] bg-[#E7F2EF] px-3 py-1.5 rounded-md border border-[#D3E4DE]">
             <div className="size-3.5 animate-spin rounded-full border-2 border-[#0F7B7A] border-t-transparent" />
             <span>AI 正在评测…</span>
           </div>
@@ -957,7 +957,7 @@ function DialogueVoiceRecorder({
 
         {/* 评测未出分：诚实提示，不显示假分 */}
         {assessmentFailed && !isSubmitting && (
-          <div className="flex items-center gap-2 text-xs font-black text-rose-800 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">
+          <div className="flex items-center gap-2 text-xs font-black text-rose-800 bg-rose-50 px-3 py-1.5 rounded-md border border-rose-200">
             <span>这次评测没能出分，请重新跟读一次。</span>
           </div>
         )}
@@ -966,7 +966,7 @@ function DialogueVoiceRecorder({
         {latestScore !== null && !isSubmitting && (
           <div className="flex flex-wrap items-center gap-2">
             <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-black text-xs border ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-black text-xs border ${
                 latestScore >= 75
                   ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                   : latestScore >= passThreshold
@@ -988,7 +988,7 @@ function DialogueVoiceRecorder({
             </div>
 
             {latestScore >= 75 && (
-              <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-black text-emerald-800">
+              <span className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-black text-emerald-800">
                 <AwardIcon className="size-3.5 text-emerald-600" />
                 <span>发音达标</span>
               </span>
@@ -1010,7 +1010,7 @@ function DialogueVoiceRecorder({
                     );
                   }
                 }}
-                className="rounded-2xl border-[#D3E4DE] bg-[#F3FAF8] text-[#123B3C] font-bold hover:bg-[#E7F2EF] flex items-center gap-1.5 h-10 px-3 cursor-pointer shadow-2xs"
+                className="rounded-xl border-[#D3E4DE] bg-[#F3FAF8] text-[#123B3C] font-bold hover:bg-[#E7F2EF] flex items-center gap-1.5 h-10 px-3 cursor-pointer shadow-2xs"
               >
                 <SparklesIcon className="size-4 text-[#0F7B7A]" />
                 <span>精准评测报告</span>
@@ -1160,7 +1160,7 @@ function Step1Intro({
             <img
               src="/assets/gangan/gangan_avatar240.png"
               alt="敢敢伴学"
-              className="size-14 shrink-0 rounded-2xl border border-[#D3E4DE] bg-[#E7F2EF] p-1 object-cover shadow-2xs"
+              className="size-14 shrink-0 rounded-xl border border-[#D3E4DE] bg-[#E7F2EF] p-1 object-cover shadow-2xs"
             />
             <div className="min-w-0">
               <span className="inline-flex items-center whitespace-nowrap shrink-0 text-xs font-black text-[#0A5E5D] bg-[#E7F2EF] px-2.5 py-0.5 rounded-full border border-[#D3E4DE]">
@@ -1179,7 +1179,7 @@ function Step1Intro({
               variant="outline"
               onClick={handleToggleAutoPlay}
               aria-pressed={!autoPlayIntro}
-              className={`shrink-0 rounded-2xl border text-xs font-bold flex items-center gap-1.5 h-10 px-3.5 transition-colors ${
+              className={`shrink-0 rounded-xl border text-xs font-bold flex items-center gap-1.5 h-10 px-3.5 transition-colors ${
                 autoPlayIntro
                   ? "border-[#D3E4DE] bg-white text-[#4E6B69] hover:bg-[#F3FAF8] hover:text-[#123B3C]"
                   : "border-[#0F7B7A]/40 bg-[#E7F2EF] text-[#0A5E5D] hover:bg-[#D3E4DE]/60"
@@ -1203,7 +1203,7 @@ function Step1Intro({
               size="sm"
               variant="outline"
               onClick={isPlayingTts ? () => { stopGanganPrompt(); setIsPlayingTts(false); } : handlePlayTts}
-              className="shrink-0 rounded-2xl border-[#D3E4DE] text-[#123B3C] bg-[#F3FAF8] hover:bg-[#E7F2EF] font-bold flex items-center gap-1.5 h-10 px-4"
+              className="shrink-0 rounded-xl border-[#D3E4DE] text-[#123B3C] bg-[#F3FAF8] hover:bg-[#E7F2EF] font-bold flex items-center gap-1.5 h-10 px-4"
             >
               {isPlayingTts ? (
                 <>
@@ -1225,12 +1225,12 @@ function Step1Intro({
           <img
             src={lesson.coverImage}
             alt={lesson.sceneZh}
-            className="w-full aspect-video rounded-2xl object-cover border border-[#D3E4DE]"
+            className="w-full aspect-video rounded-xl object-cover border border-[#D3E4DE]"
           />
         )}
 
         {/* 导入文案卡片 */}
-        <div className="rounded-2xl border border-[#D3E4DE] bg-[#E7F2EF] p-5 sm:p-7 space-y-3">
+        <div className="rounded-xl border border-[#D3E4DE] bg-[#E7F2EF] p-5 sm:p-7 space-y-3">
           <div className="flex items-center gap-2 text-xs font-black text-[#0A5E5D]">
             <SparklesIcon className="size-4 text-[#0F7B7A]" />
             <span>情景导语</span>
@@ -1241,7 +1241,7 @@ function Step1Intro({
         </div>
 
         {/* 本课目标（由 sceneZh + 行数生成） */}
-        <div className="flex items-center gap-2.5 rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] px-4 py-3">
+        <div className="flex items-center gap-2.5 rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] px-4 py-3">
           <TargetIcon className="size-4 shrink-0 text-[#0F7B7A]" />
           <p className="text-sm font-bold text-[#123B3C]">
             <span className="text-[#0A5E5D] font-black">本课目标：</span>
@@ -1251,7 +1251,7 @@ function Step1Intro({
 
         {/* 先认几个词（生词预热：可点发音 + 可收藏生词本） */}
         {warmupWords.length > 0 && (
-          <div className="space-y-2.5 rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8]/70 p-4">
+          <div className="space-y-2.5 rounded-xl border border-[#D3E4DE] bg-[#F3FAF8]/70 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#4E6B69]">
               <span className="flex items-center gap-1.5 font-black text-[#123B3C]">
                 <BookOpenIcon className="size-4 text-[#0F7B7A]" />
@@ -1269,7 +1269,7 @@ function Step1Intro({
                 return (
                   <div
                     key={word}
-                    className={`relative rounded-xl border transition-colors ${
+                    className={`relative rounded-md border transition-colors ${
                       isPlaying
                         ? "bg-[#E7F2EF] border-[#0F7B7A]"
                         : isFaved
@@ -1281,7 +1281,7 @@ function Step1Intro({
                       type="button"
                       onClick={() => handlePlayWarmupWord(word)}
                       aria-label={`朗读生词 ${word}`}
-                      className="w-full text-left p-2.5 pr-9 space-y-0.5 rounded-xl cursor-pointer"
+                      className="w-full text-left p-2.5 pr-9 space-y-0.5 rounded-md cursor-pointer"
                     >
                       <div className="flex items-center gap-1 font-black text-sm text-[#123B3C]">
                         <span className="truncate">{word}</span>
@@ -1306,7 +1306,7 @@ function Step1Intro({
                       aria-pressed={isFaved}
                       aria-label={isFaved ? `取消收藏 ${word}` : `收藏 ${word} 到生词本`}
                       title={isFaved ? "已收藏至生词本（点击移除）" : "收藏到生词本"}
-                      className={`absolute top-1.5 right-1.5 size-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                      className={`absolute top-1.5 right-1.5 size-7 rounded-2xl flex items-center justify-center transition-colors cursor-pointer ${
                         isFaved
                           ? "bg-[#F2A93B]/20 text-[#96690A] border border-[#F2A93B]/50"
                           : "text-[#4E6B69] hover:text-[#0F7B7A] hover:bg-[#F3FAF8]"
@@ -1337,7 +1337,7 @@ function Step1Intro({
               stopStandardTts();
               onNext();
             }}
-            className="rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] shadow-md hover:shadow-lg px-8 flex items-center gap-2 text-sm cursor-pointer"
+            className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] shadow-md hover:shadow-lg px-8 flex items-center gap-2 text-sm cursor-pointer"
           >
             <span>开始学习（听对话）</span>
             <ChevronRightIcon className="size-4" />
@@ -1639,7 +1639,7 @@ function Step2Listen({
         style={{ top: `${stickyTop}px` }}
         className="sticky z-10 -mx-4 px-4 sm:-mx-6 sm:px-6 pt-2 pb-2.5 -mt-2 bg-canvas border-b border-[#D3E4DE] shadow-[0_2px_8px_rgba(18,59,60,0.05)]"
       >
-        <div className="rounded-2xl border border-[#D3E4DE] bg-white p-3 sm:p-4 shadow-2xs space-y-2 sm:space-y-3">
+        <div className="rounded-xl border border-[#D3E4DE] bg-white p-3 sm:p-4 shadow-2xs space-y-2 sm:space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center whitespace-nowrap shrink-0 text-xs font-black text-[#0A5E5D] bg-[#E7F2EF] px-2.5 py-0.5 rounded-full border border-[#D3E4DE] tabular-nums">
@@ -1657,7 +1657,7 @@ function Step2Listen({
               variant="outline"
               onClick={() => setShowTranslation((prev) => !prev)}
               aria-pressed={showTranslation}
-              className={`rounded-xl border text-xs font-bold h-9 px-3 ${
+              className={`rounded-md border text-xs font-bold h-9 px-3 ${
                 showTranslation
                   ? "border-[#0F7B7A]/40 bg-[#E7F2EF] text-[#0A5E5D]"
                   : "border-[#D3E4DE] bg-white text-[#4E6B69] hover:bg-[#F3FAF8] hover:text-[#123B3C]"
@@ -1680,7 +1680,7 @@ function Step2Listen({
               size="sm"
               variant="outline"
               onClick={handleRestart}
-              className="rounded-xl border-[#D3E4DE] bg-[#F3FAF8] text-[#123B3C] font-bold hover:bg-[#E7F2EF] text-xs h-9"
+              className="rounded-md border-[#D3E4DE] bg-[#F3FAF8] text-[#123B3C] font-bold hover:bg-[#E7F2EF] text-xs h-9"
             >
               <RotateCcwIcon className="size-3.5 mr-1 text-[#0F7B7A]" />
               <span>从头重播</span>
@@ -1689,7 +1689,7 @@ function Step2Listen({
             <Button
               size="sm"
               onClick={handleTogglePlay}
-              className="rounded-xl bg-[#0F7B7A] hover:bg-[#0A5E5D] font-black text-white text-xs h-9 px-4"
+              className="rounded-md bg-[#0F7B7A] hover:bg-[#0A5E5D] font-black text-white text-xs h-9 px-4"
             >
               {isPlaying ? (
                 <>
@@ -1714,7 +1714,7 @@ function Step2Listen({
                 stopActiveAudio();
                 onNext();
               }}
-              className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] text-xs h-9 px-4"
+              className="rounded-md bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] text-xs h-9 px-4"
             >
               <span>下一步（逐句精学）</span>
               <ChevronRightIcon className="size-3.5 ml-1" />
@@ -1740,7 +1740,7 @@ function Step2Listen({
       {/* 连播结束后的理解小检验 + 继续入口：播完停在本步，点按才进下一步 */}
       {playbackFinished && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0F7B7A]/40 bg-[#E7F2EF] p-4 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#0F7B7A]/40 bg-[#E7F2EF] p-4 shadow-2xs">
             <span className="text-sm font-black text-[#123B3C]">
               整篇对话已听完，可以先做下方小检验再进入逐句精学。
             </span>
@@ -1754,7 +1754,7 @@ function Step2Listen({
                 stopActiveAudio();
                 onNext();
               }}
-              className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] text-xs h-9 px-4"
+              className="rounded-md bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] text-xs h-9 px-4"
             >
               <span>继续</span>
               <ChevronRightIcon className="size-3.5 ml-1" />
@@ -1783,7 +1783,7 @@ function Step2Listen({
                   return (
                     <div
                       key={q.id}
-                      className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 space-y-3"
+                      className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 space-y-3"
                     >
                       <div className="space-y-1">
                         <span className="inline-block rounded-full bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-black text-[#0A5E5D] border border-[#D3E4DE]">
@@ -1804,7 +1804,7 @@ function Step2Listen({
                               type="button"
                               disabled={isWrong || isSolved}
                               onClick={() => handleSelectQuizOption(q, optIdx)}
-                              className={`w-full text-left rounded-xl border px-3 py-2 text-xs sm:text-sm font-bold transition-colors ${
+                              className={`w-full text-left rounded-md border px-3 py-2 text-xs sm:text-sm font-bold transition-colors ${
                                 isCorrectChosen
                                   ? "border-emerald-400 bg-emerald-50 text-emerald-900"
                                   : isWrong
@@ -1841,7 +1841,7 @@ function Step2Listen({
 
       {/* 旁白字幕闪烁条 */}
       {narrationSubtitle && (
-        <div className="rounded-2xl border border-[#0F7B7A]/40 bg-[#E7F2EF] p-4 text-center text-sm font-black text-[#123B3C] shadow-sm animate-bounce">
+        <div className="rounded-xl border border-[#0F7B7A]/40 bg-[#E7F2EF] p-4 text-center text-sm font-black text-[#123B3C] shadow-sm animate-bounce">
           场景旁白：{narrationSubtitle}
         </div>
       )}
@@ -1851,7 +1851,7 @@ function Step2Listen({
         <img
           src={currentPlayingLine.image}
           alt={currentPlayingLine.translation || lesson.sceneZh}
-          className="w-full aspect-video rounded-2xl object-cover border border-[#D3E4DE]"
+          className="w-full aspect-video rounded-xl object-cover border border-[#D3E4DE]"
         />
       )}
 
@@ -1874,7 +1874,7 @@ function Step2Listen({
                   lineRefs.current[idx] = el;
                 }}
                 style={lineScrollStyle}
-                className={`rounded-2xl p-3 text-center text-xs font-bold transition-all ${
+                className={`rounded-xl p-3 text-center text-xs font-bold transition-all ${
                   isActive
                     ? "bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE] border-l-4 border-l-[#0F7B7A]"
                     : "bg-[#F3FAF8] text-[#4E6B69] border border-[#D3E4DE]/70"
@@ -1897,7 +1897,7 @@ function Step2Listen({
                 lineRefs.current[idx] = el;
               }}
               style={lineScrollStyle}
-              className={`flex items-start gap-3 rounded-2xl p-4 transition-all duration-300 ${
+              className={`flex items-start gap-3 rounded-xl p-4 transition-all duration-300 ${
                 isActive
                   ? "bg-[#E7F2EF] border border-[#D3E4DE] border-l-4 border-l-[#0F7B7A] shadow-xs"
                   : "bg-[#F3FAF8]/60 border border-[#D3E4DE]/70"
@@ -1906,11 +1906,11 @@ function Step2Listen({
               {/* 头像 */}
               <div className="shrink-0">
                 {isA ? (
-                  <div className="size-10 rounded-2xl bg-[#E7F2EF] border border-[#0F7B7A]/30 flex items-center justify-center font-black text-xs text-[#0A5E5D] shadow-2xs">
+                  <div className="size-10 rounded-xl bg-[#E7F2EF] border border-[#0F7B7A]/30 flex items-center justify-center font-black text-xs text-[#0A5E5D] shadow-2xs">
                     {getCharacterInitial(lesson, "A")}
                   </div>
                 ) : (
-                  <div className="size-10 rounded-2xl bg-slate-100 border border-slate-300 flex items-center justify-center font-black text-xs text-[#123B3C] shadow-2xs">
+                  <div className="size-10 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center font-black text-xs text-[#123B3C] shadow-2xs">
                     {getCharacterInitial(lesson, "B")}
                   </div>
                 )}
@@ -1935,7 +1935,7 @@ function Step2Listen({
                     type="button"
                     onClick={() => handleReplayLine(line)}
                     aria-label={`重播第 ${idx + 1} 句`}
-                    className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                       isReplayingLine
                         ? "border-[#0F7B7A] bg-[#0F7B7A] text-white"
                         : "border-[#D3E4DE] bg-white text-[#0A5E5D] hover:bg-[#E7F2EF]"
@@ -2018,7 +2018,7 @@ function WordIpaRow({
         const ipa = m ? map[m[0].toLowerCase()] : undefined;
         return (
           <span key={i} className="inline-flex flex-col items-center gap-1">
-            <span className="inline-block rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] px-2 py-1 font-serif text-[22px] font-black leading-none text-[#123B3C] shadow-2xs sm:text-2xl">
+            <span className="inline-block rounded-md border border-[#D3E4DE] bg-[#F3FAF8] px-2 py-1 font-serif text-[22px] font-black leading-none text-[#123B3C] shadow-2xs sm:text-2xl">
               {tok}
             </span>
             <span className="h-4 text-[13px] font-semibold leading-none text-[#4E6B69]">
@@ -2041,7 +2041,7 @@ function SentencePills({
   onPick?: (key: number) => void;
 }) {
   return (
-    <div className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#D3E4DE] bg-white px-3 py-2.5 shadow-2xs">
+    <div className="flex items-center gap-1.5 overflow-x-auto rounded-xl border border-[#D3E4DE] bg-white px-3 py-2.5 shadow-2xs">
       <span className="mr-1 shrink-0 text-[11px] font-black text-[#4E6B69]">句子</span>
       {items.map((it) => {
         const isActive = it.key === activeKey;
@@ -2165,7 +2165,7 @@ function Step3DictationCard({
       {/* 头部 */}
       <div className="flex items-center justify-between border-b border-sky-100 pb-4">
         <div className="flex items-center gap-2.5">
-          <span className="rounded-xl border border-sky-200 bg-sky-100 px-2.5 py-1 text-xs font-black text-sky-900">
+          <span className="rounded-md border border-sky-200 bg-sky-100 px-2.5 py-1 text-xs font-black text-sky-900">
             {getCharacterName(lesson, line.speaker)}
           </span>
           <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-black text-sky-800">
@@ -2198,7 +2198,7 @@ function Step3DictationCard({
           {target.map((w, i) => (
             <span
               key={i}
-              className="inline-block rounded-xl border border-dashed border-sky-300 bg-sky-50/70 px-2 py-1.5 font-mono text-sm font-bold tracking-widest text-sky-700"
+              className="inline-block rounded-md border border-dashed border-sky-300 bg-sky-50/70 px-2 py-1.5 font-mono text-sm font-bold tracking-widest text-sky-700"
             >
               {"_".repeat(w.length)}
             </span>
@@ -2222,7 +2222,7 @@ function Step3DictationCard({
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="w-full rounded-2xl border-2 border-sky-200 bg-sky-50/40 px-4 py-3 font-serif text-lg font-bold text-slate-900 outline-none placeholder:text-slate-400 focus:border-sky-400"
+            className="w-full rounded-xl border-2 border-sky-200 bg-sky-50/40 px-4 py-3 font-serif text-lg font-bold text-slate-900 outline-none placeholder:text-slate-400 focus:border-sky-400"
           />
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -2231,7 +2231,7 @@ function Step3DictationCard({
                 size="sm"
                 variant="ghost"
                 onClick={() => setShowChinese((s) => !s)}
-                className="flex h-8 items-center gap-1.5 rounded-xl border border-sky-200/70 px-3 text-xs font-bold text-sky-700 hover:bg-sky-50"
+                className="flex h-8 items-center gap-1.5 rounded-md border border-sky-200/70 px-3 text-xs font-bold text-sky-700 hover:bg-sky-50"
               >
                 <EyeIcon className="size-3.5" />
                 <span>{showChinese ? "收起中文" : "看中文提示"}</span>
@@ -2248,13 +2248,13 @@ function Step3DictationCard({
               type="submit"
               size="sm"
               disabled={normDictTokens(input).length === 0}
-              className="h-10 rounded-xl bg-sky-500 px-5 text-xs font-black text-white hover:bg-sky-600 disabled:opacity-50"
+              className="h-10 rounded-md bg-sky-500 px-5 text-xs font-black text-white hover:bg-sky-600 disabled:opacity-50"
             >
               检查答案
             </Button>
           </div>
           {showChinese && (
-            <p className="rounded-xl border border-sky-100 bg-sky-50/70 px-3 py-2 text-sm font-bold text-sky-950">
+            <p className="rounded-md border border-sky-100 bg-sky-50/70 px-3 py-2 text-sm font-bold text-sky-950">
               {line.translation}
             </p>
           )}
@@ -2265,7 +2265,7 @@ function Step3DictationCard({
       {result && (
         <div className="space-y-4">
           <div
-            className={`rounded-2xl border-2 p-4 text-center text-sm font-black ${
+            className={`rounded-xl border-2 p-4 text-center text-sm font-black ${
               result.allOk
                 ? "border-emerald-300 bg-emerald-50 text-emerald-900"
                 : "border-rose-200 bg-rose-50 text-rose-900"
@@ -2282,7 +2282,7 @@ function Step3DictationCard({
             {result.rows.map((r, i) => (
               <span key={i} className="inline-flex flex-col items-center gap-1">
                 <span
-                  className={`inline-block rounded-xl border px-2 py-1 font-serif text-lg font-black leading-none ${
+                  className={`inline-block rounded-md border px-2 py-1 font-serif text-lg font-black leading-none ${
                     r.ok
                       ? "border-emerald-300 bg-emerald-100 text-emerald-900"
                       : "border-rose-300 bg-rose-100 text-rose-900"
@@ -2317,7 +2317,7 @@ function Step3DictationCard({
                   <Button
                     size="sm"
                     onClick={onNextLine}
-                    className="flex h-11 items-center gap-1.5 rounded-2xl bg-emerald-500 px-6 text-sm font-black text-white shadow-md hover:bg-emerald-600"
+                    className="flex h-11 items-center gap-1.5 rounded-xl bg-emerald-500 px-6 text-sm font-black text-white shadow-md hover:bg-emerald-600"
                   >
                     <span>下一句</span>
                     <ChevronRightIcon className="size-4" />
@@ -2338,7 +2338,7 @@ function Step3DictationCard({
                   variant="outline"
                   onClick={play}
                   disabled={isPlaying}
-                  className="h-10 rounded-xl border-sky-200 bg-sky-50 px-4 text-xs font-bold text-sky-900 hover:bg-sky-100"
+                  className="h-10 rounded-md border-sky-200 bg-sky-50 px-4 text-xs font-bold text-sky-900 hover:bg-sky-100"
                 >
                   <Volume2Icon className="mr-1 size-3.5" />
                   <span>再听一次</span>
@@ -2349,7 +2349,7 @@ function Step3DictationCard({
                     setResult(null);
                     setInput("");
                   }}
-                  className="h-10 rounded-xl bg-sky-500 px-5 text-xs font-black text-white hover:bg-sky-600"
+                  className="h-10 rounded-md bg-sky-500 px-5 text-xs font-black text-white hover:bg-sky-600"
                 >
                   重新输入
                 </Button>
@@ -2361,7 +2361,7 @@ function Step3DictationCard({
 
       {/* 看答案揭示 */}
       {revealed && !result && (
-        <div className="space-y-3 rounded-2xl border border-[#D3E4DE] bg-[#E7F2EF] p-4">
+        <div className="space-y-3 rounded-xl border border-[#D3E4DE] bg-[#E7F2EF] p-4">
           <p className="text-xs font-black text-[#123B3C]">参考答案（看完可再写一遍）</p>
           <WordIpaRow text={spoken} map={ipaMap} />
           <p className="text-sm font-bold text-[#4E6B69]">{line.translation}</p>
@@ -2370,7 +2370,7 @@ function Step3DictationCard({
               size="sm"
               variant="outline"
               onClick={() => setRevealed(false)}
-              className="h-9 rounded-xl border-[#D3E4DE] bg-white px-4 text-xs font-bold text-[#123B3C] hover:bg-[#F3FAF8]"
+              className="h-9 rounded-md border-[#D3E4DE] bg-white px-4 text-xs font-bold text-[#123B3C] hover:bg-[#F3FAF8]"
             >
               收起答案，继续写
             </Button>
@@ -2492,7 +2492,7 @@ function Step3Study({
     <div className="relative space-y-5">
       <StreakBar streak={streak} />
       {/* 顶部指示与翻句控制器 */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D3E4DE] bg-white p-4 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D3E4DE] bg-white p-4 shadow-2xs">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center whitespace-nowrap shrink-0 text-xs font-black text-[#0A5E5D] bg-[#E7F2EF] px-2.5 py-0.5 rounded-full border border-[#D3E4DE]">
             第三步 · 逐句精学
@@ -2514,7 +2514,7 @@ function Step3Study({
               stopActiveAudio();
               onNext();
             }}
-            className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] text-xs h-9 px-4"
+            className="rounded-md bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] text-xs h-9 px-4"
           >
             <span>进入角色扮演</span>
             <ChevronRightIcon className="size-3.5 ml-1" />
@@ -2525,10 +2525,10 @@ function Step3Study({
       {/* 模式切换：跟读 / 听写 */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-2xl border border-[#D3E4DE] bg-white p-1 shadow-2xs">
+          <div className="flex rounded-xl border border-[#D3E4DE] bg-white p-1 shadow-2xs">
             <button
               onClick={() => setMode("study")}
-              className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-black transition-all ${
+              className={`flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-black transition-all ${
                 mode === "study" ? "bg-[#0F7B7A] text-white" : "text-[#4E6B69] hover:text-[#123B3C]"
               }`}
             >
@@ -2537,7 +2537,7 @@ function Step3Study({
             </button>
             <button
               onClick={() => setMode("dictation")}
-              className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-black transition-all ${
+              className={`flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-black transition-all ${
                 mode === "dictation" ? "bg-[#0F7B7A] text-white" : "text-[#4E6B69] hover:text-[#123B3C]"
               }`}
             >
@@ -2561,7 +2561,7 @@ function Step3Study({
               stopActiveAudio();
               onJumpToRolePlay(currentLine.seq);
             }}
-            className="rounded-xl border-[#0F7B7A]/40 bg-[#E7F2EF] text-[#0A5E5D] hover:bg-[#D3E4DE]/60 font-black text-xs h-9 px-3.5 flex items-center gap-1.5"
+            className="rounded-md border-[#0F7B7A]/40 bg-[#E7F2EF] text-[#0A5E5D] hover:bg-[#D3E4DE]/60 font-black text-xs h-9 px-3.5 flex items-center gap-1.5"
           >
             <UsersIcon className="size-3.5 text-[#0F7B7A]" />
             <span>角色扮演这一句</span>
@@ -2591,7 +2591,7 @@ function Step3Study({
 
       {/* 先跟读一遍：播原声 → 录音回放对比（只录音回放，不调评测、不出分、不入档） */}
       {currentLine && (
-        <div className="rounded-2xl border border-[#D3E4DE] bg-white p-4 sm:p-5 shadow-2xs space-y-3">
+        <div className="rounded-xl border border-[#D3E4DE] bg-white p-4 sm:p-5 shadow-2xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center rounded-full bg-[#E7F2EF] px-2.5 py-0.5 text-[11px] font-black text-[#0A5E5D] border border-[#D3E4DE]">
@@ -2624,7 +2624,7 @@ function Step3Study({
           {/* 卡片头部 */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D3E4DE] pb-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center whitespace-nowrap shrink-0 rounded-xl bg-[#E7F2EF] px-2.5 py-1 text-xs font-black text-[#0A5E5D] border border-[#D3E4DE]">
+              <span className="inline-flex items-center whitespace-nowrap shrink-0 rounded-md bg-[#E7F2EF] px-2.5 py-1 text-xs font-black text-[#0A5E5D] border border-[#D3E4DE]">
                 {getCharacterName(lesson, currentLine.speaker)}
               </span>
 
@@ -2659,7 +2659,7 @@ function Step3Study({
                 stopActiveAudio();
                 onJumpToRolePlay(currentLine.seq);
               }}
-              className="rounded-xl border-[#0F7B7A]/40 bg-[#E7F2EF] text-[#0A5E5D] hover:bg-[#D3E4DE]/60 font-black text-xs h-9 px-3.5 flex items-center gap-1.5"
+              className="rounded-md border-[#0F7B7A]/40 bg-[#E7F2EF] text-[#0A5E5D] hover:bg-[#D3E4DE]/60 font-black text-xs h-9 px-3.5 flex items-center gap-1.5"
             >
               <UsersIcon className="size-3.5 text-[#0F7B7A]" />
               <span>角色扮演这一句</span>
@@ -2673,7 +2673,7 @@ function Step3Study({
             {/* 中文译文（默认收起，点「看中文」展开） */}
             <div className="pt-1">
               {showChineseMap[currentLine.seq] ? (
-                <div className="flex items-center justify-between rounded-2xl bg-[#E7F2EF] border border-[#D3E4DE] p-3.5">
+                <div className="flex items-center justify-between rounded-xl bg-[#E7F2EF] border border-[#D3E4DE] p-3.5">
                   <p className="text-sm font-bold text-[#123B3C]">
                     {currentLine.translation}
                   </p>
@@ -2692,7 +2692,7 @@ function Step3Study({
                   size="sm"
                   variant="ghost"
                   onClick={() => toggleChinese(currentLine.seq)}
-                  className="text-xs font-bold text-[#0F7B7A] hover:bg-[#E7F2EF] h-8 px-3 rounded-xl flex items-center gap-1.5 border border-[#D3E4DE]"
+                  className="text-xs font-bold text-[#0F7B7A] hover:bg-[#E7F2EF] h-8 px-3 rounded-md flex items-center gap-1.5 border border-[#D3E4DE]"
                 >
                   <EyeIcon className="size-3.5 text-[#0F7B7A]" />
                   <span>看中文译文</span>
@@ -2702,7 +2702,7 @@ function Step3Study({
           </div>
 
           {/* 跟读评测区 */}
-          <div className="rounded-2xl border-2 border-dashed border-[#D3E4DE] bg-[#F3FAF8] p-5 space-y-3">
+          <div className="rounded-xl border-2 border-dashed border-[#D3E4DE] bg-[#F3FAF8] p-5 space-y-3">
             <div className="text-xs font-black text-[#123B3C]">
               跟读与发音评测
             </div>
@@ -2757,7 +2757,7 @@ function Step3Study({
 
       {/* 底部动作条：上一句 / 听原声 / 下一句 */}
       {currentLine && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#D3E4DE] bg-white p-3 shadow-2xs">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[#D3E4DE] bg-white p-3 shadow-2xs">
           <Button
             size="sm"
             variant="outline"
@@ -2766,7 +2766,7 @@ function Step3Study({
               stopActiveAudio();
               setActiveIdx((p) => Math.max(0, p - 1));
             }}
-            className="h-10 rounded-xl border-[#D3E4DE] bg-[#F3FAF8] px-4 text-xs font-bold text-[#123B3C] hover:bg-[#E7F2EF]"
+            className="h-10 rounded-md border-[#D3E4DE] bg-[#F3FAF8] px-4 text-xs font-bold text-[#123B3C] hover:bg-[#E7F2EF]"
           >
             <ChevronLeftIcon className="mr-1 size-3.5" />
             <span>上一句</span>
@@ -2776,7 +2776,7 @@ function Step3Study({
             size="sm"
             onClick={() => handlePlayLineAudio(currentLine.audio)}
             disabled={isPlayingAudio}
-            className="flex h-10 items-center gap-1.5 rounded-xl bg-[#0F7B7A] px-5 text-xs font-black text-white shadow-2xs hover:bg-[#0A5E5D]"
+            className="flex h-10 items-center gap-1.5 rounded-md bg-[#0F7B7A] px-5 text-xs font-black text-white shadow-2xs hover:bg-[#0A5E5D]"
           >
             <Volume2Icon className={`size-4 ${isPlayingAudio ? "animate-pulse" : ""}`} />
             <span>{isPlayingAudio ? "正在播放示范…" : "听原声示范"}</span>
@@ -2790,7 +2790,7 @@ function Step3Study({
               stopActiveAudio();
               setActiveIdx((p) => Math.min(studyLines.length - 1, p + 1));
             }}
-            className="h-10 rounded-xl border-[#D3E4DE] bg-[#F3FAF8] px-4 text-xs font-bold text-[#123B3C] hover:bg-[#E7F2EF]"
+            className="h-10 rounded-md border-[#D3E4DE] bg-[#F3FAF8] px-4 text-xs font-bold text-[#123B3C] hover:bg-[#E7F2EF]"
           >
             <span>下一句</span>
             <ChevronRightIcon className="ml-1 size-3.5" />
@@ -2943,7 +2943,7 @@ function Step4RolePlay({
     <div className="relative space-y-5">
       <StreakBar streak={streak} />
       {/* 顶部状态提示条 */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D3E4DE] bg-white p-4 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D3E4DE] bg-white p-4 shadow-2xs">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center whitespace-nowrap shrink-0 text-xs font-black text-[#0A5E5D] bg-[#E7F2EF] px-2.5 py-0.5 rounded-full border border-[#D3E4DE]">
             第四步 · 角色扮演
@@ -2968,7 +2968,7 @@ function Step4RolePlay({
               setBLinePassedMap({});
               setBLatestScore(null);
             }}
-            className="rounded-xl border-[#D3E4DE] bg-[#F3FAF8] text-[#123B3C] font-bold hover:bg-[#E7F2EF] text-xs h-9"
+            className="rounded-md border-[#D3E4DE] bg-[#F3FAF8] text-[#123B3C] font-bold hover:bg-[#E7F2EF] text-xs h-9"
           >
             <RotateCcwIcon className="size-3.5 mr-1 text-[#0F7B7A]" />
             <span>重新开始扮演</span>
@@ -2980,7 +2980,7 @@ function Step4RolePlay({
               stopActiveAudio();
               onNext();
             }}
-            className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] text-xs h-9 px-4"
+            className="rounded-md bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] text-xs h-9 px-4"
           >
             <span>直接去小结</span>
             <ChevronRightIcon className="size-3.5 ml-1" />
@@ -3003,7 +3003,7 @@ function Step4RolePlay({
 
       {/* 旁白即时字幕条 */}
       {narrationSubtitle && (
-        <div className="rounded-2xl border border-[#0F7B7A]/40 bg-[#E7F2EF] p-4 text-center text-sm font-black text-[#123B3C] shadow-sm">
+        <div className="rounded-xl border border-[#0F7B7A]/40 bg-[#E7F2EF] p-4 text-center text-sm font-black text-[#123B3C] shadow-sm">
           🎬 情景旁白：{narrationSubtitle}
         </div>
       )}
@@ -3018,7 +3018,7 @@ function Step4RolePlay({
                 <img
                   src="/assets/gangan/gangan_avatar240.png"
                   alt="敢敢"
-                  className="size-14 rounded-2xl border border-[#D3E4DE] bg-[#E7F2EF] p-1 object-cover shadow-2xs"
+                  className="size-14 rounded-xl border border-[#D3E4DE] bg-[#E7F2EF] p-1 object-cover shadow-2xs"
                 />
                 <div>
                   <span className="inline-flex items-center whitespace-nowrap shrink-0 text-xs font-black text-[#0A5E5D] bg-[#E7F2EF] px-2.5 py-0.5 rounded-full border border-[#D3E4DE]">
@@ -3040,7 +3040,7 @@ function Step4RolePlay({
                 return (
                   <div className="space-y-3">
                     {mixedInfo.sceneNoteEn && (
-                      <div className="inline-block rounded-xl bg-[#E7F2EF] border border-[#D3E4DE] px-3 py-1 text-xs font-black text-[#123B3C]">
+                      <div className="inline-block rounded-md bg-[#E7F2EF] border border-[#D3E4DE] px-3 py-1 text-xs font-black text-[#123B3C]">
                         场景情景：[{mixedInfo.sceneNoteZh || mixedInfo.sceneNoteEn}]
                       </div>
                     )}
@@ -3056,7 +3056,7 @@ function Step4RolePlay({
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D3E4DE] pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="size-12 shrink-0 rounded-2xl bg-slate-100 border border-slate-300 text-[#123B3C] flex items-center justify-center font-black text-base shadow-2xs">
+                  <div className="size-12 shrink-0 rounded-xl bg-slate-100 border border-slate-300 text-[#123B3C] flex items-center justify-center font-black text-base shadow-2xs">
                     {getCharacterInitial(lesson, "B")}
                   </div>
                   <div>
@@ -3074,7 +3074,7 @@ function Step4RolePlay({
                   variant="outline"
                   onClick={handleReplayBDemo}
                   disabled={isPlayingDemo}
-                  className="rounded-2xl border-[#D3E4DE] bg-[#F3FAF8] text-[#123B3C] hover:bg-[#E7F2EF] font-black text-xs h-10 px-4 flex items-center gap-1.5"
+                  className="rounded-xl border-[#D3E4DE] bg-[#F3FAF8] text-[#123B3C] hover:bg-[#E7F2EF] font-black text-xs h-10 px-4 flex items-center gap-1.5"
                 >
                   <Volume2Icon className={`size-4 text-[#0F7B7A] ${isPlayingDemo ? "animate-pulse" : ""}`} />
                   <span>{isPlayingDemo ? "正在示范中…" : "重播示范原声"}</span>
@@ -3090,7 +3090,7 @@ function Step4RolePlay({
               </div>
 
               {/* 跟读评测与录音打分 */}
-              <div className="rounded-2xl border-2 border-dashed border-[#D3E4DE] bg-[#F3FAF8] p-5 space-y-4">
+              <div className="rounded-xl border-2 border-dashed border-[#D3E4DE] bg-[#F3FAF8] p-5 space-y-4">
                 <DialogueVoiceRecorder
                   key={currentLine.seq}
                   referenceText={currentLine.text}
@@ -3141,7 +3141,7 @@ function Step4RolePlay({
 
                 {/* 变体机关：B 行变体在评测后以「还可以这样说」形式展示 */}
                 {bLatestScore !== null && currentLine.variants && currentLine.variants.length > 0 && (
-                  <div className="mt-4 rounded-2xl border border-[#D3E4DE] bg-white p-4 space-y-3">
+                  <div className="mt-4 rounded-xl border border-[#D3E4DE] bg-white p-4 space-y-3">
                     <div className="flex items-center gap-1.5 text-xs font-black text-[#123B3C]">
                       <SparklesIcon className="size-4 text-[#0F7B7A]" />
                       <span>替换表达：</span>
@@ -3151,7 +3151,7 @@ function Step4RolePlay({
                       {currentLine.variants.map((v) => (
                         <div
                           key={v.id}
-                          className="flex items-center justify-between rounded-xl bg-[#F3FAF8] p-3 border border-[#D3E4DE]"
+                          className="flex items-center justify-between rounded-md bg-[#F3FAF8] p-3 border border-[#D3E4DE]"
                         >
                           <div>
                             <div className="text-sm font-black text-[#123B3C] font-serif">
@@ -3182,7 +3182,7 @@ function Step4RolePlay({
                     <Button
                       size="sm"
                       onClick={advanceToNextLine}
-                      className="rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] h-11 px-6 shadow-md flex items-center gap-1.5 text-sm"
+                      className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] h-11 px-6 shadow-md flex items-center gap-1.5 text-sm"
                     >
                       <span>下一句</span>
                       <ChevronRightIcon className="size-4" />
@@ -3387,7 +3387,7 @@ function Step5Summary({
               <img
                 src="/assets/gangan/gangan_avatar240.png"
                 alt="敢敢"
-                className="size-20 rounded-2xl border border-[#D3E4DE] bg-[#E7F2EF] p-1 object-cover shadow-2xs"
+                className="size-20 rounded-xl border border-[#D3E4DE] bg-[#E7F2EF] p-1 object-cover shadow-2xs"
               />
               <div className="space-y-1">
                 <h2 className="text-base sm:text-lg font-black text-[#123B3C] tracking-tight">
@@ -3410,7 +3410,7 @@ function Step5Summary({
         </div>
 
         {/* 各行得分回顾列表 */}
-        <div className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-5 text-left space-y-3">
+        <div className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-5 text-left space-y-3">
           <div className="text-xs font-black text-[#123B3C] flex items-center gap-1.5">
             <AwardIcon className="size-4 text-[#0F7B7A]" />
             <span>我的台词得分回顾 ({bLines.length} 句)</span>
@@ -3423,7 +3423,7 @@ function Step5Summary({
               return (
                 <div
                   key={line.seq}
-                  className="flex items-center justify-between rounded-xl bg-white p-3 border border-[#D3E4DE]"
+                  className="flex items-center justify-between rounded-md bg-white p-3 border border-[#D3E4DE]"
                 >
                   <div className="space-y-0.5 pr-3">
                     <div className="text-xs font-bold text-[#4E6B69]">
@@ -3441,7 +3441,7 @@ function Step5Summary({
                     {hasScore ? (
                       <>
                         <span
-                          className={`text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg border ${
+                          className={`text-xs sm:text-sm font-black px-2.5 py-1 rounded-2xl border ${
                             score >= 75
                               ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                               : score >= 60
@@ -3452,14 +3452,14 @@ function Step5Summary({
                           {score}分 · {score >= 60 ? "读完 ✓" : "这一句再练一次"}
                         </span>
                         {score >= 75 && (
-                          <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-black text-emerald-800">
+                          <span className="inline-flex items-center gap-1 rounded-2xl border border-emerald-300 bg-emerald-50 px-2 py-1 text-xs font-black text-emerald-800">
                             <AwardIcon className="size-3.5 text-emerald-600" />
                             <span>发音达标</span>
                           </span>
                         )}
                       </>
                     ) : (
-                      <span className="text-sm font-bold px-2.5 py-1 rounded-lg border bg-slate-100 text-[#4E6B69] border-[#D3E4DE]">
+                      <span className="text-sm font-bold px-2.5 py-1 rounded-2xl border bg-slate-100 text-[#4E6B69] border-[#D3E4DE]">
                         未作答
                       </span>
                     )}
@@ -3476,7 +3476,7 @@ function Step5Summary({
             <Button
               size="lg"
               onClick={onContinueRolePlay}
-              className="w-full sm:w-auto rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-black px-8 h-12 flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
+              className="w-full sm:w-auto rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-black px-8 h-12 flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
             >
               <span>继续角色扮演</span>
               <ChevronRightIcon className="size-4" />
@@ -3487,7 +3487,7 @@ function Step5Summary({
             size="lg"
             variant="outline"
             onClick={onReplay}
-            className="w-full sm:w-auto rounded-2xl border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] text-[#123B3C] font-black px-8 h-12 flex items-center justify-center gap-2"
+            className="w-full sm:w-auto rounded-xl border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] text-[#123B3C] font-black px-8 h-12 flex items-center justify-center gap-2"
           >
             <RotateCcwIcon className="size-4 text-[#0F7B7A]" />
             <span>{isAllAnswered ? "再来一遍" : "从头学习"}</span>
@@ -3499,8 +3499,8 @@ function Step5Summary({
             onClick={onBack}
             className={
               isAllAnswered
-                ? "w-full sm:w-auto rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-black px-8 h-12 flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
-                : "w-full sm:w-auto rounded-2xl border-[#D3E4DE] bg-white hover:bg-[#F3FAF8] text-[#123B3C] font-bold px-8 h-12 flex items-center justify-center gap-2"
+                ? "w-full sm:w-auto rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-black px-8 h-12 flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
+                : "w-full sm:w-auto rounded-xl border-[#D3E4DE] bg-white hover:bg-[#F3FAF8] text-[#123B3C] font-bold px-8 h-12 flex items-center justify-center gap-2"
             }
           >
             <span>返回课程列表</span>
@@ -3530,7 +3530,7 @@ function Step5Summary({
               return (
                 <div
                   key={line.seq}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-3.5"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-3.5"
                 >
                   <div className="min-w-0 space-y-1.5">
                     <div className="text-sm font-black text-[#123B3C] font-serif break-words">
@@ -3538,7 +3538,7 @@ function Step5Summary({
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-flex items-center text-xs font-black px-2.5 py-0.5 rounded-lg border tabular-nums ${
+                        className={`inline-flex items-center text-xs font-black px-2.5 py-0.5 rounded-2xl border tabular-nums ${
                           score >= 60
                             ? "bg-[#E7F2EF] text-[#0A5E5D] border-[#0F7B7A]/30"
                             : "bg-amber-50 text-amber-900 border-amber-300"
@@ -3553,7 +3553,7 @@ function Step5Summary({
                     type="button"
                     size="sm"
                     onClick={() => onRetryLine?.(line.seq)}
-                    className="w-full sm:w-auto shrink-0 rounded-xl bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white font-black min-h-[44px] sm:min-h-[36px] px-4 flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full sm:w-auto shrink-0 rounded-md bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white font-black min-h-[44px] sm:min-h-[36px] px-4 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <RotateCcwIcon aria-hidden="true" className="size-3.5" />
                     <span>重练</span>
@@ -3563,12 +3563,12 @@ function Step5Summary({
             })}
           </div>
         ) : isAllAnswered ? (
-          <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm font-bold text-emerald-800">
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm font-bold text-emerald-800">
             <CheckCircle2Icon aria-hidden="true" className="size-4 text-emerald-600 shrink-0" />
             <span>本课句子全部达标（≥75）</span>
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] px-4 py-3 text-sm font-bold text-[#4E6B69]">
+          <div className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] px-4 py-3 text-sm font-bold text-[#4E6B69]">
             {answeredCount > 0
               ? `已作答的 ${answeredCount} 句均已达标（≥75），完成全部台词后可完整结算。`
               : "暂无已作答的台词，完成角色扮演后低于 75 分的句子会列在这里。"}
@@ -3595,7 +3595,7 @@ function Step5Summary({
               return (
                 <div
                   key={word}
-                  className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition-colors ${
+                  className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors ${
                     isFaved
                       ? "border-[#F2A93B] bg-[#F3FAF8]"
                       : "border-[#D3E4DE] bg-[#F3FAF8]/60"
@@ -3618,7 +3618,7 @@ function Step5Summary({
                     variant={isFaved ? "outline" : "default"}
                     aria-pressed={isFaved}
                     onClick={() => handleToggleVocabFav(word)}
-                    className={`shrink-0 rounded-xl font-black text-xs min-h-[44px] sm:min-h-[36px] px-3 flex items-center gap-1.5 cursor-pointer ${
+                    className={`shrink-0 rounded-md font-black text-xs min-h-[44px] sm:min-h-[36px] px-3 flex items-center gap-1.5 cursor-pointer ${
                       isFaved
                         ? "border-[#F2A93B] bg-[#F2A93B]/15 text-[#96690A] hover:bg-[#F2A93B]/25"
                         : "bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white"

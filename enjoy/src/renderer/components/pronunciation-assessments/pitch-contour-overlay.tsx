@@ -912,13 +912,13 @@ chartInstanceRef.current = new Chart(canvasRef.current, {
 
   return (
     <div
-      className={`rounded-2xl border border-indigo-200/80 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-500/5 via-background to-pink-500/5 p-4 sm:p-5 shadow-xs ${className}`}
+      className={`rounded-xl border border-indigo-200/80 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-500/5 via-background to-pink-500/5 p-4 sm:p-5 shadow-xs ${className}`}
     >
       {/* 头部：标题与工具栏（响应式两行结构，B11/B3/B5） */}
       <div className="flex flex-col gap-2.5 mb-3">
         {/* 第一行：标题（去英文副标，换孩子说法 B5） */}
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0">
+          <div className="p-1.5 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0">
             <ActivityIcon className="size-4" />
           </div>
           <span className="text-sm sm:text-base font-extrabold text-foreground">
@@ -939,7 +939,7 @@ chartInstanceRef.current = new Chart(canvasRef.current, {
               variant="outline"
               size="sm"
               onClick={handleToggleTeacher}
-              className={`h-7 px-2.5 text-xs font-bold rounded-lg gap-1 border-blue-400/50 ${
+              className={`h-7 px-2.5 text-xs font-bold rounded-2xl gap-1 border-blue-400/50 ${
                 playingTeacher
                   ? "bg-blue-500 text-white"
                   : "bg-blue-500/10 text-blue-700 dark:text-blue-300"
@@ -958,7 +958,7 @@ chartInstanceRef.current = new Chart(canvasRef.current, {
               variant="outline"
               size="sm"
               onClick={handleToggleStudent}
-              className={`h-7 px-2.5 text-xs font-bold rounded-lg gap-1 border-pink-400/50 ${
+              className={`h-7 px-2.5 text-xs font-bold rounded-2xl gap-1 border-pink-400/50 ${
                 playingStudent
                   ? "bg-pink-500 text-white"
                   : "bg-pink-500/10 text-pink-700 dark:text-pink-300"
@@ -977,11 +977,11 @@ chartInstanceRef.current = new Chart(canvasRef.current, {
 
       {/* 双曲线 Chart Canvas 画布 */}
       <div
-        className="relative w-full rounded-xl bg-background/80 dark:bg-slate-950/60 p-2 border border-border/50"
+        className="relative w-full rounded-md bg-background/80 dark:bg-slate-950/60 p-2 border border-border/50"
         style={{ height: `${height}px` }}
       >
         {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/60 backdrop-blur-2xs z-10 rounded-xl">
+          <div className="absolute inset-0 flex items-center justify-center bg-background/60 backdrop-blur-2xs z-10 rounded-md">
             <div className="flex items-center gap-2 text-xs font-bold text-indigo-600 animate-pulse">
               <ActivityIcon className="size-4 animate-spin" />
               <span>正在生成语调对比曲线…</span>
@@ -993,7 +993,7 @@ chartInstanceRef.current = new Chart(canvasRef.current, {
 
       {/* 图表下方（B3/B11）：提示独立成行、全宽、字号加大一档 ＋ 图例 */}
       <div className="mt-3 space-y-2">
-        <div className="w-full text-xs sm:text-sm font-medium text-indigo-900 dark:text-indigo-200 bg-indigo-500/10 p-2.5 rounded-xl border border-indigo-400/20 leading-relaxed">
+        <div className="w-full text-xs sm:text-sm font-medium text-indigo-900 dark:text-indigo-200 bg-indigo-500/10 p-2.5 rounded-md border border-indigo-400/20 leading-relaxed">
           {pitchTip}
         </div>
 

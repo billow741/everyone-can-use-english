@@ -62,7 +62,7 @@ export const MobileTabBar = () => {
       {/* 底部导航当前项滑动跟随指示器 (Motion Prompt #057) */}
       <div
         ref={indicatorRef}
-        className="pointer-events-none absolute rounded-2xl bg-amber-500/15 z-0"
+        className="pointer-events-none absolute rounded-xl bg-amber-500/15 z-0"
         aria-hidden="true"
         style={{ opacity: 0 }}
       />
@@ -72,7 +72,7 @@ export const MobileTabBar = () => {
           <Link
             key={tab.to}
             to={tab.to}
-            className={`mobile-tab-item relative z-10 flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition-all ${
+            className={`mobile-tab-item relative z-10 flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
               tab.active
                 ? "active text-orange-700 dark:text-amber-400 font-black scale-105"
                 : "text-muted-foreground hover:text-foreground font-bold"

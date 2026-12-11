@@ -345,7 +345,7 @@ export const Sidebar = (props: {
 
             {/* 底部敢敢辅导横幅 */}
             {!isCollapsed && (
-              <div className="mt-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-300/40 text-left select-none">
+              <div className="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-300/40 text-left select-none">
                 <div className="flex items-center gap-2 mb-1.5">
                   <img
                     src="/assets/gangan/gangan_avatar240.png"
@@ -366,7 +366,7 @@ export const Sidebar = (props: {
                 </p>
                 <Button
                   size="sm"
-                  className="w-full h-7 text-xs bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold rounded-lg shadow-none cursor-pointer"
+                  className="w-full h-7 text-xs bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold rounded-2xl shadow-none cursor-pointer"
                   onClick={() =>
                     EnjoyApp.shell.openExternal(
                       "https://www.sunnybridge.qzz.io/apply.html"
@@ -386,7 +386,7 @@ export const Sidebar = (props: {
             size="sm"
             variant="ghost"
             data-testid="sidebar-preferences-button"
-            className={`w-full h-9 rounded-xl non-draggable-region cursor-pointer ${
+            className={`w-full h-9 rounded-md non-draggable-region cursor-pointer ${
               isCollapsed ? "justify-center px-0" : "justify-start px-2.5"
             } ${
               displayPreferences
@@ -407,7 +407,7 @@ export const Sidebar = (props: {
           <Button
             size="sm"
             variant="ghost"
-            className={`w-full h-8 rounded-xl non-draggable-region cursor-pointer text-muted-foreground hover:text-foreground ${
+            className={`w-full h-8 rounded-md non-draggable-region cursor-pointer text-muted-foreground hover:text-foreground ${
               isCollapsed ? "justify-center px-0" : "justify-start px-2.5"
             }`}
             onClick={() => setIsCollapsed(!isCollapsed)}
@@ -465,7 +465,7 @@ const SidebarItem = (props: {
       size={isCollapsed ? "icon" : "default"}
       data-testid={testid}
       onClick={onClick}
-      className={`relative w-full rounded-lg transition-all duration-200 select-none group ${
+      className={`relative w-full rounded-2xl transition-all duration-200 select-none group ${
         isCollapsed
           ? "h-10 w-10 mx-auto flex items-center justify-center p-0"
           : "h-10 justify-start px-3 py-2"
@@ -544,7 +544,7 @@ const SidebarHeader = (props: { isCollapsed: boolean }) => {
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            className={`w-full h-11 hover:bg-amber-100/60 dark:hover:bg-slate-800 rounded-2xl border border-amber-200/40 dark:border-slate-800 ${
+            className={`w-full h-11 hover:bg-amber-100/60 dark:hover:bg-slate-800 rounded-xl border border-amber-200/40 dark:border-slate-800 ${
               isCollapsed ? "justify-center px-0" : "justify-start px-2"
             }`}
           >
@@ -578,7 +578,7 @@ const SidebarHeader = (props: { isCollapsed: boolean }) => {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          className="w-[--radix-dropdown-menu-trigger-width] rounded-2xl"
+          className="w-[--radix-dropdown-menu-trigger-width] rounded-xl"
           align="start"
           side="bottom"
         >
@@ -626,7 +626,7 @@ const SunnyBridgeBrandHeader = (props: { isCollapsed: boolean }) => {
         <img
           src="/assets/logo-horizontal-teal.png"
           alt="SunnyBridge"
-          className="size-8 rounded-xl object-contain bg-white shadow-xs p-0.5 group-hover:scale-105 transition-transform shrink-0 border border-[#D3E4DE]"
+          className="size-8 rounded-md object-contain bg-white shadow-xs p-0.5 group-hover:scale-105 transition-transform shrink-0 border border-[#D3E4DE]"
         />
         {!isCollapsed && (
           <div className="flex flex-col text-left leading-tight overflow-hidden">

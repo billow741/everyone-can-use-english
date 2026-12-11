@@ -158,7 +158,7 @@ export const WavesurferPlayer = (props: {
   if (error) {
     return (
       <div
-        className={cn("w-full bg-background rounded-lg p-4 border", className)}
+        className={cn("w-full bg-background rounded-2xl p-4 border", className)}
       >
         <div className="flex items-center justify-center mb-2">
           <XCircleIcon className="w-4 h-4 text-destructive" />

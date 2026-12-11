@@ -79,7 +79,7 @@ export const ChatUserMessage = (props: {
       <div className="flex justify-end">
         <div className="w-full max-w-prose">
           <div
-            className={`flex flex-col gap-2 px-3 py-2 mb-2 rounded-lg shadow-sm w-full ${
+            className={`flex flex-col gap-2 px-3 py-2 mb-2 rounded-2xl shadow-sm w-full ${
               chatMessage.state === ChatMessageStateEnum.PENDING
                 ? "bg-sky-500/30 border-sky-500"
                 : "bg-muted"

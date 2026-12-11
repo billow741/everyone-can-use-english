@@ -22,7 +22,7 @@ export const ChatAgentCard = (props: {
 
   return (
     <div
-      className={`flex items-center space-x-2 px-2 py-1 rounded-lg cursor-pointer hover:bg-muted ${
+      className={`flex items-center space-x-2 px-2 py-1 rounded-2xl cursor-pointer hover:bg-muted ${
         selected ? "bg-muted" : ""
       }`}
       onClick={() => onSelect(chatAgent)}

@@ -179,7 +179,7 @@ export const LlmChat = (props: {
         <LlmMessage key={message.id} llmMessage={message} />
       ))}
       <div className="bg-muted px-4 absolute w-full bottom-4 left-0 z-50">
-        <div className="focus-within:bg-background pr-4 py-2 flex items-end space-x-4 rounded-lg shadow-lg border scrollbar">
+        <div className="focus-within:bg-background pr-4 py-2 flex items-end space-x-4 rounded-2xl shadow-lg border scrollbar">
           <Textarea
             ref={inputRef}
             value={query}

@@ -144,7 +144,7 @@ export default function Home() {
           className="group flex items-center justify-between gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 px-4 py-3 shadow-none hover:border-[#0F7B7A] transition-colors"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]">
               <MicIcon className="size-5" />
             </span>
             <div className="min-w-0">
@@ -201,7 +201,7 @@ export default function Home() {
                   className="group flex items-center gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 p-3.5 shadow-none card-hover-lift hover:border-[#0F7B7A]"
                 >
                   <span
-                    className={`flex size-10 shrink-0 items-center justify-center rounded-xl border ${
+                    className={`flex size-10 shrink-0 items-center justify-center rounded-md border ${
                       isAmber
                         ? "bg-[#F2A93B]/15 border-[#F2A93B]/35 text-[#96690A]"
                         : "bg-[#E7F2EF] border-[#D3E4DE] text-[#0F7B7A]"

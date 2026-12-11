@@ -418,7 +418,7 @@ export default function PronunciationAssessmentShow() {
         </p>
         <Button
           onClick={() => navigate("/pronunciation_assessments")}
-          className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold cursor-pointer"
+          className="rounded-md bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold cursor-pointer"
         >
           返回发音纠错页
         </Button>
@@ -471,7 +471,7 @@ export default function PronunciationAssessmentShow() {
       <div className="flex items-center justify-between gap-2 flex-wrap border-b border-border/50 pb-3">
         <Link
           to={returnUrl}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#E7F2EF] hover:bg-[#D3E4DE] text-[#0F7B7A] border border-[#D3E4DE] transition-colors shadow-2xs"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-[#E7F2EF] hover:bg-[#D3E4DE] text-[#0F7B7A] border border-[#D3E4DE] transition-colors shadow-2xs"
         >
           {bookId ? (
             <BookOpenIcon className="size-3.5" />
@@ -490,7 +490,7 @@ export default function PronunciationAssessmentShow() {
             onClick={() =>
               prevAssessment && navigateToAdjacent(prevAssessment.id)
             }
-            className="h-7 px-2.5 text-xs font-bold rounded-lg gap-1 border-border/80"
+            className="h-7 px-2.5 text-xs font-bold rounded-2xl gap-1 border-border/80"
           >
             <ChevronLeftIcon className="size-3" size={12} absoluteStrokeWidth />
             <span>上一条</span>
@@ -502,7 +502,7 @@ export default function PronunciationAssessmentShow() {
             onClick={() =>
               nextAssessment && navigateToAdjacent(nextAssessment.id)
             }
-            className="h-7 px-2.5 text-xs font-bold rounded-lg gap-1 border-border/80"
+            className="h-7 px-2.5 text-xs font-bold rounded-2xl gap-1 border-border/80"
           >
             <span>下一条</span>
             <ChevronRightIcon className="size-3" size={12} absoluteStrokeWidth />
@@ -539,7 +539,7 @@ export default function PronunciationAssessmentShow() {
 
       {/* 若有音频则渲染波形播放器：统一度量由播放器展示实际时长，外层加 overflow-hidden 防音调线溢出 */}
       {recording.src && (
-        <div className="p-3 sm:p-4 rounded-2xl bg-card border border-border/60 shadow-xs overflow-hidden">
+        <div className="p-3 sm:p-4 rounded-xl bg-card border border-border/60 shadow-xs overflow-hidden">
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
             <span className="font-bold">录音回听</span>
           </div>
@@ -555,7 +555,7 @@ export default function PronunciationAssessmentShow() {
       {/* ① 一句话结论 ＋ 总分置顶（全页唯一环图，中心含 /100，390 窄屏紧凑排布） */}
       <div className="p-3.5 sm:p-6 rounded-3xl bg-[#E7F2EF] border border-[#D3E4DE] shadow-xs space-y-3">
         {isSimulatedFallback && (
-          <div className="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-xs font-bold text-amber-900 dark:text-amber-200">
+          <div className="px-3 py-1.5 rounded-md bg-amber-500/15 border border-amber-400/50 text-xs font-bold text-amber-900 dark:text-amber-200">
             当前为模拟评测，仅供参考。
           </div>
         )}
@@ -571,7 +571,7 @@ export default function PronunciationAssessmentShow() {
             </p>
             <div className="flex items-center gap-1.5 pt-0.5 text-xs flex-wrap">
               <span className="font-bold text-[#123B3C]">定性反馈:</span>
-              <span className="px-2 py-0.5 rounded-md bg-[#E7F2EF] border border-[#0F7B7A]/25 font-bold text-[#0A5E5D]">
+              <span className="px-2 py-0.5 rounded-lg bg-[#E7F2EF] border border-[#0F7B7A]/25 font-bold text-[#0A5E5D]">
                 {conclusion.scoreVerdict}
               </span>
             </div>
@@ -618,7 +618,7 @@ export default function PronunciationAssessmentShow() {
 
       {/* ② 读对的词（正向反馈） */}
       {excellentWords.length > 0 && (
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 shadow-xs space-y-2">
+        <div className="p-3.5 sm:p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 shadow-xs space-y-2">
           <div className="flex items-center justify-between text-xs">
             <span className="font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-1.5">
               <CheckCircle2Icon className="size-4 text-emerald-700" />
@@ -635,7 +635,7 @@ export default function PronunciationAssessmentShow() {
                 key={idx}
                 size="sm"
                 variant="outline"
-                className={`h-8 px-3 rounded-xl text-xs gap-1.5 bg-background border-emerald-400/40 text-foreground hover:bg-emerald-500/10 ${
+                className={`h-8 px-3 rounded-md text-xs gap-1.5 bg-background border-emerald-400/40 text-foreground hover:bg-emerald-500/10 ${
                   playingWord === item.cleanWord
                     ? "ring-2 ring-emerald-500 bg-emerald-500/20 font-bold"
                     : ""
@@ -654,7 +654,7 @@ export default function PronunciationAssessmentShow() {
       )}
 
       {/* ③ 敢敢横幅（仅保留标题 ＋ 听整句标准示范按钮，删去音素清单） */}
-      <div className="p-3 sm:p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-3 sm:p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <h3 className="text-sm sm:text-base font-bold text-foreground">
             重点待练音素
@@ -671,7 +671,7 @@ export default function PronunciationAssessmentShow() {
           <Button
             size="sm"
             variant="outline"
-            className="h-8 px-3 text-xs rounded-xl gap-1.5 border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold shrink-0 self-start sm:self-auto"
+            className="h-8 px-3 text-xs rounded-md gap-1.5 border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold shrink-0 self-start sm:self-auto"
             onClick={() => playStandardTts(referenceText)}
           >
             <Volume2Icon className="size-3.5 text-amber-600" />
@@ -714,7 +714,7 @@ export default function PronunciationAssessmentShow() {
 
             <div className="flex flex-col gap-4">
               {/* 词 chips 区域 */}
-              <div className="flex items-center flex-wrap gap-2 p-3 rounded-2xl bg-muted/30 border border-border/50">
+              <div className="flex items-center flex-wrap gap-2 p-3 rounded-xl bg-muted/30 border border-border/50">
                 {rawWords.length > 0 ? (
                   rawWords.map((wordItem: any, index: number) => (
                     <PronunciationAssessmentWordResult
@@ -979,13 +979,13 @@ export default function PronunciationAssessmentShow() {
                     type="button"
                     aria-expanded={false}
                     onClick={() => toggleCard(idx)}
-                    className="w-full px-4 py-3 rounded-2xl bg-card border border-amber-500/30 hover:border-amber-500/60 shadow-2xs flex items-center justify-between gap-2 text-left transition-colors cursor-pointer"
+                    className="w-full px-4 py-3 rounded-xl bg-card border border-amber-500/30 hover:border-amber-500/60 shadow-2xs flex items-center justify-between gap-2 text-left transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-wrap">
                       <span className="font-serif font-bold text-base text-foreground">
                         {wordItem.word}
                       </span>
-                      <span className="text-xs px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-200 font-medium">
+                      <span className="text-xs px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-200 font-medium">
                         {isOmission
                           ? "漏读了"
                           : weakestPhoneme
@@ -993,7 +993,7 @@ export default function PronunciationAssessmentShow() {
                           : "整词待练"}
                       </span>
                       <span
-                        className={`text-xs px-2 py-0.5 rounded-md font-bold ${
+                        className={`text-xs px-2 py-0.5 rounded-lg font-bold ${
                           isOmission || typeof wordItem.accuracy !== "number"
                             ? "bg-muted text-muted-foreground"
                             : wordItem.accuracy >= WORD_PASS_THRESHOLD
@@ -1015,7 +1015,7 @@ export default function PronunciationAssessmentShow() {
               return (
                 <div
                   key={idx}
-                  className="p-4 sm:p-5 rounded-2xl bg-card border-2 border-amber-500/30 shadow-xs space-y-3"
+                  className="p-4 sm:p-5 rounded-xl bg-card border-2 border-amber-500/30 shadow-xs space-y-3"
                 >
                   {/* 卡头：一词一卡头 */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/50 pb-3">
@@ -1027,12 +1027,12 @@ export default function PronunciationAssessmentShow() {
                         {wordItem.word}
                       </span>
                       {wordItem.ipa && !isOmission && (
-                        <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-0.5 rounded-md">
+                        <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-0.5 rounded-lg">
                           {wordItem.ipa}
                         </span>
                       )}
                       <span
-                        className={`text-xs px-2 py-0.5 rounded-md font-bold ${
+                        className={`text-xs px-2 py-0.5 rounded-lg font-bold ${
                           isOmission || typeof wordItem.accuracy !== "number"
                             ? "bg-muted text-muted-foreground"
                             : wordItem.accuracy >= WORD_PASS_THRESHOLD
@@ -1059,7 +1059,7 @@ export default function PronunciationAssessmentShow() {
                     <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
                       <Button
                         size="sm"
-                        className={`h-7 px-3 text-xs rounded-lg gap-1 bg-[#0F7B7A] hover:bg-[#0c6665] text-white font-bold ${
+                        className={`h-7 px-3 text-xs rounded-2xl gap-1 bg-[#0F7B7A] hover:bg-[#0c6665] text-white font-bold ${
                           playingWord === wordItem.cleanWord
                             ? "ring-2 ring-[#0F7B7A]/50"
                             : ""
@@ -1077,7 +1077,7 @@ export default function PronunciationAssessmentShow() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className={`h-7 px-2.5 text-xs rounded-lg text-muted-foreground hover:text-foreground ${
+                        className={`h-7 px-2.5 text-xs rounded-2xl text-muted-foreground hover:text-foreground ${
                           playingSlowWord === wordItem.cleanWord
                             ? "bg-muted font-bold text-foreground"
                             : ""
@@ -1092,7 +1092,7 @@ export default function PronunciationAssessmentShow() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className={`h-7 px-2.5 text-xs rounded-lg gap-1 text-muted-foreground hover:text-foreground ${
+                          className={`h-7 px-2.5 text-xs rounded-2xl gap-1 text-muted-foreground hover:text-foreground ${
                             playingMyAudio === wordItem.cleanWord
                               ? "bg-muted font-bold text-foreground"
                               : ""
@@ -1127,7 +1127,7 @@ export default function PronunciationAssessmentShow() {
 
                   {/* 卡内指导区：按 Omission / 音素级错误 / 无音素级证据低分词 分支 */}
                   {isOmission ? (
-                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-foreground/90 font-medium leading-relaxed">
+                    <div className="p-3 rounded-md bg-amber-500/10 border border-amber-500/20 text-xs text-foreground/90 font-medium leading-relaxed">
                       这个词没读出来。先听示范，跟着慢慢读一遍，把每个词都读完整
                     </div>
                   ) : wordItem.wrongPhonemes.length > 0 ? (
@@ -1137,11 +1137,11 @@ export default function PronunciationAssessmentShow() {
                         return (
                           <div
                             key={wIdx}
-                            className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-2 text-xs"
+                            className="p-3 rounded-md bg-amber-500/10 border border-amber-500/20 space-y-2 text-xs"
                           >
                             <div className="flex items-center justify-between gap-2 font-bold text-amber-800 dark:text-amber-200 flex-wrap">
                               <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                                <span className="px-2 py-0.5 rounded-md bg-amber-500/20 font-mono text-sm font-black text-amber-900 dark:text-amber-100 shrink-0">
+                                <span className="px-2 py-0.5 rounded-lg bg-amber-500/20 font-mono text-sm font-black text-amber-900 dark:text-amber-100 shrink-0">
                                   /{wp.phoneme}/
                                 </span>
                                 <span className="text-[11px] px-1.5 py-0.5 rounded bg-red-500/15 text-red-700 dark:text-red-300 font-bold shrink-0">
@@ -1215,7 +1215,7 @@ export default function PronunciationAssessmentShow() {
                       })}
                     </div>
                   ) : (
-                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-1 text-xs">
+                    <div className="p-3 rounded-md bg-amber-500/10 border border-amber-500/20 space-y-1 text-xs">
                       <div className="font-bold text-amber-800 dark:text-amber-200">
                         整词再练一遍
                       </div>
@@ -1230,7 +1230,7 @@ export default function PronunciationAssessmentShow() {
             })}
           </>
         ) : !conclusion.hasValidWordData ? (
-          <div className="p-4 rounded-2xl bg-muted/40 border border-border/60 text-center space-y-1">
+          <div className="p-4 rounded-xl bg-muted/40 border border-border/60 text-center space-y-1">
             <p className="text-sm font-bold text-foreground">
               这次没测到有效数据，重新读一遍
             </p>
@@ -1239,7 +1239,7 @@ export default function PronunciationAssessmentShow() {
             </p>
           </div>
         ) : conclusion.emptyPraiseAllowed ? (
-          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-1">
+          <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-1">
             <p className="text-sm font-bold text-emerald-800 dark:text-emerald-200">
               {totalScore !== null && totalScore >= 80
                 ? "全句发音纯正地道，太棒了！继续保持！"
@@ -1247,7 +1247,7 @@ export default function PronunciationAssessmentShow() {
             </p>
           </div>
         ) : (
-          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center space-y-1">
+          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-center space-y-1">
             <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
               这句有点难，没关系，先听一遍示范再跟着慢慢读
             </p>
@@ -1301,7 +1301,7 @@ export default function PronunciationAssessmentShow() {
           size="lg"
           variant="outline"
           onClick={() => setShowShareModal(true)}
-          className="w-full sm:w-auto h-12 rounded-2xl border-[#D3E4DE] text-primary font-bold gap-2 text-sm order-2 sm:order-1 cursor-pointer"
+          className="w-full sm:w-auto h-12 rounded-xl border-[#D3E4DE] text-primary font-bold gap-2 text-sm order-2 sm:order-1 cursor-pointer"
         >
           <AwardIcon className="size-4 text-primary" />
           <span>今日打卡成果</span>
@@ -1309,7 +1309,7 @@ export default function PronunciationAssessmentShow() {
 
         <Button
           size="lg"
-          className="w-full sm:flex-1 h-12 bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold rounded-2xl shadow-md gap-2 text-sm sm:text-base cursor-pointer order-1 sm:order-2 normal-case"
+          className="w-full sm:flex-1 h-12 bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold rounded-xl shadow-md gap-2 text-sm sm:text-base cursor-pointer order-1 sm:order-2 normal-case"
           onClick={() => {
             const queryParams: string[] = [];
             queryParams.push(`text=${encodeURIComponent(referenceText)}`);
@@ -1351,12 +1351,12 @@ export default function PronunciationAssessmentShow() {
               </Button>
             </div>
 
-            <div className="rounded-2xl p-4 bg-gradient-to-b from-amber-500/10 via-orange-500/5 to-transparent border border-amber-300/40 space-y-3">
+            <div className="rounded-xl p-4 bg-gradient-to-b from-amber-500/10 via-orange-500/5 to-transparent border border-amber-300/40 space-y-3">
               <div className="flex items-center gap-3">
                 <img
                   src="/assets/qiaobao_sunny240.png"
                   alt="敢敢"
-                  className="size-12 rounded-2xl border border-amber-300 bg-white p-0.5"
+                  className="size-12 rounded-xl border border-amber-300 bg-white p-0.5"
                 />
                 <div>
                   <div className="text-xs font-bold text-amber-800 dark:text-amber-300">
@@ -1368,7 +1368,7 @@ export default function PronunciationAssessmentShow() {
                 </div>
               </div>
 
-              <div className="bg-background/80 p-3 rounded-xl border border-border/70">
+              <div className="bg-background/80 p-3 rounded-md border border-border/70">
                 <div className="text-xs text-muted-foreground mb-1">
                   今日挑战朗读英文：
                 </div>
@@ -1378,7 +1378,7 @@ export default function PronunciationAssessmentShow() {
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-background/80 p-2 rounded-xl border border-border/60">
+                <div className="bg-background/80 p-2 rounded-md border border-border/60">
                   <div className="text-[11px] text-muted-foreground">
                     总评得分
                   </div>
@@ -1386,7 +1386,7 @@ export default function PronunciationAssessmentShow() {
                     {totalScore !== null ? `${totalScore} 分` : "—"}
                   </div>
                 </div>
-                <div className="bg-background/80 p-2 rounded-xl border border-border/60">
+                <div className="bg-background/80 p-2 rounded-md border border-border/60">
                   <div className="text-[11px] text-muted-foreground">
                     达标单词
                   </div>
@@ -1394,7 +1394,7 @@ export default function PronunciationAssessmentShow() {
                     {excellentWords.length} 词
                   </div>
                 </div>
-                <div className="bg-background/80 p-2 rounded-xl border border-border/60">
+                <div className="bg-background/80 p-2 rounded-md border border-border/60">
                   <div className="text-[11px] text-muted-foreground">
                     发音清晰度
                   </div>
@@ -1405,19 +1405,19 @@ export default function PronunciationAssessmentShow() {
               </div>
 
               {issueWords.length > 0 ? (
-                <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-xl border border-amber-200 dark:border-amber-900/40 flex items-center gap-2">
+                <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-md border border-amber-200 dark:border-amber-900/40 flex items-center gap-2">
                   <SparklesIcon className="size-4 shrink-0 text-amber-500" />
                   <span>
                     今天重点练了 {issueWords.map((w) => w.word).join("、")}
                   </span>
                 </div>
               ) : conclusion.emptyPraiseAllowed ? (
-                <div className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-900/40 flex items-center gap-2">
+                <div className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 p-2.5 rounded-md border border-emerald-200 dark:border-emerald-900/40 flex items-center gap-2">
                   <CheckCircle2Icon className="size-4 shrink-0 text-emerald-500" />
                   <span>全句单词发音均已达标！</span>
                 </div>
               ) : (
-                <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-xl border border-amber-200 dark:border-amber-900/40 flex items-center gap-2">
+                <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-md border border-amber-200 dark:border-amber-900/40 flex items-center gap-2">
                   <SparklesIcon className="size-4 shrink-0 text-amber-500" />
                   <span>今天完成了这句的跟读练习</span>
                 </div>
@@ -1425,7 +1425,7 @@ export default function PronunciationAssessmentShow() {
             </div>
 
             <Button
-              className="w-full h-11 bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold rounded-xl cursor-pointer"
+              className="w-full h-11 bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold rounded-md cursor-pointer"
               onClick={() => {
                 toast.success(
                   "图片已生成，可保存或分享。"
@@ -1473,7 +1473,7 @@ function ScoreBarRow(props: {
               <PopoverContent
                 side="top"
                 align="start"
-                className="w-64 p-2.5 text-xs leading-relaxed rounded-xl"
+                className="w-64 p-2.5 text-xs leading-relaxed rounded-md"
               >
                 {explaination}
               </PopoverContent>
@@ -1515,7 +1515,7 @@ function ErrorSwitchItem(props: {
     onToggle,
   } = props;
   return (
-    <div className="flex items-center justify-between p-2.5 rounded-xl bg-background border border-border/60">
+    <div className="flex items-center justify-between p-2.5 rounded-md bg-background border border-border/60">
       <div className="flex items-center gap-2 min-w-0">
         <span
           className={`text-[11px] font-black px-1.5 py-0.2 rounded ${badgeClass}`}
@@ -1540,7 +1540,7 @@ function ErrorSwitchItem(props: {
               <PopoverContent
                 side="top"
                 align="start"
-                className="w-64 p-2.5 text-xs leading-relaxed rounded-xl"
+                className="w-64 p-2.5 text-xs leading-relaxed rounded-md"
               >
                 {`${originalTerm}: ${explaination}`}
               </PopoverContent>

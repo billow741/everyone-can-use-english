@@ -246,7 +246,7 @@ export const DesktopHome: React.FC = () => {
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
                             <span
-                              className={`flex size-8 shrink-0 items-center justify-center rounded-lg border ${
+                              className={`flex size-8 shrink-0 items-center justify-center rounded-2xl border ${
                                 isAmber
                                   ? "bg-[#F2A93B]/15 border-[#F2A93B]/35 text-[#96690A]"
                                   : "bg-[#E7F2EF] border-[#D3E4DE] text-[#0F7B7A]"

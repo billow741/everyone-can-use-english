@@ -95,7 +95,7 @@ export const ShelfLoadMore = ({
         variant="outline"
         data-testid="shelf-load-more-btn"
         onClick={onLoadMore}
-        className="min-h-[44px] h-11 px-5 rounded-xl font-bold border-hairline hover:border-primary hover:bg-surface-muted cursor-pointer"
+        className="min-h-[44px] h-11 px-5 rounded-md font-bold border-hairline hover:border-primary hover:bg-surface-muted cursor-pointer"
       >
         加载更多绘本
       </Button>
@@ -230,7 +230,7 @@ export const OxfordQuizDialog = ({
                         data-testid={`quiz-q-${qIdx}-opt-${optIdx}`}
                         disabled={isCorrect}
                         onClick={() => handlePick(qIdx, optIdx)}
-                        className={`w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl border text-sm font-bold transition-all cursor-pointer disabled:cursor-default disabled:opacity-100 ${stateClass}`}
+                        className={`w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-md border text-sm font-bold transition-all cursor-pointer disabled:cursor-default disabled:opacity-100 ${stateClass}`}
                       >
                         <span className="mr-2 font-black">
                           {String.fromCharCode(65 + optIdx)}.
@@ -265,7 +265,7 @@ export const OxfordQuizDialog = ({
           {allCorrect ? (
             <div
               data-testid="quiz-complete"
-              className="flex flex-col items-center gap-2 rounded-2xl bg-primary/10 border border-primary/30 px-4 py-5 text-center"
+              className="flex flex-col items-center gap-2 rounded-xl bg-primary/10 border border-primary/30 px-4 py-5 text-center"
             >
               <AwardIcon className="size-8 text-primary" aria-hidden="true" />
               <p className="text-base font-black text-ink">3 道题全答对，太棒了！</p>
@@ -276,7 +276,7 @@ export const OxfordQuizDialog = ({
                 type="button"
                 size="sm"
                 onClick={onClose}
-                className="mt-1 min-h-[44px] h-11 px-5 rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground font-bold cursor-pointer"
+                className="mt-1 min-h-[44px] h-11 px-5 rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-bold cursor-pointer"
               >
                 完成
               </Button>
@@ -590,7 +590,7 @@ export const OxfordPlacementDialog = ({
               size="sm"
               variant="outline"
               onClick={onClose}
-              className="min-h-[44px] h-11 px-5 rounded-xl font-bold border-hairline cursor-pointer"
+              className="min-h-[44px] h-11 px-5 rounded-md font-bold border-hairline cursor-pointer"
             >
               知道了
             </Button>
@@ -601,7 +601,7 @@ export const OxfordPlacementDialog = ({
               {sentences.map((s, i) => (
                 <div
                   key={s.stageId}
-                  className="flex items-center gap-3 rounded-xl bg-canvas border border-hairline px-3.5 py-2.5"
+                  className="flex items-center gap-3 rounded-md bg-canvas border border-hairline px-3.5 py-2.5"
                 >
                   <span className="size-7 shrink-0 rounded-full bg-primary/10 text-primary text-xs font-black flex items-center justify-center tabular-nums">
                     {i + 1}
@@ -623,7 +623,7 @@ export const OxfordPlacementDialog = ({
               type="button"
               data-testid="placement-start-btn"
               onClick={() => setStep("reading")}
-              className="w-full min-h-[44px] h-11 rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground font-black cursor-pointer"
+              className="w-full min-h-[44px] h-11 rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-black cursor-pointer"
             >
               开始跟读
             </Button>
@@ -670,7 +670,7 @@ export const OxfordPlacementDialog = ({
                 variant="outline"
                 data-testid="placement-demo-btn"
                 onClick={() => playDemo(current.sentence)}
-                className="min-h-[44px] h-11 px-4 rounded-xl font-bold border-hairline hover:border-primary hover:bg-surface-muted gap-1.5 cursor-pointer"
+                className="min-h-[44px] h-11 px-4 rounded-md font-bold border-hairline hover:border-primary hover:bg-surface-muted gap-1.5 cursor-pointer"
               >
                 <Volume2Icon className="size-4" aria-hidden="true" />
                 听示范
@@ -680,7 +680,7 @@ export const OxfordPlacementDialog = ({
                 size="sm"
                 data-testid="placement-shadow-btn"
                 onClick={startShadowing}
-                className="min-h-[44px] h-11 px-5 rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground font-black gap-1.5 shadow-sm cursor-pointer"
+                className="min-h-[44px] h-11 px-5 rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-black gap-1.5 shadow-sm cursor-pointer"
               >
                 <MicIcon className="size-4" aria-hidden="true" />
                 跟读打分
@@ -689,7 +689,7 @@ export const OxfordPlacementDialog = ({
           </div>
         ) : step === "result" && result ? (
           <div className="space-y-4 text-center" data-testid="placement-result">
-            <div className="size-14 mx-auto rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-md">
+            <div className="size-14 mx-auto rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-md">
               <AwardIcon className="size-7 text-accent" aria-hidden="true" />
             </div>
             <div className="space-y-1">
@@ -708,7 +708,7 @@ export const OxfordPlacementDialog = ({
                   onClose();
                   onStartBook(result);
                 }}
-                className="min-h-[44px] h-11 px-5 rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground font-black gap-1 cursor-pointer"
+                className="min-h-[44px] h-11 px-5 rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-black gap-1 cursor-pointer"
               >
                 从推荐书开始
                 <ChevronRightIcon className="size-4" aria-hidden="true" />
@@ -722,7 +722,7 @@ export const OxfordPlacementDialog = ({
                   onClose();
                   onJumpToStage(result);
                 }}
-                className="min-h-[44px] h-11 px-4 rounded-xl font-bold border-hairline hover:border-primary hover:bg-surface-muted cursor-pointer"
+                className="min-h-[44px] h-11 px-4 rounded-md font-bold border-hairline hover:border-primary hover:bg-surface-muted cursor-pointer"
               >
                 跳到这一级书架
               </Button>
@@ -738,7 +738,7 @@ export const OxfordPlacementDialog = ({
                   setResult(null);
                   setNotice("");
                 }}
-                className="min-h-[44px] h-11 px-3 rounded-xl font-bold text-ink-muted hover:text-ink gap-1.5 cursor-pointer"
+                className="min-h-[44px] h-11 px-3 rounded-md font-bold text-ink-muted hover:text-ink gap-1.5 cursor-pointer"
               >
                 <RefreshCwIcon className="size-4" aria-hidden="true" />
                 重测

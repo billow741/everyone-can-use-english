@@ -116,7 +116,7 @@ export const RecordingCalendar = (props: {
   }
 
   return (
-    <div className="mx-auto p-4 rounded-lg border flex justify-between gap-2">
+    <div className="mx-auto p-4 rounded-2xl border flex justify-between gap-2">
       <Calendar
         data={stats}
         labels={{

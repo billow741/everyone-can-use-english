@@ -799,9 +799,9 @@ const ShelfSkeletonGrid = () => (
       >
         <div className="aspect-[3/4] rounded-[10px] bg-surface-muted w-full" />
         <div className="space-y-1.5 pb-1">
-          <div className="h-4 w-3/4 rounded-md bg-surface-muted" />
-          <div className="h-3 w-1/2 rounded-md bg-surface-muted/80" />
-          <div className="h-3 w-full rounded-md bg-surface-muted/60" />
+          <div className="h-4 w-3/4 rounded-lg bg-surface-muted" />
+          <div className="h-3 w-1/2 rounded-lg bg-surface-muted/80" />
+          <div className="h-3 w-full rounded-lg bg-surface-muted/60" />
         </div>
       </div>
     ))}
@@ -891,7 +891,7 @@ const BookCard = ({
               {cleanTitle}
             </h3>
             {showSeriesTag && (
-              <span className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-surface-muted text-ink-muted border border-hairline">
+              <span className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-surface-muted text-ink-muted border border-hairline">
                 {seriesLabel}
               </span>
             )}
@@ -911,7 +911,7 @@ const BookCard = ({
                   e.stopPropagation();
                   onOpenModeModal(book);
                 }}
-                className="shrink-0 text-[10px] font-bold text-primary hover:underline px-1.5 py-0.5 rounded-md bg-primary/10 hover:bg-primary/15 cursor-pointer"
+                className="shrink-0 text-[10px] font-bold text-primary hover:underline px-1.5 py-0.5 rounded-lg bg-primary/10 hover:bg-primary/15 cursor-pointer"
               >
                 换个读法
               </button>
@@ -1362,7 +1362,7 @@ const StageFocusBand = ({
                               scrollToCard(idx);
                             }
                           }}
-                          className="shrink-0 text-[10px] font-bold text-primary hover:underline px-1.5 py-0.5 rounded-md bg-primary/10 hover:bg-primary/15 cursor-pointer"
+                          className="shrink-0 text-[10px] font-bold text-primary hover:underline px-1.5 py-0.5 rounded-lg bg-primary/10 hover:bg-primary/15 cursor-pointer"
                         >
                           换个读法
                         </button>
@@ -3183,7 +3183,7 @@ export default () => {
       <div className="relative overflow-hidden bg-surface border-b border-hairline p-3.5 sm:px-5 sm:py-4 md:px-8 md:py-5">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 md:gap-6">
           <div className="flex items-center gap-3 md:gap-4 min-w-0">
-            <div className="size-10 md:size-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-sm shrink-0">
+            <div className="size-10 md:size-14 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-sm shrink-0">
               <BookOpenIcon className="size-5 md:size-7" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
@@ -3204,7 +3204,7 @@ export default () => {
               <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-ink-muted" aria-hidden="true" />
               <Input
                 placeholder="搜索绘本书名、关键词..."
-                className="pl-9 h-9 md:h-10 rounded-xl bg-canvas border-hairline focus-visible:border-primary text-xs text-ink placeholder:text-ink-muted"
+                className="pl-9 h-9 md:h-10 rounded-md bg-canvas border-hairline focus-visible:border-primary text-xs text-ink placeholder:text-ink-muted"
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
               />
@@ -3215,7 +3215,7 @@ export default () => {
               variant="outline"
               data-testid="placement-entry-btn"
               onClick={() => setPlacementOpen(true)}
-              className="shrink-0 min-h-[44px] h-10 md:h-11 px-3.5 rounded-xl font-black text-xs border-primary/50 text-primary hover:bg-primary/10 gap-1.5 cursor-pointer"
+              className="shrink-0 min-h-[44px] h-10 md:h-11 px-3.5 rounded-md font-black text-xs border-primary/50 text-primary hover:bg-primary/10 gap-1.5 cursor-pointer"
             >
               <CompassIcon className="size-4" aria-hidden="true" />
               <span>测一测适合读哪一级</span>
@@ -3230,7 +3230,7 @@ export default () => {
         {isOfflineCatalog && (
           <div
             data-testid="offline-catalog-notice"
-            className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-surface-muted border border-hairline text-[11px] font-bold text-ink"
+            className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-md bg-surface-muted border border-hairline text-[11px] font-bold text-ink"
           >
             <span className="inline-flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-accent shrink-0" aria-hidden="true" />
@@ -3250,7 +3250,7 @@ export default () => {
         {!placementHintDismissed && !placementResult && !loading && (
           <div
             data-testid="placement-hint"
-            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-primary/5 border border-primary/25 text-xs font-bold text-ink"
+            className="flex items-center justify-between gap-2 px-3 py-2 rounded-md bg-primary/5 border border-primary/25 text-xs font-bold text-ink"
           >
             <span className="inline-flex items-center gap-1.5 min-w-0">
               <CompassIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
@@ -3281,7 +3281,7 @@ export default () => {
         {placementResult && (
           <div
             data-testid="placement-recommendation"
-            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surface border border-hairline text-xs font-bold text-ink"
+            className="flex items-center justify-between gap-2 px-3 py-2 rounded-md bg-surface border border-hairline text-xs font-bold text-ink"
           >
             <span className="inline-flex items-center gap-1.5 min-w-0">
               <AwardIcon className="size-4 text-primary shrink-0" aria-hidden="true" />
@@ -3317,7 +3317,7 @@ export default () => {
                 key={cat.id}
                 data-testid={`series-tab-${cat.id}`}
                 onClick={() => handleSelectSeries(cat.id)}
-                className={`shrink-0 flex items-center gap-1.5 md:gap-2 px-3.5 py-2 md:px-4 md:py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`shrink-0 flex items-center gap-1.5 md:gap-2 px-3.5 py-2 md:px-4 md:py-2.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
                   isActive
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "bg-surface hover:bg-surface-muted text-ink-muted hover:text-ink border border-hairline"
@@ -3399,7 +3399,7 @@ export default () => {
               size="sm"
               data-testid="catalog-retry-btn"
               onClick={() => loadOxfordLibrary()}
-              className="rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1.5 cursor-pointer"
+              className="rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1.5 cursor-pointer"
             >
               <RefreshCwIcon className="size-3.5" aria-hidden="true" />
               <span>重试</span>
@@ -3541,7 +3541,7 @@ export default () => {
                             variant="outline"
                             data-testid={`stage-expand-${group.stageNum}`}
                             onClick={() => toggleStageGroup(group.stageId)}
-                            className={`h-8 px-3 rounded-xl text-xs font-bold gap-1 border-hairline hover:bg-surface-muted cursor-pointer shrink-0 ${
+                            className={`h-8 px-3 rounded-md text-xs font-bold gap-1 border-hairline hover:bg-surface-muted cursor-pointer shrink-0 ${
                               isExpanded ? "text-primary border-primary/50 bg-primary/5" : "text-ink"
                             }`}
                           >
@@ -3702,7 +3702,7 @@ export default () => {
                 {/* 模式教学提示（连读 / 精读各一句） */}
                 <div
                   data-testid="mode-teaching-tips"
-                  className="rounded-xl bg-canvas border border-hairline px-3 py-2 text-[11px] text-ink-muted space-y-1 text-left"
+                  className="rounded-md bg-canvas border border-hairline px-3 py-2 text-[11px] text-ink-muted space-y-1 text-left"
                 >
                   <p className="flex items-start gap-1.5 leading-snug">
                     <HeadphonesIcon className="size-3.5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
@@ -3721,7 +3721,7 @@ export default () => {
                       <button
                         type="button"
                         onClick={() => setPreviewSelectedMode("full_audio")}
-                        className={`py-1.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                        className={`py-1.5 px-3 rounded-md text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1 ${
                           previewSelectedMode === "full_audio"
                             ? "bg-primary/10 border-primary text-primary"
                             : "bg-surface-muted/60 border-hairline text-ink-muted hover:text-ink"
@@ -3733,7 +3733,7 @@ export default () => {
                       <button
                         type="button"
                         onClick={() => setPreviewSelectedMode("page_tts")}
-                        className={`py-1.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                        className={`py-1.5 px-3 rounded-md text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1 ${
                           previewSelectedMode === "page_tts"
                             ? "bg-primary/10 border-primary text-primary"
                             : "bg-surface-muted/60 border-hairline text-ink-muted hover:text-ink"
@@ -3747,7 +3747,7 @@ export default () => {
                     <div className="grid grid-cols-2 gap-3">
                       <Button
                         size="lg"
-                        className="h-11 rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground font-black text-sm shadow-sm cursor-pointer"
+                        className="h-11 rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-black text-sm shadow-sm cursor-pointer"
                         onClick={() => {
                           const target = previewModalBook;
                           const mode = previewSelectedMode;
@@ -3762,7 +3762,7 @@ export default () => {
                       <Button
                         variant="outline"
                         size="lg"
-                        className="h-11 rounded-xl border border-hairline hover:border-primary hover:bg-primary/5 text-ink font-black text-sm cursor-pointer"
+                        className="h-11 rounded-md border border-hairline hover:border-primary hover:bg-primary/5 text-ink font-black text-sm cursor-pointer"
                         onClick={() => {
                           const target = previewModalBook;
                           const mode = previewSelectedMode;
@@ -3781,7 +3781,7 @@ export default () => {
                     <Button
                       variant="outline"
                       size="lg"
-                      className="h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 border border-hairline hover:border-primary hover:bg-primary/5 text-ink font-black transition-all cursor-pointer"
+                      className="h-14 rounded-md flex flex-col items-center justify-center gap-0.5 border border-hairline hover:border-primary hover:bg-primary/5 text-ink font-black transition-all cursor-pointer"
                       onClick={() => {
                         const target = previewModalBook;
                         persistReadingMode("full_audio");
@@ -3800,7 +3800,7 @@ export default () => {
 
                     <Button
                       size="lg"
-                      className="h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-primary hover:bg-primary-dark text-primary-foreground font-black transition-all shadow-sm cursor-pointer"
+                      className="h-14 rounded-md flex flex-col items-center justify-center gap-0.5 bg-primary hover:bg-primary-dark text-primary-foreground font-black transition-all shadow-sm cursor-pointer"
                       onClick={() => {
                         const target = previewModalBook;
                         persistReadingMode("page_tts");
@@ -3878,7 +3878,7 @@ export default () => {
                   }`}
                 >
                   {isTips ? (
-                    <div className="w-full rounded-xl bg-surface-muted/70 p-2.5 sm:p-3 text-left space-y-1.5">
+                    <div className="w-full rounded-md bg-surface-muted/70 p-2.5 sm:p-3 text-left space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1 text-[11px] font-black px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
                           <LightbulbIcon className="size-3 shrink-0" aria-hidden="true" />
@@ -3897,7 +3897,7 @@ export default () => {
                               <Fragment key={wIdx}>
                                 <span
                                   onClick={() => handleWordClick(word)}
-                                  className={`inline-block py-1.5 px-1.5 rounded-md underline decoration-primary/50 decoration-dotted underline-offset-4 cursor-pointer transition-colors ${
+                                  className={`inline-block py-1.5 px-1.5 rounded-lg underline decoration-primary/50 decoration-dotted underline-offset-4 cursor-pointer transition-colors ${
                                     isSelected
                                       ? "bg-accent/35 text-ink"
                                       : "hover:bg-primary/10"
@@ -3925,7 +3925,7 @@ export default () => {
                       <div
                         className={`w-full transition-all duration-200 ${
                           isSyncedHere
-                            ? "bg-primary/10 ring-1 ring-primary/50 rounded-xl px-2.5 py-2"
+                            ? "bg-primary/10 ring-1 ring-primary/50 rounded-md px-2.5 py-2"
                             : ""
                         }`}
                       >
@@ -3943,7 +3943,7 @@ export default () => {
                               <Fragment key={wIdx}>
                                 <span
                                   onClick={() => handleWordClick(word)}
-                                  className={`inline-block py-1.5 px-1.5 rounded-md underline decoration-primary/50 decoration-dotted underline-offset-4 cursor-pointer transition-colors ${
+                                  className={`inline-block py-1.5 px-1.5 rounded-lg underline decoration-primary/50 decoration-dotted underline-offset-4 cursor-pointer transition-colors ${
                                     isSelected
                                       ? "bg-accent/35 text-ink"
                                       : "hover:bg-primary/15 active:bg-primary/25 hover:text-ink"
@@ -3972,7 +3972,7 @@ export default () => {
                         )}
                     </div>
                   ) : (
-                    <div className="w-full py-2 px-3 rounded-xl bg-surface-muted/70 flex flex-wrap items-center justify-center gap-2">
+                    <div className="w-full py-2 px-3 rounded-md bg-surface-muted/70 flex flex-wrap items-center justify-center gap-2">
                       <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-primary/10 text-primary">
                         {typeMeta.label}
                       </span>
@@ -4057,7 +4057,7 @@ export default () => {
                       size="sm"
                       variant="outline"
                       onClick={() => handleCloseBookReader(true)}
-                      className="min-h-[44px] min-w-[44px] h-11 px-2.5 sm:px-3 rounded-xl text-xs font-black gap-1 border-hairline bg-surface hover:bg-surface-muted text-ink hover:text-primary transition-colors cursor-pointer shrink-0"
+                      className="min-h-[44px] min-w-[44px] h-11 px-2.5 sm:px-3 rounded-md text-xs font-black gap-1 border-hairline bg-surface hover:bg-surface-muted text-ink hover:text-primary transition-colors cursor-pointer shrink-0"
                       title="返回选择原声连读或逐页精读"
                     >
                       <ChevronLeftIcon className="size-4 text-primary" aria-hidden="true" />
@@ -4084,7 +4084,7 @@ export default () => {
                       data-testid="toggle-zh-btn"
                       aria-pressed={showZhTranslation}
                       onClick={handleToggleZhTranslation}
-                      className={`min-h-[44px] min-w-[44px] text-xs font-bold px-3 rounded-xl border transition-colors cursor-pointer inline-flex items-center justify-center ${
+                      className={`min-h-[44px] min-w-[44px] text-xs font-bold px-3 rounded-md border transition-colors cursor-pointer inline-flex items-center justify-center ${
                         showZhTranslation
                           ? "bg-primary text-primary-foreground border-primary"
                           : "bg-surface-muted/70 text-ink-muted border-hairline hover:text-ink"
@@ -4095,7 +4095,7 @@ export default () => {
                     </button>
 
                     {readingMode === "page_tts" && (
-                      <label className="min-h-[44px] flex items-center gap-1.5 cursor-pointer text-xs select-none font-bold text-ink px-2.5 rounded-xl bg-surface-muted/70 border border-hairline hover:border-primary/50 transition-colors">
+                      <label className="min-h-[44px] flex items-center gap-1.5 cursor-pointer text-xs select-none font-bold text-ink px-2.5 rounded-md bg-surface-muted/70 border border-hairline hover:border-primary/50 transition-colors">
                         <input
                           type="checkbox"
                           checked={autoPlayPageAudio}
@@ -4132,7 +4132,7 @@ export default () => {
                             }
                           }
                         }}
-                        className={`min-h-[44px] min-w-[44px] text-xs font-bold px-2.5 rounded-xl border transition-colors cursor-pointer inline-flex items-center justify-center ${
+                        className={`min-h-[44px] min-w-[44px] text-xs font-bold px-2.5 rounded-md border transition-colors cursor-pointer inline-flex items-center justify-center ${
                           !skipNoSentencePages
                             ? "bg-primary/15 text-primary border-primary/50"
                             : "bg-surface-muted/70 text-ink-muted border-hairline hover:text-ink"
@@ -4156,7 +4156,7 @@ export default () => {
                         )
                       }
                       title="点击切换阅读模式"
-                      className="min-h-[44px] min-w-[44px] text-xs font-bold px-3 rounded-xl bg-primary/10 hover:bg-primary/15 text-primary border border-primary/30 flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                      className="min-h-[44px] min-w-[44px] text-xs font-bold px-3 rounded-md bg-primary/10 hover:bg-primary/15 text-primary border border-primary/30 flex items-center justify-center gap-1 cursor-pointer transition-colors"
                     >
                       {readingMode === "full_audio" ? (
                         <>
@@ -4176,7 +4176,7 @@ export default () => {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="min-h-[44px] h-11 text-xs rounded-xl hidden md:flex items-center gap-1 border-hairline hover:border-primary/50 hover:bg-surface-muted cursor-pointer text-ink"
+                      className="min-h-[44px] h-11 text-xs rounded-md hidden md:flex items-center gap-1 border-hairline hover:border-primary/50 hover:bg-surface-muted cursor-pointer text-ink"
                       onClick={() => setIsSpreadMode(!isSpreadMode)}
                     >
                       <Columns2Icon className="size-3.5 text-primary" aria-hidden="true" />
@@ -4193,7 +4193,7 @@ export default () => {
                   onTouchCancel={handleReaderTouchCancel}
                 >
                   {readerLoadingPages || !activeReadingBook.pages || activeReadingBook.pages.length === 0 ? (
-                    <div className="flex-1 flex flex-col items-center justify-center p-6 rounded-2xl bg-canvas text-center space-y-3">
+                    <div className="flex-1 flex flex-col items-center justify-center p-6 rounded-xl bg-canvas text-center space-y-3">
                       {readerLoadFailed ? (
                         <>
                           <p className="text-sm font-bold text-ink">这本书的内页暂时未能加载</p>
@@ -4205,7 +4205,7 @@ export default () => {
                               startReaderWaitTimer();
                               loadOxfordLibrary();
                             }}
-                            className="min-h-[44px] h-11 px-4 rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1.5 cursor-pointer"
+                            className="min-h-[44px] h-11 px-4 rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1.5 cursor-pointer"
                           >
                             <RefreshCwIcon className="size-3.5" aria-hidden="true" />
                             <span>加载失败，点这里重试</span>
@@ -4221,7 +4221,7 @@ export default () => {
                   ) : showFinishCard ? (
                     <div
                       data-testid="finish-card"
-                      className="relative flex-1 flex flex-col items-center justify-center p-6 sm:p-8 rounded-2xl bg-canvas text-center space-y-5"
+                      className="relative flex-1 flex flex-col items-center justify-center p-6 sm:p-8 rounded-xl bg-canvas text-center space-y-5"
                     >
                       <button
                         type="button"
@@ -4233,7 +4233,7 @@ export default () => {
                         <XIcon className="size-4" aria-hidden="true" />
                       </button>
 
-                      <div className="size-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-md">
+                      <div className="size-14 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-md">
                         <AwardIcon className="size-7 text-accent" aria-hidden="true" />
                       </div>
 
@@ -4245,10 +4245,10 @@ export default () => {
                       </div>
 
                       <div className="flex items-center justify-center gap-4 text-xs sm:text-sm font-bold">
-                        <div className="px-4 py-2 rounded-xl bg-surface shadow-xs text-primary">
+                        <div className="px-4 py-2 rounded-md bg-surface shadow-xs text-primary">
                           跟读页数：{activeBookProgress?.shadowedPages?.length || 0} 页
                         </div>
-                        <div className="px-4 py-2 rounded-xl bg-surface shadow-xs text-ink">
+                        <div className="px-4 py-2 rounded-md bg-surface shadow-xs text-ink">
                           查词数：{activeBookProgress?.lookupCount || 0} 次
                         </div>
                       </div>
@@ -4256,7 +4256,7 @@ export default () => {
                       <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                         <Button
                           size="sm"
-                          className="min-h-[44px] h-11 px-4 rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1.5 shadow-sm cursor-pointer"
+                          className="min-h-[44px] h-11 px-4 rounded-md bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1.5 shadow-sm cursor-pointer"
                           onClick={() => {
                             const longest = getLongestBookSentence(activeReadingBook);
                             if (!longest.sentence) {
@@ -4275,7 +4275,7 @@ export default () => {
                             size="sm"
                             variant="outline"
                             data-testid="finish-quiz-btn"
-                            className="min-h-[44px] h-11 px-4 rounded-xl font-bold border-primary/50 text-primary hover:bg-primary/10 gap-1.5 cursor-pointer"
+                            className="min-h-[44px] h-11 px-4 rounded-md font-bold border-primary/50 text-primary hover:bg-primary/10 gap-1.5 cursor-pointer"
                             onClick={() => setQuizOpen(true)}
                           >
                             <LightbulbIcon className="size-4" aria-hidden="true" />
@@ -4286,7 +4286,7 @@ export default () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="min-h-[44px] h-11 px-4 rounded-xl font-bold border-hairline hover:border-primary hover:bg-surface-muted cursor-pointer"
+                          className="min-h-[44px] h-11 px-4 rounded-md font-bold border-hairline hover:border-primary hover:bg-surface-muted cursor-pointer"
                           onClick={() => {
                             setShowFinishCard(false);
                             const startRaw = resolveInitialRawIndex(
@@ -4315,7 +4315,7 @@ export default () => {
                             size="sm"
                             variant="outline"
                             data-testid="finish-next-btn"
-                            className="min-h-[44px] h-11 px-4 rounded-xl font-bold border-primary/50 text-primary hover:bg-primary/10 gap-1 cursor-pointer"
+                            className="min-h-[44px] h-11 px-4 rounded-md font-bold border-primary/50 text-primary hover:bg-primary/10 gap-1 cursor-pointer"
                             onClick={() => {
                               const nextBook = nextUnfinishedBookInStage;
                               handleOpenBookReader(nextBook, readingMode, 0);
@@ -4335,7 +4335,7 @@ export default () => {
                         skipNoSentencePages && (
                           <div
                             data-testid="parent-reading-tips-banner"
-                            className="shrink-0 mb-2 p-2.5 rounded-xl bg-surface-muted/80 text-left space-y-1"
+                            className="shrink-0 mb-2 p-2.5 rounded-md bg-surface-muted/80 text-left space-y-1"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="inline-flex items-center gap-1 text-[11px] font-black text-primary">
@@ -4351,7 +4351,7 @@ export default () => {
 
                       {isSpreadMode && nextPage ? (
                         // 双页对开布局：subgrid 使左右两页画幅与文本区等高对齐，且无多层嵌套边框
-                        <div className="grid grid-cols-2 grid-rows-[minmax(0,1fr)_auto] gap-3 h-full min-h-0 p-2 sm:p-3 bg-canvas rounded-2xl">
+                        <div className="grid grid-cols-2 grid-rows-[minmax(0,1fr)_auto] gap-3 h-full min-h-0 p-2 sm:p-3 bg-canvas rounded-xl">
                           {/* 左页 */}
                           <div
                             {...(!isRightSpreadActive
@@ -4361,7 +4361,7 @@ export default () => {
                                   "aria-current": "page" as const,
                                 }
                               : {})}
-                            className={`row-span-2 grid grid-rows-[minmax(0,1fr)_auto] [grid-template-rows:subgrid] gap-2 p-2.5 md:p-3 bg-surface rounded-xl shadow-[0_1px_3px_rgba(18,59,60,0.06)] transition-all duration-200 h-full min-h-0 ${
+                            className={`row-span-2 grid grid-rows-[minmax(0,1fr)_auto] [grid-template-rows:subgrid] gap-2 p-2.5 md:p-3 bg-surface rounded-md shadow-[0_1px_3px_rgba(18,59,60,0.06)] transition-all duration-200 h-full min-h-0 ${
                               (readingMode === "full_audio" && syncedPageIndex === curRawPageIndex) ||
                               (readingMode === "page_tts" &&
                                 pageAudioPlaying &&
@@ -4370,11 +4370,11 @@ export default () => {
                                 : ""
                             }`}
                           >
-                            <div className="w-full h-full min-h-0 flex items-center justify-center overflow-hidden rounded-lg bg-surface-muted/30">
+                            <div className="w-full h-full min-h-0 flex items-center justify-center overflow-hidden rounded-2xl bg-surface-muted/30">
                               <img
                                 src={curPage?.image || activeReadingBook.coverImage}
                                 alt={`左页插画 · 第 ${activeNavPos + 1} 页`}
-                                className="max-h-full max-w-full h-full w-full object-contain rounded-lg outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+                                className="max-h-full max-w-full h-full w-full object-contain rounded-2xl outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                                 loading="eager"
                               />
                             </div>
@@ -4399,7 +4399,7 @@ export default () => {
                                   "aria-current": "page" as const,
                                 }
                               : {})}
-                            className={`row-span-2 grid grid-rows-[minmax(0,1fr)_auto] [grid-template-rows:subgrid] gap-2 p-2.5 md:p-3 bg-surface rounded-xl shadow-[0_1px_3px_rgba(18,59,60,0.06)] transition-all duration-200 h-full min-h-0 ${
+                            className={`row-span-2 grid grid-rows-[minmax(0,1fr)_auto] [grid-template-rows:subgrid] gap-2 p-2.5 md:p-3 bg-surface rounded-md shadow-[0_1px_3px_rgba(18,59,60,0.06)] transition-all duration-200 h-full min-h-0 ${
                               (readingMode === "full_audio" &&
                                 syncedPageIndex === nextRawPageIndex) ||
                               (readingMode === "page_tts" &&
@@ -4409,11 +4409,11 @@ export default () => {
                                 : ""
                             }`}
                           >
-                            <div className="w-full h-full min-h-0 flex items-center justify-center overflow-hidden rounded-lg bg-surface-muted/30">
+                            <div className="w-full h-full min-h-0 flex items-center justify-center overflow-hidden rounded-2xl bg-surface-muted/30">
                               <img
                                 src={nextPage.image}
                                 alt={`右页插画 · 第 ${activeNavPos + 2} 页`}
-                                className="max-h-full max-w-full h-full w-full object-contain rounded-lg outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+                                className="max-h-full max-w-full h-full w-full object-contain rounded-2xl outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                                 loading="eager"
                               />
                             </div>
@@ -4432,7 +4432,7 @@ export default () => {
                           data-testid="sync-current-page"
                           data-page={String(curPage?.page ?? curRawPageIndex + 1)}
                           aria-current="page"
-                          className={`flex flex-col items-center md:justify-center p-2 sm:p-3 bg-canvas rounded-2xl transition-all duration-200 md:h-full md:min-h-0 ${
+                          className={`flex flex-col items-center md:justify-center p-2 sm:p-3 bg-canvas rounded-xl transition-all duration-200 md:h-full md:min-h-0 ${
                             (readingMode === "full_audio" &&
                               syncedPageIndex === curRawPageIndex) ||
                             (readingMode === "page_tts" &&
@@ -4442,11 +4442,11 @@ export default () => {
                               : ""
                           }`}
                         >
-                          <div className="w-full md:flex-1 md:min-h-0 flex justify-center items-center overflow-hidden rounded-xl bg-surface shadow-[0_1px_3px_rgba(18,59,60,0.06)] md:max-w-3xl p-1.5">
+                          <div className="w-full md:flex-1 md:min-h-0 flex justify-center items-center overflow-hidden rounded-md bg-surface shadow-[0_1px_3px_rgba(18,59,60,0.06)] md:max-w-3xl p-1.5">
                             <img
                               src={curPage?.image || activeReadingBook.coverImage}
                               alt={`绘本第 ${activeNavPos + 1} 页插画`}
-                              className="block w-auto h-auto max-w-full max-h-[38dvh] sm:max-h-[44dvh] md:max-h-full md:h-full md:w-full object-contain rounded-lg mx-auto outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+                              className="block w-auto h-auto max-w-full max-h-[38dvh] sm:max-h-[44dvh] md:max-h-full md:h-full md:w-full object-contain rounded-2xl mx-auto outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                               loading="eager"
                             />
                           </div>
@@ -4467,7 +4467,7 @@ export default () => {
                   {selectedWord && (
                     <div
                       data-no-swipe="true"
-                      className="shrink-0 mt-2 p-3 rounded-xl bg-surface border border-hairline shadow-md flex flex-col gap-2.5 animate-in fade-in slide-in-from-bottom-2"
+                      className="shrink-0 mt-2 p-3 rounded-md bg-surface border border-hairline shadow-md flex flex-col gap-2.5 animate-in fade-in slide-in-from-bottom-2"
                     >
                       {/* 上层：单词、音标、释义、发音与生词本操作 */}
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
@@ -4483,7 +4483,7 @@ export default () => {
                           </span>
 
                           {/* 中文翻译标签 */}
-                          <span className="inline-flex items-center text-xs font-bold text-ink bg-surface-muted px-2.5 py-1 rounded-lg max-w-xl">
+                          <span className="inline-flex items-center text-xs font-bold text-ink bg-surface-muted px-2.5 py-1 rounded-2xl max-w-xl">
                             {selectedWordLoading ? (
                               <span className="animate-pulse">词典查询中...</span>
                             ) : selectedWordTranslation ? (
@@ -4497,7 +4497,7 @@ export default () => {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="min-h-[44px] min-w-[44px] h-11 md:min-h-[32px] md:h-8 px-2.5 text-xs gap-1 text-primary hover:bg-primary/10 rounded-lg cursor-pointer shrink-0"
+                            className="min-h-[44px] min-w-[44px] h-11 md:min-h-[32px] md:h-8 px-2.5 text-xs gap-1 text-primary hover:bg-primary/10 rounded-2xl cursor-pointer shrink-0"
                             onClick={() => playWordPronunciation(selectedWord)}
                             title="再次朗读单词整音"
                           >
@@ -4510,7 +4510,7 @@ export default () => {
                         <div className="flex items-center gap-2 shrink-0 self-end md:self-auto">
                           <Button
                             size="sm"
-                            className="min-h-[44px] h-11 md:min-h-[32px] md:h-8 px-3 text-xs bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1 rounded-xl shadow-2xs cursor-pointer"
+                            className="min-h-[44px] h-11 md:min-h-[32px] md:h-8 px-3 text-xs bg-primary hover:bg-primary-dark text-primary-foreground font-bold gap-1 rounded-md shadow-2xs cursor-pointer"
                             onClick={() => handleSaveToVocabulary(selectedWord)}
                           >
                             <StarIcon className="size-3.5 text-accent fill-accent" aria-hidden="true" />
@@ -4547,7 +4547,7 @@ export default () => {
                                 key={`${block.token}-${idx}`}
                                 type="button"
                                 onClick={() => handlePhonemeBlockClick(block)}
-                                className="group inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-canvas hover:bg-primary hover:text-primary-foreground text-ink border border-hairline hover:border-primary shadow-2xs transition-all cursor-pointer font-mono text-xs font-black"
+                                className="group inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-canvas hover:bg-primary hover:text-primary-foreground text-ink border border-hairline hover:border-primary shadow-2xs transition-all cursor-pointer font-mono text-xs font-black"
                                 title={`试听纯正音素 /${block.token}/ 并查看矢状面解剖舌位图`}
                               >
                                 <span className="text-primary group-hover:text-primary-foreground transition-colors">/</span>
@@ -4575,7 +4575,7 @@ export default () => {
                       size="sm"
                       variant="outline"
                       data-testid="reader-prev-btn"
-                      className="min-h-[44px] min-w-[44px] rounded-xl h-11 px-3 sm:px-4 text-xs font-bold gap-1 shrink-0 border-hairline hover:bg-surface-muted text-ink cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] rounded-md h-11 px-3 sm:px-4 text-xs font-bold gap-1 shrink-0 border-hairline hover:bg-surface-muted text-ink cursor-pointer"
                       onClick={handlePrevPage}
                       disabled={activeNavPos === 0}
                     >
@@ -4587,7 +4587,7 @@ export default () => {
 
                     {/* 中间核心区域：原声连读音频进度条 或 逐页精读细进度条 */}
                     {readingMode === "full_audio" ? (
-                      <div className="w-full order-first sm:order-none sm:flex-1 max-w-2xl sm:mx-1 px-3 py-1.5 rounded-xl bg-canvas border border-hairline flex items-center gap-2.5 sm:gap-3">
+                      <div className="w-full order-first sm:order-none sm:flex-1 max-w-2xl sm:mx-1 px-3 py-1.5 rounded-md bg-canvas border border-hairline flex items-center gap-2.5 sm:gap-3">
                         {/* 播放 / 暂停 */}
                         <Button
                           size="sm"
@@ -4621,7 +4621,7 @@ export default () => {
                             step={0.1}
                             value={fullAudioCurrentTime}
                             onChange={(e) => handleSeekFullAudio(Number(e.target.value))}
-                            className="w-full h-2 bg-surface-muted rounded-lg appearance-none cursor-pointer accent-primary"
+                            className="w-full h-2 bg-surface-muted rounded-2xl appearance-none cursor-pointer accent-primary"
                           />
                         </div>
 
@@ -4630,7 +4630,7 @@ export default () => {
                           size="sm"
                           variant="outline"
                           data-testid="reader-rate-btn"
-                          className="min-h-[44px] min-w-[44px] h-11 px-2.5 text-xs rounded-xl border-hairline font-bold text-primary shrink-0 hover:bg-surface-muted cursor-pointer tabular-nums"
+                          className="min-h-[44px] min-w-[44px] h-11 px-2.5 text-xs rounded-md border-hairline font-bold text-primary shrink-0 hover:bg-surface-muted cursor-pointer tabular-nums"
                           onClick={handleToggleRate}
                           title="切换倍速"
                         >
@@ -4668,7 +4668,7 @@ export default () => {
                     <Button
                       size="sm"
                       data-testid="reader-next-btn"
-                      className="min-h-[44px] min-w-[44px] rounded-xl h-11 px-3 sm:px-4 text-xs font-bold bg-primary hover:bg-primary-dark text-primary-foreground gap-1 shadow-sm shrink-0 cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] rounded-md h-11 px-3 sm:px-4 text-xs font-bold bg-primary hover:bg-primary-dark text-primary-foreground gap-1 shadow-sm shrink-0 cursor-pointer"
                       onClick={handleNextPage}
                       disabled={isReaderAtLastSpread && !canTriggerFinishClick}
                     >
@@ -4717,7 +4717,7 @@ export default () => {
             {shadowSentenceModalData?.sentences.map((sent, idx) => (
               <div
                 key={idx}
-                className="p-3 rounded-xl bg-canvas hover:bg-surface-muted/60 border border-hairline hover:border-primary/50 transition-all flex items-start justify-between gap-3 group"
+                className="p-3 rounded-md bg-canvas hover:bg-surface-muted/60 border border-hairline hover:border-primary/50 transition-all flex items-start justify-between gap-3 group"
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-1">
@@ -4752,14 +4752,14 @@ export default () => {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl text-xs border-hairline"
+              className="rounded-md text-xs border-hairline"
               onClick={() => setShadowSentenceModalData(null)}
             >
               返回阅读
             </Button>
             <Button
               size="sm"
-              className="rounded-xl bg-primary hover:bg-primary-dark text-primary-foreground text-xs font-bold gap-1.5 shadow-sm cursor-pointer"
+              className="rounded-md bg-primary hover:bg-primary-dark text-primary-foreground text-xs font-bold gap-1.5 shadow-sm cursor-pointer"
               onClick={() => {
                 const full = shadowSentenceModalData?.fullText || "";
                 const pNum = shadowSentenceModalData?.pageNum;
@@ -4788,7 +4788,7 @@ export default () => {
               <DialogHeader className="pb-3 border-b border-slate-800/80">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="size-12 rounded-2xl bg-primary text-white font-black text-2xl flex items-center justify-center shadow-lg font-mono">
+                    <div className="size-12 rounded-xl bg-primary text-white font-black text-2xl flex items-center justify-center shadow-lg font-mono">
                       {activePhonemeModal.id}
                     </div>
                     <div>
@@ -4818,7 +4818,7 @@ export default () => {
                   {/* 试听真人纯原声 */}
                   <Button
                     size="sm"
-                    className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-black text-xs gap-1.5 shadow-md shrink-0 cursor-pointer self-start sm:self-center"
+                    className="h-9 px-3.5 rounded-md bg-primary hover:bg-primary-dark text-white font-black text-xs gap-1.5 shadow-md shrink-0 cursor-pointer self-start sm:self-center"
                     onClick={() => playPhonemeSound(activePhonemeModal.id)}
                   >
                     <Volume2Icon className="size-4" aria-hidden="true" />
@@ -4828,9 +4828,9 @@ export default () => {
               </DialogHeader>
 
               {/* 轻量发音要点卡 */}
-              <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="size-12 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0">
+                  <div className="size-12 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
                     <Volume2Icon className="size-6" aria-hidden="true" />
                   </div>
                   <div className="space-y-0.5 text-left">
@@ -4847,7 +4847,7 @@ export default () => {
                   <Button
                     size="sm"
                     onClick={() => playPhonemeSound(activePhonemeModal.id)}
-                    className="flex-1 sm:flex-initial h-9 px-4 bg-primary hover:bg-primary-dark text-white font-black text-xs rounded-xl gap-1.5 shadow-xs cursor-pointer"
+                    className="flex-1 sm:flex-initial h-9 px-4 bg-primary hover:bg-primary-dark text-white font-black text-xs rounded-md gap-1.5 shadow-xs cursor-pointer"
                   >
                     <Volume2Icon className="size-4" aria-hidden="true" />
                     <span>示范音</span>
@@ -4865,7 +4865,7 @@ export default () => {
                         contextTitle: `单词发音评测 · ${targetWord}`,
                       });
                     }}
-                    className="flex-1 sm:flex-initial h-9 px-4 text-xs font-bold rounded-xl border-primary/50 hover:bg-primary/20 text-white cursor-pointer"
+                    className="flex-1 sm:flex-initial h-9 px-4 text-xs font-bold rounded-md border-primary/50 hover:bg-primary/20 text-white cursor-pointer"
                   >
                     <MicIcon className="size-4 text-accent" aria-hidden="true" />
                     <span>跟读打分</span>
@@ -4875,7 +4875,7 @@ export default () => {
 
               {/* 三步通关口诀与黄金秘籍 */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                <div className="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 space-y-2">
+                <div className="bg-slate-900/80 rounded-xl p-4 border border-slate-800 space-y-2">
                   <div className="flex items-center gap-2 text-teal-300 font-black text-xs">
                     <span>3 步练习方法</span>
                   </div>
@@ -4891,7 +4891,7 @@ export default () => {
                   </div>
                 </div>
 
-                <div className="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 space-y-2">
+                <div className="bg-slate-900/80 rounded-xl p-4 border border-slate-800 space-y-2">
                   <div className="flex items-center gap-2 text-rose-400 font-black text-xs">
                     <span>常见误区与纠音建议</span>
                   </div>
@@ -4913,7 +4913,7 @@ export default () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full sm:w-auto rounded-xl text-xs border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer"
+                  className="w-full sm:w-auto rounded-md text-xs border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer"
                   onClick={() => setActivePhonemeModal(null)}
                 >
                   返回继续阅读绘本
@@ -4921,7 +4921,7 @@ export default () => {
 
                 <Button
                   size="sm"
-                  className="w-full sm:w-auto rounded-xl bg-primary hover:bg-primary-dark text-white font-black text-xs gap-1.5 shadow-md cursor-pointer"
+                  className="w-full sm:w-auto rounded-md bg-primary hover:bg-primary-dark text-white font-black text-xs gap-1.5 shadow-md cursor-pointer"
                   onClick={() => {
                     const slug = activePhonemeModal.slug;
                     setActivePhonemeModal(null);

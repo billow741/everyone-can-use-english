@@ -98,7 +98,7 @@ export const ChatAgentMessage = (props: {
           </div>
         </div>
       </div>
-      <div className="flex flex-col gap-2 py-2 mb-2 rounded-lg w-full">
+      <div className="flex flex-col gap-2 py-2 mb-2 rounded-2xl w-full">
         {Boolean(chatMessage.speech?.id) ? (
           <>
             {displayPlayer ? (

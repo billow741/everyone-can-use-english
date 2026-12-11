@@ -15,7 +15,7 @@ export const PagePlaceholder = (props: {
     navigate(-1);
   };
   return (
-    <div className="flex h-full shrink-0 items-center justify-center rounded-md border border-dashed">
+    <div className="flex h-full shrink-0 items-center justify-center rounded-lg border border-dashed">
       <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">
         <AlertTriangle className="h-10 w-10 text-muted-foreground" />
 

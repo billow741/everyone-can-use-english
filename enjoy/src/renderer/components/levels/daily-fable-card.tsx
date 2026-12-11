@@ -244,7 +244,7 @@ export const DailyFableCard: React.FC<DailyFableCardProps> = ({
           /* 严格执行工单规范：无数据时显示占位文案「筹备中」，不编造任何假内容 */
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-2">
             <div className="flex items-center gap-4 text-center sm:text-left">
-              <div className="size-12 rounded-lg bg-warm-paper dark:bg-slate-800 border border-sand-border text-primary flex items-center justify-center shrink-0 card-img-lift">
+              <div className="size-12 rounded-2xl bg-warm-paper dark:bg-slate-800 border border-sand-border text-primary flex items-center justify-center shrink-0 card-img-lift">
                 <BookOpenIcon className="size-6" />
               </div>
               <div className="space-y-1">
@@ -262,7 +262,7 @@ export const DailyFableCard: React.FC<DailyFableCardProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs font-black text-accent-text dark:text-amber-400 bg-white/80 dark:bg-slate-800/80 px-3.5 py-1.5 rounded-xl border border-accent/40 dark:border-slate-700 shadow-2xs">
+            <div className="flex items-center gap-1.5 text-xs font-black text-accent-text dark:text-amber-400 bg-white/80 dark:bg-slate-800/80 px-3.5 py-1.5 rounded-md border border-accent/40 dark:border-slate-700 shadow-2xs">
               <SparklesIcon className="size-3.5 text-accent" />
               <span>敬请期待</span>
             </div>

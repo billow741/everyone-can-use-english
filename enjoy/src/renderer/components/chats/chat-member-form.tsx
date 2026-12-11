@@ -200,7 +200,7 @@ export const ChatMemberForm = (props: {
                     <div className="text-sm text-muted-foreground mb-2">
                       {t("promptPreview")}:
                     </div>
-                    <div className="text-muted-foreground bg-muted px-4 py-2 rounded-md">
+                    <div className="text-muted-foreground bg-muted px-4 py-2 rounded-lg">
                       <div className="font-serif select-text text-sm whitespace-pre-line">
                         {buildFullPrompt(form.watch("config.prompt"))}
                       </div>

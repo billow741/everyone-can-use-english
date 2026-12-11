@@ -18,7 +18,7 @@ export const ChatSession = (props: {
         {sidePanelCollapsed && (
           <button
             onClick={toggleSidePanel}
-            className="absolute top-4 left-4 p-2 rounded-xl bg-white/90 dark:bg-stone-800/90 border border-amber-200/60 text-muted-foreground hover:text-foreground text-xs flex items-center gap-1.5 shadow-sm hover:shadow transition"
+            className="absolute top-4 left-4 p-2 rounded-md bg-white/90 dark:bg-stone-800/90 border border-amber-200/60 text-muted-foreground hover:text-foreground text-xs flex items-center gap-1.5 shadow-sm hover:shadow transition"
           >
             <PanelLeftOpen className="w-4 h-4 text-amber-500" />
             <span className="font-medium">聊天列表</span>
@@ -55,9 +55,9 @@ export const ChatSession = (props: {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full text-left">
             <button
               onClick={() => onStartChat?.("🦁 陪我玩动物猜谜")}
-              className="p-3.5 rounded-2xl bg-white dark:bg-stone-800/80 border-2 border-amber-200/80 dark:border-amber-800/40 shadow-sm hover:shadow-md hover:border-amber-400 hover:-translate-y-0.5 active:scale-95 transition-all flex flex-col items-start gap-1.5 text-left group cursor-pointer"
+              className="p-3.5 rounded-xl bg-white dark:bg-stone-800/80 border-2 border-amber-200/80 dark:border-amber-800/40 shadow-sm hover:shadow-md hover:border-amber-400 hover:-translate-y-0.5 active:scale-95 transition-all flex flex-col items-start gap-1.5 text-left group cursor-pointer"
             >
-              <div className="text-2xl p-2 rounded-xl bg-amber-100 dark:bg-amber-950/60 group-hover:scale-110 transition-transform">
+              <div className="text-2xl p-2 rounded-md bg-amber-100 dark:bg-amber-950/60 group-hover:scale-110 transition-transform">
                 🦒
               </div>
               <div>
@@ -68,9 +68,9 @@ export const ChatSession = (props: {
 
             <button
               onClick={() => onStartChat?.("🎵 唱一首英文儿歌")}
-              className="p-3.5 rounded-2xl bg-white dark:bg-stone-800/80 border-2 border-sky-200/80 dark:border-sky-800/40 shadow-sm hover:shadow-md hover:border-sky-400 hover:-translate-y-0.5 active:scale-95 transition-all flex flex-col items-start gap-1.5 text-left group cursor-pointer"
+              className="p-3.5 rounded-xl bg-white dark:bg-stone-800/80 border-2 border-sky-200/80 dark:border-sky-800/40 shadow-sm hover:shadow-md hover:border-sky-400 hover:-translate-y-0.5 active:scale-95 transition-all flex flex-col items-start gap-1.5 text-left group cursor-pointer"
             >
-              <div className="text-2xl p-2 rounded-xl bg-sky-100 dark:bg-sky-950/60 group-hover:scale-110 transition-transform">
+              <div className="text-2xl p-2 rounded-md bg-sky-100 dark:bg-sky-950/60 group-hover:scale-110 transition-transform">
                 🎵
               </div>
               <div>
@@ -81,9 +81,9 @@ export const ChatSession = (props: {
 
             <button
               onClick={() => onStartChat?.("🗣️ 敢敢听我读单词")}
-              className="p-3.5 rounded-2xl bg-white dark:bg-stone-800/80 border-2 border-emerald-200/80 dark:border-emerald-800/40 shadow-sm hover:shadow-md hover:border-emerald-400 hover:-translate-y-0.5 active:scale-95 transition-all flex flex-col items-start gap-1.5 text-left group cursor-pointer"
+              className="p-3.5 rounded-xl bg-white dark:bg-stone-800/80 border-2 border-emerald-200/80 dark:border-emerald-800/40 shadow-sm hover:shadow-md hover:border-emerald-400 hover:-translate-y-0.5 active:scale-95 transition-all flex flex-col items-start gap-1.5 text-left group cursor-pointer"
             >
-              <div className="text-2xl p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 group-hover:scale-110 transition-transform">
+              <div className="text-2xl p-2 rounded-md bg-emerald-100 dark:bg-emerald-950/60 group-hover:scale-110 transition-transform">
                 🗣️
               </div>
               <div>

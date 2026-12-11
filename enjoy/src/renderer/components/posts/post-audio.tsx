@@ -42,7 +42,7 @@ export const PostAudio = (props: {
 
   if (error) {
     return (
-      <div className="w-full rounded-lg p-4 border">
+      <div className="w-full rounded-2xl p-4 border">
         <div className="flex items-center justify-center mb-2">
           <XCircleIcon className="w-4 h-4 text-destructive" />
         </div>

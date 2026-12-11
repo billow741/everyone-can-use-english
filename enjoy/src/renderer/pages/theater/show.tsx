@@ -894,7 +894,7 @@ export default () => {
 
         {/* 字幕显示开关 (Display film subtitles) */}
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground cursor-pointer select-none bg-muted/60 px-3 py-1.5 rounded-xl border border-border/60">
+          <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground cursor-pointer select-none bg-muted/60 px-3 py-1.5 rounded-md border border-border/60">
             <input
               type="checkbox"
               checked={showSubtitles}
@@ -943,13 +943,13 @@ export default () => {
           </div>
 
           {/* 播放控制条 */}
-          <div className="bg-card border border-border rounded-2xl p-3 flex items-center justify-between gap-3 shadow-sm">
+          <div className="bg-card border border-border rounded-xl p-3 flex items-center justify-between gap-3 shadow-sm">
             <div className="flex items-center gap-2">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={handleTogglePlay}
-                className="w-10 h-10 rounded-xl bg-amber-500 text-white hover:bg-amber-600 hover:text-white"
+                className="w-10 h-10 rounded-md bg-amber-500 text-white hover:bg-amber-600 hover:text-white"
               >
                 {isPlaying ? (
                   <PauseCircle className="w-5 h-5" />
@@ -962,7 +962,7 @@ export default () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => jumpToLine(0)}
-                className="rounded-xl text-xs gap-1"
+                className="rounded-md text-xs gap-1"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 重头播放
@@ -976,7 +976,7 @@ export default () => {
                 <button
                   key={s}
                   onClick={() => handleChangeSpeed(s)}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
+                  className={`px-2.5 py-1 rounded-2xl font-bold transition-all ${
                     playbackRate === s
                       ? "bg-amber-500/10 text-amber-500 border border-amber-500/30"
                       : "text-muted-foreground hover:bg-muted"
@@ -1027,7 +1027,7 @@ export default () => {
             {/* 当前台词展示区 (下置台词走字区) */}
             {activeLine ? (
               <div
-                className={`p-4 rounded-2xl border transition-all duration-300 ${
+                className={`p-4 rounded-xl border transition-all duration-300 ${
                   isMyTurnInStep2
                     ? "bg-amber-500/10 border-amber-500 ring-2 ring-amber-500/20"
                     : currentStep === 3 && activeLine.role === selectedRole
@@ -1080,7 +1080,7 @@ export default () => {
                         <Button
                           size="sm"
                           onClick={stopRecordingCurrentLine}
-                          className="bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs gap-1.5 animate-pulse shadow-md shadow-rose-500/25"
+                          className="bg-rose-500 hover:bg-rose-600 text-white rounded-md text-xs gap-1.5 animate-pulse shadow-md shadow-rose-500/25"
                         >
                           <PauseCircle className="w-4 h-4" />
                           ⏹️ 正在跟随画面录音中... 点击提前结束
@@ -1090,7 +1090,7 @@ export default () => {
                           <Button
                             size="sm"
                             onClick={() => startRecordingCurrentLine(activeLineIndex)}
-                            className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-xs gap-1.5 shadow-md shadow-amber-500/20"
+                            className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-md text-xs gap-1.5 shadow-md shadow-amber-500/20"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             🔄 跟随画面再配一次
@@ -1100,7 +1100,7 @@ export default () => {
                             variant="outline"
                             size="sm"
                             onClick={() => playUserDubbing(activeLineIndex)}
-                            className="rounded-xl text-xs gap-1 border-emerald-500/30 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                            className="rounded-md text-xs gap-1 border-emerald-500/30 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
                           >
                             <Volume2 className="w-3.5 h-3.5 text-emerald-500" />
                             🔊 试听我的配音
@@ -1110,7 +1110,7 @@ export default () => {
                             variant="ghost"
                             size="sm"
                             onClick={() => playSingleLineDemo(activeLineIndex)}
-                            className="rounded-xl text-xs text-muted-foreground hover:text-foreground gap-1 hover:bg-muted"
+                            className="rounded-md text-xs text-muted-foreground hover:text-foreground gap-1 hover:bg-muted"
                           >
                             <Volume2 className="w-3.5 h-3.5 text-amber-500" />
                             🎧 原声示范
@@ -1119,7 +1119,7 @@ export default () => {
                           <Button
                             size="sm"
                             onClick={handleProceedNextLine}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs gap-1.5 shadow-md shadow-emerald-600/20"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-md text-xs gap-1.5 shadow-md shadow-emerald-600/20"
                           >
                             满意，继续播放下句 ▶
                           </Button>
@@ -1129,7 +1129,7 @@ export default () => {
                           <Button
                             size="sm"
                             onClick={() => startRecordingCurrentLine(activeLineIndex)}
-                            className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold rounded-xl text-xs gap-1.5 shadow-md shadow-amber-500/20"
+                            className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold rounded-md text-xs gap-1.5 shadow-md shadow-amber-500/20"
                           >
                             <Mic className="w-4 h-4" />
                             🎙️ 跟随画面配音 (实时对口型)
@@ -1139,7 +1139,7 @@ export default () => {
                             variant="ghost"
                             size="sm"
                             onClick={() => playSingleLineDemo(activeLineIndex)}
-                            className="rounded-xl text-xs text-muted-foreground hover:text-foreground gap-1 hover:bg-muted"
+                            className="rounded-md text-xs text-muted-foreground hover:text-foreground gap-1 hover:bg-muted"
                           >
                             <Volume2 className="w-3.5 h-3.5 text-amber-500" />
                             🔊 先听示范
@@ -1181,7 +1181,7 @@ export default () => {
               {/* Step 1 */}
               <div
                 onClick={() => handleSwitchStep(1)}
-                className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
+                className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                   currentStep === 1
                     ? "bg-amber-500/10 border-amber-500 shadow-sm"
                     : "bg-muted/30 border-border/70 hover:bg-muted/60"
@@ -1189,7 +1189,7 @@ export default () => {
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${
+                    className={`w-8 h-8 rounded-md flex items-center justify-center font-bold text-xs ${
                       currentStep === 1
                         ? "bg-amber-500 text-white"
                         : "bg-muted text-muted-foreground"
@@ -1214,7 +1214,7 @@ export default () => {
               {/* Step 2 */}
               <div
                 onClick={() => handleSwitchStep(2)}
-                className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
+                className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                   currentStep === 2
                     ? "bg-amber-500/10 border-amber-500 shadow-sm"
                     : "bg-muted/30 border-border/70 hover:bg-muted/60"
@@ -1222,7 +1222,7 @@ export default () => {
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${
+                    className={`w-8 h-8 rounded-md flex items-center justify-center font-bold text-xs ${
                       currentStep === 2
                         ? "bg-amber-500 text-white"
                         : "bg-muted text-muted-foreground"
@@ -1247,7 +1247,7 @@ export default () => {
               {/* Step 3 */}
               <div
                 onClick={() => handleSwitchStep(3)}
-                className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
+                className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                   currentStep === 3
                     ? "bg-emerald-500/10 border-emerald-500 shadow-sm"
                     : "bg-muted/30 border-border/70 hover:bg-muted/60"
@@ -1255,7 +1255,7 @@ export default () => {
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${
+                    className={`w-8 h-8 rounded-md flex items-center justify-center font-bold text-xs ${
                       currentStep === 3
                         ? "bg-emerald-500 text-white"
                         : "bg-muted text-muted-foreground"
@@ -1290,7 +1290,7 @@ export default () => {
                   size="sm"
                   variant="outline"
                   onClick={generatePoster}
-                  className="rounded-xl border-amber-500/40 text-amber-600 hover:bg-amber-500 hover:text-white text-xs h-7 gap-1"
+                  className="rounded-md border-amber-500/40 text-amber-600 hover:bg-amber-500 hover:text-white text-xs h-7 gap-1"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   生成荣誉海报
@@ -1310,7 +1310,7 @@ export default () => {
                   <div
                     key={r.id}
                     onClick={() => handleSelectRole(r.id)}
-                    className={`p-3.5 rounded-2xl border transition-all cursor-pointer relative ${
+                    className={`p-3.5 rounded-xl border transition-all cursor-pointer relative ${
                       active
                         ? "bg-gradient-to-tr from-amber-500/15 to-orange-500/10 border-amber-500 shadow-sm ring-2 ring-amber-500/20"
                         : "bg-muted/30 border-border/60 hover:bg-muted/60"
@@ -1362,7 +1362,7 @@ export default () => {
                         jumpToLine(idx);
                       }
                     }}
-                    className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between text-xs ${
+                    className={`p-2.5 rounded-md border transition-all cursor-pointer flex items-center justify-between text-xs ${
                       isCurrent
                         ? "bg-amber-500/15 border-amber-500 font-bold"
                         : isMyRole
@@ -1379,7 +1379,7 @@ export default () => {
 
                     <div className="flex items-center gap-2 shrink-0">
                       {isMyRole && score !== undefined && (
-                        <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 text-[10px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-600 text-[10px] font-bold">
                           {score}分
                         </span>
                       )}
@@ -1412,7 +1412,7 @@ export default () => {
               </button>
             </div>
 
-            <div className="rounded-2xl overflow-hidden border border-border/80 shadow-md">
+            <div className="rounded-xl overflow-hidden border border-border/80 shadow-md">
               <img
                 src={posterDataUrl}
                 alt="配音荣誉海报"
@@ -1424,13 +1424,13 @@ export default () => {
               <Button
                 variant="outline"
                 onClick={() => setShowPosterModal(false)}
-                className="flex-1 rounded-2xl"
+                className="flex-1 rounded-xl"
               >
                 关闭
               </Button>
               <Button
                 onClick={handleDownloadPoster}
-                className="flex-1 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold gap-2 shadow-md shadow-amber-500/25"
+                className="flex-1 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold gap-2 shadow-md shadow-amber-500/25"
               >
                 <Download className="w-4 h-4" />
                 保存海报到相册

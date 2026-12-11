@@ -61,7 +61,7 @@ export const AudiosSegment = (props: { limit?: number }) => {
       </div>
 
       {audios.length === 0 ? (
-        <div className="flex items-center justify-center h-48 border border-dashed rounded-lg">
+        <div className="flex items-center justify-center h-48 border border-dashed rounded-2xl">
           <MediaAddButton type="Audio" />
         </div>
       ) : (

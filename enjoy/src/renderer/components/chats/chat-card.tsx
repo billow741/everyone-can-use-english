@@ -35,7 +35,7 @@ export const ChatCard = (props: {
         </div>
       )}
       <div
-        className={`flex items-center space-x-2 rounded-lg py-1 hover:bg-muted/50 cursor-pointer ${
+        className={`flex items-center space-x-2 rounded-2xl py-1 hover:bg-muted/50 cursor-pointer ${
           selected ? "bg-muted/50" : ""
         } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
         onClick={() => !disabled && onSelect(chat)}

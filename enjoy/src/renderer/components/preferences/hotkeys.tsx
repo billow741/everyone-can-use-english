@@ -28,7 +28,7 @@ export const Hotkeys = () => {
 
         <div className="flex items-center justify-between py-4">
           <div className="flex items-center space-x-2">{t("quitApp")}</div>
-          <kbd className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-not-allowed capitalize">
+          <kbd className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-not-allowed capitalize">
             {commandOrCtrl}+Q
           </kbd>
         </div>
@@ -46,7 +46,7 @@ export const Hotkeys = () => {
                 keyName: "OpenPreferences",
               })
             }
-            className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-pointer capitalize"
+            className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-pointer capitalize"
           >
             {currentHotkeys.OpenPreferences}
           </kbd>
@@ -63,7 +63,7 @@ export const Hotkeys = () => {
                 keyName: "OpenCopilot",
               })
             }
-            className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-pointer capitalize"
+            className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-pointer capitalize"
           >
             {currentHotkeys.OpenCopilot}
           </kbd>
@@ -84,7 +84,7 @@ export const Hotkeys = () => {
                 keyName: "PlayOrPause",
               })
             }
-            className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-pointer capitalize"
+            className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-pointer capitalize"
           >
             {currentHotkeys.PlayOrPause}
           </kbd>
@@ -103,7 +103,7 @@ export const Hotkeys = () => {
                 keyName: "StartOrStopRecording",
               })
             }
-            className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-pointer capitalize"
+            className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-pointer capitalize"
           >
             {currentHotkeys.StartOrStopRecording}
           </kbd>
@@ -122,7 +122,7 @@ export const Hotkeys = () => {
                 keyName: "PlayOrPauseRecording",
               })
             }
-            className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-pointer capitalize"
+            className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-pointer capitalize"
           >
             {currentHotkeys.PlayOrPauseRecording}
           </kbd>
@@ -141,7 +141,7 @@ export const Hotkeys = () => {
                 keyName: "PronunciationAssessment",
               })
             }
-            className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-pointer capitalize"
+            className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-pointer capitalize"
           >
             {currentHotkeys.PronunciationAssessment}
           </kbd>
@@ -160,7 +160,7 @@ export const Hotkeys = () => {
                 keyName: "PlayPreviousSegment",
               })
             }
-            className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-pointer"
+            className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-pointer"
           >
             {currentHotkeys.PlayPreviousSegment}
           </kbd>
@@ -179,7 +179,7 @@ export const Hotkeys = () => {
                 keyName: "PlayNextSegment",
               })
             }
-            className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-pointer capitalize"
+            className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-pointer capitalize"
           >
             {currentHotkeys.PlayNextSegment}
           </kbd>
@@ -198,7 +198,7 @@ export const Hotkeys = () => {
                 keyName: "IncreasePlaybackRate",
               })
             }
-            className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-pointer"
+            className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-pointer"
           >
             {currentHotkeys.IncreasePlaybackRate}
           </kbd>
@@ -217,7 +217,7 @@ export const Hotkeys = () => {
                 keyName: "DecreasePlaybackRate",
               })
             }
-            className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-pointer"
+            className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-pointer"
           >
             {currentHotkeys.DecreasePlaybackRate}
           </kbd>
@@ -236,7 +236,7 @@ export const Hotkeys = () => {
                 keyName: "Compare",
               })
             }
-            className="bg-muted px-2 py-1 rounded-md text-sm text-muted-foreground cursor-pointer capitalize"
+            className="bg-muted px-2 py-1 rounded-lg text-sm text-muted-foreground cursor-pointer capitalize"
           >
             {currentHotkeys.Compare}
           </kbd>

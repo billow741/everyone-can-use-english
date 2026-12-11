@@ -267,7 +267,7 @@ export default function VoaIndex() {
           {/* 顶部总进度卡：已听完 X/96 课 + 进度条 */}
           <div
             data-testid="voa-total-progress"
-            className="w-full xl:w-72 shrink-0 rounded-2xl bg-canvas border border-hairline px-4 py-3 space-y-2"
+            className="w-full xl:w-72 shrink-0 rounded-xl bg-canvas border border-hairline px-4 py-3 space-y-2"
           >
             <div className="flex items-center justify-between gap-2 text-xs font-bold">
               <span className="text-ink-muted">总进度</span>
@@ -299,7 +299,7 @@ export default function VoaIndex() {
           data-testid="voa-continue-card"
           className="group rounded-[14px] bg-surface border border-hairline hover:border-primary p-3.5 sm:p-4 flex items-center gap-3.5 transition-colors shadow-2xs"
         >
-          <div className="size-12 sm:size-14 rounded-xl bg-primary text-white flex flex-col items-center justify-center shrink-0">
+          <div className="size-12 sm:size-14 rounded-md bg-primary text-white flex flex-col items-center justify-center shrink-0">
             <span className="text-xs font-extrabold leading-none">
               {formatVoaTierLabel(continueEntry.level)}
             </span>
@@ -337,7 +337,7 @@ export default function VoaIndex() {
             )}
           </div>
 
-          <span className="h-10 px-3.5 sm:px-4 rounded-xl bg-accent group-hover:bg-accent/90 text-ink text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
+          <span className="h-10 px-3.5 sm:px-4 rounded-md bg-accent group-hover:bg-accent/90 text-ink text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
             <PlayIcon className="size-3.5 fill-ink" aria-hidden="true" />
             <span>继续听</span>
             <ArrowRightIcon className="size-3.5 hidden sm:inline" aria-hidden="true" />
@@ -348,7 +348,7 @@ export default function VoaIndex() {
       {/* 吸顶筛选区：搜索框 + 只看未听完 + 结果计数 + 三档 pills */}
       <div
         data-testid="voa-filter-bar"
-        className="sticky top-14 min-[1280px]:top-0 z-20 rounded-2xl bg-surface/95 backdrop-blur-sm border border-hairline p-3 space-y-2.5 shadow-2xs"
+        className="sticky top-14 min-[1280px]:top-0 z-20 rounded-xl bg-surface/95 backdrop-blur-sm border border-hairline p-3 space-y-2.5 shadow-2xs"
       >
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-[200px]">
@@ -366,7 +366,7 @@ export default function VoaIndex() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="搜索英文或中文课名…"
               data-testid="voa-search-input"
-              className="w-full h-10 pl-9 pr-8 rounded-xl bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-muted/70 focus:border-primary focus:outline-none transition-colors"
+              className="w-full h-10 pl-9 pr-8 rounded-md bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-muted/70 focus:border-primary focus:outline-none transition-colors"
             />
             {searchQuery && (
               <button
@@ -385,7 +385,7 @@ export default function VoaIndex() {
             aria-pressed={onlyUnfinished}
             onClick={() => setOnlyUnfinished((prev) => !prev)}
             data-testid="voa-unfinished-toggle"
-            className={`h-10 px-3.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 border transition-colors shrink-0 cursor-pointer ${
+            className={`h-10 px-3.5 rounded-md text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 border transition-colors shrink-0 cursor-pointer ${
               onlyUnfinished
                 ? "bg-primary border-primary text-white shadow-2xs"
                 : "bg-surface border-hairline text-ink hover:bg-primary/5"
@@ -420,7 +420,7 @@ export default function VoaIndex() {
               aria-pressed={selectedTier === "all"}
               onClick={() => setSelectedTier("all")}
               data-testid="voa-tier-pill-all"
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
                 selectedTier === "all"
                   ? "bg-accent text-ink shadow-xs"
                   : "text-ink-muted hover:text-ink hover:bg-primary/10"
@@ -437,7 +437,7 @@ export default function VoaIndex() {
                   aria-pressed={active}
                   onClick={() => setSelectedTier(t.id)}
                   data-testid={`voa-tier-pill-${t.id}`}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
                     active
                       ? "bg-accent text-ink shadow-xs"
                       : "text-ink-muted hover:text-ink hover:bg-primary/10"
@@ -468,7 +468,7 @@ export default function VoaIndex() {
               aria-pressed={selectedTheme === "all"}
               onClick={() => setSelectedTheme("all")}
               data-testid="voa-theme-pill-all"
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
                 selectedTheme === "all"
                   ? "bg-primary text-white shadow-xs"
                   : "text-ink-muted hover:text-ink hover:bg-primary/10"
@@ -485,7 +485,7 @@ export default function VoaIndex() {
                   aria-pressed={active}
                   onClick={() => setSelectedTheme(theme)}
                   data-testid={`voa-theme-pill-${theme}`}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
                     active
                       ? "bg-primary text-white shadow-xs"
                       : "text-ink-muted hover:text-ink hover:bg-primary/10"
@@ -509,8 +509,8 @@ export default function VoaIndex() {
             >
               <div className="h-5 w-48 rounded bg-surface-muted" />
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-                <div className="h-16 rounded-xl bg-canvas" />
-                <div className="h-16 rounded-xl bg-canvas" />
+                <div className="h-16 rounded-md bg-canvas" />
+                <div className="h-16 rounded-md bg-canvas" />
               </div>
             </div>
           ))}
@@ -528,7 +528,7 @@ export default function VoaIndex() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="px-4 py-2 rounded-xl bg-accent text-ink text-xs font-bold hover:bg-accent/90 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-md bg-accent text-ink text-xs font-bold hover:bg-accent/90 transition-colors cursor-pointer"
             >
               重置筛选条件
             </button>
@@ -585,7 +585,7 @@ export default function VoaIndex() {
                 {/* 档位卡 */}
                 <div className="rounded-[14px] border border-hairline bg-surface p-4 sm:p-5 space-y-4">
                   <div className="flex items-start gap-3.5">
-                    <div className="size-10 sm:size-11 rounded-xl bg-canvas border border-hairline text-primary flex items-center justify-center shrink-0">
+                    <div className="size-10 sm:size-11 rounded-md bg-canvas border border-hairline text-primary flex items-center justify-center shrink-0">
                       <RadioIcon className="size-5" aria-hidden="true" />
                     </div>
                     <div className="space-y-0.5 min-w-0">
@@ -600,7 +600,7 @@ export default function VoaIndex() {
 
                   {/* 课程列表：移动端单列，桌面端 ≥1280px (xl:) 双列网格 */}
                   {filtered.length === 0 ? (
-                    <div className="rounded-xl border border-hairline bg-canvas/50 p-6 text-center text-xs font-medium text-ink-muted">
+                    <div className="rounded-md border border-hairline bg-canvas/50 p-6 text-center text-xs font-medium text-ink-muted">
                       这一档没有符合条件的课程
                     </div>
                   ) : (
@@ -617,14 +617,14 @@ export default function VoaIndex() {
                             key={ch.chapter}
                             to={`/listening/voa/${ch.chapter}`}
                             data-testid={`voa-lesson-${ch.chapter}`}
-                            className={`flex items-center gap-3 px-3.5 py-3 rounded-xl border border-hairline bg-canvas/40 hover:bg-primary/5 hover:border-primary/40 transition-colors group card-hover-lift ${
+                            className={`flex items-center gap-3 px-3.5 py-3 rounded-md border border-hairline bg-canvas/40 hover:bg-primary/5 hover:border-primary/40 transition-colors group card-hover-lift ${
                               status === "done" ? "opacity-80" : ""
                             }`}
                           >
                             {/* 三态进度标识：已听完 / 进行中 / 未听 */}
                             {status === "done" ? (
                               <span
-                                className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0"
+                                className="size-7 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
                                 title="已听完"
                                 aria-label="已听完"
                               >
@@ -632,7 +632,7 @@ export default function VoaIndex() {
                               </span>
                             ) : status === "in_progress" ? (
                               <span
-                                className="size-7 rounded-lg bg-accent/25 text-ink border border-accent/50 flex items-center justify-center shrink-0 text-[11px] font-black tabular-nums"
+                                className="size-7 rounded-2xl bg-accent/25 text-ink border border-accent/50 flex items-center justify-center shrink-0 text-[11px] font-black tabular-nums"
                                 title="进行中"
                                 aria-label="进行中"
                               >
@@ -640,7 +640,7 @@ export default function VoaIndex() {
                               </span>
                             ) : (
                               <span
-                                className="size-7 rounded-lg bg-surface-muted text-ink-muted flex items-center justify-center shrink-0 text-[11px] font-bold tabular-nums"
+                                className="size-7 rounded-2xl bg-surface-muted text-ink-muted flex items-center justify-center shrink-0 text-[11px] font-bold tabular-nums"
                                 title="未听"
                                 aria-label="未听"
                               >

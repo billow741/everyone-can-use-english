@@ -10,7 +10,7 @@ export const ChapterCard = (props: {
     <Link
       to={`/courses/${chapter.courseId}/chapters/${chapter.sequence}`}
       key={chapter.id}
-      className="p-2 border hover:shadow cursor-pointer rounded-lg relative"
+      className="p-2 border hover:shadow cursor-pointer rounded-2xl relative"
     >
       <div className="flex items-center justify-start space-x-1 text-muted-foreground mb-1">
         <CheckCircleIcon

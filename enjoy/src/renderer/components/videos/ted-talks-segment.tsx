@@ -182,8 +182,8 @@ export const TedTalksSegment = () => {
             <DialogTitle>{selectedTalk?.title}</DialogTitle>
           </DialogHeader>
 
-          <div className="flex items-center mb-4 bg-muted rounded-lg">
-            <div className="aspect-square h-28 overflow-hidden rounded-l-lg">
+          <div className="flex items-center mb-4 bg-muted rounded-2xl">
+            <div className="aspect-square h-28 overflow-hidden rounded-l-2xl">
               <img
                 src={selectedTalk?.primaryImageSet[0].url}
                 crossOrigin="anonymous"
@@ -277,7 +277,7 @@ const TedTalkCard = (props: { talk: TedTalkType; onClick?: () => void }) => {
 
   return (
     <div onClick={onClick} className="w-56 cursor-pointer">
-      <div className="aspect-[4/3] border rounded-lg overflow-hidden relative">
+      <div className="aspect-[4/3] border rounded-2xl overflow-hidden relative">
         <img
           crossOrigin="anonymous"
           src={talk.primaryImageSet[0].url}

@@ -639,7 +639,7 @@ export default () => {
             <Button
               size="sm"
               variant="outline"
-              className="md:hidden h-9 rounded-lg gap-1.5 border-[#D3E4DE] text-xs text-[#0F7B7A] hover:bg-[#E7F2EF]"
+              className="md:hidden h-9 rounded-2xl gap-1.5 border-[#D3E4DE] text-xs text-[#0F7B7A] hover:bg-[#E7F2EF]"
               onClick={handleOpenEdit}
             >
               <PencilIcon className="size-3.5" />
@@ -648,7 +648,7 @@ export default () => {
             <Button
               size="sm"
               variant="outline"
-              className="h-9 md:h-8 rounded-lg gap-1.5 border-[#D3E4DE] text-xs"
+              className="h-9 md:h-8 rounded-2xl gap-1.5 border-[#D3E4DE] text-xs"
               onClick={() => navigate("/courses")}
             >
               <GraduationCapIcon className="size-4 text-[#0F7B7A]" />
@@ -674,7 +674,7 @@ export default () => {
           onClick={() => navigate("/vocabulary")}
           className="w-full flex items-center gap-3 rounded-[14px] border-2 border-[#0F7B7A]/35 bg-[#0F7B7A]/5 p-3.5 text-left transition-all hover:border-[#0F7B7A]"
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#0F7B7A]/15 text-[#0F7B7A]">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#0F7B7A]/15 text-[#0F7B7A]">
             <RotateCcwIcon className="size-5" />
           </span>
           <span className="min-w-0 flex-1">
@@ -712,7 +712,7 @@ export default () => {
             }
             className="w-full flex items-center gap-3 rounded-[14px] border-2 border-[#0F7B7A]/30 bg-[#E7F2EF]/50 p-3.5 text-left transition-all hover:border-[#0F7B7A]"
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E7F2EF] text-[#0F7B7A]">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E7F2EF] text-[#0F7B7A]">
               <MicIcon className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
@@ -749,7 +749,7 @@ export default () => {
           onClick={() => navigate("/phonemes")}
           className="w-full flex items-center gap-3 rounded-[14px] border-2 border-[#F2A93B]/40 bg-[#F2A93B]/8 p-3.5 text-left transition-all hover:border-[#F2A93B]"
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#F2A93B]/16 text-[#96690A]">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#F2A93B]/16 text-[#96690A]">
             <SparklesIcon className="size-5" />
           </span>
           <span className="min-w-0 flex-1">
@@ -785,7 +785,7 @@ export default () => {
           className="text-left w-full cursor-pointer group bg-white hover:border-primary transition-all border border-[#D3E4DE] rounded-[14px] p-5 shadow-none"
         >
           <div className="flex items-center justify-between mb-3">
-            <div className="size-10 rounded-xl bg-[#F2A93B]/16 text-[#96690A] flex items-center justify-center">
+            <div className="size-10 rounded-md bg-[#F2A93B]/16 text-[#96690A] flex items-center justify-center">
               <StarIcon className="size-5 fill-current" />
             </div>
             <ArrowRightIcon className="size-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
@@ -807,7 +807,7 @@ export default () => {
           className="text-left w-full cursor-pointer group bg-white hover:border-primary transition-all border border-[#D3E4DE] rounded-[14px] p-5 shadow-none"
         >
           <div className="flex items-center justify-between mb-3">
-            <div className="size-10 rounded-xl bg-[#F2A93B]/16 text-[#96690A] flex items-center justify-center">
+            <div className="size-10 rounded-md bg-[#F2A93B]/16 text-[#96690A] flex items-center justify-center">
               <SparklesIcon className="size-5" />
             </div>
             <ArrowRightIcon className="size-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
@@ -843,7 +843,7 @@ export default () => {
           className="text-left w-full cursor-pointer group bg-white hover:border-primary transition-all border border-[#D3E4DE] rounded-[14px] p-5 shadow-none"
         >
           <div className="flex items-center justify-between mb-3">
-            <div className="size-10 rounded-xl bg-[#E7F2EF] text-[#0F7B7A] flex items-center justify-center">
+            <div className="size-10 rounded-md bg-[#E7F2EF] text-[#0F7B7A] flex items-center justify-center">
               <MicIcon className="size-5" />
             </div>
             <ArrowRightIcon className="size-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
@@ -865,7 +865,7 @@ export default () => {
         >
           <div>
             <div className="flex items-center justify-between mb-3">
-              <div className="size-10 rounded-xl bg-[#E7F2EF] text-[#0F7B7A] flex items-center justify-center">
+              <div className="size-10 rounded-md bg-[#E7F2EF] text-[#0F7B7A] flex items-center justify-center">
                 <CalendarIcon className="size-5" />
               </div>
               <span className="text-[11px] font-bold text-[#0A5E5D] bg-[#E7F2EF] px-2 py-0.5 rounded-full">
@@ -1003,7 +1003,7 @@ export default () => {
         className="w-full bg-white border border-[#D3E4DE] hover:border-[#0F7B7A] rounded-[14px] px-5 py-4 shadow-none flex items-center justify-between gap-3 text-left transition-colors cursor-pointer group"
       >
         <span className="flex items-center gap-3 min-w-0">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E7F2EF] text-[#0F7B7A]">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E7F2EF] text-[#0F7B7A]">
             <AwardIcon className="size-5" aria-hidden="true" />
           </span>
           <span className="text-base font-bold text-[#123B3C] truncate">
@@ -1024,7 +1024,7 @@ export default () => {
       {/* 4. Student VIP Privileges Banner */}
       <div className="bg-white border border-[#D3E4DE] rounded-[14px] p-5 md:p-6 shadow-none flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-4 text-center sm:text-left">
-          <div className="size-12 rounded-xl bg-[#F2A93B]/16 text-[#96690A] flex items-center justify-center shrink-0">
+          <div className="size-12 rounded-md bg-[#F2A93B]/16 text-[#96690A] flex items-center justify-center shrink-0">
             <SparklesIcon className="size-6" />
           </div>
           <div>
@@ -1038,7 +1038,7 @@ export default () => {
           <Button
             size="sm"
             variant="outline"
-            className="rounded-xl shrink-0 text-xs gap-1 border-[#D3E4DE]"
+            className="rounded-md shrink-0 text-xs gap-1 border-[#D3E4DE]"
             onClick={() =>
               window.open("https://www.sunnybridge.qzz.io/apply.html", "_blank")
             }
@@ -1097,7 +1097,7 @@ export default () => {
               size="sm"
               data-testid="view-parent-dashboard-btn"
               onClick={() => navigate("/phonemes/parent")}
-              className="min-h-[40px] sm:min-h-[36px] rounded-xl bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white text-xs font-bold gap-1.5 shrink-0 cursor-pointer"
+              className="min-h-[40px] sm:min-h-[36px] rounded-md bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white text-xs font-bold gap-1.5 shrink-0 cursor-pointer"
             >
               <span>查看完整看板</span>
               <ArrowRightIcon className="size-3.5" />
@@ -1122,7 +1122,7 @@ export default () => {
               aria-expanded={parentSettingsOpen}
               aria-controls="parent-settings-panel"
               onClick={() => setParentSettingsOpen((open) => !open)}
-              className="h-8 rounded-xl border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] px-3 text-xs font-bold text-[#0F7B7A] gap-1.5 cursor-pointer shadow-none"
+              className="h-8 rounded-md border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] px-3 text-xs font-bold text-[#0F7B7A] gap-1.5 cursor-pointer shadow-none"
             >
               <span>{parentSettingsOpen ? "收起" : "展开"}</span>
               <ChevronDownIcon
@@ -1141,7 +1141,7 @@ export default () => {
               className="mt-4 pt-2 border-t border-[#D3E4DE]/60 divide-y divide-[#D3E4DE]/60"
             >
               <LanguageSettings />
-              <ThemeSettings />
+              {/* <ThemeSettings /> 深色开关已隐藏，强制浅色 */}
               {vocabularyConfig && <VocabularySettings />}
               <div
                 className="flex flex-wrap items-center justify-between gap-3 py-4"
@@ -1154,7 +1154,7 @@ export default () => {
                   </div>
                 </div>
                 <div
-                  className="inline-flex items-center rounded-lg border border-[#D3E4DE] bg-[#F3FAF8] p-0.5 shrink-0"
+                  className="inline-flex items-center rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-0.5 shrink-0"
                   role="group"
                   aria-label="每日新词上限"
                   data-testid="daily-new-limit-control"
@@ -1166,7 +1166,7 @@ export default () => {
                       aria-pressed={dailyNewLimit === opt}
                       data-testid={`daily-new-limit-${opt}`}
                       onClick={() => handleChangeDailyNewLimit(opt)}
-                      className={`rounded-md px-2.5 py-1 text-xs font-bold tabular-nums transition-colors cursor-pointer ${
+                      className={`rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums transition-colors cursor-pointer ${
                         dailyNewLimit === opt
                           ? "bg-[#0F7B7A] text-white"
                           : "text-[#4E6B69] hover:text-[#123B3C]"
@@ -1206,7 +1206,7 @@ export default () => {
                 value={newNameInput}
                 onChange={(e) => setNewNameInput(e.target.value)}
                 placeholder="请输入英文名或昵称，如 Lucas / 乐乐"
-                className="rounded-xl h-10 text-base sm:text-sm"
+                className="rounded-md h-10 text-base sm:text-sm"
                 autoFocus
                 onKeyDown={(e) => {
                   if (e.nativeEvent.isComposing || e.keyCode === 229) return;
@@ -1239,14 +1239,14 @@ export default () => {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl"
+              className="rounded-md"
               onClick={() => setIsEditingName(false)}
             >
               取消
             </Button>
             <Button
               size="sm"
-              className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold gap-1.5 cursor-pointer shadow-sm"
+              className="rounded-md bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold gap-1.5 cursor-pointer shadow-sm"
               onClick={handleSaveName}
             >
               <CheckIcon className="size-4 text-[#123B3C]" />

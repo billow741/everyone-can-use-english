@@ -92,14 +92,14 @@ export const SectionEntryCards: React.FC<SectionEntryCardsProps> = ({
               </div>
               <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(to bottom, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 22%)" }} aria-hidden="true" />
               <div className="absolute top-3 left-3 right-3 flex items-start justify-between z-[2]">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-white/[0.55] border border-white/65 text-[#0F7B7A] backdrop-blur-[10px]">
+                <span className="flex size-8 items-center justify-center rounded-2xl bg-white/[0.55] border border-white/65 text-[#0F7B7A] backdrop-blur-[10px]">
                   <IconComponent className="size-4" />
                 </span>
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-white/[0.55] border-white/65 text-[#33514F] backdrop-blur-[10px]">
                   {meta.badge}
                 </span>
               </div>
-              <div className="relative z-[2] m-2.5 rounded-xl border border-white/70 bg-white/[0.55] backdrop-blur-[14px] p-3.5 text-[#173F3E] transition-colors duration-300 group-hover:bg-white/[0.46]">
+              <div className="relative z-[2] m-2.5 rounded-md border border-white/70 bg-white/[0.55] backdrop-blur-[14px] p-3.5 text-[#173F3E] transition-colors duration-300 group-hover:bg-white/[0.46]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-base font-extrabold">
                     {meta.name}

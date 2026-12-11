@@ -238,7 +238,7 @@ export const MediaWaveform = () => {
   return (
     <div
       ref={ref}
-      className="flex h-full media-player-wrapper border rounded-lg shadow"
+      className="flex h-full media-player-wrapper border rounded-2xl shadow"
     >
       <div
         data-testid="media-player-container"
@@ -264,7 +264,7 @@ export const MediaWaveform = () => {
           actionButtonsCount < Actions.length
             ? actionButtonsCount + 1
             : Actions.length
-        } w-10 border-l rounded-r-lg`}
+        } w-10 border-l rounded-r-2xl`}
       >
         {Actions.slice(0, actionButtonsCount).map((action) => (
           <Button

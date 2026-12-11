@@ -134,8 +134,8 @@ export const AudibleBooksSegment = () => {
 
           {selectedBook && <AudioBookPlayer book={selectedBook} />}
 
-          <div className="flex items-center mb-4 bg-muted rounded-lg">
-            <div className="aspect-square h-28 overflow-hidden rounded-l-lg">
+          <div className="flex items-center mb-4 bg-muted rounded-2xl">
+            <div className="aspect-square h-28 overflow-hidden rounded-l-2xl">
               <img
                 crossOrigin="anonymous"
                 src={selectedBook?.cover}
@@ -208,7 +208,7 @@ const AudioBookCard = (props: {
 
   return (
     <div onClick={onClick} className="w-36 cursor-pointer">
-      <div className="aspect-square border rounded-lg overflow-hidden">
+      <div className="aspect-square border rounded-2xl overflow-hidden">
         <img
           crossOrigin="anonymous"
           src={book.cover}

@@ -526,14 +526,14 @@ export const COMMON_WORD_PHONETICS: Record<
     coachingHint: "前元音 /ɪ/ 短促放松，尾音 /z/ 舌尖轻贴上齿龈，声带轻轻振动。",
   },
   beautiful: {
-    ipa: "/ˈbjuːtɪfəl/",
+    ipa: "/ˈbjuːtəfəl/",
     translation: "美丽的/漂亮的",
     phonemes: [
       { phoneme: "b" },
       { phoneme: "j" },
       { phoneme: "uː", isKeyVowel: true },
       { phoneme: "t" },
-      { phoneme: "ɪ" },
+      { phoneme: "ə" },
       { phoneme: "f" },
       { phoneme: "ə" },
       { phoneme: "l" }

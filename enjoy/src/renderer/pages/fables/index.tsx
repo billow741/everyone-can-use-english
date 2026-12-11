@@ -86,7 +86,7 @@ const FableCoverThumb: React.FC<{
       <div
         data-testid={`fables-cover-${chapter}`}
         data-fallback="true"
-        className="size-12 sm:size-14 rounded-xl bg-gradient-to-br from-[#0F7B7A] to-[#0A5E5D] text-white p-1.5 flex flex-col items-center justify-center shrink-0 shadow-2xs"
+        className="size-12 sm:size-14 rounded-md bg-gradient-to-br from-[#0F7B7A] to-[#0A5E5D] text-white p-1.5 flex flex-col items-center justify-center shrink-0 shadow-2xs"
         aria-label={title}
       >
         <span className="inline-flex items-center gap-1 text-[10px] font-black leading-none">
@@ -110,7 +110,7 @@ const FableCoverThumb: React.FC<{
       loading="lazy"
       onError={() => setFailed(true)}
       data-testid={`fables-cover-${chapter}`}
-      className="size-12 sm:size-14 rounded-xl object-cover bg-surface-muted border border-hairline shrink-0"
+      className="size-12 sm:size-14 rounded-md object-cover bg-surface-muted border border-hairline shrink-0"
     />
   );
 };
@@ -388,7 +388,7 @@ export default function FablesIndex() {
 
           <div
             data-testid="fables-progress-bar"
-            className="w-full lg:w-72 shrink-0 rounded-2xl bg-canvas border border-hairline px-4 py-3 space-y-2"
+            className="w-full lg:w-72 shrink-0 rounded-xl bg-canvas border border-hairline px-4 py-3 space-y-2"
           >
             <div className="flex items-center justify-between gap-2 text-xs font-bold">
               <span className="text-ink-muted">总进度</span>
@@ -420,7 +420,7 @@ export default function FablesIndex() {
           data-testid="fables-continue-card"
           className="group rounded-[14px] bg-surface border border-hairline hover:border-primary p-3.5 sm:p-4 flex items-center gap-3.5 transition-colors shadow-2xs"
         >
-          <div className="size-11 sm:size-12 rounded-xl bg-primary text-white flex flex-col items-center justify-center shrink-0">
+          <div className="size-11 sm:size-12 rounded-md bg-primary text-white flex flex-col items-center justify-center shrink-0">
             <span className="text-xs font-extrabold leading-none">
               {continueEntry.level.toUpperCase()}
             </span>
@@ -452,7 +452,7 @@ export default function FablesIndex() {
             </h2>
           </div>
 
-          <span className="h-10 px-3.5 sm:px-4 rounded-xl bg-accent group-hover:bg-accent/90 text-ink text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
+          <span className="h-10 px-3.5 sm:px-4 rounded-md bg-accent group-hover:bg-accent/90 text-ink text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
             <PlayIcon className="size-3.5 fill-ink" aria-hidden="true" />
             <span>继续听</span>
             <ArrowRightIcon className="size-3.5 hidden sm:inline" aria-hidden="true" />
@@ -466,7 +466,7 @@ export default function FablesIndex() {
       </div>
 
       {/* 搜索 + 只看未听完 + 档位切换 Pills */}
-      <div className="rounded-2xl bg-surface dark:bg-slate-900 border border-hairline p-2.5 sm:p-3 space-y-2.5">
+      <div className="rounded-xl bg-surface dark:bg-slate-900 border border-hairline p-2.5 sm:p-3 space-y-2.5">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-[200px]">
             <label htmlFor={searchInputId} className="sr-only">
@@ -483,7 +483,7 @@ export default function FablesIndex() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="搜索英文名或中文名…"
               data-testid="fables-search-input"
-              className="w-full h-10 pl-9 pr-8 rounded-xl bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-muted/70 focus:border-primary focus:outline-none transition-colors"
+              className="w-full h-10 pl-9 pr-8 rounded-md bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-muted/70 focus:border-primary focus:outline-none transition-colors"
             />
             {searchQuery && (
               <button
@@ -502,7 +502,7 @@ export default function FablesIndex() {
             aria-pressed={onlyUnfinished}
             onClick={() => setOnlyUnfinished((prev) => !prev)}
             data-testid="fables-only-unfinished"
-            className={`h-10 px-3.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 border transition-colors shrink-0 cursor-pointer ${
+            className={`h-10 px-3.5 rounded-md text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 border transition-colors shrink-0 cursor-pointer ${
               onlyUnfinished
                 ? "bg-primary border-primary text-white shadow-2xs"
                 : "bg-surface border-hairline text-ink hover:bg-primary/5"
@@ -530,7 +530,7 @@ export default function FablesIndex() {
             type="button"
             aria-pressed={selectedTier === "all"}
             onClick={() => setSelectedTier("all")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+            className={`px-3 py-1.5 rounded-md text-xs font-black transition-all shrink-0 whitespace-nowrap cursor-pointer ${
               selectedTier === "all"
                 ? "bg-accent text-accent-foreground shadow-xs"
                 : "text-ink-muted hover:text-ink hover:bg-primary/10"
@@ -544,7 +544,7 @@ export default function FablesIndex() {
               key={t.id}
               aria-pressed={selectedTier === t.id}
               onClick={() => setSelectedTier(t.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-black transition-all shrink-0 whitespace-nowrap cursor-pointer ${
                 selectedTier === t.id
                   ? "bg-accent text-accent-foreground shadow-xs"
                   : "text-ink-muted hover:text-ink hover:bg-primary/10"
@@ -575,7 +575,7 @@ export default function FablesIndex() {
               aria-pressed={selectedTheme === "all"}
               onClick={() => setSelectedTheme("all")}
               data-testid="fables-theme-pill-all"
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
                 selectedTheme === "all"
                   ? "bg-primary text-white shadow-xs"
                   : "text-ink-muted hover:text-ink hover:bg-primary/10"
@@ -592,7 +592,7 @@ export default function FablesIndex() {
                   aria-pressed={active}
                   onClick={() => setSelectedTheme(theme)}
                   data-testid={`fables-theme-pill-${theme}`}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
                     active
                       ? "bg-primary text-white shadow-xs"
                       : "text-ink-muted hover:text-ink hover:bg-primary/10"
@@ -621,7 +621,7 @@ export default function FablesIndex() {
               aria-pressed={selectedAnimal === "all"}
               onClick={() => setSelectedAnimal("all")}
               data-testid="fables-animal-pill-all"
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
                 selectedAnimal === "all"
                   ? "bg-primary text-white shadow-xs"
                   : "text-ink-muted hover:text-ink hover:bg-primary/10"
@@ -638,7 +638,7 @@ export default function FablesIndex() {
                   aria-pressed={active}
                   onClick={() => setSelectedAnimal(animal)}
                   data-testid={`fables-animal-pill-${animal}`}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all shrink-0 whitespace-nowrap cursor-pointer ${
                     active
                       ? "bg-primary text-white shadow-xs"
                       : "text-ink-muted hover:text-ink hover:bg-primary/10"
@@ -671,7 +671,7 @@ export default function FablesIndex() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="px-4 py-2 rounded-xl bg-accent text-ink text-xs font-bold hover:bg-accent/90 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-md bg-accent text-ink text-xs font-bold hover:bg-accent/90 transition-colors cursor-pointer"
             >
               重置筛选条件
             </button>
@@ -711,7 +711,7 @@ export default function FablesIndex() {
                 {/* 档位卡 */}
                 <div className="rounded-[14px] border border-hairline dark:border-slate-800 bg-surface dark:bg-slate-900 p-3.5 sm:p-5 space-y-3 sm:space-y-4">
                   <div className="flex items-center sm:items-start gap-3 sm:gap-4">
-                    <div className="size-9 sm:size-11 rounded-xl bg-canvas dark:bg-slate-800 border border-hairline text-primary flex items-center justify-center shrink-0">
+                    <div className="size-9 sm:size-11 rounded-md bg-canvas dark:bg-slate-800 border border-hairline text-primary flex items-center justify-center shrink-0">
                       <ScrollIcon className="size-4 sm:size-5" aria-hidden="true" />
                     </div>
                     <div className="space-y-0.5 min-w-0">
@@ -738,7 +738,7 @@ export default function FablesIndex() {
                           key={ch.chapter}
                           to={`/listening/fables/${ch.chapter}`}
                           data-testid={`fables-item-${ch.chapter}`}
-                          className={`flex items-center gap-3 px-3.5 py-3 rounded-xl border border-hairline dark:border-slate-800 bg-canvas/40 dark:bg-slate-900/60 hover:bg-primary/5 hover:border-primary/40 dark:hover:bg-slate-800/60 transition-colors group card-hover-lift ${
+                          className={`flex items-center gap-3 px-3.5 py-3 rounded-md border border-hairline dark:border-slate-800 bg-canvas/40 dark:bg-slate-900/60 hover:bg-primary/5 hover:border-primary/40 dark:hover:bg-slate-800/60 transition-colors group card-hover-lift ${
                             status === "done" ? "opacity-85" : ""
                           }`}
                         >
@@ -754,7 +754,7 @@ export default function FablesIndex() {
                             <span
                               data-testid={`fables-status-${ch.chapter}`}
                               data-status="done"
-                              className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0"
+                              className="size-7 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0"
                               title="已听完"
                               aria-label="已听完"
                             >
@@ -764,7 +764,7 @@ export default function FablesIndex() {
                             <span
                               data-testid={`fables-status-${ch.chapter}`}
                               data-status="in_progress"
-                              className="size-7 rounded-lg bg-accent/20 text-primary border border-accent/50 flex items-center justify-center shrink-0"
+                              className="size-7 rounded-2xl bg-accent/20 text-primary border border-accent/50 flex items-center justify-center shrink-0"
                               title="听中"
                               aria-label="听中"
                             >
@@ -774,7 +774,7 @@ export default function FablesIndex() {
                             <span
                               data-testid={`fables-status-${ch.chapter}`}
                               data-status="unstarted"
-                              className="size-7 rounded-lg bg-surface-muted text-ink-muted flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-colors"
+                              className="size-7 rounded-2xl bg-surface-muted text-ink-muted flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-colors"
                               title="未听"
                               aria-label="未听"
                             >

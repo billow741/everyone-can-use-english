@@ -1272,7 +1272,7 @@ ${chapterData.sentences
     : [];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 pt-4 pb-[calc(14rem+env(safe-area-inset-bottom,0px))] min-[1280px]:pb-4 space-y-4">
+    <div className="no-text-boost max-w-5xl mx-auto px-4 pt-4 pb-[calc(14rem+env(safe-area-inset-bottom,0px))] min-[1280px]:pb-4 space-y-4">
       {/* 隐藏音频元素 */}
       <audio ref={audioRef} preload="metadata" />
 
@@ -1419,7 +1419,7 @@ ${chapterData.sentences
       {isFables && (
         <div
           data-testid="fables-task-hint"
-          className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#123B3C]"
+          className="rounded-md border border-[#D3E4DE] bg-[#F3FAF8] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#123B3C]"
         >
           <span className="inline-flex items-center gap-1.5">
             <Sparkles className="size-3.5 text-[#0F7B7A] shrink-0" aria-hidden="true" />
@@ -1433,7 +1433,7 @@ ${chapterData.sentences
 
       {/* B1/world 梗概卡（无逐句 zh 时在页顶展示） */}
       {hasOverview && !hasZh && (
-        <div className="bg-muted/60 border rounded-xl p-4 space-y-1">
+        <div className="bg-muted/60 border rounded-md p-4 space-y-1">
           <p className="text-xs font-medium text-muted-foreground">
             {isWorld ? "导览" : "章节梗概"}
           </p>
@@ -1455,14 +1455,14 @@ ${chapterData.sentences
               onError={isFables ? () => setCoverImgError(true) : undefined}
               className={
                 isFables
-                  ? "w-44 h-44 md:w-48 md:h-48 object-cover rounded-xl shadow mx-auto md:mx-0"
-                  : "w-full md:w-48 h-36 md:h-64 object-cover rounded-xl shadow"
+                  ? "w-44 h-44 md:w-48 md:h-48 object-cover rounded-md shadow mx-auto md:mx-0"
+                  : "w-full md:w-48 h-36 md:h-64 object-cover rounded-md shadow"
               }
             />
           ) : isVoa ? (
             <div
               data-testid="voa-typographic-cover"
-              className="w-full md:w-48 min-h-[112px] md:h-64 rounded-xl bg-gradient-to-br from-[#0F7B7A] to-[#0A5E5D] text-white p-4 flex flex-col justify-between shadow-sm"
+              className="w-full md:w-48 min-h-[112px] md:h-64 rounded-md bg-gradient-to-br from-[#0F7B7A] to-[#0A5E5D] text-white p-4 flex flex-col justify-between shadow-sm"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-white">
@@ -1488,7 +1488,7 @@ ${chapterData.sentences
           ) : isFables ? (
             <div
               data-testid="fables-typographic-cover"
-              className="w-full md:w-48 rounded-xl bg-gradient-to-br from-[#0F7B7A] to-[#0A5E5D] text-white px-3.5 py-2.5 md:p-4 flex items-center md:flex-col md:items-stretch justify-between gap-2.5 shadow-sm"
+              className="w-full md:w-48 rounded-md bg-gradient-to-br from-[#0F7B7A] to-[#0A5E5D] text-white px-3.5 py-2.5 md:p-4 flex items-center md:flex-col md:items-stretch justify-between gap-2.5 shadow-sm"
             >
               <div className="min-w-0 flex-1 space-y-0.5 md:order-2 md:mt-2">
                 <div className="font-serif text-sm md:text-base font-bold leading-snug line-clamp-1 md:line-clamp-2 text-white">
@@ -1512,7 +1512,7 @@ ${chapterData.sentences
               </div>
             </div>
           ) : (
-            <div className="w-full md:w-48 h-36 md:h-64 bg-muted rounded-xl flex items-center justify-center">
+            <div className="w-full md:w-48 h-36 md:h-64 bg-muted rounded-md flex items-center justify-center">
               <BookOpen className="w-12 h-12 text-muted-foreground/30" aria-hidden="true" />
             </div>
           )}
@@ -1560,7 +1560,7 @@ ${chapterData.sentences
           {/* 高亮滑动底衬 (Motion Prompt #057 / #060) */}
           <div
             ref={highlightBackdropRef}
-            className="sb-line-indicator pointer-events-none absolute left-0 right-0 z-0 rounded-lg bg-warm-paper ring-1 ring-sun-orange border border-sand-border"
+            className="sb-line-indicator pointer-events-none absolute left-0 right-0 z-0 rounded-2xl bg-warm-paper ring-1 ring-sun-orange border border-sand-border"
             aria-hidden="true"
             style={{
               top: 0,
@@ -1594,7 +1594,7 @@ ${chapterData.sentences
                     seekToSentence(idx);
                   }
                 }}
-                className={`group flex items-start gap-2 rounded-lg px-2.5 py-2.5 cursor-pointer transition-colors relative z-10 scroll-mt-16 scroll-mb-56 ${
+                className={`group flex items-start gap-2 rounded-2xl px-2.5 py-2.5 cursor-pointer transition-colors relative z-10 scroll-mt-16 scroll-mb-56 ${
                   isActive
                     ? "now text-ink !bg-transparent !ring-0 !border-transparent"
                     : isPast
@@ -1820,7 +1820,7 @@ ${chapterData.sentences
                 <section
                   aria-label="本则寓意"
                   data-testid="fables-moral-card"
-                  className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 space-y-2.5 shadow-2xs"
+                  className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 space-y-2.5 shadow-2xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F7B7A]">
@@ -1853,7 +1853,7 @@ ${chapterData.sentences
               ) : (
                 <div
                   data-testid="fables-moral-locked"
-                  className="rounded-2xl border border-dashed border-[#D3E4DE] bg-white/80 px-4 py-3 flex items-center gap-2 text-xs font-semibold text-[#4E6B69]"
+                  className="rounded-xl border border-dashed border-[#D3E4DE] bg-white/80 px-4 py-3 flex items-center gap-2 text-xs font-semibold text-[#4E6B69]"
                 >
                   <Lightbulb className="size-4 text-[#0F7B7A] shrink-0" aria-hidden="true" />
                   <span>听完揭晓寓意</span>

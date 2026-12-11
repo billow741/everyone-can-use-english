@@ -35,7 +35,7 @@ export const ConversationCard = (props: { conversation: ConversationType }) => {
 
   return (
     <div
-      className="bg-card hover:bg-muted/50 border border-border/80 rounded-2xl w-full mb-3 px-4 py-3 cursor-pointer flex items-center shadow-xs hover:shadow-md transition-all group"
+      className="bg-card hover:bg-muted/50 border border-border/80 rounded-xl w-full mb-3 px-4 py-3 cursor-pointer flex items-center shadow-xs hover:shadow-md transition-all group"
     >
       <div className="mr-3 shrink-0">
         <img
@@ -57,7 +57,7 @@ export const ConversationCard = (props: { conversation: ConversationType }) => {
           </div>
         </div>
         <div className="flex items-center space-x-2">
-          <span className="text-xs font-bold text-amber-600 bg-amber-500/10 px-2.5 py-1 rounded-xl group-hover:bg-amber-500 group-hover:text-white transition-colors">
+          <span className="text-xs font-bold text-amber-600 bg-amber-500/10 px-2.5 py-1 rounded-md group-hover:bg-amber-500 group-hover:text-white transition-colors">
             继续练习 💬
           </span>
           <DropdownMenu>

@@ -26,7 +26,7 @@ export const NoteSegmentGroup = (props: {
 
   return (
     <div
-      className={`bg-background p-4 rounded-lg border transition-[shadow] ${
+      className={`bg-background p-4 rounded-2xl border transition-[shadow] ${
         collapsed ? "" : "shadow-lg"
       }`}
     >

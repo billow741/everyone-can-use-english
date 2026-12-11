@@ -12,7 +12,7 @@ export const CourseCard = (props: {
   return (
     <div className={className}>
       <Link to={`/courses/${course.id}`}>
-        <div className="aspect-square rounded-lg border overflow-hidden flex relative">
+        <div className="aspect-square rounded-2xl border overflow-hidden flex relative">
           {course.coverUrl ? (
             <img
               src={course.coverUrl}

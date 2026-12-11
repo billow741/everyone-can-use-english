@@ -4148,13 +4148,6 @@ export const FamilySampleSection: React.FC = () => {
                           onClick={(e) => handleCardClick(e, fam.id)}
                           className={`rounded-[14px] border py-6 sm:py-7 px-3 shadow-none transition-colors cursor-pointer flex flex-col items-center justify-center gap-3 select-none will-change-transform focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-2 ${cardCls}`}
                         >
-                          <span
-                            data-testid={`family-badge-${fam.id}`}
-                            className="px-2 py-0.5 rounded-full bg-[#F3FAF8] text-[#4E6B69] border border-[#D3E4DE] text-[10px] font-bold leading-tight"
-                          >
-                            {fam.badge}
-                          </span>
-
                           <div className="flex items-baseline justify-center">
                             {fam.group !== "blends" && (
                               <span

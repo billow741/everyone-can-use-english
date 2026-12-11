@@ -99,7 +99,7 @@ export const RecordingDetail = (props: {
   return (
     <div className="">
       {isSimulatedFallback ? (
-        <div className="mb-4 rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200">
+        <div className="mb-4 rounded-md border border-amber-400/40 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200">
           练习反馈 · 当前未连接云端评测，本次分数为本地估算，仅供参考。
         </div>
       ) : null}
@@ -162,7 +162,7 @@ export const RecordingDetail = (props: {
         <div className="mt-6 pt-4 border-t border-border/60 flex items-center justify-center">
           <Button
             size="lg"
-            className="w-full max-w-md h-12 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl shadow-md gap-2 text-sm md:text-base cursor-pointer transition-all hover:scale-[1.01]"
+            className="w-full max-w-md h-12 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-md gap-2 text-sm md:text-base cursor-pointer transition-all hover:scale-[1.01]"
             onClick={() => {
               navigate(
                 `/pronunciation_assessments/new?text=${encodeURIComponent(

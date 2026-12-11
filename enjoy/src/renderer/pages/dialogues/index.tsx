@@ -218,7 +218,7 @@ export default function DialoguesIndex() {
             <Button
               size="sm"
               onClick={() => window.location.reload()}
-              className="bg-rose-500 hover:bg-rose-600 text-white rounded-xl"
+              className="bg-rose-500 hover:bg-rose-600 text-white rounded-md"
             >
               刷新重试
             </Button>
@@ -236,7 +236,7 @@ export default function DialoguesIndex() {
             >
               <span
                 aria-hidden="true"
-                className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[#D3E4DE] bg-[#E7F2EF] text-2xl"
+                className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[#D3E4DE] bg-[#E7F2EF] text-2xl"
               >
                 {getThemeIcon(continueTarget.lesson.theme)}
               </span>
@@ -260,7 +260,7 @@ export default function DialoguesIndex() {
                   />
                 </div>
               </div>
-              <span className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-[#F2A93B] px-3.5 text-xs font-black text-[#123B3C] transition-colors group-hover:bg-[#D69128]">
+              <span className="inline-flex h-9 shrink-0 items-center gap-1 rounded-md bg-[#F2A93B] px-3.5 text-xs font-black text-[#123B3C] transition-colors group-hover:bg-[#D69128]">
                 <span>继续</span>
                 <ChevronRightIcon className="size-3.5" />
               </span>
@@ -271,7 +271,7 @@ export default function DialoguesIndex() {
         {/* 版块内分级切换：只留 A1 初级 · N 课 口径，去掉内部代号 */}
         {!loading && !error && (
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-[#D3E4DE]">
+            <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#D3E4DE]">
               <span className="text-xs font-black text-[#4E6B69] mr-1">级别筛选：</span>
               {[
                 { id: "all", label: `全部（${levelCounts.all} 课）` },
@@ -282,7 +282,7 @@ export default function DialoguesIndex() {
                 <button
                   key={tab.id}
                   onClick={() => setSelectedLevel(tab.id)}
-                  className={`px-3 py-1 rounded-xl text-xs font-black transition-all ${
+                  className={`px-3 py-1 rounded-md text-xs font-black transition-all ${
                     selectedLevel === tab.id
                       ? "bg-[#0F7B7A] text-white shadow-xs"
                       : "text-[#4E6B69] hover:text-[#123B3C] hover:bg-[#E7F2EF]"
@@ -371,12 +371,12 @@ export default function DialoguesIndex() {
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {partLabel && (
-                            <span className="rounded-lg bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-black text-[#123B3C] border border-[#D3E4DE]">
+                            <span className="rounded-2xl bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-black text-[#123B3C] border border-[#D3E4DE]">
                               {partLabel}
                             </span>
                           )}
                           <span
-                            className={`rounded-lg px-2 py-0.5 text-[11px] font-black border ${statusChip.cls}`}
+                            className={`rounded-2xl px-2 py-0.5 text-[11px] font-black border ${statusChip.cls}`}
                           >
                             {statusChip.text}
                           </span>
@@ -385,7 +385,7 @@ export default function DialoguesIndex() {
                             const ctier = medalTierFor(ccount);
                             return ccount > 0 ? (
                               <span
-                                className={`rounded-lg px-2 py-0.5 text-[11px] font-black border ${
+                                className={`rounded-2xl px-2 py-0.5 text-[11px] font-black border ${
                                   ctier !== "none"
                                     ? "border-wood-ink bg-parchment-gold text-wood-ink"
                                     : "border-[#D3E4DE] bg-[#F3FAF8] text-[#4E6B69]"
@@ -415,7 +415,7 @@ export default function DialoguesIndex() {
 
                       {/* 课名与场景（主题图标块＋主题文字保留在课卡上） */}
                       <div className="flex items-start gap-3">
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] text-xl">
+                        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] text-xl">
                           {getThemeIcon(lesson.theme)}
                         </span>
                         <div className="min-w-0">

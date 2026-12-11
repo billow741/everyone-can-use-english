@@ -588,7 +588,7 @@ export const MediaCurrentRecording = () => {
 
   if (!currentRecording?.src)
     return (
-      <div className="h-full w-full flex items-center justify-center border rounded-xl shadow">
+      <div className="h-full w-full flex items-center justify-center border rounded-md shadow">
         <div className="m-auto">
           <div className="flex justify-center items-center mb-2">
             <div className="w-8 aspect-square rounded-full overflow-hidden">
@@ -610,7 +610,7 @@ export const MediaCurrentRecording = () => {
   return (
     <div
       ref={ref}
-      className="h-full flex media-recording-wrapper border rounded-xl shadow overflow-hidden"
+      className="h-full flex media-recording-wrapper border rounded-md shadow overflow-hidden"
     >
       <div className="flex-1 relative media-recording-container">
         <div
@@ -637,7 +637,7 @@ export const MediaCurrentRecording = () => {
           actionButtonsCount < Actions.length
             ? actionButtonsCount + 1
             : Actions.length
-        } w-10 border-l rounded-r-lg`}
+        } w-10 border-l rounded-r-2xl`}
       >
         {Actions.slice(0, actionButtonsCount).map((action) => (
           <Button
@@ -711,7 +711,7 @@ export const MediaCurrentRecording = () => {
           container="main-panel-content"
           aria-describedby={undefined}
           side="bottom"
-          className="rounded-t-2xl shadow-lg max-h-content overflow-y-scroll"
+          className="rounded-t-xl shadow-lg max-h-content overflow-y-scroll"
           displayClose={false}
         >
           <SheetHeader className="flex items-center justify-center -mt-4 mb-2">
@@ -825,7 +825,7 @@ const MediaRecorder = () => {
   return (
     <div
       ref={ref}
-      className="w-full h-full flex justify-center items-center gap-4 border rounded-xl shadow"
+      className="w-full h-full flex justify-center items-center gap-4 border rounded-md shadow"
     >
       {size?.width && size?.width > 1024 && (
         <LiveAudioVisualizer

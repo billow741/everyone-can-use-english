@@ -4,7 +4,7 @@ export const PostStory = (props: { story: StoryType }) => {
   const { story } = props;
   return (
     <Link className="block" to={`/stories/${story.id}`}>
-      <div className="rounded-lg flex items-start border">
+      <div className="rounded-2xl flex items-start border">
         <div className="aspect-square h-36 bg-muted">
           <img
             src={story.metadata?.image}

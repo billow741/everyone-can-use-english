@@ -66,7 +66,7 @@ export const DialogueReportDialog: React.FC<DialogueReportDialogProps> = ({
         <DialogHeader className="border-b border-border/60 pb-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <span className="size-8 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center text-sm font-bold shadow-xs">
+              <span className="size-8 rounded-md bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center text-sm font-bold shadow-xs">
                 🎯
               </span>
               <DialogTitle className="text-lg sm:text-xl font-black text-foreground tracking-tight">
@@ -98,13 +98,13 @@ export const DialogueReportDialog: React.FC<DialogueReportDialogProps> = ({
 
         {/* 诚实标注兜底状态 */}
         {isSimulatedFallback && (
-          <div className="my-2 rounded-xl border border-amber-400/40 bg-amber-500/15 p-3 text-xs font-semibold text-amber-800 dark:text-amber-200">
+          <div className="my-2 rounded-md border border-amber-400/40 bg-amber-500/15 p-3 text-xs font-semibold text-amber-800 dark:text-amber-200">
             练习反馈 · 当前未连接云端评测，本次分数为本地估算，仅供参考。
           </div>
         )}
 
         {/* 多维打分面板：总分 + 准确度、流利度、完整度、韵律度 */}
-        <div className="rounded-2xl border border-amber-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-950/60 p-3 sm:p-4 my-2 shadow-2xs">
+        <div className="rounded-xl border border-amber-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-950/60 p-3 sm:p-4 my-2 shadow-2xs">
           <div className="text-xs font-black text-amber-900 dark:text-amber-200 mb-1 flex items-center gap-1.5">
             <SparklesIcon className="size-3.5 text-amber-600" />
             <span>四维发音评分</span>

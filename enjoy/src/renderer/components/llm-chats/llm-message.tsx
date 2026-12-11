@@ -187,7 +187,7 @@ export const LlmMessage = (props: { llmMessage: LlmMessageType }) => {
               </AvatarFallback>
             </Avatar>
           </div>
-          <div className="flex flex-col gap-2 px-4 py-2 mb-2 bg-sky-500/30 border-sky-500 rounded-lg shadow-sm max-w-full">
+          <div className="flex flex-col gap-2 px-4 py-2 mb-2 bg-sky-500/30 border-sky-500 rounded-2xl shadow-sm max-w-full">
             <MarkdownWrapper className="select-text prose dark:prose-invert">
               {llmMessage.query}
             </MarkdownWrapper>
@@ -212,7 +212,7 @@ export const LlmMessage = (props: { llmMessage: LlmMessageType }) => {
               {llmMessage.agent.name}
             </div>
           </div>
-          <div className="flex flex-col gap-4 px-4 py-2 mb-2 bg-background border rounded-lg shadow-sm max-w-full">
+          <div className="flex flex-col gap-4 px-4 py-2 mb-2 bg-background border rounded-2xl shadow-sm max-w-full">
             <MarkdownWrapper className="select-text max-w-full">
               {llmMessage.response}
             </MarkdownWrapper>

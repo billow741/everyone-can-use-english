@@ -259,7 +259,7 @@ export const AudiosComponent = () => {
             loading ? (
               <LoaderSpin />
             ) : (
-              <div className="flex items-center justify-center h-48 border border-dashed rounded-lg">
+              <div className="flex items-center justify-center h-48 border border-dashed rounded-2xl">
                 {t("noData")}
               </div>
             )

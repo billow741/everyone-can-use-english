@@ -213,7 +213,7 @@ export const AssistantMessageComponent = (props: {
           敢敢 AI 伴学助教
         </div>
       </div>
-      <div className="flex flex-col gap-2 px-4 py-2 bg-background border rounded-lg shadow-sm w-full mb-2">
+      <div className="flex flex-col gap-2 px-4 py-2 bg-background border rounded-2xl shadow-sm w-full mb-2">
         {configuration.type === "tts" &&
           (speeching ? (
             <div className="text-muted-foreground text-sm py-2">

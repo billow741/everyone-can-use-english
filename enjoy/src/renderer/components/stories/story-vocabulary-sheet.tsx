@@ -45,7 +45,7 @@ export const StoryVocabularySheet = (props: {
     >
       <SheetContent
         side="bottom"
-        className="rounded-t-2xl shadow-lg h-5/6"
+        className="rounded-t-xl shadow-lg h-5/6"
         aria-describedby={undefined}
       >
         <SheetHeader className="flex items-center justify-center mb-2">

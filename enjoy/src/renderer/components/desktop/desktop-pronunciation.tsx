@@ -458,7 +458,7 @@ export const DesktopPronunciation: React.FC = () => {
                   </div>
                 ) : error && assessments.length === 0 ? (
                   <div className="p-8 rounded-3xl border border-dashed border-red-300/80 bg-red-50/50 dark:bg-red-950/20 text-center space-y-3">
-                    <div className="size-12 rounded-2xl bg-red-100 dark:bg-red-900/40 text-red-600 flex items-center justify-center mx-auto">
+                    <div className="size-12 rounded-xl bg-red-100 dark:bg-red-900/40 text-red-600 flex items-center justify-center mx-auto">
                       <AlertCircle className="size-6" />
                     </div>
                     <div className="space-y-1">
@@ -473,7 +473,7 @@ export const DesktopPronunciation: React.FC = () => {
                       size="sm"
                       variant="outline"
                       onClick={() => fetchBackendHistory(false)}
-                      className="rounded-xl text-xs font-bold gap-1.5 border-red-300 hover:bg-red-50 text-red-700 dark:text-red-300 cursor-pointer"
+                      className="rounded-md text-xs font-bold gap-1.5 border-red-300 hover:bg-red-50 text-red-700 dark:text-red-300 cursor-pointer"
                     >
                       <RefreshCw className="size-3.5" />
                       <span>重试</span>
@@ -481,7 +481,7 @@ export const DesktopPronunciation: React.FC = () => {
                   </div>
                 ) : assessments.length === 0 ? (
                   <div className="p-8 rounded-3xl border border-dashed border-[#D3E4DE] bg-[#E7F2EF] text-center border-border/80">
-                    <div className="size-14 rounded-2xl bg-[#D3E4DE]/60 flex items-center justify-center mx-auto mb-3 text-primary">
+                    <div className="size-14 rounded-xl bg-[#D3E4DE]/60 flex items-center justify-center mx-auto mb-3 text-primary">
                       <Sparkles className="size-7" />
                     </div>
                     <h3 className="text-sm font-bold text-foreground mb-1">
@@ -492,7 +492,7 @@ export const DesktopPronunciation: React.FC = () => {
                     </p>
                     <Button
                       size="sm"
-                      className="bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold rounded-xl text-xs cursor-pointer shadow-sm"
+                      className="bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold rounded-md text-xs cursor-pointer shadow-sm"
                       onClick={() => {
                         openAssessment({
                           referenceText: currentSentence.text,
@@ -536,7 +536,7 @@ export const DesktopPronunciation: React.FC = () => {
                           size="sm"
                           disabled={loadingMore}
                           onClick={() => fetchBackendHistory(true)}
-                          className="rounded-xl px-6 text-xs font-bold border border-[#D3E4DE] hover:bg-[#E7F2EF] text-primary gap-2 cursor-pointer"
+                          className="rounded-md px-6 text-xs font-bold border border-[#D3E4DE] hover:bg-[#E7F2EF] text-primary gap-2 cursor-pointer"
                         >
                           {loadingMore && <Loader2 className="size-3.5 animate-spin" />}
                           <span>{loadingMore ? "正在加载..." : "加载更多"}</span>
@@ -589,7 +589,7 @@ export const DesktopPronunciation: React.FC = () => {
                 <div className="flex flex-col gap-2.5 border-b border-[#D3E4DE] pb-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <div className="size-9 rounded-2xl bg-primary text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0">
+                      <div className="size-9 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0">
                         📊
                       </div>
                       <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
@@ -607,7 +607,7 @@ export const DesktopPronunciation: React.FC = () => {
                     </p>
 
                     {/* 累计统计概览 (未加载完时标注已加载子集口径；失败态显示 —) */}
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-2xl bg-[#E7F2EF] border border-[#D3E4DE] text-xs shadow-2xs shrink-0 whitespace-nowrap">
+                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#E7F2EF] border border-[#D3E4DE] text-xs shadow-2xs shrink-0 whitespace-nowrap">
                       <span className="text-muted-foreground text-[11px]">
                         {isFailedInitialLoad
                           ? "累计练习"
@@ -634,14 +634,14 @@ export const DesktopPronunciation: React.FC = () => {
                 </div>
 
                 {!error && assessments.length === 0 && (
-                  <div className="rounded-2xl border border-dashed border-indigo-300/60 bg-indigo-500/5 px-4 py-3 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                  <div className="rounded-xl border border-dashed border-indigo-300/60 bg-indigo-500/5 px-4 py-3 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                     0 次练习 · 暂无评测数据：完成一次发音评测后，这里会显示由真实记录算出的四维分数与薄弱音标。
                   </div>
                 )}
 
                 {/* 4 维语音宏观指标 (null 维度渲染为 —) */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-black/30 border border-blue-300/40 shadow-2xs space-y-1">
+                  <div className="p-3.5 rounded-xl bg-white/80 dark:bg-black/30 border border-blue-300/40 shadow-2xs space-y-1">
                     <div className="flex items-center justify-between text-xs text-blue-700 dark:text-blue-300 font-bold whitespace-nowrap">
                       <span>准确度</span>
                       <span className="text-sm font-black font-mono">
@@ -667,7 +667,7 @@ export const DesktopPronunciation: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-black/30 border border-emerald-300/40 shadow-2xs space-y-1">
+                  <div className="p-3.5 rounded-xl bg-white/80 dark:bg-black/30 border border-emerald-300/40 shadow-2xs space-y-1">
                     <div className="flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-300 font-bold whitespace-nowrap">
                       <span>流利度</span>
                       <span className="text-sm font-black font-mono">
@@ -693,7 +693,7 @@ export const DesktopPronunciation: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-black/30 border border-[#D3E4DE] shadow-2xs space-y-1">
+                  <div className="p-3.5 rounded-xl bg-white/80 dark:bg-black/30 border border-[#D3E4DE] shadow-2xs space-y-1">
                     <div className="flex items-center justify-between text-xs text-ink font-bold whitespace-nowrap">
                       <span>完整度</span>
                       <span className="text-sm font-black font-mono">
@@ -719,7 +719,7 @@ export const DesktopPronunciation: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-black/30 border border-pink-300/40 shadow-2xs space-y-1">
+                  <div className="p-3.5 rounded-xl bg-white/80 dark:bg-black/30 border border-pink-300/40 shadow-2xs space-y-1">
                     <div className="flex items-center justify-between text-xs text-pink-700 dark:text-pink-300 font-bold whitespace-nowrap">
                       <span>韵律</span>
                       <span className="text-sm font-black font-mono">
@@ -785,10 +785,10 @@ export const DesktopPronunciation: React.FC = () => {
                             onClick={() => {
                               navigate(`/phonemes/${phonemeTarget}`);
                             }}
-                            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border shadow-2xs bg-white/90 dark:bg-slate-900 border-[#D3E4DE] hover:border-primary text-foreground hover:bg-[#E7F2EF]"
+                            className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer border shadow-2xs bg-white/90 dark:bg-slate-900 border-[#D3E4DE] hover:border-primary text-foreground hover:bg-[#E7F2EF]"
                             title={`${wp.name} · ${wp.tip}（点击前往音素详情）`}
                           >
-                            <span className="px-1.5 py-0.5 rounded-md font-mono text-xs font-black bg-[#E7F2EF] text-[#0A5E5D]">
+                            <span className="px-1.5 py-0.5 rounded-lg font-mono text-xs font-black bg-[#E7F2EF] text-[#0A5E5D]">
                               /{wp.phoneme}/
                             </span>
                             <span className="truncate max-w-[140px] text-[11px]">

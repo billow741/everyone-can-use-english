@@ -37,8 +37,8 @@ const SpeakButton = (props: {
       }}
       className={
         small
-          ? "shrink-0 inline-flex items-center justify-center size-6 rounded-lg border border-sand-border bg-warm-paper text-ink hover:bg-sun-orange hover:text-white hover:border-sun-orange transition-colors align-middle ml-1.5"
-          : "shrink-0 inline-flex items-center gap-1 px-2.5 h-8 rounded-xl border border-sand-border bg-warm-paper text-ink text-xs font-black hover:bg-sun-orange hover:text-white hover:border-sun-orange transition-colors"
+          ? "shrink-0 inline-flex items-center justify-center size-6 rounded-2xl border border-sand-border bg-warm-paper text-ink hover:bg-sun-orange hover:text-white hover:border-sun-orange transition-colors align-middle ml-1.5"
+          : "shrink-0 inline-flex items-center gap-1 px-2.5 h-8 rounded-md border border-sand-border bg-warm-paper text-ink text-xs font-black hover:bg-sun-orange hover:text-white hover:border-sun-orange transition-colors"
       }
     >
       <Volume2Icon className={`${small ? "size-3" : "size-4"} ${speaking ? "animate-pulse" : ""}`} />
@@ -164,7 +164,7 @@ const FrontSide = (props: {
                 size="sm"
                 variant="outline"
                 onClick={onOpenBlending}
-                className="h-7 px-2.5 text-xs rounded-xl font-black gap-1 border-amber-400/80 bg-amber-500 text-slate-950 hover:bg-amber-600 hover:text-white shadow-xs cursor-pointer"
+                className="h-7 px-2.5 text-xs rounded-md font-black gap-1 border-amber-400/80 bg-amber-500 text-slate-950 hover:bg-amber-600 hover:text-white shadow-xs cursor-pointer"
               >
                 <LayersIcon className="size-3.5" />
                 <span>拆音跟读</span>
@@ -263,7 +263,7 @@ const BackSide = (props: {
                 size="sm"
                 variant="outline"
                 onClick={onOpenBlending}
-                className="h-7 px-2.5 text-xs rounded-xl font-black gap-1 border-amber-400/80 bg-amber-500 text-slate-950 hover:bg-amber-600 hover:text-white shadow-xs cursor-pointer"
+                className="h-7 px-2.5 text-xs rounded-md font-black gap-1 border-amber-400/80 bg-amber-500 text-slate-950 hover:bg-amber-600 hover:text-white shadow-xs cursor-pointer"
               >
                 <LayersIcon className="size-3.5" />
                 <span>拆音跟读</span>

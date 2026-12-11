@@ -461,7 +461,7 @@ export const CompanionSection: React.FC = () => {
             type="button"
             size="sm"
             onClick={() => navigate("/families")}
-            className="h-8 rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold text-xs gap-1 cursor-pointer shadow-none border-none"
+            className="h-8 rounded-md bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold text-xs gap-1 cursor-pointer shadow-none border-none"
           >
             <span>{label}</span>
             <ArrowRightIcon className="size-3.5" />
@@ -498,7 +498,7 @@ export const CompanionSection: React.FC = () => {
                   onClick={() =>
                     navigate(slug ? `/phonemes/${slug}` : "/phonemes")
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#0F7B7A]/30 bg-[#F3FAF8] hover:bg-[#E7F2EF] hover:border-[#0F7B7A] px-3 py-1.5 text-xs font-bold text-[#0F7B7A] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#0F7B7A]/30 bg-[#F3FAF8] hover:bg-[#E7F2EF] hover:border-[#0F7B7A] px-3 py-1.5 text-xs font-bold text-[#0F7B7A] transition-colors cursor-pointer"
                 >
                   <span className="font-mono">{sym}</span>
                   <ArrowRightIcon className="size-3" />
@@ -522,7 +522,7 @@ export const CompanionSection: React.FC = () => {
       const trimmed = errors.trim();
       if (!trimmed) return null;
       return (
-        <div className="rounded-xl border border-amber-300/60 bg-amber-50/70 p-3 space-y-1">
+        <div className="rounded-md border border-amber-300/60 bg-amber-50/70 p-3 space-y-1">
           <div className="text-xs font-bold text-[#96690A] flex items-center gap-1.5">
             <AlertCircleIcon className="size-3.5" />
             <span>老师纠音</span>
@@ -535,7 +535,7 @@ export const CompanionSection: React.FC = () => {
     if (!Array.isArray(errors) || errors.length === 0) return null;
 
     return (
-      <div className="rounded-xl border border-amber-300/60 bg-amber-50/70 p-3 space-y-2">
+      <div className="rounded-md border border-amber-300/60 bg-amber-50/70 p-3 space-y-2">
         <div className="text-xs font-bold text-[#96690A] flex items-center gap-1.5">
           <AlertCircleIcon className="size-3.5" />
           <span>老师纠音（跟读 75 分达标，老师下节课复查）</span>
@@ -560,7 +560,7 @@ export const CompanionSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => playStandardTts(err.right!)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-0.5 border border-[#D3E4DE] font-bold text-[#0F7B7A] hover:border-[#0F7B7A] cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-2xl bg-white px-2 py-0.5 border border-[#D3E4DE] font-bold text-[#0F7B7A] hover:border-[#0F7B7A] cursor-pointer"
                 >
                   <Volume2Icon className="size-3" />
                   <span>{err.right}</span>
@@ -607,7 +607,7 @@ export const CompanionSection: React.FC = () => {
                         handleCorrectionSuccess(assessment, classId, err.right!),
                     })
                   }
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#F2A93B]/25 hover:bg-[#F2A93B] px-2 py-0.5 text-[11px] font-bold text-[#123B3C] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-2xl bg-[#F2A93B]/25 hover:bg-[#F2A93B] px-2 py-0.5 text-[11px] font-bold text-[#123B3C] transition-colors cursor-pointer"
                 >
                   <MicIcon className="size-3" />
                   <span>跟读纠音</span>
@@ -631,7 +631,7 @@ export const CompanionSection: React.FC = () => {
       : String(homework).trim();
     if (!text) return null;
     return (
-      <div className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-3 space-y-1">
+      <div className="rounded-md border border-[#D3E4DE] bg-[#F3FAF8] p-3 space-y-1">
         <div className="text-xs font-bold text-[#0F7B7A] flex items-center gap-1.5">
           <ClipboardListIcon className="size-3.5" />
           <span>课后作业</span>
@@ -721,11 +721,11 @@ export const CompanionSection: React.FC = () => {
     return (
       <div
         data-testid="companion-assignments-card"
-        className="rounded-2xl border border-[#F2A93B]/50 bg-[#FFF8EC] p-4 space-y-3"
+        className="rounded-xl border border-[#F2A93B]/50 bg-[#FFF8EC] p-4 space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center rounded-lg bg-[#F2A93B] px-2 py-0.5 text-[11px] font-bold text-[#123B3C]">
+            <span className="inline-flex items-center rounded-2xl bg-[#F2A93B] px-2 py-0.5 text-[11px] font-bold text-[#123B3C]">
               老师作业
             </span>
             <h3 className="text-sm font-black text-[#123B3C]">
@@ -752,7 +752,7 @@ export const CompanionSection: React.FC = () => {
               <div
                 key={a.id}
                 data-testid="companion-assignment-row"
-                className="rounded-xl border border-[#D3E4DE] bg-white p-3 space-y-2"
+                className="rounded-md border border-[#D3E4DE] bg-white p-3 space-y-2"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-black text-[#123B3C] flex items-center gap-1.5">
@@ -796,7 +796,7 @@ export const CompanionSection: React.FC = () => {
                         return (
                           <div
                             key={`${item}-${idx}`}
-                            className={`inline-flex items-center rounded-xl border overflow-hidden ${
+                            className={`inline-flex items-center rounded-md border overflow-hidden ${
                               done
                                 ? "border-[#0F7B7A]/40 bg-[#E7F2EF]"
                                 : "border-[#D3E4DE] bg-white"
@@ -866,7 +866,7 @@ export const CompanionSection: React.FC = () => {
                               : "/stories"
                         )
                       }
-                      className="h-8 rounded-lg bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
+                      className="h-8 rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
                     >
                       <span>去读绘本</span>
                       <ArrowRightIcon className="size-3.5" />
@@ -877,7 +877,7 @@ export const CompanionSection: React.FC = () => {
                         size="sm"
                         variant="outline"
                         onClick={() => markAssignmentItemDone(a, "__reading__")}
-                        className="h-8 rounded-lg border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#F3FAF8] cursor-pointer"
+                        className="h-8 rounded-2xl border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#F3FAF8] cursor-pointer"
                       >
                         我已读完
                       </Button>
@@ -906,7 +906,7 @@ export const CompanionSection: React.FC = () => {
     return (
       <div
         data-testid="companion-reading-recommendation"
-        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] px-3.5 py-2.5"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#D3E4DE] bg-[#F3FAF8] px-3.5 py-2.5"
       >
         <span className="text-xs text-[#123B3C] flex items-center gap-1.5 min-w-0">
           <BookOpenIcon className="size-4 shrink-0 text-[#0F7B7A]" />
@@ -924,7 +924,7 @@ export const CompanionSection: React.FC = () => {
           onClick={() =>
             navigate(`/stories?level=${encodeURIComponent(String(rec.level))}`)
           }
-          className="h-8 rounded-lg bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
+          className="h-8 rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
         >
           <span>去读这一级</span>
           <ArrowRightIcon className="size-3.5" />
@@ -980,13 +980,13 @@ export const CompanionSection: React.FC = () => {
           if (bindError) setBindError(null);
         }}
         placeholder="输入 6 位绑定码（如 A1B2C3）"
-        className="h-10 rounded-xl border-[#D3E4DE] bg-[#F3FAF8]/60 font-mono text-sm font-bold tracking-widest uppercase sm:max-w-xs"
+        className="h-10 rounded-md border-[#D3E4DE] bg-[#F3FAF8]/60 font-mono text-sm font-bold tracking-widest uppercase sm:max-w-xs"
       />
       <Button
         type="submit"
         data-testid="companion-preview-btn"
         disabled={previewLoading}
-        className="h-10 px-5 rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold text-xs cursor-pointer shadow-none border-none"
+        className="h-10 px-5 rounded-md bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold text-xs cursor-pointer shadow-none border-none"
       >
         {previewLoading && (
           <Loader2Icon className="size-3.5 mr-1.5 animate-spin" />
@@ -1018,7 +1018,7 @@ export const CompanionSection: React.FC = () => {
         </DialogHeader>
 
         {previewData && (
-          <div className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 space-y-2 text-xs text-[#123B3C]">
+          <div className="rounded-md border border-[#D3E4DE] bg-[#F3FAF8] p-4 space-y-2 text-xs text-[#123B3C]">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[#4E6B69]">学员姓名</span>
               <span className="font-bold">
@@ -1047,7 +1047,7 @@ export const CompanionSection: React.FC = () => {
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-xl border-[#D3E4DE]"
+            className="rounded-md border-[#D3E4DE]"
             onClick={() => setPreviewModalOpen(false)}
           >
             取消
@@ -1058,7 +1058,7 @@ export const CompanionSection: React.FC = () => {
             data-testid="companion-confirm-btn"
             disabled={confirmLoading}
             onClick={handleConfirmBind}
-            className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold gap-1.5 cursor-pointer shadow-none border-none"
+            className="rounded-md bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold gap-1.5 cursor-pointer shadow-none border-none"
           >
             {confirmLoading ? (
               <Loader2Icon className="size-3.5 animate-spin" />
@@ -1081,7 +1081,7 @@ export const CompanionSection: React.FC = () => {
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#0F7B7A]/12 text-[#0F7B7A]">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-[#0F7B7A]/12 text-[#0F7B7A]">
                 <LinkIcon className="size-4" />
               </span>
               <div>
@@ -1112,7 +1112,7 @@ export const CompanionSection: React.FC = () => {
         {/* 头部：学员信息 + 刷新 + 解绑 */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#0F7B7A]/12 text-[#0F7B7A]">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#0F7B7A]/12 text-[#0F7B7A]">
               <GraduationCapIcon className="size-5" />
             </span>
             <div className="min-w-0">
@@ -1149,7 +1149,7 @@ export const CompanionSection: React.FC = () => {
               size="sm"
               disabled={packLoading}
               onClick={() => loadBoundData(true, currentStudentId)}
-              className="h-8 rounded-xl border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#F3FAF8] gap-1 cursor-pointer"
+              className="h-8 rounded-md border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#F3FAF8] gap-1 cursor-pointer"
             >
               <RefreshCwIcon
                 className={`size-3.5 ${packLoading ? "animate-spin" : ""}`}
@@ -1162,7 +1162,7 @@ export const CompanionSection: React.FC = () => {
               size="sm"
               data-testid="companion-unbind-btn"
               onClick={() => setUnbindModalOpen(true)}
-              className="h-8 rounded-xl border-[#D3E4DE] text-xs font-semibold text-[#4E6B69] hover:text-rose-600 hover:border-rose-300 gap-1 cursor-pointer"
+              className="h-8 rounded-md border-[#D3E4DE] text-xs font-semibold text-[#4E6B69] hover:text-rose-600 hover:border-rose-300 gap-1 cursor-pointer"
             >
               <UnlinkIcon className="size-3.5" />
               <span>{bindings.length > 1 ? "解绑当前学员" : "解绑"}</span>
@@ -1211,7 +1211,7 @@ export const CompanionSection: React.FC = () => {
         {showAddBind && (
           <div
             data-testid="companion-add-bind-panel"
-            className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8]/60 p-3.5 space-y-2.5"
+            className="rounded-md border border-[#D3E4DE] bg-[#F3FAF8]/60 p-3.5 space-y-2.5"
           >
             <p className="text-xs text-[#4E6B69]">
               输入另一位学员的 6 位绑定码，绑定后可切换查看各自课单与作业
@@ -1224,7 +1224,7 @@ export const CompanionSection: React.FC = () => {
         {hasSchedule && (
           <div
             data-testid="companion-schedule-row"
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] px-3.5 py-2.5 text-xs text-[#123B3C]"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-[#D3E4DE] bg-[#F3FAF8] px-3.5 py-2.5 text-xs text-[#123B3C]"
           >
             {schedule.scheduled_at && (
               <span className="inline-flex items-center gap-1.5 font-bold">
@@ -1255,7 +1255,7 @@ export const CompanionSection: React.FC = () => {
 
         {/* 课单加载状态 */}
         {packLoading && !todayPack && (
-          <div className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 flex items-center gap-2 text-xs text-[#4E6B69]">
+          <div className="rounded-md border border-[#D3E4DE] bg-[#F3FAF8] p-4 flex items-center gap-2 text-xs text-[#4E6B69]">
             <Loader2Icon className="size-4 animate-spin text-[#0F7B7A]" />
             <span>正在同步外教课练习课单…</span>
           </div>
@@ -1265,11 +1265,11 @@ export const CompanionSection: React.FC = () => {
         {review && (
           <div
             data-testid="companion-review-card"
-            className="rounded-2xl border border-[#0F7B7A]/25 bg-[#F3FAF8]/65 p-4 space-y-4"
+            className="rounded-xl border border-[#0F7B7A]/25 bg-[#F3FAF8]/65 p-4 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center rounded-lg bg-[#0F7B7A] px-2 py-0.5 text-[11px] font-bold text-white">
+                <span className="inline-flex items-center rounded-2xl bg-[#0F7B7A] px-2 py-0.5 text-[11px] font-bold text-white">
                   课后复习
                 </span>
                 <h3 className="text-sm font-black text-[#123B3C]">
@@ -1299,7 +1299,7 @@ export const CompanionSection: React.FC = () => {
                       <div
                         key={`${word}-${idx}`}
                         data-testid="companion-word-chip"
-                        className="inline-flex items-center rounded-xl border border-[#D3E4DE] bg-white overflow-hidden"
+                        className="inline-flex items-center rounded-md border border-[#D3E4DE] bg-white overflow-hidden"
                       >
                         <button
                           type="button"
@@ -1358,7 +1358,7 @@ export const CompanionSection: React.FC = () => {
                     <div
                       key={`${pattern.text}-${idx}`}
                       data-testid="companion-pattern-row"
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-[#D3E4DE] bg-white px-3 py-2.5"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-md border border-[#D3E4DE] bg-white px-3 py-2.5"
                     >
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <p className="text-sm font-bold text-[#123B3C] leading-snug">
@@ -1376,7 +1376,7 @@ export const CompanionSection: React.FC = () => {
                           size="sm"
                           variant="outline"
                           onClick={() => playStandardTts(pattern.text)}
-                          className="h-8 rounded-lg border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#E7F2EF] gap-1 cursor-pointer"
+                          className="h-8 rounded-2xl border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#E7F2EF] gap-1 cursor-pointer"
                         >
                           <Volume2Icon className="size-3.5" />
                           <span>听读</span>
@@ -1405,7 +1405,7 @@ export const CompanionSection: React.FC = () => {
                                   ),
                               })
                             }
-                            className="h-8 rounded-lg bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
+                            className="h-8 rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
                           >
                             <MicIcon className="size-3.5" />
                             <span>跟读</span>
@@ -1433,11 +1433,11 @@ export const CompanionSection: React.FC = () => {
         {preview && (
           <div
             data-testid="companion-preview-card"
-            className="rounded-2xl border border-[#D3E4DE] bg-white p-4 space-y-3"
+            className="rounded-xl border border-[#D3E4DE] bg-white p-4 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center rounded-lg bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-bold text-[#0F7B7A]">
+                <span className="inline-flex items-center rounded-2xl bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-bold text-[#0F7B7A]">
                   下节课预习
                 </span>
                 {(preview.textbook_code || preview.unit_number !== undefined) && (
@@ -1465,7 +1465,7 @@ export const CompanionSection: React.FC = () => {
                       key={`${word}-${idx}`}
                       type="button"
                       onClick={() => playStandardTts(word)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] px-3 py-1.5 text-xs font-bold text-[#123B3C] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] px-3 py-1.5 text-xs font-bold text-[#123B3C] transition-colors cursor-pointer"
                     >
                       <Volume2Icon className="size-3.5 text-[#0F7B7A]" />
                       <span>{word}</span>
@@ -1491,7 +1491,7 @@ export const CompanionSection: React.FC = () => {
 
         {/* 已绑定但暂无课单 */}
         {!packLoading && !review && !preview && !(todayPack?.assignments?.length) && !todayPack?.reading_recommendation?.level && (
-          <div className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 text-xs text-[#4E6B69]">
+          <div className="rounded-md border border-[#D3E4DE] bg-[#F3FAF8] p-4 text-xs text-[#4E6B69]">
             暂无外教课课单，课程结束后将自动同步复习与预习内容。
           </div>
         )}
@@ -1517,7 +1517,7 @@ export const CompanionSection: React.FC = () => {
               variant="outline"
               size="sm"
               autoFocus
-              className="rounded-xl border-[#D3E4DE]"
+              className="rounded-md border-[#D3E4DE]"
               onClick={() => setUnbindModalOpen(false)}
             >
               取消
@@ -1529,7 +1529,7 @@ export const CompanionSection: React.FC = () => {
               data-testid="companion-unbind-confirm-btn"
               disabled={unbindLoading}
               onClick={handleConfirmUnbind}
-              className="rounded-xl font-bold cursor-pointer"
+              className="rounded-md font-bold cursor-pointer"
             >
               {unbindLoading && (
                 <Loader2Icon className="size-3.5 mr-1 animate-spin" />

@@ -38,7 +38,7 @@ export const LoginForm = () => {
 
   if (user) {
     return (
-      <div className="px-4 py-2 border rounded-lg w-full max-w-sm m-auto">
+      <div className="px-4 py-2 border rounded-2xl w-full max-w-sm m-auto">
         <UserSettings />
         <Separator />
         <LanguageSettings />
@@ -64,7 +64,7 @@ export const LoginForm = () => {
       </TabsList>
       {rememberedUsers.length > 0 && (
         <TabsContent value="selectUser">
-          <div className="grid gap-4 border rounded-lg">
+          <div className="grid gap-4 border rounded-2xl">
             {rememberedUsers.map((rememberedUser) => (
               <div
                 key={rememberedUser.id}

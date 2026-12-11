@@ -170,10 +170,10 @@ export default function ListeningBook() {
 
       {/* 书头信息卡 */}
       <section
-        className="rounded-2xl min-[1280px]:rounded-[20px] bg-white dark:bg-slate-900 border border-[#D3E4DE] dark:border-slate-800 p-4 sm:p-5 flex gap-4 sm:gap-5 items-start"
+        className="rounded-xl min-[1280px]:rounded-[20px] bg-white dark:bg-slate-900 border border-[#D3E4DE] dark:border-slate-800 p-4 sm:p-5 flex gap-4 sm:gap-5 items-start"
         data-testid="book-detail-header"
       >
-        <div className="w-24 sm:w-32 min-[1280px]:w-40 shrink-0 aspect-[4/3] rounded-xl overflow-hidden bg-[#E7F2EF]">
+        <div className="w-24 sm:w-32 min-[1280px]:w-40 shrink-0 aspect-[4/3] rounded-md overflow-hidden bg-[#E7F2EF]">
           <img
             src={coverUrl}
             alt=""

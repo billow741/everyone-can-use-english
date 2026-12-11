@@ -77,13 +77,13 @@ export const CompanionHomeBanner: React.FC<{ className?: string }> = ({
         onClick={() => navigate("/profile")}
         className="flex flex-1 min-w-0 items-center gap-3 text-left cursor-pointer group"
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#0F7B7A]/12 text-[#0F7B7A]">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-[#0F7B7A]/12 text-[#0F7B7A]">
           <BookOpenIcon className="size-4" />
         </span>
         <span className="min-w-0 flex-1 text-xs sm:text-sm font-bold text-[#123B3C] truncate">
           绑定外教课学员，课后练习自动同步
         </span>
-        <span className="inline-flex items-center gap-1 shrink-0 rounded-lg border border-[#0F7B7A]/35 bg-white group-hover:bg-[#E7F2EF] px-2.5 py-1 text-xs font-bold text-[#0F7B7A] transition-colors">
+        <span className="inline-flex items-center gap-1 shrink-0 rounded-2xl border border-[#0F7B7A]/35 bg-white group-hover:bg-[#E7F2EF] px-2.5 py-1 text-xs font-bold text-[#0F7B7A] transition-colors">
           <span>去绑定</span>
           <ChevronRightIcon className="size-3.5" />
         </span>

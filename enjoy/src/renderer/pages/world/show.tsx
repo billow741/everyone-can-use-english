@@ -670,7 +670,7 @@ export default () => {
 
             {/* 小狮子敢敢旅行邮戳 */}
             {isPassed && (
-              <div className="absolute top-4 right-4 bg-[#F2A93B] text-[#123B3C] font-extrabold px-3 py-1.5 rounded-2xl shadow-xl flex items-center gap-1.5 text-xs animate-in zoom-in-50">
+              <div className="absolute top-4 right-4 bg-[#F2A93B] text-[#123B3C] font-extrabold px-3 py-1.5 rounded-xl shadow-xl flex items-center gap-1.5 text-xs animate-in zoom-in-50">
                 <span>已打卡 · 旅行邮戳已收集</span>
               </div>
             )}
@@ -702,7 +702,7 @@ export default () => {
                   variant="outline"
                   size="sm"
                   onClick={handleToggleReadAloud}
-                  className={`rounded-2xl text-xs gap-1.5 shrink-0 ${
+                  className={`rounded-xl text-xs gap-1.5 shrink-0 ${
                     isReading
                       ? "bg-[#0F7B7A] text-white border-[#0F7B7A] hover:bg-[#0A5E5D] hover:text-white"
                       : "bg-white text-[#0F7B7A] border-[#D3E4DE] hover:bg-[#F3FAF8] hover:text-[#0A5E5D]"
@@ -718,7 +718,7 @@ export default () => {
               </div>
 
               {/* 英文逐句阅读与跟读区 */}
-              <div className="bg-[#F3FAF8]/60 rounded-2xl p-3.5 sm:p-4 border border-[#D3E4DE] space-y-2">
+              <div className="bg-[#F3FAF8]/60 rounded-xl p-3.5 sm:p-4 border border-[#D3E4DE] space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap px-1 [text-shadow:0_1px_2px_rgba(255,255,255,0.8)]">
                   <span className="text-[11px] font-bold text-[#4E6B69] uppercase tracking-wider">
                     English Reading · {sentences.length} 句
@@ -746,7 +746,7 @@ export default () => {
                             handlePlaySentence(idx);
                           }
                         }}
-                        className={`group flex items-start gap-2.5 rounded-xl px-2.5 py-2.5 border cursor-pointer transition-all ${
+                        className={`group flex items-start gap-2.5 rounded-md px-2.5 py-2.5 border cursor-pointer transition-all ${
                           isActive
                             ? "bg-[#E7F2EF]/60 border-[#0F7B7A]/40 shadow-2xs"
                             : "bg-transparent border-transparent hover:bg-white/60 hover:border-[#D3E4DE]"
@@ -845,7 +845,7 @@ export default () => {
               <details
                 key={slide.id}
                 open={zhOpen}
-                className="bg-[#F3FAF8]/60 rounded-2xl p-4 border border-[#D3E4DE]"
+                className="bg-[#F3FAF8]/60 rounded-xl p-4 border border-[#D3E4DE]"
               >
                 <summary
                   onClick={(e) => {
@@ -896,7 +896,7 @@ export default () => {
                   return (
                     <div
                       key={i}
-                      className={`relative rounded-xl border transition-colors ${
+                      className={`relative rounded-md border transition-colors ${
                         isPlaying
                           ? "bg-[#E7F2EF]/60 border-[#0F7B7A]"
                           : isFaved
@@ -908,7 +908,7 @@ export default () => {
                         type="button"
                         onClick={() => handlePlayKeyword(kw.word)}
                         aria-label={`朗读关键词 ${kw.word}`}
-                        className="w-full text-left p-2.5 pr-8 space-y-0.5 rounded-xl cursor-pointer [text-shadow:0_1px_1px_rgba(255,255,255,0.75)]"
+                        className="w-full text-left p-2.5 pr-8 space-y-0.5 rounded-md cursor-pointer [text-shadow:0_1px_1px_rgba(255,255,255,0.75)]"
                       >
                         <div className="flex items-center gap-1 font-bold text-xs text-[#123B3C]">
                           <span className="truncate">{kw.word}</span>
@@ -932,7 +932,7 @@ export default () => {
                         aria-pressed={isFaved}
                         aria-label={isFaved ? `取消收藏 ${kw.word}` : `收藏 ${kw.word} 到生词本`}
                         title={isFaved ? "已收藏至生词本（点击移除）" : "收藏到生词本"}
-                        className={`absolute top-1.5 right-1.5 size-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                        className={`absolute top-1.5 right-1.5 size-7 rounded-2xl flex items-center justify-center transition-colors cursor-pointer ${
                           isFaved
                             ? "bg-[#F2A93B]/20 text-[#96690A] border border-[#F2A93B]/50"
                             : "text-[#4E6B69] hover:text-[#0F7B7A] hover:bg-[#F3FAF8]"
@@ -1003,7 +1003,7 @@ export default () => {
                   type="button"
                   disabled={isDisabled}
                   onClick={() => handleSelectOption(i)}
-                  className={`p-4 rounded-2xl border font-bold text-sm text-left transition-all ${btnStyle}`}
+                  className={`p-4 rounded-xl border font-bold text-sm text-left transition-all ${btnStyle}`}
                 >
                   <div className="flex items-center gap-3">
                     <span
@@ -1023,7 +1023,7 @@ export default () => {
           </div>
 
           {wrongOptions.length > 0 && !questionSolved && (
-            <div className="p-4 rounded-2xl bg-[#F3FAF8] border border-[#D3E4DE] text-xs text-[#4E6B69] flex items-center gap-2 animate-in fade-in">
+            <div className="p-4 rounded-xl bg-[#F3FAF8] border border-[#D3E4DE] text-xs text-[#4E6B69] flex items-center gap-2 animate-in fade-in">
               <span className="text-base">🔍</span>
               <span>
                 {currentQuestion.kind === "reading"
@@ -1034,7 +1034,7 @@ export default () => {
           )}
 
           {questionSolved && (
-            <div className="p-4 rounded-2xl bg-[#F3FAF8] border border-[#D3E4DE] text-xs text-[#123B3C] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
+            <div className="p-4 rounded-xl bg-[#F3FAF8] border border-[#D3E4DE] text-xs text-[#123B3C] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
               <div className="flex items-start gap-2 leading-relaxed">
                 <span className="text-base shrink-0">💡</span>
                 <span>{currentQuestion.explanation}</span>
@@ -1044,7 +1044,7 @@ export default () => {
                   type="button"
                   size="sm"
                   onClick={handleNextQuestion}
-                  className="rounded-xl bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white font-bold shrink-0 gap-1"
+                  className="rounded-md bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white font-bold shrink-0 gap-1"
                 >
                   <span>下一题</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1095,7 +1095,7 @@ export default () => {
               </p>
             </div>
 
-            <div className="bg-[#F3FAF8] border border-[#D3E4DE] rounded-2xl p-4 flex items-center justify-center gap-3 text-[#96690A] font-extrabold text-lg">
+            <div className="bg-[#F3FAF8] border border-[#D3E4DE] rounded-xl p-4 flex items-center justify-center gap-3 text-[#96690A] font-extrabold text-lg">
               <Coins className="w-6 h-6 text-[#F2A93B]" />
               <span>获得 +10 旅行金币</span>
             </div>
@@ -1104,14 +1104,14 @@ export default () => {
               <Button
                 variant="outline"
                 onClick={() => navigate("/world")}
-                className="flex-1 rounded-2xl border-[#D3E4DE] text-[#123B3C] hover:bg-[#F3FAF8]"
+                className="flex-1 rounded-xl border-[#D3E4DE] text-[#123B3C] hover:bg-[#F3FAF8]"
               >
                 返回列表
               </Button>
               {nextUncollectedSlide && (
                 <Button
                   onClick={() => navigate(`/world/${nextUncollectedSlide.id}`)}
-                  className="flex-1 rounded-2xl bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white font-bold"
+                  className="flex-1 rounded-xl bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white font-bold"
                 >
                   下一站 →
                 </Button>

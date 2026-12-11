@@ -149,7 +149,7 @@ export default function ListeningIndex() {
 
       {/* 移动横幅压缩（同 B 单口径）：标题行 ≤64px，去掉冗余描述与 eyebrow */}
       <div
-        className="rounded-2xl bg-warm-paper border border-sand-border px-3.5 py-2.5 sm:px-5 sm:py-3.5 text-slate-900"
+        className="rounded-xl bg-warm-paper border border-sand-border px-3.5 py-2.5 sm:px-5 sm:py-3.5 text-slate-900"
         data-testid="listening-mobile-banner"
       >
         <div className="flex items-center min-h-0">
@@ -164,10 +164,10 @@ export default function ListeningIndex() {
         <Link
           to={`/listening/${recentListening.book}/${recentListening.chapter}`}
           data-testid="recent-listening-card"
-          className="group rounded-2xl bg-white dark:bg-slate-900 border border-[#D3E4DE] dark:border-slate-700 hover:border-[#0F7B7A] p-3.5 sm:p-4 flex items-center gap-3.5 transition-colors"
+          className="group rounded-xl bg-white dark:bg-slate-900 border border-[#D3E4DE] dark:border-slate-700 hover:border-[#0F7B7A] p-3.5 sm:p-4 flex items-center gap-3.5 transition-colors"
         >
           <div
-            className="w-16 h-12 sm:w-24 sm:h-16 shrink-0 rounded-xl bg-cover bg-center border border-[#D3E4DE]/60"
+            className="w-16 h-12 sm:w-24 sm:h-16 shrink-0 rounded-md bg-cover bg-center border border-[#D3E4DE]/60"
             style={{
               backgroundImage: `url(${getStoryCoverUrl(recentListening.book, recentCover)})`,
             }}
@@ -190,7 +190,7 @@ export default function ListeningIndex() {
               />
             </div>
           </div>
-          <span className="h-9 px-3 sm:px-4 rounded-xl bg-[#F2A93B] group-hover:bg-[#D69128] text-[#123B3C] text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
+          <span className="h-9 px-3 sm:px-4 rounded-md bg-[#F2A93B] group-hover:bg-[#D69128] text-[#123B3C] text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
             <Play className="size-3.5 fill-[#123B3C]" aria-hidden="true" />
             <span className="hidden sm:inline">继续收听</span>
           </span>

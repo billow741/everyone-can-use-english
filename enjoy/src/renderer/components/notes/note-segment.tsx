@@ -36,7 +36,7 @@ export const NoteSemgent = (props: {
 
   return (
     <>
-      <div className="flex flex-wrap p-2 rounded-t-lg bg-muted/50 mb-4">
+      <div className="flex flex-wrap p-2 rounded-t-2xl bg-muted/50 mb-4">
         {/* use the words splitted by caption text if it is matched with the timeline length, otherwise use the timeline */}
         {words.map((word, index) => (
           <div

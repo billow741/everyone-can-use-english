@@ -85,7 +85,7 @@ export const CutscenePlayer: React.FC<CutscenePlayerProps> = ({
         }}
       >
         {/* 虚线内框 */}
-        <div className="absolute inset-2 border border-dashed border-wood-ink/30 rounded-2xl pointer-events-none" />
+        <div className="absolute inset-2 border border-dashed border-wood-ink/30 rounded-xl pointer-events-none" />
 
         {/* 顶部状态栏：标题 + 进度指示点 + 跳过按钮 */}
         <div className="relative z-10 flex items-center justify-between gap-3 pb-3 mb-2 border-b-2 border-wood-ink/20">
@@ -120,7 +120,7 @@ export const CutscenePlayer: React.FC<CutscenePlayerProps> = ({
             {/* 跳过按钮 */}
             <button
               onClick={handleSkip}
-              className="px-3 py-1 rounded-xl border-2 border-wood-ink bg-parchment-light hover:bg-sand-light text-xs font-black text-wood-ink flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0_var(--wood-ink)] transition-colors"
+              className="px-3 py-1 rounded-md border-2 border-wood-ink bg-parchment-light hover:bg-sand-light text-xs font-black text-wood-ink flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0_var(--wood-ink)] transition-colors"
             >
               <svg className="size-3.5 fill-wood-ink">
                 <use href="/assets/game/svg/icons-sprite.svg#icn-skip" />
@@ -131,7 +131,7 @@ export const CutscenePlayer: React.FC<CutscenePlayerProps> = ({
         </div>
 
         {/* 中间画幅区域 (3:2 漫画格或场景图) */}
-        <div className="relative z-10 my-2 flex items-center justify-center overflow-hidden rounded-2xl border-2 border-wood-ink bg-wood-ink/10 shadow-[3px_3px_0_var(--wood-ink)]">
+        <div className="relative z-10 my-2 flex items-center justify-center overflow-hidden rounded-xl border-2 border-wood-ink bg-wood-ink/10 shadow-[3px_3px_0_var(--wood-ink)]">
           <div className="w-full aspect-[3/2] max-h-[52vh] relative flex items-center justify-center overflow-hidden bg-ink">
             <img
               key={currentPanel.image}
@@ -143,11 +143,11 @@ export const CutscenePlayer: React.FC<CutscenePlayerProps> = ({
         </div>
 
         {/* 底部台词条 (说话人姓名牌 + 台词 + 继续提示) */}
-        <div className="relative z-10 mt-3 p-3.5 sm:p-4 rounded-2xl border-2 border-wood-ink bg-parchment-light shadow-[3px_3px_0_var(--wood-ink)] flex items-start gap-3.5 min-h-[92px]">
+        <div className="relative z-10 mt-3 p-3.5 sm:p-4 rounded-xl border-2 border-wood-ink bg-parchment-light shadow-[3px_3px_0_var(--wood-ink)] flex items-start gap-3.5 min-h-[92px]">
           {/* 角色头像与姓名牌 (旁白不展示头像) */}
           {!isNarrator && (
             <div className="shrink-0 flex flex-col items-center">
-              <div className="w-12 h-12 rounded-xl border-2 border-wood-ink bg-sand-light overflow-hidden shadow-[2px_2px_0_var(--wood-ink)] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-md border-2 border-wood-ink bg-sand-light overflow-hidden shadow-[2px_2px_0_var(--wood-ink)] flex items-center justify-center">
                 {portraitUrl ? (
                   <img
                     src={portraitUrl}
@@ -160,7 +160,7 @@ export const CutscenePlayer: React.FC<CutscenePlayerProps> = ({
                   </div>
                 )}
               </div>
-              <span className="mt-1 px-2 py-0.2 rounded-md border border-wood-ink bg-amber-gold text-[10px] font-black text-wood-ink">
+              <span className="mt-1 px-2 py-0.2 rounded-lg border border-wood-ink bg-amber-gold text-[10px] font-black text-wood-ink">
                 {speakerMeta?.name || "角色"}
               </span>
             </div>

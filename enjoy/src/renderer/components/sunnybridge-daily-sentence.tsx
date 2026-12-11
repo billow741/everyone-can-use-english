@@ -212,7 +212,7 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
           <Button
             size="sm"
             onClick={handlePlayAudio}
-            className={`rounded-2xl shrink-0 cursor-pointer h-11 px-5 font-black text-xs transition-all shadow-xs border-2 ${isRail ? "w-full" : ""} ${
+            className={`rounded-xl shrink-0 cursor-pointer h-11 px-5 font-black text-xs transition-all shadow-xs border-2 ${isRail ? "w-full" : ""} ${
               isPlaying
                 ? "border-primary text-primary animate-pulse bg-primary/10"
                 : "bg-white hover:bg-primary/5 text-foreground border-border"

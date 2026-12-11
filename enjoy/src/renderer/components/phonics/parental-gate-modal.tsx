@@ -65,7 +65,7 @@ export const ParentalGateModal: React.FC<ParentalGateModalProps> = ({
           <DialogTitle>家长模式验证门</DialogTitle>
         </DialogHeader>
 
-        <div className="mx-auto size-14 rounded-2xl bg-purple-500/15 text-purple-600 dark:text-purple-300 flex items-center justify-center text-2xl shadow-xs border border-purple-400/30">
+        <div className="mx-auto size-14 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-300 flex items-center justify-center text-2xl shadow-xs border border-purple-400/30">
           <ShieldCheckIcon className="size-8" />
         </div>
 
@@ -79,7 +79,7 @@ export const ParentalGateModal: React.FC<ParentalGateModalProps> = ({
         </div>
 
         {/* 算式卡片 */}
-        <div className="py-3 px-4 rounded-2xl bg-muted/60 border border-border flex items-center justify-center gap-3">
+        <div className="py-3 px-4 rounded-xl bg-muted/60 border border-border flex items-center justify-center gap-3">
           <span className="text-2xl font-black font-mono text-foreground">
             {num1} × {num2} = ?
           </span>
@@ -95,7 +95,7 @@ export const ParentalGateModal: React.FC<ParentalGateModalProps> = ({
               setUserAnswer(e.target.value);
               setIsError(false);
             }}
-            className={`h-12 text-center text-lg font-black font-mono rounded-2xl bg-background ${
+            className={`h-12 text-center text-lg font-black font-mono rounded-xl bg-background ${
               isError ? "border-rose-500 ring-2 ring-rose-400/30 animate-shake" : "border-border"
             }`}
             autoFocus
@@ -112,13 +112,13 @@ export const ParentalGateModal: React.FC<ParentalGateModalProps> = ({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="flex-1 h-11 rounded-xl text-xs font-black"
+              className="flex-1 h-11 rounded-md text-xs font-black"
             >
               返回学习页
             </Button>
             <Button
               type="submit"
-              className="flex-1 h-11 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs gap-1 shadow-md shadow-purple-500/20"
+              className="flex-1 h-11 rounded-md bg-purple-600 hover:bg-purple-700 text-white font-black text-xs gap-1 shadow-md shadow-purple-500/20"
             >
               <span>确认进入</span>
               <ArrowRightIcon className="size-3.5" />

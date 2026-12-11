@@ -181,10 +181,10 @@ export const PronunciationDiagnosticDetail = (props: {
   return (
     <div className={`space-y-4 my-6 ${className}`}>
       {/* 模块头部：明确的具象诊断标识 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-transparent border border-amber-500/20">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-transparent border border-amber-500/20">
         <div>
           <div className="flex items-center gap-2">
-            <span className="size-6 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs font-bold shadow-xs">
+            <span className="size-6 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xs font-bold shadow-xs">
               🎯
             </span>
             <h3 className="text-base font-bold text-foreground tracking-tight">
@@ -214,7 +214,7 @@ export const PronunciationDiagnosticDetail = (props: {
           <Button
             size="sm"
             variant="outline"
-            className={`rounded-xl text-xs gap-1.5 h-8 border-amber-500/40 bg-background/80 hover:bg-amber-500/10 text-amber-700 dark:text-amber-300 font-bold shrink-0 ${
+            className={`rounded-md text-xs gap-1.5 h-8 border-amber-500/40 bg-background/80 hover:bg-amber-500/10 text-amber-700 dark:text-amber-300 font-bold shrink-0 ${
               playingSentence ? "ring-2 ring-amber-500 bg-amber-500/20" : ""
             }`}
             onClick={handlePlaySentence}
@@ -257,7 +257,7 @@ export const PronunciationDiagnosticDetail = (props: {
             {issueWords.map((item, idx) => (
               <div
                 key={idx}
-                className="p-4 rounded-2xl bg-card border-2 border-amber-500/30 shadow-xs hover:shadow-md transition-all"
+                className="p-4 rounded-xl bg-card border-2 border-amber-500/30 shadow-xs hover:shadow-md transition-all"
               >
                 {/* 单词标题、释义与打分 */}
                 <div className="flex items-start justify-between gap-3 mb-3">
@@ -266,7 +266,7 @@ export const PronunciationDiagnosticDetail = (props: {
                       {item.word}
                     </span>
                     {item.ipa && (
-                      <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-0.5 rounded-md">
+                      <span className="text-xs font-mono text-muted-foreground bg-muted px-2 py-0.5 rounded-lg">
                         {item.ipa}
                       </span>
                     )}
@@ -299,7 +299,7 @@ export const PronunciationDiagnosticDetail = (props: {
                   <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
                     <Button
                       size="sm"
-                      className={`h-7 px-2.5 text-xs rounded-lg gap-1 bg-[#0F7B7A] hover:bg-[#0c6665] text-white font-bold ${
+                      className={`h-7 px-2.5 text-xs rounded-2xl gap-1 bg-[#0F7B7A] hover:bg-[#0c6665] text-white font-bold ${
                         playingWord === item.cleanWord ? "ring-2 ring-[#0F7B7A]/50" : ""
                       }`}
                       onClick={() => handlePlayTts(item.cleanWord, false)}
@@ -315,7 +315,7 @@ export const PronunciationDiagnosticDetail = (props: {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className={`h-7 px-2 text-xs rounded-lg gap-0.5 text-muted-foreground hover:text-foreground ${
+                      className={`h-7 px-2 text-xs rounded-2xl gap-0.5 text-muted-foreground hover:text-foreground ${
                         playingSlowWord === item.cleanWord ? "bg-muted font-bold" : ""
                       }`}
                       onClick={() => handlePlayTts(item.cleanWord, true)}
@@ -328,7 +328,7 @@ export const PronunciationDiagnosticDetail = (props: {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className={`h-7 px-2 text-xs rounded-lg gap-1 text-muted-foreground hover:text-foreground ${
+                        className={`h-7 px-2 text-xs rounded-2xl gap-1 text-muted-foreground hover:text-foreground ${
                           playingMyAudio === item.cleanWord ? "bg-muted font-bold text-foreground" : ""
                         }`}
                         onClick={() =>
@@ -344,7 +344,7 @@ export const PronunciationDiagnosticDetail = (props: {
 
                 {/* 逐音素剖析条：仅在有真实音素数据时展示 */}
                 {item.phonemes.length > 0 && (
-                  <div className="mb-3 p-3 rounded-xl bg-muted/40 border border-border/50">
+                  <div className="mb-3 p-3 rounded-md bg-muted/40 border border-border/50">
                     <div className="text-[11px] font-bold text-muted-foreground mb-2 flex items-center justify-between">
                       <span>音标分解诊断（标红即发音有偏差的音素）：</span>
                       <span className="text-[11px] text-muted-foreground">
@@ -358,7 +358,7 @@ export const PronunciationDiagnosticDetail = (props: {
                         return (
                           <div
                             key={pIdx}
-                            className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border text-center transition-all ${
+                            className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-md border text-center transition-all ${
                               isBad
                                 ? "bg-red-500/15 border-red-500/40 text-red-700 dark:text-red-300 ring-2 ring-red-500/20 shadow-xs"
                                 : "bg-background border-border text-foreground/80"
@@ -386,7 +386,7 @@ export const PronunciationDiagnosticDetail = (props: {
                 )}
 
                 {/* 针对错音的具体口型与发音指导（漏读词与无音素证据低分词走词级提示卡） */}
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-1.5 text-xs text-amber-900 dark:text-amber-100">
+                <div className="p-3 rounded-md bg-amber-500/10 border border-amber-500/20 space-y-1.5 text-xs text-amber-900 dark:text-amber-100">
                   {item.errorType === "Omission" ? (
                     <p className="leading-relaxed text-foreground/90 font-medium">
                       这个词没读出来。先听示范，跟着慢慢读一遍，把每个词都读完整
@@ -404,7 +404,7 @@ export const PronunciationDiagnosticDetail = (props: {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-6 px-2 text-[11px] rounded-lg border-amber-400/80 bg-background hover:bg-amber-500 hover:text-white text-amber-800 dark:text-amber-200 cursor-pointer font-bold gap-1 shrink-0 shadow-2xs"
+                            className="h-6 px-2 text-[11px] rounded-2xl border-amber-400/80 bg-background hover:bg-amber-500 hover:text-white text-amber-800 dark:text-amber-200 cursor-pointer font-bold gap-1 shrink-0 shadow-2xs"
                             onClick={() =>
                               setActiveVisualizerPhoneme(
                                 activeVisualizerPhoneme === `${item.cleanWord}_${wp.phoneme}`
@@ -475,7 +475,7 @@ export const PronunciationDiagnosticDetail = (props: {
 
       {/* 核心板块 2：发音达标单词微复习 */}
       {excellentWords.length > 0 && (
-        <div className="p-3 rounded-2xl bg-muted/20 border border-border/60">
+        <div className="p-3 rounded-xl bg-muted/20 border border-border/60">
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
             <span className="flex items-center gap-1.5 font-medium">
               <CheckCircle2Icon className="size-3.5 text-emerald-600" />
@@ -489,7 +489,7 @@ export const PronunciationDiagnosticDetail = (props: {
                 key={idx}
                 size="sm"
                 variant="outline"
-                className={`h-7 px-2.5 rounded-lg text-xs gap-1.5 bg-background border-border/80 text-foreground hover:bg-muted ${
+                className={`h-7 px-2.5 rounded-2xl text-xs gap-1.5 bg-background border-border/80 text-foreground hover:bg-muted ${
                   playingWord === item.cleanWord ? "ring-2 ring-emerald-500 bg-emerald-500/10 font-bold" : ""
                 }`}
                 onClick={() => handlePlayTts(item.cleanWord, false)}
@@ -514,7 +514,7 @@ export const PronunciationDiagnosticDetail = (props: {
         <Button
           size="sm"
           onClick={() => setShowShareModal(true)}
-          className="rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-xs gap-1.5 shadow-xs"
+          className="rounded-md bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-xs gap-1.5 shadow-xs"
         >
           <Share2Icon className="size-3.5" />
           <span>今日打卡成果</span>
@@ -539,12 +539,12 @@ export const PronunciationDiagnosticDetail = (props: {
               </Button>
             </div>
 
-            <div className="rounded-2xl p-4 bg-gradient-to-b from-amber-500/10 via-orange-500/5 to-transparent border border-amber-300/40 space-y-3">
+            <div className="rounded-xl p-4 bg-gradient-to-b from-amber-500/10 via-orange-500/5 to-transparent border border-amber-300/40 space-y-3">
               <div className="flex items-center gap-3">
                 <img
                   src="/assets/qiaobao_sunny240.png"
                   alt="敢敢"
-                  className="size-12 rounded-2xl border border-amber-300 bg-white p-0.5"
+                  className="size-12 rounded-xl border border-amber-300 bg-white p-0.5"
                 />
                 <div>
                   <div className="text-xs font-bold text-amber-800 dark:text-amber-300">
@@ -556,7 +556,7 @@ export const PronunciationDiagnosticDetail = (props: {
                 </div>
               </div>
 
-              <div className="bg-background/80 p-3 rounded-xl border border-border/70">
+              <div className="bg-background/80 p-3 rounded-md border border-border/70">
                 <div className="text-xs text-muted-foreground mb-1">今日挑战朗读英文：</div>
                 <div className="text-sm font-bold font-serif text-foreground">
                   &ldquo;{referenceText}&rdquo;
@@ -564,15 +564,15 @@ export const PronunciationDiagnosticDetail = (props: {
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="bg-background/80 p-2 rounded-xl border border-border/60">
+                <div className="bg-background/80 p-2 rounded-md border border-border/60">
                   <div className="text-[10px] text-muted-foreground">总评单词</div>
                   <div className="text-base font-black text-foreground">{words.length} 词</div>
                 </div>
-                <div className="bg-background/80 p-2 rounded-xl border border-border/60">
+                <div className="bg-background/80 p-2 rounded-md border border-border/60">
                   <div className="text-[10px] text-muted-foreground">发音达标</div>
                   <div className="text-base font-black text-emerald-600">{excellentWords.length} 词</div>
                 </div>
-                <div className="bg-background/80 p-2 rounded-xl border border-border/60">
+                <div className="bg-background/80 p-2 rounded-md border border-border/60">
                   <div className="text-[10px] text-muted-foreground">掌握音标</div>
                   <div className="text-base font-black text-orange-600">
                     {Math.max(1, words.length * 3 - issueWords.length)} 个
@@ -581,7 +581,7 @@ export const PronunciationDiagnosticDetail = (props: {
               </div>
 
               {issueWords.length > 0 && (
-                <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-xl border border-amber-200 dark:border-amber-900/40 flex items-center gap-2">
+                <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-md border border-amber-200 dark:border-amber-900/40 flex items-center gap-2">
                   <SparklesIcon className="size-4 shrink-0 text-amber-500" />
                   <span>
                     今天重点练了 {issueWords.map((w) => w.word).join("、")}
@@ -592,7 +592,7 @@ export const PronunciationDiagnosticDetail = (props: {
 
             <div className="space-y-2">
               <Button
-                className="w-full rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold gap-2 py-5 text-sm shadow-md"
+                className="w-full rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold gap-2 py-5 text-sm shadow-md"
                 onClick={() => {
                   const shareText = `【SunnyBridge 阳光桥英语】今日完成《${referenceText}》跟读练习，可点击查看发音练习记录：https://app.sunnybridge.qzz.io/pronunciation_assessments`;
                   if (navigator.clipboard) {

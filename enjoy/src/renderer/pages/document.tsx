@@ -64,7 +64,7 @@ const DocumentComponent = () => {
       >
         <ResizablePanel id="document" order={0}>
           <ScrollArea
-            className={`h-full px-4 pb-6 border rounded-lg shadow-lg ${
+            className={`h-full px-4 pb-6 border rounded-2xl shadow-lg ${
               playingSegment ? "" : "max-w-screen-md mx-auto"
             }`}
           >

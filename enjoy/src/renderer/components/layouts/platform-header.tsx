@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useContext, useMemo } from "react";
 import { useLocation, Link } from "react-router-dom";
 import {
-  MoonIcon,
-  SunIcon,
   SparklesIcon,
   AwardIcon,
 } from "lucide-react";
@@ -12,7 +10,6 @@ import {
   AvatarImage,
 } from "@renderer/components/ui";
 import { AppSettingsProviderContext } from "@renderer/context";
-import { ThemeProviderContext } from "@renderer/context/theme-provider";
 import {
   getPhonemeMasteryMap,
   subscribePhonemeMastery,
@@ -25,7 +22,6 @@ export const PlatformHeader = () => {
   const pathname = location.pathname;
 
   const { user, EnjoyApp } = useContext(AppSettingsProviderContext);
-  const { theme, setTheme } = useContext(ThemeProviderContext);
   
   const [masteryMap, setMasteryMap] = useState<Record<string, boolean>>(() =>
     getPhonemeMasteryMap()
@@ -88,10 +84,6 @@ export const PlatformHeader = () => {
     return { domain: "SunnyBridge 阳光桥英语", page: "学习主场", color: "text-amber-500" };
   }, [pathname]);
 
-  const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  };
-
   const handleOpenConsultation = () => {
     const url = "https://www.sunnybridge.qzz.io/apply.html";
     if (EnjoyApp?.shell?.openExternal) {
@@ -116,7 +108,7 @@ export const PlatformHeader = () => {
         <span className="text-amber-300 dark:text-slate-700 font-bold hidden sm:inline">|</span>
 
         <div className="hidden sm:flex items-center gap-1.5 text-xs font-bold min-w-0">
-          <span className="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-400/30 text-[11px] shadow-2xs shrink-0">
+          <span className="px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-400/30 text-[11px] shadow-2xs shrink-0">
             {currentDomainInfo.domain}
           </span>
           <span className="text-muted-foreground/40 font-mono">/</span>
@@ -141,21 +133,7 @@ export const PlatformHeader = () => {
 
       {/* 右侧：护眼模式 + 外教试听 + 学员名牌 */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* 护眼模式切换按钮 */}
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={toggleTheme}
-          className="size-9 p-0 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-amber-200/60 dark:border-slate-700 text-slate-700 dark:text-amber-300 cursor-pointer shadow-2xs transition-transform active:scale-90 shrink-0"
-          title={`切换为${theme === "dark" ? "明亮模式" : "护眼暗色模式"}`}
-          aria-label={`切换为${theme === "dark" ? "明亮模式" : "护眼暗色模式"}`}
-        >
-          {theme === "dark" ? (
-            <SunIcon className="size-4 text-amber-400" aria-hidden="true" />
-          ) : (
-            <MoonIcon className="size-4 text-slate-700" aria-hidden="true" />
-          )}
-        </Button>
+        {/* 深色开关已隐藏（2026-12-11 强制浅色，深色全量做完再恢复） */}
 
         {/* 预约外教试听：次级描边入口，仅游客态可见，正式学员态隐藏 */}
         {isGuestAccount(user) && (
@@ -175,7 +153,7 @@ export const PlatformHeader = () => {
           <Link
             to="/profile"
             aria-label="个人中心"
-            className="flex items-center gap-1.5 pl-1 pr-1 sm:pl-1.5 sm:pr-2.5 py-1 rounded-2xl bg-amber-50/80 hover:bg-amber-100/80 dark:bg-slate-800 border border-amber-300/40 dark:border-slate-700 transition-all shadow-2xs shrink-0"
+            className="flex items-center gap-1.5 pl-1 pr-1 sm:pl-1.5 sm:pr-2.5 py-1 rounded-xl bg-amber-50/80 hover:bg-amber-100/80 dark:bg-slate-800 border border-amber-300/40 dark:border-slate-700 transition-all shadow-2xs shrink-0"
             title="个人中心"
           >
             <Avatar className="size-6 border-2 border-amber-400">

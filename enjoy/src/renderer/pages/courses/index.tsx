@@ -53,7 +53,7 @@ export default function CoursesIndex() {
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="size-12 rounded-lg bg-warm-paper dark:bg-orange-900/40 text-sun-orange border border-sand-border flex items-center justify-center shrink-0">
+              <div className="size-12 rounded-2xl bg-warm-paper dark:bg-orange-900/40 text-sun-orange border border-sand-border flex items-center justify-center shrink-0">
                 <MicIcon className="size-6" />
               </div>
               <div className="space-y-1">

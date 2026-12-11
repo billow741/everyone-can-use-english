@@ -74,7 +74,7 @@ export const PhonemeBadgesWall: React.FC<PhonemeBadgesWallProps> = ({
               <div
                 key={badge.id}
                 onClick={() => setSelectedBadge(badge)}
-                className={`p-3.5 rounded-2xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between ${
+                className={`p-3.5 rounded-xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between ${
                   isUnlocked
                     ? "bg-gradient-to-br from-amber-500/15 via-background to-orange-500/10 border-amber-500/50 shadow-xs hover:border-amber-500 ring-1 ring-amber-500/20"
                     : "bg-muted/30 hover:bg-muted/60 border-border/70"
@@ -83,7 +83,7 @@ export const PhonemeBadgesWall: React.FC<PhonemeBadgesWallProps> = ({
                 {/* 顶部图标与分类 */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-2xl p-1.5 rounded-xl bg-background/80 shadow-xs border border-border/50">
+                    <span className="text-2xl p-1.5 rounded-md bg-background/80 shadow-xs border border-border/50">
                       {badge.icon}
                     </span>
                     {isUnlocked ? (

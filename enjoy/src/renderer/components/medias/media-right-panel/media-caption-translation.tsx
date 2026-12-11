@@ -114,7 +114,7 @@ const SelectedWords = (props: {
 
       <Separator className="my-4" />
 
-      <div className="rounded-lg overflow-hidden mr-10">
+      <div className="rounded-2xl overflow-hidden mr-10">
         {currentDictValue === "cambridge" ? (
           <CamdictLookupResult word={word} />
         ) : currentDictValue === "ai" ? (

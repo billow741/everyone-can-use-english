@@ -4,11 +4,11 @@ import { SparklesIcon, ExternalLinkIcon } from "lucide-react";
 export const About = () => {
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4 p-5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-yellow-500/15 border border-amber-300/40">
+      <div className="flex items-center gap-4 p-5 rounded-xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-yellow-500/15 border border-amber-300/40">
         <img
           src="/assets/qiaobao_sunny240.png"
           alt="敢敢"
-          className="size-16 rounded-2xl object-cover border-2 border-amber-300 shadow-sm bg-white p-1"
+          className="size-16 rounded-xl object-cover border-2 border-amber-300 shadow-sm bg-white p-1"
         />
         <div>
           <div className="flex items-center gap-2 mb-1">
@@ -64,7 +64,7 @@ export const About = () => {
             <div className="font-medium text-sm text-foreground">课程顾问咨询</div>
             <div className="text-xs text-muted-foreground">获取专属少儿定制分级学习计划</div>
           </div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-muted text-foreground">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-2xl bg-muted text-foreground">
             微信：SunnyBridge_Service
           </span>
         </div>

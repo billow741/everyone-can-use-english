@@ -165,7 +165,7 @@ export default () => {
             <div className="w-full md:w-auto flex flex-col items-center gap-2">
               <Button
                 onClick={() => navigate(`/courses/${unit.id}/chapters/1`)}
-                className="w-full md:w-auto px-8 py-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-base shadow-lg shadow-orange-500/25 transition-all hover:scale-[1.02] flex items-center justify-center gap-2"
+                className="w-full md:w-auto px-8 py-6 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-base shadow-lg shadow-orange-500/25 transition-all hover:scale-[1.02] flex items-center justify-center gap-2"
               >
                 <PlayCircle className="w-5 h-5 fill-white text-orange-500" />
                 {isCompleted ? "重新进入学习" : "立即开启探索"}
@@ -190,7 +190,7 @@ export default () => {
         {/* 核心亮点与音标靶向卡片 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* 重点培养目标 */}
-          <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+          <div className="bg-card border border-border rounded-xl p-5 space-y-3">
             <div className="flex items-center gap-2 font-bold text-sm text-foreground">
               <Award className="w-4 h-4 text-amber-500" />
               单元学习目标
@@ -208,7 +208,7 @@ export default () => {
           </div>
 
           {/* 重点音标与 3D 口型联动 */}
-          <div className="bg-card border border-border rounded-2xl p-5 space-y-3 md:col-span-2">
+          <div className="bg-card border border-border rounded-xl p-5 space-y-3 md:col-span-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-bold text-sm text-foreground">
                 <Sparkles className="w-4 h-4 text-yellow-500" />
@@ -223,7 +223,7 @@ export default () => {
                 <button
                   key={ph}
                   onClick={() => setActivePhonemeModal(ph)}
-                  className="group flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 border border-amber-500/20 font-bold text-sm transition-all hover:scale-105"
+                  className="group flex items-center gap-2 px-3 py-1.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 border border-amber-500/20 font-bold text-sm transition-all hover:scale-105"
                 >
                   <span className="font-mono">/{ph}/</span>
                   <span className="text-xs text-amber-500/80 font-normal group-hover:text-amber-600">
@@ -232,7 +232,7 @@ export default () => {
                 </button>
               ))}
             </div>
-            <div className="text-xs text-muted-foreground bg-muted/60 p-3 rounded-xl border border-border/50 flex items-center gap-2">
+            <div className="text-xs text-muted-foreground bg-muted/60 p-3 rounded-md border border-border/50 flex items-center gap-2">
               <span className="text-base">💡</span>
               <span>
                 <strong>发音秘诀：</strong>
@@ -243,7 +243,7 @@ export default () => {
         </div>
 
         {/* 核心词汇小卡片 */}
-        <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
+        <div className="bg-card border border-border rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 font-bold text-base text-foreground">
               <BookOpen className="w-4 h-4 text-amber-500" />
@@ -264,7 +264,7 @@ export default () => {
                 onClick={() => navigate(`/courses/${unit.id}/chapters/1?step=3`)}
                 role="button"
                 tabIndex={0}
-                className="bg-muted/40 hover:bg-muted/80 border border-border/80 hover:border-amber-500/50 rounded-xl p-3.5 space-y-1 transition-all cursor-pointer group hover:shadow-sm"
+                className="bg-muted/40 hover:bg-muted/80 border border-border/80 hover:border-amber-500/50 rounded-md p-3.5 space-y-1 transition-all cursor-pointer group hover:shadow-sm"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-sm text-foreground group-hover:text-amber-600 transition-colors">
@@ -293,11 +293,11 @@ export default () => {
               onClick={() => navigate(`/courses/${unit.id}/chapters/1?step=1`)}
               role="button"
               tabIndex={0}
-              className="bg-card hover:bg-card/90 border border-border hover:border-blue-500/50 rounded-2xl p-5 space-y-3 relative overflow-hidden cursor-pointer group shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+              className="bg-card hover:bg-card/90 border border-border hover:border-blue-500/50 rounded-xl p-5 space-y-3 relative overflow-hidden cursor-pointer group shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition-transform">
+                  <div className="w-9 h-9 rounded-md bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition-transform">
                     1
                   </div>
                   <div>
@@ -316,7 +316,7 @@ export default () => {
               </p>
               <div className="pt-2 flex items-center justify-between">
                 <span className="text-xs text-muted-foreground font-medium">包含原声音频</span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold group-hover:bg-blue-500 group-hover:text-white transition-all shadow-sm">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold group-hover:bg-blue-500 group-hover:text-white transition-all shadow-sm">
                   进入关卡 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </span>
               </div>
@@ -327,11 +327,11 @@ export default () => {
               onClick={() => navigate(`/courses/${unit.id}/chapters/1?step=2`)}
               role="button"
               tabIndex={0}
-              className="bg-card hover:bg-card/90 border border-border hover:border-orange-500/50 rounded-2xl p-5 space-y-3 relative overflow-hidden cursor-pointer group shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+              className="bg-card hover:bg-card/90 border border-border hover:border-orange-500/50 rounded-xl p-5 space-y-3 relative overflow-hidden cursor-pointer group shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-orange-500/10 text-orange-500 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition-transform">
+                  <div className="w-9 h-9 rounded-md bg-orange-500/10 text-orange-500 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition-transform">
                     2
                   </div>
                   <div>
@@ -350,7 +350,7 @@ export default () => {
               </p>
               <div className="pt-2 flex items-center justify-between">
                 <span className="text-xs text-muted-foreground font-medium">实时声学反馈</span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-bold group-hover:bg-orange-500 group-hover:text-white transition-all shadow-sm">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-bold group-hover:bg-orange-500 group-hover:text-white transition-all shadow-sm">
                   进入挑战 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </span>
               </div>
@@ -361,11 +361,11 @@ export default () => {
               onClick={() => navigate(`/courses/${unit.id}/chapters/1?step=3`)}
               role="button"
               tabIndex={0}
-              className="bg-card hover:bg-card/90 border border-border hover:border-purple-500/50 rounded-2xl p-5 space-y-3 relative overflow-hidden cursor-pointer group shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+              className="bg-card hover:bg-card/90 border border-border hover:border-purple-500/50 rounded-xl p-5 space-y-3 relative overflow-hidden cursor-pointer group shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition-transform">
+                  <div className="w-9 h-9 rounded-md bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition-transform">
                     3
                   </div>
                   <div>
@@ -384,7 +384,7 @@ export default () => {
               </p>
               <div className="pt-2 flex items-center justify-between">
                 <span className="text-xs text-muted-foreground font-medium">卡片式记忆</span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-bold group-hover:bg-purple-500 group-hover:text-white transition-all shadow-sm">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-bold group-hover:bg-purple-500 group-hover:text-white transition-all shadow-sm">
                   复习词汇 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </span>
               </div>
@@ -395,11 +395,11 @@ export default () => {
               onClick={() => navigate(`/courses/${unit.id}/chapters/1?step=4`)}
               role="button"
               tabIndex={0}
-              className="bg-card hover:bg-card/90 border border-border hover:border-emerald-500/50 rounded-2xl p-5 space-y-3 relative overflow-hidden cursor-pointer group shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+              className="bg-card hover:bg-card/90 border border-border hover:border-emerald-500/50 rounded-xl p-5 space-y-3 relative overflow-hidden cursor-pointer group shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition-transform">
+                  <div className="w-9 h-9 rounded-md bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold text-sm group-hover:scale-110 transition-transform">
                     4
                   </div>
                   <div>
@@ -418,7 +418,7 @@ export default () => {
               </p>
               <div className="pt-2 flex items-center justify-between">
                 <span className="text-xs text-muted-foreground font-medium">游戏化金币激励</span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold group-hover:bg-emerald-500 group-hover:text-white transition-all shadow-sm">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold group-hover:bg-emerald-500 group-hover:text-white transition-all shadow-sm">
                   开始闯关 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </span>
               </div>

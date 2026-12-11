@@ -23,7 +23,7 @@ export const PostCard = (props: {
   const { user } = useContext(AppSettingsProviderContext);
 
   return (
-    <div className="p-4 rounded-lg space-y-3 hover:bg-muted">
+    <div className="p-4 rounded-2xl space-y-3 hover:bg-muted">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <Link to={`/users/${post.user.id}`}>

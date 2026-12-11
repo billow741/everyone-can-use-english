@@ -19,7 +19,7 @@ export const Preferences = () => {
           <LanguageSettings />
           <Separator />
           <div className="py-2">
-            <ThemeSettings />
+            {/* <ThemeSettings /> 深色开关已隐藏，强制浅色 */}
           </div>
         </div>
       ),
@@ -61,7 +61,7 @@ export const Preferences = () => {
               key={tab.value}
               variant={activeTab === tab.value ? "default" : "ghost"}
               size="sm"
-              className={`w-full justify-start mb-1.5 text-xs font-medium rounded-xl transition-all ${
+              className={`w-full justify-start mb-1.5 text-xs font-medium rounded-md transition-all ${
                 activeTab === tab.value ? "bg-amber-500 hover:bg-amber-600 text-white font-bold" : "hover:bg-muted"
               }`}
               onClick={() => setActiveTab(tab.value)}

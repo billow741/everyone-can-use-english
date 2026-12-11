@@ -144,7 +144,7 @@ export const ExampleContent = (props: {
   if (!example) return null;
 
   return (
-    <div className="flex flex-col gap-2 px-4 py-2 bg-background border rounded-lg shadow-sm w-full">
+    <div className="flex flex-col gap-2 px-4 py-2 bg-background border rounded-2xl shadow-sm w-full">
       <MarkdownWrapper className="max-w-full">
         {example.content}
       </MarkdownWrapper>

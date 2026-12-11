@@ -122,7 +122,7 @@ export const AnatomicalArticulatorySvg: React.FC<AnatomicalArticulatorySvgProps>
       {/* 视角 1: 侧切面舌位解剖图 (Sagittal Cross-Section) - 浅底教科书解剖配色，dark 模式下亦保持浅底深字 */}
       <div
         style={{ colorScheme: "light" }}
-        className="bg-[#F3FAF8] dark:bg-[#F3FAF8] text-[#123B3C] dark:text-[#123B3C] rounded-2xl border border-[#D3E4DE] dark:border-[#D3E4DE] p-3.5 flex flex-col items-center justify-between shadow-[0_1px_3px_rgba(18,59,60,0.04),0_6px_16px_rgba(18,59,60,0.06)] relative overflow-hidden"
+        className="bg-[#F3FAF8] dark:bg-[#F3FAF8] text-[#123B3C] dark:text-[#123B3C] rounded-xl border border-[#D3E4DE] dark:border-[#D3E4DE] p-3.5 flex flex-col items-center justify-between shadow-[0_1px_3px_rgba(18,59,60,0.04),0_6px_16px_rgba(18,59,60,0.06)] relative overflow-hidden"
       >
         <div className="w-full flex items-center justify-between gap-2 pb-2 border-b border-[#D3E4DE] text-xs">
           <span className="font-bold text-[#123B3C] dark:text-[#123B3C] flex items-center gap-1.5 min-w-0">
@@ -138,7 +138,7 @@ export const AnatomicalArticulatorySvg: React.FC<AnatomicalArticulatorySvgProps>
                 onClick={onTogglePlay}
                 aria-pressed={isPlaying}
                 data-testid="sagittal-play-button"
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[30px] rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F7B7A] ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[30px] rounded-2xl border text-[11px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F7B7A] ${
                   isPlaying
                     ? "bg-[#0A5E5D] text-white border-[#084A49] hover:bg-[#084A49] ring-2 ring-[#0F7B7A]/25"
                     : "bg-[#0F7B7A] text-white border-[#0A5E5D] hover:bg-[#0A5E5D]"
@@ -164,7 +164,7 @@ export const AnatomicalArticulatorySvg: React.FC<AnatomicalArticulatorySvgProps>
         </div>
 
         {/* SVG 解剖解说画布 */}
-        <div className="w-full max-w-[300px] aspect-[4/3] relative my-1.5 rounded-xl bg-white border border-[#D3E4DE]/80 p-1">
+        <div className="w-full max-w-[300px] aspect-[4/3] relative my-1.5 rounded-md bg-white border border-[#D3E4DE]/80 p-1">
           <svg
             viewBox="0 0 280 210"
             className="w-full h-full overflow-visible select-none"
@@ -661,7 +661,7 @@ export const AnatomicalArticulatorySvg: React.FC<AnatomicalArticulatorySvgProps>
       </div>
 
       {/* 视角 2: 正面唇形参数几何图 (Frontal Lip Geometry Schema) */}
-      <div className="bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 rounded-2xl border border-slate-800 p-3.5 flex flex-col items-center justify-between shadow-2xl relative overflow-hidden">
+      <div className="bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 rounded-xl border border-slate-800 p-3.5 flex flex-col items-center justify-between shadow-2xl relative overflow-hidden">
         <div className="w-full flex items-center justify-between pb-2 border-b border-slate-800/80 text-xs">
           <span className="font-bold text-sky-400 flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]" />

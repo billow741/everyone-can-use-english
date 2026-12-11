@@ -50,7 +50,7 @@ export const TedIdeasSegment = () => {
           {ideas.map((idea) => (
             <div key={idea.url} className="w-64">
               <Link to={`/stories/preview/${encodeURIComponent(idea.url)}`}>
-                <div className="border rounded-lg overflow-hidden cursor-pointer">
+                <div className="border rounded-2xl overflow-hidden cursor-pointer">
                   <div className="aspect-[16/9] overflow-hidden">
                     <img
                       src={idea.cover}

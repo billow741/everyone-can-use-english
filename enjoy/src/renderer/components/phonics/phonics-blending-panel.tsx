@@ -390,7 +390,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
                 type="button"
                 onClick={handleToggleFavorite}
                 disabled={isFavoriting}
-                className={`size-11 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
+                className={`size-11 rounded-xl flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 ${
                   isFavorited
                     ? "bg-amber-500 text-white shadow-md shadow-amber-500/25"
                     : "bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300"
@@ -409,7 +409,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
                     rate: "-5%",
                   })
                 }
-                className="size-11 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95"
+                className="size-11 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95"
                 title="大声听一遍"
               >
                 <Volume2Icon className="size-5.5" />
@@ -470,7 +470,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
                       playPhonicsTokenSound(token);
                       setTimeout(() => setActiveHighlightIndex(null), 500);
                     }}
-                    className={`relative min-w-[70px] sm:min-w-[84px] px-3 py-3 rounded-2xl font-mono transition-all cursor-pointer select-none active:translate-y-1 active:shadow-none flex flex-col items-center justify-center ${
+                    className={`relative min-w-[70px] sm:min-w-[84px] px-3 py-3 rounded-xl font-mono transition-all cursor-pointer select-none active:translate-y-1 active:shadow-none flex flex-col items-center justify-center ${
                       isCurrent
                         ? "bg-gradient-to-b from-amber-400 to-orange-500 text-white border-2 border-amber-600 scale-110 -translate-y-1.5 shadow-[0_6px_0_0_var(--amber-gold-hover)] ring-4 ring-amber-300/60 z-10"
                         : isVowel
@@ -574,11 +574,11 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            className="relative h-10 w-full rounded-2xl bg-amber-200/50 dark:bg-slate-800 border-2 border-amber-300/80 flex items-center px-2 cursor-grab active:cursor-grabbing touch-none select-none shadow-inner"
+            className="relative h-10 w-full rounded-xl bg-amber-200/50 dark:bg-slate-800 border-2 border-amber-300/80 flex items-center px-2 cursor-grab active:cursor-grabbing touch-none select-none shadow-inner"
           >
             {/* 已滑过的高亮发光进度条 */}
             <div
-              className="absolute left-1 top-1 bottom-1 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 opacity-90 transition-all pointer-events-none"
+              className="absolute left-1 top-1 bottom-1 rounded-md bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 opacity-90 transition-all pointer-events-none"
               style={{ width: `calc(${sliderPosition}% - 8px)` }}
             />
 
@@ -618,11 +618,11 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
         {/* 🚀 控制区：一键魔法滑读 + 速率调节（manualOnly 模式下隐藏） */}
         {!manualOnly && (
           <div className="pt-2 flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-1.5 bg-card/80 p-1 rounded-xl border border-border">
+            <div className="flex items-center gap-1.5 bg-card/80 p-1 rounded-md border border-border">
               <button
                 type="button"
                 onClick={() => setBlendingSpeed("slow")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                className={`px-3 py-1.5 rounded-2xl text-xs font-black transition-all ${
                   blendingSpeed === "slow"
                     ? "bg-amber-500 text-white shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
@@ -633,7 +633,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setBlendingSpeed("normal")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
+                className={`px-3 py-1.5 rounded-2xl text-xs font-black transition-all ${
                   blendingSpeed === "normal"
                     ? "bg-amber-500 text-white shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
@@ -646,7 +646,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
             <Button
               onClick={handleStartBlending}
               disabled={isBlending}
-              className="h-12 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-sm gap-2 shadow-lg shadow-orange-500/25 cursor-pointer active:scale-95"
+              className="h-12 px-6 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-sm gap-2 shadow-lg shadow-orange-500/25 cursor-pointer active:scale-95"
             >
               <Volume2Icon className={`size-5 ${isBlending ? "animate-bounce" : ""}`} />
               <span>{isBlending ? "正在魔法滑读..." : "🚀 一起滑读！"}</span>
@@ -658,7 +658,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
       {showTipAndSpeak && (
         <>
       {/* 🎙️ 互动练读区 (Child Voice & Echo) */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/5 border border-amber-300/40 space-y-3">
+      <div className="p-4 sm:p-5 rounded-xl bg-amber-500/5 border border-amber-300/40 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs font-black text-foreground">
             <MicIcon className="size-4.5 text-orange-500" />
@@ -677,7 +677,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
             onClick={handleStartRecording}
             variant={isRecording ? "destructive" : "default"}
             size="lg"
-            className={`h-11 px-5 rounded-2xl font-black text-xs gap-2 cursor-pointer shadow-sm active:scale-95 ${
+            className={`h-11 px-5 rounded-xl font-black text-xs gap-2 cursor-pointer shadow-sm active:scale-95 ${
               isRecording
                 ? "bg-rose-500 hover:bg-rose-600 text-white"
                 : "bg-emerald-600 hover:bg-emerald-700 text-white"
@@ -703,7 +703,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
                 disabled={isPlayingRecording}
                 variant="outline"
                 size="lg"
-                className="h-11 px-4 rounded-2xl font-black text-xs gap-1.5 cursor-pointer border-amber-400 bg-white dark:bg-slate-900 text-amber-800 dark:text-amber-200"
+                className="h-11 px-4 rounded-xl font-black text-xs gap-1.5 cursor-pointer border-amber-400 bg-white dark:bg-slate-900 text-amber-800 dark:text-amber-200"
               >
                 <PlayIcon className="size-4 fill-current text-amber-600" />
                 <span>{isPlayingRecording ? "正在听..." : "听我自己读"}</span>
@@ -715,7 +715,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
                 }
                 variant="ghost"
                 size="lg"
-                className="h-11 px-3 rounded-2xl font-black text-xs gap-1.5 text-amber-800 hover:text-amber-900 dark:text-amber-200"
+                className="h-11 px-3 rounded-xl font-black text-xs gap-1.5 text-amber-800 hover:text-amber-900 dark:text-amber-200"
               >
                 <Volume2Icon className="size-4 text-amber-600" />
                 <span>听标准读音</span>
@@ -733,7 +733,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
           <Button
             variant="ghost"
             size="sm"
-            className="rounded-xl text-xs font-bold text-muted-foreground"
+            className="rounded-md text-xs font-bold text-muted-foreground"
             onClick={onClose}
           >
             返回卡片
@@ -745,7 +745,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
         <Button
           size="sm"
           onClick={handleGoToAssessment}
-          className="rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs gap-1.5 shadow-md border border-amber-400 cursor-pointer h-10 px-4"
+          className="rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs gap-1.5 shadow-md border border-amber-400 cursor-pointer h-10 px-4"
         >
           <SparklesIcon className="size-4 text-slate-950" />
           <span>提交发音评测 →</span>

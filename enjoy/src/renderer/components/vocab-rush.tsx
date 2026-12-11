@@ -238,7 +238,7 @@ export default function VocabRush({
               <p className="text-xs font-bold text-wood-muted">敢敢向导 · 陪你闯关</p>
             </div>
           </div>
-          <div className="rounded-2xl border-[3px] bg-paper-soft p-4 shadow-[4px_4px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
+          <div className="rounded-xl border-[3px] bg-paper-soft p-4 shadow-[4px_4px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
             <ul className="space-y-1.5 text-sm font-bold text-wood-ink">
               <li>⏳ 60 秒开局，读释义拼单词</li>
               <li>✅ 拼对一词，时间 +4 秒 · 得 10 分</li>
@@ -247,7 +247,7 @@ export default function VocabRush({
               <li>🔥 连对满 5 的倍数，额外 +20 分</li>
             </ul>
           </div>
-          <div className="flex items-center justify-between rounded-2xl border-[3px] bg-parchment-light px-4 py-3 shadow-[3.5px_3.5px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
+          <div className="flex items-center justify-between rounded-xl border-[3px] bg-parchment-light px-4 py-3 shadow-[3.5px_3.5px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
             <span className="text-xs font-black text-wood-muted">个人最佳</span>
             <span className="text-sm font-black tabular-nums text-wood-ink">
               {best.gamesPlayed > 0
@@ -259,7 +259,7 @@ export default function VocabRush({
             <button
               type="button"
               onClick={startGame}
-              className="flex-1 rounded-2xl border-[3px] bg-forest-green py-3.5 text-base font-black tracking-widest text-white shadow-[4px_4px_0_var(--wood-ink)] transition-transform hover:scale-[1.02]"
+              className="flex-1 rounded-xl border-[3px] bg-forest-green py-3.5 text-base font-black tracking-widest text-white shadow-[4px_4px_0_var(--wood-ink)] transition-transform hover:scale-[1.02]"
               style={{ borderColor: INK }}
             >
               开始挑战 →
@@ -267,7 +267,7 @@ export default function VocabRush({
             <button
               type="button"
               onClick={onExit}
-              className="rounded-2xl border-[3px] bg-parchment-light px-5 py-3.5 text-sm font-black text-wood-ink shadow-[4px_4px_0_var(--wood-ink)]"
+              className="rounded-xl border-[3px] bg-parchment-light px-5 py-3.5 text-sm font-black text-wood-ink shadow-[4px_4px_0_var(--wood-ink)]"
               style={{ borderColor: INK }}
             >
               返回
@@ -287,7 +287,7 @@ export default function VocabRush({
           </div>
 
           {/* 时间沙漏 */}
-          <div className="rounded-2xl border-[3px] bg-parchment-light p-3.5 shadow-[4px_4px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
+          <div className="rounded-xl border-[3px] bg-parchment-light p-3.5 shadow-[4px_4px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
             <div className="flex items-center justify-between text-xs font-black">
               <span className="text-wood-ink">⏳ 沙漏时间</span>
               <span className={`tabular-nums text-base ${danger ? "text-retro-red" : "text-wood-ink"}`}>
@@ -325,7 +325,7 @@ export default function VocabRush({
             ].map((s, i) => (
               <div
                 key={s.k}
-                className="flex-1 rounded-2xl border-[3px] bg-parchment-light px-2 py-2.5 text-center shadow-[3.5px_3.5px_0_var(--wood-ink)]"
+                className="flex-1 rounded-xl border-[3px] bg-parchment-light px-2 py-2.5 text-center shadow-[3.5px_3.5px_0_var(--wood-ink)]"
                 style={{ borderColor: INK, transform: `rotate(${i === 1 ? -1 : i === 2 ? 1 : 0}deg)` }}
               >
                 <div className="text-xl font-black tabular-nums text-wood-ink">{s.v}</div>
@@ -335,9 +335,9 @@ export default function VocabRush({
           </div>
 
           {/* 释义卡 */}
-          <div className="relative rounded-2xl border-[3px] bg-paper-soft p-5 shadow-[5px_5px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
-            <div className="pointer-events-none absolute inset-1.5 rounded-xl border-2 border-dashed border-wood-ink/25" />
-            <span className="relative inline-block -rotate-1 rounded-lg border-2 bg-forest-green px-2.5 py-1 text-[11px] font-black tracking-widest text-white" style={{ borderColor: INK }}>
+          <div className="relative rounded-xl border-[3px] bg-paper-soft p-5 shadow-[5px_5px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
+            <div className="pointer-events-none absolute inset-1.5 rounded-md border-2 border-dashed border-wood-ink/25" />
+            <span className="relative inline-block -rotate-1 rounded-2xl border-2 bg-forest-green px-2.5 py-1 text-[11px] font-black tracking-widest text-white" style={{ borderColor: INK }}>
               📜 读释义 · 猜单词
             </span>
             <p className="relative mt-3 text-2xl font-black leading-snug text-wood-ink">{promptText}</p>
@@ -351,7 +351,7 @@ export default function VocabRush({
                 return (
                   <span
                     key={i}
-                    className={`flex size-12 items-center justify-center rounded-xl border-[3px] text-2xl font-black shadow-[3px_3px_0_var(--wood-ink)] ${
+                    className={`flex size-12 items-center justify-center rounded-md border-[3px] text-2xl font-black shadow-[3px_3px_0_var(--wood-ink)] ${
                       celebrate || filled
                         ? "bg-forest-green text-white"
                         : isCurrent
@@ -377,7 +377,7 @@ export default function VocabRush({
                   type="button"
                   disabled={t.used}
                   onClick={() => pickTile(t)}
-                  className={`size-12 rounded-xl border-[3px] text-xl font-black transition-all ${
+                  className={`size-12 rounded-md border-[3px] text-xl font-black transition-all ${
                     t.used
                       ? "bg-card-muted opacity-35 shadow-none"
                       : wrongId === t.id
@@ -395,7 +395,7 @@ export default function VocabRush({
           <button
             type="button"
             onClick={skip}
-            className="w-full rounded-2xl border-[3px] bg-wood-ink py-3 text-sm font-black tracking-widest text-parchment-warm shadow-[4px_4px_0_rgba(58,42,24,.35)]"
+            className="w-full rounded-xl border-[3px] bg-wood-ink py-3 text-sm font-black tracking-widest text-parchment-warm shadow-[4px_4px_0_rgba(58,42,24,.35)]"
             style={{ borderColor: INK }}
           >
             跳过这题 →
@@ -416,7 +416,7 @@ export default function VocabRush({
               </span>
             )}
           </div>
-          <div className="mx-auto flex max-w-md items-center gap-3 rounded-2xl border-[3px] bg-paper-soft p-3.5 shadow-[4px_4px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
+          <div className="mx-auto flex max-w-md items-center gap-3 rounded-xl border-[3px] bg-paper-soft p-3.5 shadow-[4px_4px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
             <span className="flex size-11 flex-none items-center justify-center rounded-full border-[3px] bg-amber-gold text-2xl" style={{ borderColor: INK }}>
               🦁
             </span>
@@ -437,7 +437,7 @@ export default function VocabRush({
               { v: String(result.correct), k: "答对题数" },
               { v: `🔥${result.bestStreak}`, k: "最佳连对" },
             ].map((s) => (
-              <div key={s.k} className="flex-1 rounded-2xl border-[3px] bg-parchment-light px-2 py-3 text-center shadow-[3.5px_3.5px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
+              <div key={s.k} className="flex-1 rounded-xl border-[3px] bg-parchment-light px-2 py-3 text-center shadow-[3.5px_3.5px_0_var(--wood-ink)]" style={{ borderColor: INK }}>
                 <div className="text-2xl font-black tabular-nums text-wood-ink">{s.v}</div>
                 <div className="text-[10px] font-black text-wood-muted">{s.k}</div>
               </div>
@@ -450,7 +450,7 @@ export default function VocabRush({
             <button
               type="button"
               onClick={startGame}
-              className="w-full rounded-2xl border-[3px] bg-forest-green py-3.5 text-base font-black tracking-widest text-white shadow-[4px_4px_0_var(--wood-ink)]"
+              className="w-full rounded-xl border-[3px] bg-forest-green py-3.5 text-base font-black tracking-widest text-white shadow-[4px_4px_0_var(--wood-ink)]"
               style={{ borderColor: INK }}
             >
               再来一局 →
@@ -458,7 +458,7 @@ export default function VocabRush({
             <button
               type="button"
               onClick={onExit}
-              className="w-full rounded-2xl border-[3px] bg-parchment-light py-3 text-sm font-black tracking-widest text-wood-ink shadow-[4px_4px_0_var(--wood-ink)]"
+              className="w-full rounded-xl border-[3px] bg-parchment-light py-3 text-sm font-black tracking-widest text-wood-ink shadow-[4px_4px_0_var(--wood-ink)]"
               style={{ borderColor: INK }}
             >
               返回生词本

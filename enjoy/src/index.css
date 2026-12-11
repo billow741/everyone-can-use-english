@@ -203,6 +203,12 @@
   .non-draggable-region {
     -webkit-app-region: no-drag;
   }
+  /* 禁止移动浏览器对长段落英文做文字自动膨胀 (font boosting)；
+     只挂在听故事播放页根节点，不做全局，避免影响系统大字体无障碍缩放 */
+  .no-text-boost {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
 }
 
 button,

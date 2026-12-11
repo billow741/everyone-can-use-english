@@ -369,7 +369,7 @@ export const PhonemeSpellingPartnersSection: React.FC<PhonemeSpellingPartnersSec
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#D3E4DE]">
         <div className="flex items-center gap-2.5">
-          <span className="size-8 rounded-lg bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A] flex items-center justify-center shrink-0">
+          <span className="size-8 rounded-2xl bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A] flex items-center justify-center shrink-0">
             <SparklesIcon className="size-4" />
           </span>
           <div>

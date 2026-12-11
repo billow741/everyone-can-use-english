@@ -79,7 +79,7 @@ export const Deposit = () => {
           <div className="grid grid-cols-4 gap-4">
             {[2, 10, 50, 100].map((amount) => (
               <div
-                className={`text-xl w-full h-20 border rounded-md flex items-center justify-center cursor-pointer shadow hover:bg-gray-100 hover:dark:text-primary-foreground transition-colors duration-200 ease-in-out ${
+                className={`text-xl w-full h-20 border rounded-lg flex items-center justify-center cursor-pointer shadow hover:bg-gray-100 hover:dark:text-primary-foreground transition-colors duration-200 ease-in-out ${
                   amount == depositAmount
                     ? "bg-gray-100 dark:text-primary-foreground"
                     : ""

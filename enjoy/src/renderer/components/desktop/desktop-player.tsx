@@ -235,7 +235,7 @@ const WordCard: React.FC<WordCardProps> = ({
   return (
     <div
       style={cardStyle}
-      className="fixed z-50 w-88 max-w-[92vw] max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain bg-white border border-[#D3E4DE] rounded-2xl shadow-2xl p-4 space-y-3"
+      className="fixed z-50 w-88 max-w-[92vw] max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain bg-white border border-[#D3E4DE] rounded-xl shadow-2xl p-4 space-y-3"
       onClick={(e) => e.stopPropagation()}
     >
       {/* 词头栏：单词 + 音标 + 发音 + 收藏 + 关闭 */}
@@ -299,7 +299,7 @@ const WordCard: React.FC<WordCardProps> = ({
         <div className="text-sm space-y-1">
           <p className="text-xs text-[#4E6B69] font-bold tracking-wide">短语搭配</p>
           {matchedPhrases.map((p, i) => (
-            <div key={i} className="bg-[#E7F2EF] rounded-lg px-2.5 py-1 text-xs text-[#123B3C]">
+            <div key={i} className="bg-[#E7F2EF] rounded-2xl px-2.5 py-1 text-xs text-[#123B3C]">
               <span className="font-bold">{p.en}</span>
               <span className="text-[#4E6B69] ml-2">{p.zh}</span>
             </div>
@@ -309,7 +309,7 @@ const WordCard: React.FC<WordCardProps> = ({
       {entry?.phrase && matchedPhrases.length === 0 && (
         <div className="text-sm space-y-1">
           <p className="text-xs text-[#4E6B69] font-bold tracking-wide">短语搭配</p>
-          <div className="bg-[#E7F2EF] rounded-lg px-2.5 py-1 text-xs text-[#123B3C] font-medium">
+          <div className="bg-[#E7F2EF] rounded-2xl px-2.5 py-1 text-xs text-[#123B3C] font-medium">
             {entry.phrase}
           </div>
         </div>
@@ -1494,7 +1494,7 @@ ${chapterData.sentences
         {isFables && chapterData && (
           <div
             data-testid="fables-task-hint"
-            className="mb-4 rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#123B3C]"
+            className="mb-4 rounded-md border border-[#D3E4DE] bg-[#F3FAF8] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#123B3C]"
           >
             <span className="inline-flex items-center gap-1.5">
               <Sparkles className="size-3.5 text-[#0F7B7A] shrink-0" aria-hidden="true" />
@@ -1508,9 +1508,9 @@ ${chapterData.sentences
 
         {/* G-PLAY-04: B1/world 梗概卡（无逐句 zh 时在页顶展示；有 zh 的不显示） */}
         {showOverview && (
-          <div className="sb-card sb-overview-card mb-5 p-4 md:p-5 bg-white border border-[#D3E4DE] rounded-2xl shadow-sm">
+          <div className="sb-card sb-overview-card mb-5 p-4 md:p-5 bg-white border border-[#D3E4DE] rounded-xl shadow-sm">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-bold text-[#0F7B7A] tracking-wide uppercase px-2.5 py-0.5 bg-[#E7F2EF] rounded-md">
+              <span className="text-xs font-bold text-[#0F7B7A] tracking-wide uppercase px-2.5 py-0.5 bg-[#E7F2EF] rounded-lg">
                 {isWorld ? "导览" : "章节梗概"}
               </span>
               <span className="text-xs text-[#4E6B69]">
@@ -1975,7 +1975,7 @@ ${chapterData.sentences
                       <section
                         aria-label="本则寓意"
                         data-testid="fables-moral-card"
-                        className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 sm:p-5 space-y-2.5 shadow-2xs"
+                        className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 sm:p-5 space-y-2.5 shadow-2xs"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F7B7A]">
@@ -2008,7 +2008,7 @@ ${chapterData.sentences
                     ) : (
                       <div
                         data-testid="fables-moral-locked"
-                        className="rounded-2xl border border-dashed border-[#D3E4DE] bg-white/80 px-4 py-3 flex items-center gap-2 text-xs font-semibold text-[#4E6B69]"
+                        className="rounded-xl border border-dashed border-[#D3E4DE] bg-white/80 px-4 py-3 flex items-center gap-2 text-xs font-semibold text-[#4E6B69]"
                       >
                         <Lightbulb className="size-4 text-[#0F7B7A] shrink-0" aria-hidden="true" />
                         <span>听完揭晓寓意</span>

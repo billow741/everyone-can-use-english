@@ -28,7 +28,7 @@ export const PronunciationAssessmentCard = (props: {
   return (
     <div
       key={assessment.id}
-      className="bg-background p-4 rounded-lg border hover:shadow"
+      className="bg-background p-4 rounded-2xl border hover:shadow"
     >
       <div className="flex items-start space-x-4">
         <div className="flex-1 flex flex-col min-h-32">
@@ -58,7 +58,7 @@ export const PronunciationAssessmentCard = (props: {
                   {issueWords.slice(0, 4).map((w: string, i: number) => (
                     <span
                       key={i}
-                      className="px-1.5 py-0.5 rounded-md bg-[#E7F2EF] border border-[#0F7B7A]/25 font-serif font-bold text-[#0A5E5D]"
+                      className="px-1.5 py-0.5 rounded-lg bg-[#E7F2EF] border border-[#0F7B7A]/25 font-serif font-bold text-[#0A5E5D]"
                     >
                       {w}
                     </span>

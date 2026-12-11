@@ -415,7 +415,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <CardTitle className="text-base sm:text-lg font-black flex items-center gap-2">
-              <span className="size-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm shadow-md shadow-blue-500/20">
+              <span className="size-8 rounded-md bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm shadow-md shadow-blue-500/20">
                 🎯
               </span>
               <span>自定义发音与辅音连缀练习</span>
@@ -435,7 +435,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
                 value={customInputText}
                 onChange={(e) => setCustomInputText(e.target.value)}
                 placeholder="输入任意发音/词 (如 tr, train...)"
-                className="h-9 text-xs rounded-xl pr-8 bg-background/80 border-border/80 focus:border-blue-500"
+                className="h-9 text-xs rounded-md pr-8 bg-background/80 border-border/80 focus:border-blue-500"
               />
               {customInputText && (
                 <button
@@ -451,7 +451,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
             <Button
               type="submit"
               size="sm"
-              className="h-9 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs gap-1.5 shadow-sm shadow-blue-500/20 cursor-pointer"
+              className="h-9 px-3.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs gap-1.5 shadow-sm shadow-blue-500/20 cursor-pointer"
             >
               <SendIcon className="size-3" />
               <span>载入特训</span>
@@ -479,7 +479,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
                   key={blend.id}
                   type="button"
                   onClick={() => handleSelectPreset(blend)}
-                  className={`px-3 py-1.5 rounded-xl font-mono text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-md font-mono text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
                     isSelected
                       ? "bg-blue-600 text-white shadow-md shadow-blue-500/25 scale-105"
                       : "bg-muted/60 hover:bg-muted text-foreground border border-border"
@@ -496,10 +496,10 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
         </div>
 
         {/* 2. 当前特训目标卡片 + 对应词族快捷切换 */}
-        <div className="p-4 rounded-2xl bg-muted/30 border border-border/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-4 rounded-xl bg-muted/30 border border-border/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5">
-              <div className="size-12 rounded-xl bg-blue-600/10 border border-blue-500/30 flex items-center justify-center font-mono font-black text-xl text-blue-600 dark:text-blue-400">
+              <div className="size-12 rounded-md bg-blue-600/10 border border-blue-500/30 flex items-center justify-center font-mono font-black text-xl text-blue-600 dark:text-blue-400">
                 {activeTargetWord}
               </div>
               <div>
@@ -516,7 +516,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
             </div>
 
             {/* 连音发音技巧提示 */}
-            <div className="text-xs text-muted-foreground leading-relaxed bg-background/60 p-2.5 rounded-xl border border-border/60 max-w-2xl">
+            <div className="text-xs text-muted-foreground leading-relaxed bg-background/60 p-2.5 rounded-md border border-border/60 max-w-2xl">
               <span className="font-bold text-amber-600 dark:text-amber-400 mr-1">💡 发音秘籍:</span>
               {activeTip}
             </div>
@@ -539,7 +539,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
                     setActiveIpa(selectedPreset.ipa);
                     setActiveTip(selectedPreset.tip);
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-2xl text-xs font-mono font-bold transition-all cursor-pointer ${
                     activeTargetWord === selectedPreset.sound
                       ? "bg-amber-500 text-slate-950 font-black shadow-xs ring-2 ring-amber-400"
                       : "bg-background hover:bg-muted text-foreground border border-amber-500/40"
@@ -559,7 +559,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
                       key={wIdx}
                       type="button"
                       onClick={() => handleSelectWord(wItem)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-2xl text-xs font-mono font-bold transition-all cursor-pointer ${
                         isCurrentWord
                           ? "bg-blue-600 text-white shadow-xs"
                           : "bg-background hover:bg-muted text-foreground border border-border/80"
@@ -584,7 +584,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
             <Button
               onClick={() => handlePlayModel()}
               disabled={isPlayingModel}
-              className="rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs h-10 px-4 gap-2 shadow-md shadow-amber-500/20 cursor-pointer"
+              className="rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs h-10 px-4 gap-2 shadow-md shadow-amber-500/20 cursor-pointer"
             >
               <Volume2Icon className={`size-4 ${isPlayingModel ? "animate-bounce" : ""}`} />
               <span>
@@ -600,7 +600,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
               variant="outline"
               size="sm"
               onClick={() => setPlaybackSpeed((s) => (s === 1.0 ? 0.75 : 1.0))}
-              className="h-8 px-2.5 text-xs rounded-xl bg-slate-900 border-slate-800 text-slate-300 hover:text-white"
+              className="h-8 px-2.5 text-xs rounded-md bg-slate-900 border-slate-800 text-slate-300 hover:text-white"
               title="切换慢速示范"
             >
               <SlidersIcon className="size-3 mr-1" />
@@ -611,7 +611,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
           {/* 右侧：录音按钮与动态波形 */}
           <div className="flex items-center gap-3 w-full md:w-auto justify-end flex-wrap">
             {isRecording ? (
-              <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-emerald-950/70 border border-emerald-500/40">
+              <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-emerald-950/70 border border-emerald-500/40">
                 <span className="size-2.5 rounded-full bg-rose-500 animate-ping" />
                 <span className="text-xs font-mono font-bold text-emerald-300">
                   {Math.floor(recordingTime / 60)}:
@@ -630,7 +630,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
                 <Button
                   size="sm"
                   onClick={stopRecording}
-                  className="h-8 px-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs gap-1 cursor-pointer"
+                  className="h-8 px-3 rounded-md bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs gap-1 cursor-pointer"
                 >
                   <SquareIcon className="size-3 fill-current" />
                   <span>完成</span>
@@ -642,7 +642,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
                   size="sm"
                   variant="outline"
                   onClick={handleTogglePlayRecorded}
-                  className="h-9 px-3 rounded-xl bg-slate-900 border-slate-700 text-slate-200 hover:text-white text-xs gap-1.5 cursor-pointer font-bold"
+                  className="h-9 px-3 rounded-md bg-slate-900 border-slate-700 text-slate-200 hover:text-white text-xs gap-1.5 cursor-pointer font-bold"
                 >
                   {isPlayingRecorded ? (
                     <>
@@ -661,7 +661,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
                   size="sm"
                   variant="outline"
                   onClick={resetAudioState}
-                  className="h-9 px-2.5 rounded-xl bg-slate-900 border-slate-700 text-slate-400 hover:text-white text-xs gap-1 cursor-pointer"
+                  className="h-9 px-2.5 rounded-md bg-slate-900 border-slate-700 text-slate-400 hover:text-white text-xs gap-1 cursor-pointer"
                   title="重新录制"
                 >
                   <RotateCcwIcon className="size-3" />
@@ -672,7 +672,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
                   size="sm"
                   onClick={handleSubmitAssessment}
                   disabled={isSubmitting}
-                  className="h-9 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-black text-xs gap-1.5 shadow-md shadow-emerald-500/20 cursor-pointer"
+                  className="h-9 px-4 rounded-md bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-black text-xs gap-1.5 shadow-md shadow-emerald-500/20 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>
@@ -690,7 +690,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
             ) : (
               <Button
                 onClick={startRecording}
-                className="rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-black text-xs h-10 px-5 gap-2 shadow-md shadow-emerald-500/20 cursor-pointer"
+                className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-black text-xs h-10 px-5 gap-2 shadow-md shadow-emerald-500/20 cursor-pointer"
               >
                 <MicIcon className="size-4" />
                 <span>开始麦克风跟读录音</span>
@@ -701,11 +701,11 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
 
         {/* 4. 评测打分结果卡片 */}
         {assessmentResult && (
-          <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-xs space-y-4 animate-in fade-in slide-in-from-bottom-2">
+          <div className="p-4 sm:p-5 rounded-xl bg-card border border-border shadow-xs space-y-4 animate-in fade-in slide-in-from-bottom-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/80">
               <div className="flex items-center gap-3">
                 <div
-                  className={`size-14 rounded-2xl flex flex-col items-center justify-center font-black shadow-md ${
+                  className={`size-14 rounded-xl flex flex-col items-center justify-center font-black shadow-md ${
                     isHighScore
                       ? "bg-emerald-500 text-slate-950 shadow-emerald-500/30"
                       : isMidScore
@@ -736,7 +736,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
                 size="sm"
                 variant="outline"
                 onClick={resetAudioState}
-                className="h-8 rounded-xl text-xs font-bold gap-1 cursor-pointer self-start sm:self-auto"
+                className="h-8 rounded-md text-xs font-bold gap-1 cursor-pointer self-start sm:self-auto"
               >
                 <RotateCcwIcon className="size-3" />
                 <span>再练一次</span>
@@ -751,7 +751,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
                 { label: "完整度", val: assessmentResult.completenessScore || score },
                 { label: "语调", val: assessmentResult.prosodyScore || score },
               ].map((dim, dIdx) => (
-                <div key={dIdx} className="p-2.5 rounded-xl bg-muted/30 border border-border/60">
+                <div key={dIdx} className="p-2.5 rounded-md bg-muted/30 border border-border/60">
                   <div className="text-[10px] text-muted-foreground font-medium">{dim.label}</div>
                   <div className="text-base font-black font-mono text-foreground mt-0.5">{dim.val}</div>
                   <Progress value={dim.val} className="h-1.5 mt-1.5 bg-muted" />
@@ -761,7 +761,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
 
             {/* 音素分解诊断 */}
             {assessmentResult.result?.words?.[0]?.phonemes && (
-              <div className="p-3 rounded-xl bg-muted/40 border border-border space-y-2">
+              <div className="p-3 rounded-md bg-muted/40 border border-border space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-foreground">
                   <span className="flex items-center gap-1">
                     <SparklesIcon className="size-3.5 text-amber-500" />
@@ -776,7 +776,7 @@ export const CustomPhonemePractice: React.FC<CustomPhonemePracticeProps> = ({
                     return (
                       <div
                         key={pIdx}
-                        className={`px-3 py-1.5 rounded-xl border flex items-center gap-1.5 font-mono ${
+                        className={`px-3 py-1.5 rounded-md border flex items-center gap-1.5 font-mono ${
                           isPhonemeGood
                             ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
                             : "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300"

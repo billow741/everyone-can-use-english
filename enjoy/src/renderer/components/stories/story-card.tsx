@@ -11,7 +11,7 @@ export const StoryCard = (props: { story: StoryType; className?: string }) => {
   return (
     <div className={cn("w-full", className)}>
       <Link to={`/stories/${story.id}`}>
-        <div className="border rounded-lg overflow-hidden cursor-pointer">
+        <div className="border rounded-2xl overflow-hidden cursor-pointer">
           <div className="aspect-[16/9] overflow-hidden">
             <img
               crossOrigin="anonymous"

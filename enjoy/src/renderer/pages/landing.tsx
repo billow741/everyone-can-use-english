@@ -198,9 +198,9 @@ export default () => {
       <div className="text-center max-w-md w-full mx-auto p-6 md:p-8 rounded-3xl bg-background/85 backdrop-blur-md border border-amber-300/40 shadow-xl">
         <div className="flex justify-center items-center gap-3 mb-4">
           <img
-            src="/assets/sunnybridge-logo.webp"
+            src="/assets/logo-square-teal.png"
             alt="SunnyBridge"
-            className="size-14 rounded-2xl object-contain bg-white shadow-md p-1"
+            className="size-20 rounded-xl object-contain bg-white shadow-md p-1"
           />
           <img
             src="/assets/qiaobao_sunny240.png"
@@ -223,7 +223,7 @@ export default () => {
         <div className="space-y-3">
           {/* 主按钮：微信一键登录 */}
           <Button
-            className="w-full bg-wechat hover:bg-wechat-hover text-white font-bold rounded-2xl h-11 text-sm shadow-md gap-2"
+            className="w-full bg-wechat hover:bg-wechat-hover text-white font-bold rounded-xl h-11 text-sm shadow-md gap-2"
             onClick={handleWechatClick}
             data-testid="wechat-login-button"
           >
@@ -236,7 +236,7 @@ export default () => {
           {/* 次按钮：游客体验 */}
           <Button
             variant="outline"
-            className="w-full border-dashed border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-950/20 text-amber-900 dark:text-amber-200 hover:bg-amber-100/60 rounded-2xl h-10 text-xs font-semibold gap-1.5"
+            className="w-full border-dashed border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-950/20 text-amber-900 dark:text-amber-200 hover:bg-amber-100/60 rounded-xl h-10 text-xs font-semibold gap-1.5"
             onClick={handleGuestEntry}
             data-testid="guest-login-button"
           >
@@ -259,7 +259,7 @@ export default () => {
       }}>
         <DialogContent className="max-w-sm rounded-3xl p-6 text-center">
           <DialogHeader className="items-center">
-            <div className="size-12 rounded-2xl bg-wechat/10 flex items-center justify-center text-wechat mb-2">
+            <div className="size-12 rounded-xl bg-wechat/10 flex items-center justify-center text-wechat mb-2">
               <svg className="size-7 fill-wechat" viewBox="0 0 24 24">
                 <path d="M8.5 2C4.36 2 1 4.91 1 8.5c0 2.05 1.07 3.89 2.76 5.12L3 17l3.52-1.76c.63.17 1.29.26 1.98.26.17 0 .34-.01.5-.02-.32-.78-.5-1.64-.5-2.54 0-3.87 3.58-7 8-7 .42 0 .84.03 1.25.09C16.66 3.65 12.87 2 8.5 2zm-2 4.25c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm4.5 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm5 3.75c-3.59 0-6.5 2.46-6.5 5.5 0 1.74.96 3.28 2.45 4.26L11 22l2.74-1.37c.72.24 1.48.37 2.26.37 3.59 0 6.5-2.46 6.5-5.5s-2.91-5.5-6.5-5.5zm-2 3.25c.41 0 .75.34.75.75s-.34.75-.75.75-.75-.34-.75-.75.34-.75.75-.75zm4 0c.41 0 .75.34.75.75s-.34.75-.75.75-.75-.34-.75-.75.34-.75.75-.75z" />
               </svg>
@@ -273,7 +273,7 @@ export default () => {
           </DialogHeader>
 
           {/* 微信官方动态小程序太阳码 */}
-          <div className="my-3 flex flex-col items-center justify-center p-4 bg-muted/20 rounded-2xl border border-dashed border-border min-h-[220px]">
+          <div className="my-3 flex flex-col items-center justify-center p-4 bg-muted/20 rounded-xl border border-dashed border-border min-h-[220px]">
             {qrLoading ? (
               <div className="flex flex-col items-center justify-center py-10 space-y-2">
                 <Loader2Icon className="size-8 text-wechat animate-spin" />
@@ -287,7 +287,7 @@ export default () => {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="rounded-xl text-xs gap-1"
+                  className="rounded-md text-xs gap-1"
                   onClick={loadWechatQrCode}
                 >
                   <RefreshCwIcon className="size-3" />
@@ -296,7 +296,7 @@ export default () => {
               </div>
             ) : wechatQrCode ? (
               <div className="flex flex-col items-center">
-                <div className="relative p-2 bg-white rounded-2xl shadow-sm border border-emerald-500/30">
+                <div className="relative p-2 bg-white rounded-xl shadow-sm border border-emerald-500/30">
                   <img
                     src={wechatQrCode}
                     alt="微信官方小程序太阳码"
@@ -319,7 +319,7 @@ export default () => {
           </div>
 
           {/* 微信学员权益 */}
-          <div className="text-left text-xs space-y-1.5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-900 dark:text-emerald-200 mb-3">
+          <div className="text-left text-xs space-y-1.5 p-3 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-900 dark:text-emerald-200 mb-3">
             <div className="font-bold text-[11px] text-emerald-700 dark:text-emerald-300">
               正式学员权益：
             </div>
@@ -341,7 +341,7 @@ export default () => {
           <Button
             variant="ghost"
             size="sm"
-            className="w-full text-xs text-muted-foreground hover:text-emerald-700 hover:bg-emerald-50 h-8 rounded-xl gap-1"
+            className="w-full text-xs text-muted-foreground hover:text-emerald-700 hover:bg-emerald-50 h-8 rounded-md gap-1"
             onClick={handleQuickConfirm}
           >
             <SparklesIcon className="size-3.5 text-amber-500" />

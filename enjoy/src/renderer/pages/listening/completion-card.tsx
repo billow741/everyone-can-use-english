@@ -319,7 +319,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
           <section
             aria-label="本则寓意"
             data-testid="completion-moral-section"
-            className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-3.5 space-y-1.5"
+            className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-3.5 space-y-1.5"
           >
             <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F7B7A]">
               <Lightbulb className="size-4 shrink-0" aria-hidden="true" />
@@ -343,7 +343,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
           <section
             aria-label="本则跟读汇总"
             data-testid="completion-shadow-summary"
-            className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8]/70 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[#123B3C]"
+            className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8]/70 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[#123B3C]"
           >
             <span className="inline-flex items-center gap-1.5 text-[#4E6B69]">
               <Mic className="size-4 text-[#0F7B7A] shrink-0" aria-hidden="true" />
@@ -360,7 +360,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
           <section
             aria-label={isFables ? "本则生词回顾" : "本章生词回顾"}
             data-testid="completion-vocab-section"
-            className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8]/70 p-3.5 space-y-2.5"
+            className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8]/70 p-3.5 space-y-2.5"
           >
             <div className="flex items-center justify-between text-xs font-bold text-[#4E6B69]">
               <span>{isFables ? "本则生词回顾" : "本章生词回顾"}</span>
@@ -375,7 +375,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
                 onClick={() => setFlipped((f) => !f)}
                 aria-pressed={flipped}
                 data-testid="completion-vocab-card"
-                className="w-full min-h-[124px] rounded-xl border border-[#D3E4DE] bg-white px-4 py-4 pr-12 text-left flex flex-col justify-center gap-1.5 shadow-2xs hover:border-[#0F7B7A] transition-colors cursor-pointer"
+                className="w-full min-h-[124px] rounded-md border border-[#D3E4DE] bg-white px-4 py-4 pr-12 text-left flex flex-col justify-center gap-1.5 shadow-2xs hover:border-[#0F7B7A] transition-colors cursor-pointer"
               >
                 {!flipped ? (
                   <>
@@ -440,7 +440,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
                 onClick={handlePrevCard}
                 disabled={flashcards.length <= 1}
                 data-testid="completion-vocab-prev"
-                className="min-h-[44px] px-3 rounded-xl border border-[#D3E4DE] bg-white text-xs font-semibold text-[#4E6B69] hover:text-[#123B3C] hover:border-[#0F7B7A] disabled:opacity-40 inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-default"
+                className="min-h-[44px] px-3 rounded-md border border-[#D3E4DE] bg-white text-xs font-semibold text-[#4E6B69] hover:text-[#123B3C] hover:border-[#0F7B7A] disabled:opacity-40 inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-default"
               >
                 <ChevronLeft className="size-3.5" aria-hidden="true" />
                 <span>上一个</span>
@@ -450,7 +450,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
                 type="button"
                 onClick={() => setFlipped((f) => !f)}
                 data-testid="completion-vocab-flip"
-                className="min-h-[44px] px-3 rounded-xl border border-[#D3E4DE] bg-white text-xs font-semibold text-[#123B3C] hover:border-[#0F7B7A] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                className="min-h-[44px] px-3 rounded-md border border-[#D3E4DE] bg-white text-xs font-semibold text-[#123B3C] hover:border-[#0F7B7A] inline-flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <RotateCw className="size-3.5 text-[#0F7B7A]" aria-hidden="true" />
                 <span>翻面</span>
@@ -461,7 +461,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
                 onClick={handleNextCard}
                 disabled={flashcards.length <= 1}
                 data-testid="completion-vocab-next"
-                className="min-h-[44px] px-3 rounded-xl border border-[#D3E4DE] bg-white text-xs font-semibold text-[#0F7B7A] hover:bg-[#E7F2EF] disabled:opacity-40 inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-default"
+                className="min-h-[44px] px-3 rounded-md border border-[#D3E4DE] bg-white text-xs font-semibold text-[#0F7B7A] hover:bg-[#E7F2EF] disabled:opacity-40 inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-default"
               >
                 <span>下一个</span>
                 <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -474,7 +474,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
         {pickedShadow && (
           <section
             aria-label="精选跟读一句"
-            className="rounded-2xl border border-[#D3E4DE] bg-white p-3.5 space-y-2.5"
+            className="rounded-xl border border-[#D3E4DE] bg-white p-3.5 space-y-2.5"
           >
             <div className="text-xs font-bold text-[#4E6B69]">选一句跟读巩固</div>
             <p className="font-serif text-sm text-[#123B3C] leading-relaxed line-clamp-2">
@@ -484,7 +484,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
               type="button"
               onClick={handleShadowClick}
               data-testid="completion-shadow-btn"
-              className="w-full min-h-[44px] px-4 py-2 rounded-xl border border-[#0F7B7A] bg-[#E7F2EF] text-[#0F7B7A] hover:bg-[#0F7B7A] hover:text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full min-h-[44px] px-4 py-2 rounded-md border border-[#0F7B7A] bg-[#E7F2EF] text-[#0F7B7A] hover:bg-[#0F7B7A] hover:text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Mic className="size-4 shrink-0" aria-hidden="true" />
               <span>跟读一句</span>
@@ -499,7 +499,7 @@ export const ChapterCompletionCard: React.FC<ChapterCompletionCardProps> = ({
             autoFocus
             onClick={handleNextOrShelfClick}
             data-testid={nextChapter ? "completion-next-chapter-btn" : "completion-back-shelf-btn"}
-            className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
+            className="w-full min-h-[44px] px-4 py-2.5 rounded-md bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
           >
             {nextChapter ? (
               <>

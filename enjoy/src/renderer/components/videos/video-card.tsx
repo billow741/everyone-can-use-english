@@ -29,7 +29,7 @@ export const VideoCard = (props: {
     <div className={cn("w-full relative", className)}>
       <Link to={`/videos/${video.id}`}>
         <div
-          className="aspect-[4/3] border rounded-lg overflow-hidden relative"
+          className="aspect-[4/3] border rounded-2xl overflow-hidden relative"
           style={{
             borderBottomColor: `#${video.md5.substr(0, 6)}`,
             borderBottomWidth: 3,

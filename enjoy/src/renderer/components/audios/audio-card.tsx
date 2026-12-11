@@ -29,7 +29,7 @@ export const AudioCard = (props: {
     <div className={cn("w-full relative", className)}>
       <Link to={`/audios/${audio.id}`}>
         <div
-          className="aspect-square border rounded-lg overflow-hidden flex relative"
+          className="aspect-square border rounded-2xl overflow-hidden flex relative"
           style={{
             borderBottomColor: `#${audio.md5.slice(0, 6)}`,
             borderBottomWidth: 3,

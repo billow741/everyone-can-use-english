@@ -396,7 +396,7 @@ export default function PronunciationAssessmentsIndex() {
 
         {learningStats.totalCount > 0 && (
           <div className="flex items-center gap-3 shrink-0 flex-wrap">
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-[#E7F2EF] border border-[#D3E4DE] text-xs shadow-2xs">
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#E7F2EF] border border-[#D3E4DE] text-xs shadow-2xs">
               <span className="text-muted-foreground text-[11px]">累计练习</span>
               <span className="font-black text-ink font-mono">
                 {learningStats.totalCount} 次
@@ -465,7 +465,7 @@ export default function PronunciationAssessmentsIndex() {
       <div className="p-5 sm:p-6 rounded-3xl bg-[#F3FAF8] border border-[#D3E4DE] shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#D3E4DE] pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-2xl bg-primary text-white flex items-center justify-center font-bold text-base shadow-xs">
+            <div className="size-9 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-base shadow-xs">
               📊
             </div>
             <div>
@@ -483,14 +483,14 @@ export default function PronunciationAssessmentsIndex() {
         </div>
 
         {assessments.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-[#D3E4DE] bg-[#E7F2EF] px-4 py-3 text-xs font-bold text-primary">
+          <div className="rounded-xl border border-dashed border-[#D3E4DE] bg-[#E7F2EF] px-4 py-3 text-xs font-bold text-primary">
             0 次练习 · 暂无评测数据：完成一次发音评测后，这里会显示由真实记录算出的四维分数与薄弱音标。
           </div>
         )}
 
         {/* 4 维语音宏观指标 */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-black/30 border border-blue-300/40 shadow-2xs space-y-1">
+          <div className="p-3.5 rounded-xl bg-white/80 dark:bg-black/30 border border-blue-300/40 shadow-2xs space-y-1">
             <div className="flex items-center justify-between text-xs text-blue-700 dark:text-blue-300 font-bold">
               <span>准确度</span>
               <span className="text-sm font-black">{phonicsDiagnostics.dimensions.accuracy} 分</span>
@@ -504,7 +504,7 @@ export default function PronunciationAssessmentsIndex() {
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-black/30 border border-emerald-300/40 shadow-2xs space-y-1">
+          <div className="p-3.5 rounded-xl bg-white/80 dark:bg-black/30 border border-emerald-300/40 shadow-2xs space-y-1">
             <div className="flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-300 font-bold">
               <span>流利度</span>
               <span className="text-sm font-black">{phonicsDiagnostics.dimensions.fluency} 分</span>
@@ -518,7 +518,7 @@ export default function PronunciationAssessmentsIndex() {
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-black/30 border border-[#D3E4DE] shadow-2xs space-y-1">
+          <div className="p-3.5 rounded-xl bg-white/80 dark:bg-black/30 border border-[#D3E4DE] shadow-2xs space-y-1">
             <div className="flex items-center justify-between text-xs text-ink font-bold">
               <span>完整度</span>
               <span className="text-sm font-black">{phonicsDiagnostics.dimensions.completeness} 分</span>
@@ -532,7 +532,7 @@ export default function PronunciationAssessmentsIndex() {
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-black/30 border border-pink-300/40 shadow-2xs space-y-1">
+          <div className="p-3.5 rounded-xl bg-white/80 dark:bg-black/30 border border-pink-300/40 shadow-2xs space-y-1">
             <div className="flex items-center justify-between text-xs text-pink-700 dark:text-pink-300 font-bold">
               <span>韵律</span>
               <span className="text-sm font-black">
@@ -593,10 +593,10 @@ export default function PronunciationAssessmentsIndex() {
                     onClick={() => {
                       navigate(`/phonemes/${phonemeTarget}`);
                     }}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border shadow-2xs bg-white/90 dark:bg-slate-900 border-amber-300/60 hover:border-amber-500 text-foreground hover:bg-amber-500/10"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer border shadow-2xs bg-white/90 dark:bg-slate-900 border-amber-300/60 hover:border-amber-500 text-foreground hover:bg-amber-500/10"
                     title={`${wp.name} · ${wp.tip}（点击前往音素详情）`}
                   >
-                  <span className="px-1.5 py-0.5 rounded-md font-mono text-xs font-black bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                  <span className="px-1.5 py-0.5 rounded-lg font-mono text-xs font-black bg-amber-500/20 text-amber-700 dark:text-amber-300">
                     /{wp.phoneme}/
                   </span>
                   <span className="truncate max-w-[140px] text-[11px]">{wp.name.split(" ")[0]}</span>
@@ -639,7 +639,7 @@ export default function PronunciationAssessmentsIndex() {
                     setHistoryPage(1);
                   }}
                 >
-                  <SelectTrigger className="h-8 text-xs rounded-xl w-24 bg-background">
+                  <SelectTrigger className="h-8 text-xs rounded-md w-24 bg-background">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -661,7 +661,7 @@ export default function PronunciationAssessmentsIndex() {
                     setHistoryPage(1);
                   }}
                 >
-                  <SelectTrigger className="h-8 text-xs rounded-xl w-32 bg-background">
+                  <SelectTrigger className="h-8 text-xs rounded-md w-32 bg-background">
                     <SelectValue placeholder={t("select_sort_order")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -680,7 +680,7 @@ export default function PronunciationAssessmentsIndex() {
 
         {assessments.length === 0 ? (
           <div className="text-center py-12 px-4 rounded-3xl bg-muted/20 border border-dashed border-border/80">
-            <div className="size-14 rounded-2xl bg-amber-500/10 flex items-center justify-center mx-auto mb-3 text-amber-600">
+            <div className="size-14 rounded-xl bg-amber-500/10 flex items-center justify-center mx-auto mb-3 text-amber-600">
               <SparklesIcon className="size-7" />
             </div>
             <h3 className="text-sm font-bold text-foreground mb-1">
@@ -691,7 +691,7 @@ export default function PronunciationAssessmentsIndex() {
             </p>
             <Button
               size="sm"
-              className="bg-[#F2A93B] hover:bg-[#E0992E] text-[#123B3C] font-bold rounded-xl text-xs cursor-pointer"
+              className="bg-[#F2A93B] hover:bg-[#E0992E] text-[#123B3C] font-bold rounded-md text-xs cursor-pointer"
               onClick={() => {
                 const todayDate = dayjs().format("YYYY-MM-DD");
                 openAssessment({
@@ -743,7 +743,7 @@ export default function PronunciationAssessmentsIndex() {
                       setHistoryPage((p) => Math.max(1, p - 1));
                       historySectionRef.current?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className="h-8 px-2.5 rounded-xl text-xs gap-1"
+                    className="h-8 px-2.5 rounded-md text-xs gap-1"
                   >
                     <ChevronLeftIcon className="size-3.5" />
                     <span>上一页</span>
@@ -759,7 +759,7 @@ export default function PronunciationAssessmentsIndex() {
                           setHistoryPage(pg);
                           historySectionRef.current?.scrollIntoView({ behavior: "smooth" });
                         }}
-                        className={`size-8 p-0 rounded-xl text-xs font-bold ${
+                        className={`size-8 p-0 rounded-md text-xs font-bold ${
                           currentHistoryPage === pg
                             ? "bg-amber-500 hover:bg-amber-600 text-white"
                             : ""
@@ -782,7 +782,7 @@ export default function PronunciationAssessmentsIndex() {
                       setHistoryPage((p) => Math.min(totalHistoryPages, p + 1));
                       historySectionRef.current?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className="h-8 px-2.5 rounded-xl text-xs gap-1"
+                    className="h-8 px-2.5 rounded-md text-xs gap-1"
                   >
                     <span>下一页</span>
                     <ChevronRightIcon className="size-3.5" />

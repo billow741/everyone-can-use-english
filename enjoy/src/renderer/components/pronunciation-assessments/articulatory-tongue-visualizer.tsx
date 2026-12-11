@@ -1918,7 +1918,7 @@ export const ArticulatoryTongueVisualizer = ({
               value={playProgress}
               onChange={handleScrub}
               aria-label="动作时间轴定格"
-              className="w-full accent-[#0F7B7A] h-2 bg-white rounded-lg cursor-pointer"
+              className="w-full accent-[#0F7B7A] h-2 bg-white rounded-2xl cursor-pointer"
             />
           </div>
 
@@ -2402,7 +2402,7 @@ export const ArticulatoryTongueVisualizer = ({
                 step="0.01"
                 value={playProgress}
                 onChange={handleScrub}
-                className="w-full h-1.5 bg-white rounded-lg appearance-none cursor-pointer accent-[#0F7B7A]"
+                className="w-full h-1.5 bg-white rounded-2xl appearance-none cursor-pointer accent-[#0F7B7A]"
                 title="拖拽时间轴观察发音过程与唇舌定格"
               />
               <span className="text-[10px] font-mono text-[#96690A] w-8 text-right font-bold">

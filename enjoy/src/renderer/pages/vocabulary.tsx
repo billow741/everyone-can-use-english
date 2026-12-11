@@ -986,10 +986,10 @@ export default function VocabularyPage() {
           <h1 className="text-lg font-black text-slate-900 dark:text-slate-100">生词本</h1>
           
           {/* 主模式切换 Tab */}
-          <div className="flex items-center rounded-lg bg-warm-paper p-0.5 border border-sand-border text-xs font-bold">
+          <div className="flex items-center rounded-2xl bg-warm-paper p-0.5 border border-sand-border text-xs font-bold">
             <button
               onClick={() => setMainTab("aggregate")}
-              className={`px-3 py-1 rounded-md transition-all ${
+              className={`px-3 py-1 rounded-lg transition-all ${
                 mainTab === "aggregate"
                   ? "bg-sun-orange text-white font-bold shadow-none"
                   : "text-warm-muted hover:text-ink"
@@ -999,7 +999,7 @@ export default function VocabularyPage() {
             </button>
             <button
               onClick={() => setMainTab("cards")}
-              className={`px-3 py-1 rounded-md transition-all ${
+              className={`px-3 py-1 rounded-lg transition-all ${
                 mainTab === "cards"
                   ? "bg-sun-orange text-white font-bold shadow-none"
                   : "text-warm-muted hover:text-ink"
@@ -1014,7 +1014,7 @@ export default function VocabularyPage() {
           {/* 添加生词 Dialog */}
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" className="gap-1.5 shadow-none rounded-lg font-bold bg-sun-orange hover:bg-sun-orange-hover text-white border-none">
+              <Button size="sm" className="gap-1.5 shadow-none rounded-2xl font-bold bg-sun-orange hover:bg-sun-orange-hover text-white border-none">
                 <PlusIcon className="size-4" />
                 <span>添加生词</span>
               </Button>
@@ -1107,7 +1107,7 @@ export default function VocabularyPage() {
                   setMainTab("cards");
                   startReview();
                 }}
-                className="gap-1.5 rounded-lg bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
+                className="gap-1.5 rounded-2xl bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
               >
                 {startingReview ? (
                   <LoaderIcon className="size-4 animate-spin" />
@@ -1128,7 +1128,7 @@ export default function VocabularyPage() {
                 </span>
                 <button
                   onClick={() => setSourceFilter("all")}
-                  className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
+                  className={`px-3.5 py-2 rounded-2xl text-[13px] font-bold transition-all shadow-none ${
                     sourceFilter === "all"
                       ? "bg-sun-orange text-white"
                       : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
@@ -1138,7 +1138,7 @@ export default function VocabularyPage() {
                 </button>
                 <button
                   onClick={() => setSourceFilter("dialogue")}
-                  className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
+                  className={`px-3.5 py-2 rounded-2xl text-[13px] font-bold transition-all shadow-none ${
                     sourceFilter === "dialogue"
                       ? "bg-sun-orange text-white"
                       : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
@@ -1149,7 +1149,7 @@ export default function VocabularyPage() {
                 <button
                   onClick={() => setSourceFilter("companion")}
                   data-testid="vocab-filter-companion"
-                  className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
+                  className={`px-3.5 py-2 rounded-2xl text-[13px] font-bold transition-all shadow-none ${
                     sourceFilter === "companion"
                       ? "bg-sun-orange text-white"
                       : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
@@ -1159,7 +1159,7 @@ export default function VocabularyPage() {
                 </button>
                 <button
                   onClick={() => setSourceFilter("listening")}
-                  className={`px-3.5 py-2 rounded-lg text-[13px] font-bold transition-all shadow-none ${
+                  className={`px-3.5 py-2 rounded-2xl text-[13px] font-bold transition-all shadow-none ${
                     sourceFilter === "listening"
                       ? "bg-sun-orange text-white"
                       : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
@@ -1174,7 +1174,7 @@ export default function VocabularyPage() {
                 data-testid="agg-add-all-flash"
                 disabled={addingAllFlash}
                 onClick={handleAddAllFlash}
-                className="px-3.5 py-2 rounded-lg text-[13px] font-bold bg-sun-orange text-white hover:bg-sun-orange-hover transition-colors disabled:opacity-50 shadow-none"
+                className="px-3.5 py-2 rounded-2xl text-[13px] font-bold bg-sun-orange text-white hover:bg-sun-orange-hover transition-colors disabled:opacity-50 shadow-none"
               >
                 {addingAllFlash ? "加入中…" : "全部加入翻卡复习"}
               </button>
@@ -1193,7 +1193,7 @@ export default function VocabularyPage() {
                   value={aggSearch}
                   onChange={(e) => setAggSearch(e.target.value)}
                   placeholder="搜索英文单词..."
-                  className="h-9 pl-8 text-xs rounded-lg bg-warm-paper dark:bg-slate-800 border-sand-border"
+                  className="h-9 pl-8 text-xs rounded-2xl bg-warm-paper dark:bg-slate-800 border-sand-border"
                 />
               </div>
               <div className="flex items-center gap-1.5">
@@ -1211,7 +1211,7 @@ export default function VocabularyPage() {
                   onChange={(e) =>
                     setAggSort(e.target.value as "due" | "az" | "leech")
                   }
-                  className="h-9 rounded-lg border border-sand-border bg-warm-paper dark:bg-slate-800 px-2.5 text-xs font-bold text-ink dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sun-orange"
+                  className="h-9 rounded-2xl border border-sand-border bg-warm-paper dark:bg-slate-800 px-2.5 text-xs font-bold text-ink dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sun-orange"
                 >
                   <option value="due">到期优先</option>
                   <option value="az">字母 A–Z</option>
@@ -1238,7 +1238,7 @@ export default function VocabularyPage() {
                   size="sm"
                   data-testid="vocab-empty-goto-listening"
                   onClick={() => navigate("/listening")}
-                  className="rounded-lg bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
+                  className="rounded-2xl bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
                 >
                   去经典听读
                 </Button>
@@ -1257,7 +1257,7 @@ export default function VocabularyPage() {
                   size="sm"
                   variant="outline"
                   onClick={() => setAggSearch("")}
-                  className="rounded-lg text-xs font-bold"
+                  className="rounded-2xl text-xs font-bold"
                 >
                   清空搜索
                 </Button>
@@ -1307,7 +1307,7 @@ export default function VocabularyPage() {
                                   </span>
                                 )}
                                 <span
-                                  className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-black border ${badgeCls}`}
+                                  className={`inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-black border ${badgeCls}`}
                                 >
                                   {label}
                                 </span>
@@ -1318,12 +1318,12 @@ export default function VocabularyPage() {
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           {item.isLeech && (
-                            <span className="inline-flex items-center px-1.5 py-1 rounded-md text-[11px] font-black border bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950 dark:text-rose-300">
+                            <span className="inline-flex items-center px-1.5 py-1 rounded-lg text-[11px] font-black border bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950 dark:text-rose-300">
                               难词
                             </span>
                           )}
                           <span
-                            className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-black border ${
+                            className={`inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-black border ${
                               item.levelLabel === "未分级"
                                 ? "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400"
                                 : "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950 dark:text-purple-300"
@@ -1347,7 +1347,7 @@ export default function VocabularyPage() {
                             e.stopPropagation();
                             playStandardTts(item.word).catch(() => {});
                           }}
-                          className="shrink-0 inline-flex items-center justify-center size-7 rounded-lg border border-sand-border bg-warm-paper text-ink hover:bg-sun-orange hover:text-white hover:border-sun-orange transition-colors"
+                          className="shrink-0 inline-flex items-center justify-center size-7 rounded-2xl border border-sand-border bg-warm-paper text-ink hover:bg-sun-orange hover:text-white hover:border-sun-orange transition-colors"
                         >
                           <Volume2Icon className="size-3.5" />
                         </button>
@@ -1383,7 +1383,7 @@ export default function VocabularyPage() {
                                   [item.id]: !prev[item.id],
                                 }));
                               }}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[11px] font-bold text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200 transition-colors"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[11px] font-bold text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200 transition-colors"
                             >
                               <LayersIcon className="size-3" />
                               <span>拆音跟读</span>
@@ -1399,7 +1399,7 @@ export default function VocabularyPage() {
                                 item.word
                               )}`}
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-rose-200 bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200 transition-colors"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200 transition-colors"
                             >
                               <MicIcon className="size-3" />
                               <span>去纠错舱练这个词</span>
@@ -1409,7 +1409,7 @@ export default function VocabularyPage() {
                           {isSplitOpen && (
                             <div
                               data-testid={`agg-split-panel-${item.word}`}
-                              className="rounded-lg border border-amber-200 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/30 p-2 flex flex-wrap items-center gap-1.5"
+                              className="rounded-2xl border border-amber-200 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/30 p-2 flex flex-wrap items-center gap-1.5"
                             >
                               {syllables.map((chunk, idx) => (
                                 <Fragment key={`${chunk}-${idx}`}>
@@ -1430,7 +1430,7 @@ export default function VocabularyPage() {
                                         );
                                       });
                                     }}
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-amber-300 bg-white hover:bg-amber-100 text-xs font-mono font-bold text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-slate-100"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-xs font-mono font-bold text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-slate-100"
                                   >
                                     <span>{chunk}</span>
                                     <Volume2Icon className="size-3 text-amber-700" />
@@ -1443,7 +1443,7 @@ export default function VocabularyPage() {
                                   e.stopPropagation();
                                   playStandardTts(item.word).catch(() => {});
                                 }}
-                                className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sun-orange text-white text-[11px] font-bold hover:bg-sun-orange-hover"
+                                className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sun-orange text-white text-[11px] font-bold hover:bg-sun-orange-hover"
                               >
                                 <Volume2Icon className="size-3" />
                                 <span>整词</span>
@@ -1461,7 +1461,7 @@ export default function VocabularyPage() {
                           type="button"
                           disabled
                           data-testid={`agg-flash-added-${item.word}`}
-                          className="w-full px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 cursor-default"
+                          className="w-full px-3 py-1.5 rounded-2xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 cursor-default"
                         >
                           ✓ 已在翻卡复习
                         </button>
@@ -1474,7 +1474,7 @@ export default function VocabularyPage() {
                             e.stopPropagation();
                             handleAddOneFlash(item);
                           }}
-                          className="w-full px-3 py-1.5 rounded-lg text-xs font-bold border border-sun-orange bg-white text-sun-orange hover:bg-sun-orange hover:text-white dark:bg-slate-900 transition-colors disabled:opacity-50"
+                          className="w-full px-3 py-1.5 rounded-2xl text-xs font-bold border border-sun-orange bg-white text-sun-orange hover:bg-sun-orange hover:text-white dark:bg-slate-900 transition-colors disabled:opacity-50"
                         >
                           {addingFlashIds[item.id] ? "加入中…" : "＋ 加入翻卡复习"}
                         </button>
@@ -1486,7 +1486,7 @@ export default function VocabularyPage() {
                       {item.shelvedDaysLeft ? (
                         <span
                           data-testid={`agg-shelved-${item.word}`}
-                          className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                          className="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300"
                         >
                           {`休息中 · ${item.shelvedDaysLeft} 天后回来`}
                         </span>
@@ -1565,7 +1565,7 @@ export default function VocabularyPage() {
                     <span className="text-[11px] font-bold text-amber-900/75 dark:text-amber-300">
                       每日新词
                     </span>
-                    <div className="inline-flex items-center rounded-lg border border-sand-border bg-white/80 p-0.5 dark:bg-slate-800">
+                    <div className="inline-flex items-center rounded-2xl border border-sand-border bg-white/80 p-0.5 dark:bg-slate-800">
                       {DAILY_NEW_LIMIT_OPTIONS.map((opt) => (
                         <button
                           key={opt}
@@ -1573,7 +1573,7 @@ export default function VocabularyPage() {
                           aria-pressed={dailyNewLimit === opt}
                           data-testid={`daily-new-limit-${opt}`}
                           onClick={() => handleChangeDailyNewLimit(opt)}
-                          className={`rounded-md px-2 py-1.5 text-xs font-bold tabular-nums transition-colors ${
+                          className={`rounded-lg px-2 py-1.5 text-xs font-bold tabular-nums transition-colors ${
                             dailyNewLimit === opt
                               ? "bg-sun-orange text-white"
                               : "text-warm-muted hover:text-ink dark:text-slate-300"
@@ -1588,7 +1588,7 @@ export default function VocabularyPage() {
                     size="sm"
                     onClick={startReview}
                     disabled={startingReview}
-                    className="gap-1.5 rounded-lg bg-sun-orange font-bold text-white shadow-none hover:bg-sun-orange-hover border-none"
+                    className="gap-1.5 rounded-2xl bg-sun-orange font-bold text-white shadow-none hover:bg-sun-orange-hover border-none"
                   >
                     {startingReview ? (
                       <LoaderIcon className="size-4 animate-spin" />
@@ -1610,7 +1610,7 @@ export default function VocabularyPage() {
                       startingRush ||
                       dueCount + Math.max(0, effectiveTotal - learnedCount) < 5
                     }
-                    className="gap-1.5 rounded-lg border border-sun-orange bg-transparent font-bold text-sun-orange hover:bg-sun-orange/10 hover:text-sun-orange shadow-none"
+                    className="gap-1.5 rounded-2xl border border-sun-orange bg-transparent font-bold text-sun-orange hover:bg-sun-orange/10 hover:text-sun-orange shadow-none"
                   >
                     {startingRush ? (
                       <LoaderIcon className="size-4 animate-spin" />
@@ -1716,7 +1716,7 @@ export default function VocabularyPage() {
                     {finalAgainMeanings.length > 0 && (
                       <div
                         data-testid="review-again-list"
-                        className="mb-5 rounded-2xl border border-rose-200 bg-rose-50/60 p-4 text-left dark:border-rose-900 dark:bg-rose-950/30"
+                        className="mb-5 rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-left dark:border-rose-900 dark:bg-rose-950/30"
                       >
                         <div className="mb-2.5 flex items-center justify-between gap-2">
                           <span className="text-xs font-black text-rose-800 dark:text-rose-200">
@@ -1727,7 +1727,7 @@ export default function VocabularyPage() {
                             size="sm"
                             data-testid="review-again-retry"
                             onClick={handleRetryAgainWords}
-                            className="h-8 rounded-lg bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
+                            className="h-8 rounded-2xl bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
                           >
                             重练这些词
                           </Button>
@@ -1749,7 +1749,7 @@ export default function VocabularyPage() {
                 ) : currentReview && showLearnCard ? (
                   <div
                     data-testid="learn-card"
-                    className="flex-1 min-h-0 flex flex-col justify-between rounded-2xl border border-sand-border bg-white dark:bg-slate-900 p-5 sm:p-8 shadow-xl"
+                    className="flex-1 min-h-0 flex flex-col justify-between rounded-xl border border-sand-border bg-white dark:bg-slate-900 p-5 sm:p-8 shadow-xl"
                   >
                     <div className="space-y-4 overflow-y-auto">
                       <div className="flex items-center justify-between gap-2">
@@ -1770,7 +1770,7 @@ export default function VocabularyPage() {
                               onEnd: () => setSpeakingLearn(false),
                             }).catch(() => setSpeakingLearn(false));
                           }}
-                          className="gap-1.5 rounded-lg border-sand-border bg-warm-paper text-xs font-bold"
+                          className="gap-1.5 rounded-2xl border-sand-border bg-warm-paper text-xs font-bold"
                         >
                           <Volume2Icon
                             className={`size-4 ${speakingLearn ? "animate-pulse" : ""}`}
@@ -1791,7 +1791,7 @@ export default function VocabularyPage() {
                       </div>
 
                       {pickMeaningGloss(currentReview) && (
-                        <div className="rounded-xl border border-sand-border bg-warm-paper/60 dark:bg-slate-800/60 px-4 py-3 text-center">
+                        <div className="rounded-md border border-sand-border bg-warm-paper/60 dark:bg-slate-800/60 px-4 py-3 text-center">
                           <p className="text-base font-bold text-ink dark:text-slate-100">
                             {pickMeaningGloss(currentReview)}
                           </p>
@@ -1799,7 +1799,7 @@ export default function VocabularyPage() {
                       )}
 
                       {currentReview.lookups?.[0]?.context?.trim() && (
-                        <div className="rounded-xl border border-sand-border/80 bg-white dark:bg-slate-950/40 px-4 py-3 space-y-1">
+                        <div className="rounded-md border border-sand-border/80 bg-white dark:bg-slate-950/40 px-4 py-3 space-y-1">
                           <div className="text-[11px] font-bold text-warm-muted">
                             语境例句
                           </div>
@@ -1820,7 +1820,7 @@ export default function VocabularyPage() {
                         type="button"
                         data-testid="learn-done-btn"
                         onClick={handleLearnDone}
-                        className="w-full sm:w-auto px-8 rounded-xl bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
+                        className="w-full sm:w-auto px-8 rounded-md bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
                       >
                         记住了，开始练习
                       </Button>
@@ -1829,7 +1829,7 @@ export default function VocabularyPage() {
                 ) : currentReview ? (
                   <>
                     <div
-                      className={`flex-1 min-h-[160px] sm:flex-none flex flex-col overflow-hidden rounded-2xl border bg-background p-4 sm:p-6 shadow-xl ${
+                      className={`flex-1 min-h-[160px] sm:flex-none flex flex-col overflow-hidden rounded-xl border bg-background p-4 sm:p-6 shadow-xl ${
                         isCurrentLeech && hasLeechHint ? "sm:h-[44vh]" : "sm:h-[52vh]"
                       }`}
                     >
@@ -1850,7 +1850,7 @@ export default function VocabularyPage() {
                     {isCurrentLeech && hasLeechHint && (
                       <div
                         data-testid="leech-hint-panel"
-                        className="shrink-0 rounded-xl border border-rose-200 bg-rose-50/80 px-4 py-2 text-xs dark:border-rose-900 dark:bg-rose-950/40"
+                        className="shrink-0 rounded-md border border-rose-200 bg-rose-50/80 px-4 py-2 text-xs dark:border-rose-900 dark:bg-rose-950/40"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2 font-bold text-rose-800 dark:text-rose-200">
@@ -1869,7 +1869,7 @@ export default function VocabularyPage() {
                               variant="outline"
                               data-testid="leech-pronounce-btn"
                               onClick={() => handleSpeakLeech(leechWord)}
-                              className="h-7 gap-1 rounded-lg border-rose-300 bg-white px-2.5 text-xs font-bold text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-200"
+                              className="h-7 gap-1 rounded-2xl border-rose-300 bg-white px-2.5 text-xs font-bold text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-200"
                             >
                               <Volume2Icon
                                 className={`size-3.5 ${speakingLeech ? "animate-pulse" : ""}`}
@@ -1917,7 +1917,7 @@ export default function VocabularyPage() {
                           to={`/pronunciation_assessments/new?text=${encodeURIComponent(
                             leechWord
                           )}`}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200 transition-colors"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-rose-300 bg-rose-50 px-3.5 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200 transition-colors"
                         >
                           <MicIcon className="size-3.5" />
                           <span>去纠错舱练这个词</span>
@@ -1967,7 +1967,7 @@ export default function VocabularyPage() {
                             data-testid={`srs-grade-${b.g}`}
                             data-suggested={isSuggested ? "true" : "false"}
                             onClick={() => handleGrade(b.g)}
-                            className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl border-2 px-2 py-2.5 sm:py-3 transition-all disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed ${
+                            className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-2 py-2.5 sm:py-3 transition-all disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed ${
                               b.cls
                             } ${isSuggested ? b.suggestCls : ""}`}
                           >
@@ -2000,7 +2000,7 @@ export default function VocabularyPage() {
                   size="sm"
                   data-testid="vocab-empty-goto-dialogues"
                   onClick={() => navigate("/dialogues")}
-                  className="rounded-lg bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
+                  className="rounded-2xl bg-sun-orange hover:bg-sun-orange-hover text-white font-bold shadow-none border-none"
                 >
                   去对话课
                 </Button>
@@ -2020,7 +2020,7 @@ export default function VocabularyPage() {
                   <ChevronLeftIcon className="size-6" />
                 </Button>
 
-                <div className="bg-background flex-1 min-w-0 h-full max-h-[600px] my-auto border p-4 sm:p-6 rounded-2xl shadow-xl flex flex-col overflow-hidden relative">
+                <div className="bg-background flex-1 min-w-0 h-full max-h-[600px] my-auto border p-4 sm:p-6 rounded-xl shadow-xl flex flex-col overflow-hidden relative">
                   {(isCurrentBrowseLeech || currentBrowseShelvedDays > 0) && (
                     <div className="mb-2 flex justify-end gap-1.5 shrink-0">
                       {currentBrowseShelvedDays > 0 && (

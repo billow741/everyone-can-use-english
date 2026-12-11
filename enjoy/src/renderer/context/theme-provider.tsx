@@ -15,7 +15,7 @@ type ThemeProviderState = {
 };
 
 const initialState: ThemeProviderState = {
-  theme: "system",
+  theme: "light",
   setTheme: () => null,
 };
 
@@ -28,9 +28,8 @@ export function ThemeProvider({
   storageKey = "vite-ui-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  );
+  // 深色模式半成品（2026-12-11 Roger 定 A）：强制浅色，忽略存量/系统深色，开关已隐藏
+  const [theme, setTheme] = useState<Theme>("light");
   const [colorScheme, setColorScheme] = useState<Omit<Theme, "system">>();
 
   useEffect(() => {
@@ -38,27 +37,18 @@ export function ThemeProvider({
 
     root.classList.remove("light", "dark");
 
-    if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light";
-
-      root.classList.add(systemTheme);
-      setColorScheme(systemTheme);
-      return;
-    }
-
-    setColorScheme(theme);
-    root.classList.add(theme);
+    root.classList.add("light");
+    root.style.colorScheme = "light";
+    setColorScheme("light");
   }, [theme]);
 
   const value = {
     theme,
     colorScheme,
-    setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme);
-      setTheme(theme);
+    setTheme: (_theme: Theme) => {
+      // 强制浅色期间忽略切换请求（深色全量做完再恢复）
+      localStorage.setItem(storageKey, "light");
+      setTheme("light");
     },
   };
 

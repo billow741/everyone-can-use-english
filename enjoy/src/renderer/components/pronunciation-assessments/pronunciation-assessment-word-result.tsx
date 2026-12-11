@@ -317,7 +317,7 @@ export const PronunciationAssessmentWordResult = (props: {
         </button>
       </PopoverTrigger>
 
-      <PopoverContent align="start" className="bg-popover border border-border shadow-lg p-3 w-72 rounded-2xl">
+      <PopoverContent align="start" className="bg-popover border border-border shadow-lg p-3 w-72 rounded-xl">
         <div className="text-sm flex items-center justify-between mb-2">
           <div className="flex items-center gap-1.5">
             <span className="font-bold text-base font-serif">{result.word}</span>
@@ -338,7 +338,7 @@ export const PronunciationAssessmentWordResult = (props: {
 
         {/* 音素分解评分 */}
         {rawPhonemes.length > 0 && (
-          <div className="my-2 p-2 rounded-xl bg-muted/50 border border-border/40">
+          <div className="my-2 p-2 rounded-md bg-muted/50 border border-border/40">
             <div className="text-[11px] text-muted-foreground font-bold mb-1">
               音素得分拆解：
             </div>
@@ -372,7 +372,7 @@ export const PronunciationAssessmentWordResult = (props: {
               onClick={() => handlePlayTts(result.word, false)}
               variant="outline"
               size="sm"
-              className={`h-7 flex-1 text-xs font-bold rounded-lg border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 gap-1 ${
+              className={`h-7 flex-1 text-xs font-bold rounded-2xl border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 gap-1 ${
                 playingTts ? "bg-amber-500/20 ring-1 ring-amber-500" : ""
               }`}
             >
@@ -383,7 +383,7 @@ export const PronunciationAssessmentWordResult = (props: {
               onClick={() => handlePlayTts(result.word, true)}
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-xs rounded-lg text-muted-foreground hover:text-foreground"
+              className="h-7 px-2 text-xs rounded-2xl text-muted-foreground hover:text-foreground"
               title="慢速慢听"
             >
               <span>🐢 慢速</span>
@@ -407,7 +407,7 @@ export const PronunciationAssessmentWordResult = (props: {
 
         {/* 针对性发音纠错建议 */}
         {hasError && (
-          <div className="mt-2 p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-900 dark:text-amber-100">
+          <div className="mt-2 p-2 rounded-md bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-900 dark:text-amber-100">
             <div className="font-bold flex items-center gap-1 mb-0.5 text-amber-800 dark:text-amber-200">
               <span>💡 敢敢纠音建议:</span>
             </div>

@@ -270,7 +270,7 @@ export function VocabReviewSpeak({
         aria-pressed={status === "recording"}
         data-testid="review-speak-btn"
         onClick={handleToggleSpeak}
-        className="min-h-[36px] gap-1.5 rounded-xl px-3 text-xs font-bold shadow-none"
+        className="min-h-[36px] gap-1.5 rounded-md px-3 text-xs font-bold shadow-none"
       >
         {status === "recording" ? (
           <>

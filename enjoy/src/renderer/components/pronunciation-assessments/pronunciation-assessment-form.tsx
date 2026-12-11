@@ -529,7 +529,7 @@ export const PronunciationAssessmentForm = (props?: {
             {currentRefText && (
               <div
                 className={cn(
-                  "rounded-2xl bg-amber-500/10 border border-amber-500/25 shadow-xs",
+                  "rounded-xl bg-amber-500/10 border border-amber-500/25 shadow-xs",
                   recordingUrl ? "p-3 sm:p-3.5" : "p-4 sm:p-5"
                 )}
               >
@@ -544,7 +544,7 @@ export const PronunciationAssessmentForm = (props?: {
                         onClick={() => {
                           navigate("/phonemes");
                         }}
-                        className="h-8 px-3 text-xs font-bold rounded-xl border-sky-400/60 bg-white/90 dark:bg-slate-900 hover:bg-sky-500 hover:text-white text-sky-700 dark:text-sky-300 gap-1.5 shadow-xs transition-colors cursor-pointer"
+                        className="h-8 px-3 text-xs font-bold rounded-md border-sky-400/60 bg-white/90 dark:bg-slate-900 hover:bg-sky-500 hover:text-white text-sky-700 dark:text-sky-300 gap-1.5 shadow-xs transition-colors cursor-pointer"
                       >
                         <span>返回自然拼读 →</span>
                       </Button>
@@ -560,7 +560,7 @@ export const PronunciationAssessmentForm = (props?: {
                             navigate(`/stories?bookId=${encodeURIComponent(bookId)}`);
                           }
                         }}
-                        className="h-8 px-3 text-xs font-bold rounded-xl border-amber-400/60 bg-white/90 dark:bg-black/30 hover:bg-[#F2A93B] hover:text-[#123B3C] text-amber-800 dark:text-amber-300 gap-1.5 shadow-xs transition-colors"
+                        className="h-8 px-3 text-xs font-bold rounded-md border-amber-400/60 bg-white/90 dark:bg-black/30 hover:bg-[#F2A93B] hover:text-[#123B3C] text-amber-800 dark:text-amber-300 gap-1.5 shadow-xs transition-colors"
                       >
                         <BookOpenIcon className="size-3.5" />
                         <span className="hidden sm:inline">
@@ -578,7 +578,7 @@ export const PronunciationAssessmentForm = (props?: {
                         onClick={() => {
                           navigate("/pronunciation_assessments");
                         }}
-                        className="h-8 px-3 text-xs font-bold rounded-xl border-amber-400/60 bg-white/90 dark:bg-black/30 hover:bg-[#F2A93B] hover:text-[#123B3C] text-amber-800 dark:text-amber-300 gap-1.5 shadow-xs transition-colors"
+                        className="h-8 px-3 text-xs font-bold rounded-md border-amber-400/60 bg-white/90 dark:bg-black/30 hover:bg-[#F2A93B] hover:text-[#123B3C] text-amber-800 dark:text-amber-300 gap-1.5 shadow-xs transition-colors"
                       >
                         <ArrowLeftIcon className="size-3.5" />
                         <span>返回发音纠错 →</span>
@@ -611,7 +611,7 @@ export const PronunciationAssessmentForm = (props?: {
                         data-testid="clause-prev-btn"
                         disabled={activeClauseIndex === 0 || submitting}
                         onClick={() => handleSelectClause(activeClauseIndex - 1)}
-                        className="h-7 px-2.5 text-xs font-bold rounded-lg border-amber-400/60 bg-background/80 hover:bg-amber-500/15 gap-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                        className="h-7 px-2.5 text-xs font-bold rounded-2xl border-amber-400/60 bg-background/80 hover:bg-amber-500/15 gap-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                       >
                         <ChevronLeftIcon className="size-3.5" />
                         <span>上一句</span>
@@ -623,7 +623,7 @@ export const PronunciationAssessmentForm = (props?: {
                         data-testid="clause-next-btn"
                         disabled={activeClauseIndex >= clauses.length - 1 || submitting}
                         onClick={() => handleSelectClause(activeClauseIndex + 1)}
-                        className="h-7 px-2.5 text-xs font-bold rounded-lg border-amber-400/60 bg-background/80 hover:bg-amber-500/15 gap-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                        className="h-7 px-2.5 text-xs font-bold rounded-2xl border-amber-400/60 bg-background/80 hover:bg-amber-500/15 gap-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                       >
                         <span>下一句</span>
                         <ChevronRightIcon className="size-3.5" />
@@ -654,7 +654,7 @@ export const PronunciationAssessmentForm = (props?: {
                         🌱 自然拼读 Phase {phonicsWord.phase} · L{phonicsWord.lesson}
                       </span>
                       {phonicsWord.sounds && phonicsWord.sounds.length > 0 && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-2xl text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800">
                           核心音：{phonicsWord.sounds.join(" · ")}
                         </span>
                       )}
@@ -679,7 +679,7 @@ export const PronunciationAssessmentForm = (props?: {
                                 e.stopPropagation();
                                 playPhonicsTokenSound(soundToken);
                               }}
-                              className={`px-2.5 py-1 rounded-lg text-xs font-black border transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-xs ${
+                              className={`px-2.5 py-1 rounded-2xl text-xs font-black border transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-xs ${
                                 isVowel
                                   ? "bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-700"
                                   : "bg-sky-50 text-sky-700 border-sky-300 hover:bg-sky-100 dark:bg-sky-950 dark:text-sky-300 dark:border-sky-700"
@@ -700,7 +700,7 @@ export const PronunciationAssessmentForm = (props?: {
 
             {/* B6: ① 听一遍【外教标准发音示范（声波 + 蓝点音调）】 */}
             {effectiveDemoAudio && !recordingUrl && (
-              <div className="p-4 rounded-2xl bg-white dark:bg-slate-950 border border-blue-200/90 dark:border-blue-900/50 shadow-xs">
+              <div className="p-4 rounded-xl bg-white dark:bg-slate-950 border border-blue-200/90 dark:border-blue-900/50 shadow-xs">
                 <div className="flex items-center justify-between mb-2 text-xs flex-wrap gap-2">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-500 text-white font-black text-xs shadow-xs">
                     1. 听原声
@@ -745,7 +745,7 @@ export const PronunciationAssessmentForm = (props?: {
             )}
 
             {/* ② 跟着读 / 录音卡片 */}
-            <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-card shadow-xs">
+            <div className="p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-card shadow-xs">
               <div className="flex items-center justify-between mb-3 text-xs">
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F2A93B] text-[#123B3C] font-black text-xs shadow-xs">
                   2. 跟读录音
@@ -800,7 +800,7 @@ export const PronunciationAssessmentForm = (props?: {
               {recordingUrl && hasRefText && wordSttState.status === "loading" && (
                 <div
                   data-testid="word-signal-loading"
-                  className="w-full mt-3 rounded-xl border border-indigo-200/45 dark:border-indigo-900/25 bg-indigo-50/20 dark:bg-indigo-950/10 px-3 py-2 flex items-center gap-2 text-[11px] sm:text-xs text-muted-foreground"
+                  className="w-full mt-3 rounded-md border border-indigo-200/45 dark:border-indigo-900/25 bg-indigo-50/20 dark:bg-indigo-950/10 px-3 py-2 flex items-center gap-2 text-[11px] sm:text-xs text-muted-foreground"
                 >
                   <LoaderIcon className="size-3 animate-spin text-indigo-400 shrink-0" />
                   <span>识别中…</span>
@@ -812,7 +812,7 @@ export const PronunciationAssessmentForm = (props?: {
                   data-testid="word-signal-card"
                   aria-live="polite"
                   className={cn(
-                    "w-full mt-3 rounded-xl border px-3 py-2",
+                    "w-full mt-3 rounded-md border px-3 py-2",
                     wordSignal.allMatched
                       ? "border-emerald-200/50 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/15"
                       : "border-amber-200/50 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-950/15"
@@ -835,7 +835,7 @@ export const PronunciationAssessmentForm = (props?: {
                         {wordSignal.missedWords.map((item, idx) => (
                           <li
                             key={`${item.norm}-${idx}`}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-background/80 border border-amber-200/60 dark:border-amber-800/60 text-[11px] font-semibold text-foreground"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-background/80 border border-amber-200/60 dark:border-amber-800/60 text-[11px] font-semibold text-foreground"
                           >
                             <span>{item.display}</span>
                             {item.heardLike && (
@@ -853,7 +853,7 @@ export const PronunciationAssessmentForm = (props?: {
 
               {/* 学员录音后展示声学波形与单轨音调预览（仅无示范音/无参考文本、语调卡不挂载时兜底显示） */}
               {recordingUrl && !effectiveDemoAudio && (
-                <div className="w-full mt-3 p-4 rounded-xl bg-pink-50/50 dark:bg-pink-950/20 border border-pink-200 dark:border-pink-900/50 space-y-2">
+                <div className="w-full mt-3 p-4 rounded-md bg-pink-50/50 dark:bg-pink-950/20 border border-pink-200 dark:border-pink-900/50 space-y-2">
                   <div className="flex items-center justify-between text-xs flex-wrap gap-2">
                     <span className="flex items-center gap-1.5 font-bold text-pink-600 dark:text-pink-400">
                       <MicIcon className="size-3.5" />
@@ -883,7 +883,7 @@ export const PronunciationAssessmentForm = (props?: {
 
               {/* B2: 录完后收成紧凑行 (~56px)，置于词级信号卡之后 */}
               {recordingUrl ? (
-                <div className="w-full mt-3 min-h-14 px-3 sm:px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-2 shadow-xs">
+                <div className="w-full mt-3 min-h-14 px-3 sm:px-4 py-2 rounded-md bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-2 shadow-xs">
                   <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                     <div className="size-7 sm:size-8 rounded-full bg-[#F2A93B] text-[#123B3C] flex items-center justify-center shadow-xs shrink-0">
                       <MicIcon className="size-3.5 sm:size-4" />
@@ -904,7 +904,7 @@ export const PronunciationAssessmentForm = (props?: {
                           recorderRef.current?.start();
                         }, 80);
                       }}
-                      className="h-8 px-2.5 sm:px-3 text-xs font-bold rounded-xl border-amber-400 bg-background text-amber-800 dark:text-amber-300 hover:bg-[#F2A93B] hover:text-[#123B3C] gap-1 transition-colors cursor-pointer shadow-2xs"
+                      className="h-8 px-2.5 sm:px-3 text-xs font-bold rounded-md border-amber-400 bg-background text-amber-800 dark:text-amber-300 hover:bg-[#F2A93B] hover:text-[#123B3C] gap-1 transition-colors cursor-pointer shadow-2xs"
                     >
                       <MicIcon className="size-3" />
                       <span>重新录音</span>
@@ -916,7 +916,7 @@ export const PronunciationAssessmentForm = (props?: {
                       onClick={() => {
                         form.resetField("recordingFile");
                       }}
-                      className="h-8 px-2 text-[11px] sm:text-xs text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg font-bold gap-1 cursor-pointer"
+                      className="h-8 px-2 text-[11px] sm:text-xs text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-2xl font-bold gap-1 cursor-pointer"
                     >
                       <XIcon className="size-3" />
                       <span>删除录音</span>
@@ -960,7 +960,7 @@ export const PronunciationAssessmentForm = (props?: {
                 form.handleSubmit(onSubmit)();
               }}
               className={cn(
-                "w-full h-12 rounded-xl transition-all text-sm md:text-base gap-2 font-bold",
+                "w-full h-12 rounded-md transition-all text-sm md:text-base gap-2 font-bold",
                 !watchedRecordingFile
                   ? "bg-muted text-muted-foreground border border-border/60 cursor-not-allowed hover:bg-muted"
                   : "bg-[#F2A93B] hover:bg-[#E0992E] text-[#123B3C] shadow-md cursor-pointer active:scale-[0.99]"

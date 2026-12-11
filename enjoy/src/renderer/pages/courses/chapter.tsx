@@ -290,7 +290,7 @@ export default () => {
                     setCurrentStep(tab.step as any);
                     setSearchParams({ step: String(tab.step) }, { replace: true });
                   }}
-                  className={`flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all ${
+                  className={`flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                     active
                       ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-orange-500/20 scale-[1.02]"
                       : "text-muted-foreground hover:bg-muted"
@@ -303,7 +303,7 @@ export default () => {
             })}
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-1 rounded-2xl bg-amber-500/10 text-amber-500 text-xs font-bold">
+          <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-500/10 text-amber-500 text-xs font-bold">
             <Coins className="w-3.5 h-3.5" />
             <span>通关奖励: 3 星 + 金币</span>
           </div>
@@ -313,12 +313,12 @@ export default () => {
         {currentStep === 1 && (
           <div className="space-y-4 animate-in fade-in duration-300">
             {/* 控制条 */}
-            <div className="flex items-center justify-between bg-muted/40 p-4 rounded-2xl border border-border">
+            <div className="flex items-center justify-between bg-muted/40 p-4 rounded-xl border border-border">
               <div className="flex items-center gap-3">
                 <Button
                   onClick={handleToggleAutoPlayAll}
                   variant={autoPlayAll ? "destructive" : "default"}
-                  className="rounded-xl gap-2 font-bold bg-amber-500 hover:bg-amber-600 text-white"
+                  className="rounded-md gap-2 font-bold bg-amber-500 hover:bg-amber-600 text-white"
                 >
                   {autoPlayAll ? (
                     <>
@@ -332,13 +332,13 @@ export default () => {
                   )}
                 </Button>
 
-                <div className="flex items-center gap-1 bg-card border border-border rounded-xl p-1 text-xs">
+                <div className="flex items-center gap-1 bg-card border border-border rounded-md p-1 text-xs">
                   <span className="text-muted-foreground px-2">语速:</span>
                   {[0.8, 1.0].map((s) => (
                     <button
                       key={s}
                       onClick={() => setAudioSpeed(s)}
-                      className={`px-2 py-0.5 rounded-lg font-bold ${
+                      className={`px-2 py-0.5 rounded-2xl font-bold ${
                         audioSpeed === s
                           ? "bg-amber-500 text-white"
                           : "text-muted-foreground hover:bg-muted"
@@ -362,7 +362,7 @@ export default () => {
                 return (
                   <div
                     key={item.id}
-                    className={`relative p-5 rounded-2xl border transition-all duration-200 ${
+                    className={`relative p-5 rounded-xl border transition-all duration-200 ${
                       isPlaying
                         ? "bg-amber-500/5 border-amber-500/50 shadow-md ring-1 ring-amber-500/20"
                         : "bg-card border-border hover:border-amber-500/30"
@@ -370,7 +370,7 @@ export default () => {
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start gap-4">
-                        <span className="w-7 h-7 rounded-xl bg-muted font-bold text-xs text-muted-foreground flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-7 h-7 rounded-md bg-muted font-bold text-xs text-muted-foreground flex items-center justify-center shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
 
@@ -396,7 +396,7 @@ export default () => {
                                 item.targetPhoneme!.replace(/\//g, "")
                               )
                             }
-                            className="px-2.5 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 font-mono text-xs font-bold border border-amber-500/20"
+                            className="px-2.5 py-1 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 font-mono text-xs font-bold border border-amber-500/20"
                           >
                             {item.targetPhoneme} 3D
                           </button>
@@ -434,7 +434,7 @@ export default () => {
             <div className="pt-4 flex justify-end">
               <Button
                 onClick={() => setCurrentStep(2)}
-                className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl gap-2 px-6"
+                className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-md gap-2 px-6"
               >
                 进入下一步：敢敢领读与跟读评测 <ArrowRight className="w-4 h-4" />
               </Button>
@@ -445,7 +445,7 @@ export default () => {
         {/* 步骤 2：敢敢领读与声学评测 */}
         {currentStep === 2 && (
           <div className="space-y-4 animate-in fade-in duration-300">
-            <div className="bg-orange-500/10 border border-orange-500/20 rounded-2xl p-4 flex items-center gap-3 text-orange-600 text-xs sm:text-sm font-semibold">
+            <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-4 flex items-center gap-3 text-orange-600 text-xs sm:text-sm font-semibold">
               <span className="text-xl">🎙️</span>
               <span>
                 先听外教纯正示范，再点击麦克风模仿大声朗读，实时调取声学算法精准诊断！
@@ -461,7 +461,7 @@ export default () => {
                 return (
                   <div
                     key={item.id}
-                    className="p-5 rounded-2xl bg-card border border-border space-y-4"
+                    className="p-5 rounded-xl bg-card border border-border space-y-4"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="space-y-1">
@@ -479,7 +479,7 @@ export default () => {
                           size="sm"
                           variant="outline"
                           onClick={() => playAudio(item.audioUrl, `ref-${item.id}`)}
-                          className="rounded-xl gap-1.5 text-xs font-bold"
+                          className="rounded-md gap-1.5 text-xs font-bold"
                         >
                           <Volume2 className="w-3.5 h-3.5 text-blue-500" /> 原声示范
                         </Button>
@@ -494,7 +494,7 @@ export default () => {
                               startRecording(item.id);
                             }
                           }}
-                          className={`rounded-xl gap-1.5 text-xs font-bold text-white transition-all ${
+                          className={`rounded-md gap-1.5 text-xs font-bold text-white transition-all ${
                             isRecording
                               ? "bg-red-500 hover:bg-red-600 animate-pulse"
                               : "bg-orange-500 hover:bg-orange-600"
@@ -508,7 +508,7 @@ export default () => {
 
                     {/* 录音结果反馈 */}
                     {score !== undefined && (
-                      <div className="bg-muted/40 p-3.5 rounded-xl border border-border/80 flex items-center justify-between gap-4">
+                      <div className="bg-muted/40 p-3.5 rounded-md border border-border/80 flex items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                           <div
                             className={`w-10 h-10 rounded-full flex items-center justify-center font-black text-sm text-white ${
@@ -553,13 +553,13 @@ export default () => {
               <Button
                 variant="outline"
                 onClick={() => setCurrentStep(1)}
-                className="rounded-xl gap-2"
+                className="rounded-md gap-2"
               >
                 <ArrowLeft className="w-4 h-4" /> 返回磨耳朵
               </Button>
               <Button
                 onClick={() => setCurrentStep(3)}
-                className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl gap-2 px-6"
+                className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-md gap-2 px-6"
               >
                 进入下一步：核心词汇精学 <ArrowRight className="w-4 h-4" />
               </Button>
@@ -574,7 +574,7 @@ export default () => {
               {unit.keywords.map((kw, i) => (
                 <div
                   key={i}
-                  className="bg-card border border-border rounded-2xl p-6 space-y-3 shadow-sm hover:border-amber-500/50 transition-all"
+                  className="bg-card border border-border rounded-xl p-6 space-y-3 shadow-sm hover:border-amber-500/50 transition-all"
                 >
                   <div className="flex items-center justify-between">
                     <div>
@@ -585,14 +585,14 @@ export default () => {
                         {kw.ipa}
                       </div>
                     </div>
-                    <span className="text-2xl font-extrabold px-3 py-1 rounded-xl bg-amber-500/10 text-amber-600">
+                    <span className="text-2xl font-extrabold px-3 py-1 rounded-md bg-amber-500/10 text-amber-600">
                       {kw.zh}
                     </span>
                   </div>
 
                   <Separator />
 
-                  <div className="text-xs text-muted-foreground bg-muted/40 p-3 rounded-xl border border-border/50">
+                  <div className="text-xs text-muted-foreground bg-muted/40 p-3 rounded-md border border-border/50">
                     💡 <strong>少儿记忆秘诀：</strong>
                     {kw.hint}
                   </div>
@@ -604,13 +604,13 @@ export default () => {
               <Button
                 variant="outline"
                 onClick={() => setCurrentStep(2)}
-                className="rounded-xl gap-2"
+                className="rounded-md gap-2"
               >
                 <ArrowLeft className="w-4 h-4" /> 返回跟读打分
               </Button>
               <Button
                 onClick={() => setCurrentStep(4)}
-                className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl gap-2 px-6"
+                className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-md gap-2 px-6"
               >
                 进入终极挑战：趣味闯关测验 <ArrowRight className="w-4 h-4" />
               </Button>
@@ -648,7 +648,7 @@ export default () => {
                   </div>
 
                   {/* 英文句子与播放按钮 */}
-                  <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-5 flex items-center justify-between gap-4">
+                  <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-5 flex items-center justify-between gap-4">
                     <div className="text-xl sm:text-2xl font-black text-foreground">
                       "{unit.sections.quiz[quizIndex].englishText}"
                     </div>
@@ -692,7 +692,7 @@ export default () => {
                           key={optIdx}
                           disabled={hasAnswered}
                           onClick={() => handleSelectQuizOption(optIdx)}
-                          className={`w-full p-4 rounded-2xl border text-left text-sm font-semibold transition-all flex items-center justify-between ${btnStyle}`}
+                          className={`w-full p-4 rounded-xl border text-left text-sm font-semibold transition-all flex items-center justify-between ${btnStyle}`}
                         >
                           <span>{opt}</span>
                           {hasAnswered && isCorrect && (
@@ -706,13 +706,13 @@ export default () => {
                   {/* 答题后解析与下一题 */}
                   {selectedAnswers[quizIndex] !== undefined && (
                     <div className="pt-4 space-y-4 animate-in fade-in">
-                      <div className="p-3.5 bg-muted/60 rounded-xl text-xs text-muted-foreground">
+                      <div className="p-3.5 bg-muted/60 rounded-md text-xs text-muted-foreground">
                         💡 {unit.sections.quiz[quizIndex].explain}
                       </div>
 
                       <Button
                         onClick={handleNextQuiz}
-                        className="w-full py-6 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-base shadow-md shadow-amber-500/20"
+                        className="w-full py-6 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-base shadow-md shadow-amber-500/20"
                       >
                         {quizIndex < unit.sections.quiz.length - 1
                           ? "回答下一题 ➔"
@@ -755,14 +755,14 @@ export default () => {
               <div className="space-y-2 pt-2">
                 <Button
                   onClick={() => navigate("/courses")}
-                  className="w-full py-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 text-white font-bold text-sm shadow-md"
+                  className="w-full py-5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 text-white font-bold text-sm shadow-md"
                 >
                   返回探索学院地图
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => setShowVictoryModal(false)}
-                  className="w-full py-5 rounded-2xl text-xs"
+                  className="w-full py-5 rounded-xl text-xs"
                 >
                   留在此页复习
                 </Button>

@@ -123,8 +123,8 @@ export const YoutubeVideosSegment = (props: { channel: string }) => {
           <DialogHeader>
             <DialogTitle>{t("downloadVideo")}</DialogTitle>
           </DialogHeader>
-          <div className="flex items-center mb-4 bg-muted rounded-lg">
-            <div className="aspect-square h-28 overflow-hidden rounded-l-lg">
+          <div className="flex items-center mb-4 bg-muted rounded-2xl">
+            <div className="aspect-square h-28 overflow-hidden rounded-l-2xl">
               <img
                 src={selectedVideo?.thumbnail}
                 alt={selectedVideo?.title}
@@ -190,7 +190,7 @@ const YoutubeVideoCard = (props: {
 
   return (
     <div onClick={onClick} className="w-64 cursor-pointer">
-      <div className="aspect-[16/9] border rounded-lg overflow-hidden relative mb-4">
+      <div className="aspect-[16/9] border rounded-2xl overflow-hidden relative mb-4">
         <img
           src={video.thumbnail}
           alt={video.title}

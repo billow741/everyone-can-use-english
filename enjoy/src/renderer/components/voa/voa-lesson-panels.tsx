@@ -101,9 +101,9 @@ export const VoaBlindModePanel: React.FC<VoaBlindModePanelProps> = ({
   return (
     <div
       data-testid={`${testIdPrefix}-blind-panel`}
-      className="rounded-2xl border border-[#D3E4DE] bg-white p-6 sm:p-8 text-center space-y-4 shadow-sm"
+      className="rounded-xl border border-[#D3E4DE] bg-white p-6 sm:p-8 text-center space-y-4 shadow-sm"
     >
-      <div className="mx-auto size-14 rounded-2xl bg-[#E7F2EF] text-[#0F7B7A] flex items-center justify-center">
+      <div className="mx-auto size-14 rounded-xl bg-[#E7F2EF] text-[#0F7B7A] flex items-center justify-center">
         <Headphones className="size-7" aria-hidden="true" />
       </div>
       <div className="space-y-1.5 max-w-md mx-auto">
@@ -213,7 +213,7 @@ export const VoaWarmupVocab: React.FC<VoaWarmupVocabProps> = ({
   return (
     <div
       data-testid={`${testIdPrefix}-warmup-vocab`}
-      className="rounded-2xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 shadow-2xs"
+      className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 shadow-2xs"
     >
       <details
         open={isOpen}
@@ -246,7 +246,7 @@ export const VoaWarmupVocab: React.FC<VoaWarmupVocabProps> = ({
                   data-testid={`${testIdPrefix}-warmup-word-${idx}`}
                   onClick={() => handleSpeak(item.word)}
                   aria-label={`朗读生词 ${item.word}`}
-                  className={`w-full text-left min-h-[44px] rounded-xl border px-3 py-2.5 transition-colors cursor-pointer ${
+                  className={`w-full text-left min-h-[44px] rounded-md border px-3 py-2.5 transition-colors cursor-pointer ${
                     canFav ? "pr-11" : ""
                   } ${
                     isSpeaking
@@ -375,11 +375,11 @@ export const VoaQuizPanel: React.FC<VoaQuizPanelProps> = ({
     <section
       aria-label="小测一下"
       data-testid="voa-quiz-panel"
-      className="rounded-2xl border border-[#D3E4DE] bg-white p-4 sm:p-5 space-y-4 shadow-sm"
+      className="rounded-xl border border-[#D3E4DE] bg-white p-4 sm:p-5 space-y-4 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E7F2EF]">
         <div className="flex items-center gap-2">
-          <span className="size-8 rounded-xl bg-[#E7F2EF] text-[#0F7B7A] flex items-center justify-center shrink-0">
+          <span className="size-8 rounded-md bg-[#E7F2EF] text-[#0F7B7A] flex items-center justify-center shrink-0">
             <Sparkles className="size-4" aria-hidden="true" />
           </span>
           <div>
@@ -412,7 +412,7 @@ export const VoaQuizPanel: React.FC<VoaQuizPanelProps> = ({
       {completed && (
         <div
           data-testid="voa-quiz-completed"
-          className="rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-emerald-800 flex items-center gap-2"
+          className="rounded-md border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-emerald-800 flex items-center gap-2"
         >
           <CheckCircle2 className="size-4 text-emerald-600 shrink-0" aria-hidden="true" />
           <span>已完成理解检验（{questions.length}/{questions.length} 题全对），本课已标记听完！</span>
@@ -429,7 +429,7 @@ export const VoaQuizPanel: React.FC<VoaQuizPanelProps> = ({
             <div
               key={`${chapter}-q-${qIdx}`}
               data-testid={`voa-quiz-question-${qIdx}`}
-              className="rounded-xl border border-[#E7F2EF] bg-[#F3FAF8]/50 p-3.5 space-y-2.5"
+              className="rounded-md border border-[#E7F2EF] bg-[#F3FAF8]/50 p-3.5 space-y-2.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-sm font-bold text-[#123B3C] leading-snug">
@@ -455,7 +455,7 @@ export const VoaQuizPanel: React.FC<VoaQuizPanelProps> = ({
                       disabled={completed || isSolved}
                       data-testid={`voa-quiz-q${qIdx}-opt${optIdx}`}
                       onClick={() => handleSelectOption(qIdx, optIdx)}
-                      className={`w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors ${
+                      className={`w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-md border text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors ${
                         isRightPicked
                           ? "border-emerald-500 bg-emerald-50 text-emerald-800 font-bold"
                           : isWrongPicked
@@ -589,11 +589,11 @@ export const FablesQuizPanel: React.FC<FablesQuizPanelProps> = ({
     <section
       aria-label="理解检验"
       data-testid="fables-quiz-panel"
-      className="rounded-2xl border border-[#D3E4DE] bg-white p-4 sm:p-5 space-y-4 shadow-sm"
+      className="rounded-xl border border-[#D3E4DE] bg-white p-4 sm:p-5 space-y-4 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E7F2EF]">
         <div className="flex items-center gap-2">
-          <span className="size-8 rounded-xl bg-[#E7F2EF] text-[#0F7B7A] flex items-center justify-center shrink-0">
+          <span className="size-8 rounded-md bg-[#E7F2EF] text-[#0F7B7A] flex items-center justify-center shrink-0">
             <Sparkles className="size-4" aria-hidden="true" />
           </span>
           <div>
@@ -628,7 +628,7 @@ export const FablesQuizPanel: React.FC<FablesQuizPanelProps> = ({
       {completed && (
         <div
           data-testid="fables-quiz-completed"
-          className="rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-emerald-800 flex items-center gap-2"
+          className="rounded-md border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-emerald-800 flex items-center gap-2"
         >
           <CheckCircle2 className="size-4 text-emerald-600 shrink-0" aria-hidden="true" />
           <span>已完成理解检验（{questions.length}/{questions.length} 题全对），本则已标记听完！</span>
@@ -646,7 +646,7 @@ export const FablesQuizPanel: React.FC<FablesQuizPanelProps> = ({
             <div
               key={`${chapter}-fq-${qIdx}`}
               data-testid={`fables-quiz-question-${qIdx}`}
-              className="rounded-xl border border-[#E7F2EF] bg-[#F3FAF8]/50 p-3.5 space-y-2.5"
+              className="rounded-md border border-[#E7F2EF] bg-[#F3FAF8]/50 p-3.5 space-y-2.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-sm font-bold text-[#123B3C] leading-snug">
@@ -673,7 +673,7 @@ export const FablesQuizPanel: React.FC<FablesQuizPanelProps> = ({
                       aria-pressed={isSelected}
                       data-testid={`fables-quiz-option-${qIdx}-${optIdx}`}
                       onClick={() => handleSelectOption(qIdx, optIdx)}
-                      className={`w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors ${
+                      className={`w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-md border text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors ${
                         isRightGraded
                           ? "border-emerald-500 bg-emerald-50 text-emerald-800 font-bold"
                           : isWrongGraded
@@ -714,7 +714,7 @@ export const FablesQuizPanel: React.FC<FablesQuizPanelProps> = ({
           disabled={completed}
           data-testid="fables-quiz-submit"
           onClick={handleSubmit}
-          className={`min-h-[44px] px-5 py-2 rounded-xl text-sm font-bold transition-all shrink-0 ${
+          className={`min-h-[44px] px-5 py-2 rounded-md text-sm font-bold transition-all shrink-0 ${
             completed
               ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default"
               : "bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white shadow-sm active:scale-95 cursor-pointer"

@@ -441,10 +441,10 @@ export const StoryBookCard: React.FC<StoryBookCardProps> = ({
       <Link
         to={`/listening/${summary.book}`}
         data-testid={`listening-book-card-${summary.book}`}
-        className="group block rounded-2xl border border-[#D3E4DE] dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0F7B7A] overflow-hidden transition-colors"
+        className="group block rounded-xl border border-[#D3E4DE] dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#0F7B7A] overflow-hidden transition-colors"
       >
         <article className="flex items-stretch gap-3 p-3">
-          <div className="relative w-28 shrink-0 aspect-[4/3] rounded-xl overflow-hidden bg-[#E7F2EF]">
+          <div className="relative w-28 shrink-0 aspect-[4/3] rounded-md overflow-hidden bg-[#E7F2EF]">
             <img
               src={summary.coverUrl}
               alt=""
@@ -860,7 +860,7 @@ export function ListeningShelfSection({
               key={book.book}
               to={`/listening/${book.book}`}
               data-testid={`listening-book-${book.book}-${level}`}
-              className="group flex flex-col w-44 rounded-2xl border bg-card shadow-none hover:shadow-md transition-all overflow-hidden border-sand-border dark:border-slate-800 hover:border-sun-orange card-hover-lift"
+              className="group flex flex-col w-44 rounded-xl border bg-card shadow-none hover:shadow-md transition-all overflow-hidden border-sand-border dark:border-slate-800 hover:border-sun-orange card-hover-lift"
             >
               <div className="relative h-28 bg-muted flex items-center justify-center overflow-hidden">
                 {book.cover_url ? (
