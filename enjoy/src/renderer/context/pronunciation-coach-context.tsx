@@ -22,13 +22,15 @@ export interface PronunciationCoachOptions {
   };
   onSuccess?: (assessment: PronunciationAssessmentType) => void;
   onCancel?: () => void;
+  /** true 时评测成功后只关弹窗回填分数，不跳评测详情页（如诊断测弹窗内完成） */
+  stayInPlace?: boolean;
 }
 
 interface PronunciationCoachContextType {
   isOpen: boolean;
   options: PronunciationCoachOptions | null;
   openAssessment: (options: PronunciationCoachOptions) => void;
-  closeAssessment: () => void;
+  closeAssessment: (opts?: { notifyCancel?: boolean }) => void;
   lastAssessment: PronunciationAssessmentType | null;
   setLastAssessment: (assessment: PronunciationAssessmentType | null) => void;
 }
@@ -54,8 +56,8 @@ export const PronunciationCoachProvider: React.FC<{ children: React.ReactNode }>
     setIsOpen(true);
   }, []);
 
-  const closeAssessment = useCallback(() => {
-    if (options?.onCancel) {
+  const closeAssessment = useCallback((opts?: { notifyCancel?: boolean }) => {
+    if (opts?.notifyCancel !== false && options?.onCancel) {
       try {
         options.onCancel();
       } catch (err) {

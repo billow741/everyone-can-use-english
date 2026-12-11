@@ -321,7 +321,8 @@ export const DiagnosticDialog = ({
       referenceText: current.target,
       audioUrl: current.audioUrl || ttsUrl(current.target),
       source: "custom",
-      contextTitle: `${level} 诊断测 · ${current.focus}`,
+      contextTitle: `${level} 诊断测`,
+      stayInPlace: true,
       onSuccess: (assessment: any) => {
         const score = extractPlacementScore(assessment);
         if (score === null) {
@@ -375,7 +376,7 @@ export const DiagnosticDialog = ({
           <div className="space-y-4" data-testid="diagnostic-quiz">
             <div className="flex items-center justify-between text-[11px] font-black text-ink-muted">
               <span>
-                第 {idx + 1} / {questions.length} 题 · {current.focus}
+                第 {idx + 1} / {questions.length} 题
               </span>
               <span>{current.kind === "read" ? "朗读" : "听辨"}</span>
             </div>

@@ -75,10 +75,14 @@ export const GlobalPronunciationAssessmentModal: React.FC = () => {
               }
             }
             if (createdResult?.measurementMode === "sampled") {
-              closeAssessment();
+              closeAssessment({ notifyCancel: false });
               return;
             }
-            closeAssessment();
+            if (options.stayInPlace) {
+              closeAssessment({ notifyCancel: false });
+              return;
+            }
+            closeAssessment({ notifyCancel: false });
             const bookMeta = options.bookMeta;
             const queryParts: string[] = [];
             if (bookMeta?.bookId) {
