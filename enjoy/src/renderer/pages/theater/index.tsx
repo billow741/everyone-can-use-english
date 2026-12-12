@@ -9,6 +9,15 @@ import {
 import {
   getCultureCatalog,
   getUserPassport,
+  syncPassportWithCloud,
+  CULTURE_ROUTES,
+  getRouteProgress,
+  computeCultureBadges,
+  getSlideDifficulty,
+  DIFFICULTY_LABEL,
+  normalizeRegion,
+  getDisplayTitle,
+  getDisplayTitleZh,
   CultureSlide,
   UserPassport,
 } from "@renderer/lib/culture-service";
@@ -41,12 +50,16 @@ const THEATER_CATEGORIES = [
   { id: "友情社交", label: "友情社交", icon: "🎁" },
 ];
 
+// D2 region 归一后筛选口径：国家 · 主题类别
 const WORLD_REGIONS = [
   { id: "all", label: "全部站点", icon: "🌍" },
-  { id: "英格兰", label: "英格兰名胜", icon: "🏰" },
-  { id: "美国", label: "美国传奇", icon: "🗽" },
-  { id: "美食", label: "地道美食", icon: "🫖" },
-  { id: "历史", label: "历史人文", icon: "📜" },
+  { id: "英国", label: "英国", icon: "🏰" },
+  { id: "美国", label: "美国", icon: "🗽" },
+  { id: "美食生活", label: "美食生活", icon: "🫖" },
+  { id: "历史人文", label: "历史人文", icon: "📜" },
+  { id: "文学人物", label: "文学人物", icon: "📚" },
+  { id: "自然地理", label: "自然地理", icon: "🏞️" },
+  { id: "艺术娱乐", label: "艺术娱乐", icon: "🎭" },
 ];
 
 type WorldLevelFilter = "all" | "A2" | "B1";
@@ -107,8 +120,12 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
   const [lastVisitId, setLastVisitId] = useState<string | null>(() => readWorldLastVisitId());
   const [passport, setPassport] = useState<UserPassport>({
     collectedStamps: [],
+    readingStamps: [],
+    pronunciationStamps: [],
+    pronunciationBest: {},
     quizPassedSlides: [],
     totalCoins: 0,
+    updatedAt: 0,
   });
 
   const worldSearchId = useId();
@@ -171,6 +188,10 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
       setSlides(cat.slides);
       setWorldLevels(levelMap);
       setPassport(getUserPassport());
+      // D1 护照上云：本地先秒开，云端合并（并集/取大）后刷新；未部署时静默回落
+      syncPassportWithCloud().then((merged) => {
+        if (mounted) setPassport(merged);
+      });
       setLastVisitId(readWorldLastVisitId());
       setWorldLoading(false);
     });
@@ -207,34 +228,8 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
   const filteredSlides = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return slides.filter((s) => {
-      if (selectedWorldRegion !== "all") {
-        if (
-          selectedWorldRegion === "英格兰" &&
-          !s.region.includes("英格兰") &&
-          !s.region.includes("伦敦")
-        ) {
-          return false;
-        }
-        if (selectedWorldRegion === "美国" && !s.region.includes("美国")) {
-          return false;
-        }
-        if (
-          selectedWorldRegion === "美食" &&
-          !s.region.includes("美食") &&
-          !s.region.includes("生活") &&
-          !s.titleZh.includes("茶") &&
-          !s.titleZh.includes("肉")
-        ) {
-          return false;
-        }
-        if (
-          selectedWorldRegion === "历史" &&
-          !s.region.includes("历史") &&
-          !s.region.includes("肯特") &&
-          !s.region.includes("联合王国")
-        ) {
-          return false;
-        }
+      if (selectedWorldRegion !== "all" && !normalizeRegion(s).includes(selectedWorldRegion)) {
+        return false;
       }
 
       if (selectedWorldLevel !== "all" && worldLevels[s.id] !== selectedWorldLevel) {
@@ -246,7 +241,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
       }
 
       if (q) {
-        const hay = `${s.title} ${s.titleZh} ${s.tagline} ${s.intro}`.toLowerCase();
+        const hay = `${getDisplayTitle(s)} ${getDisplayTitleZh(s)} ${normalizeRegion(s)} ${s.tagline} ${s.intro}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
 
@@ -487,7 +482,10 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                 </div>
                 <div className="flex items-center gap-1.5 bg-white border border-[#D3E4DE] text-[#123B3C] px-3 py-1.5 rounded-md shadow-2xs">
                   <span>📮</span>
-                  <span className="tabular-nums">已收集邮戳：{passport.collectedStamps.length} 枚</span>
+                  <span className="tabular-nums" data-testid="world-reading-stamps">📖 阅读章：{passport.readingStamps.length} 枚</span>
+                </div>
+                <div className="flex items-center gap-1.5 bg-white border border-[#D3E4DE] text-[#123B3C] px-3 py-1.5 rounded-md shadow-2xs">
+                  <span className="tabular-nums" data-testid="world-pronunciation-stamps">🎙️ 发音章：{passport.pronunciationStamps.length} 枚</span>
                 </div>
                 <div className="flex items-center gap-1.5 bg-white border border-[#D3E4DE] text-[#123B3C] px-3 py-1.5 rounded-md shadow-2xs">
                   <Coins className="w-4 h-4 text-[#96690A]" />
@@ -540,6 +538,84 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
             </Link>
+          )}
+
+          {/* D2 主题路线：有序推荐下一站，不锁站 */}
+          {!worldLoading && slides.length > 0 && (
+            <section data-testid="world-routes" className="space-y-3">
+              <h2 className="text-base sm:text-lg font-extrabold text-[#123B3C]">🗺️ 主题路线</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {CULTURE_ROUTES.map((route) => {
+                  const prog = getRouteProgress(route, passport);
+                  const nextSlide = prog.nextId
+                    ? slides.find((x) => x.id === prog.nextId)
+                    : null;
+                  return (
+                    <div
+                      key={route.id}
+                      data-testid={`world-route-${route.id}`}
+                      className="rounded-2xl bg-white border border-[#D3E4DE] p-4 space-y-2 shadow-2xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-extrabold text-sm text-[#123B3C]">
+                          {route.icon} {route.title}
+                        </h3>
+                        <span className="text-[11px] font-bold text-[#0F7B7A] tabular-nums shrink-0">
+                          {prog.done}/{prog.total} 站 · 🎙️{prog.pronunciationDone}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#4E6B69]">{route.subtitle}</p>
+                      <div className="h-1.5 rounded-full bg-[#E7F2EF] overflow-hidden" aria-hidden="true">
+                        <div
+                          className="h-full bg-[#0F7B7A] rounded-full transition-all"
+                          style={{ width: `${(prog.done / prog.total) * 100}%` }}
+                        />
+                      </div>
+                      {nextSlide ? (
+                        <Link
+                          to={`/world/${nextSlide.id}`}
+                          className="inline-flex items-center gap-1 text-xs font-bold text-[#0F7B7A] hover:underline"
+                        >
+                          下一站：{getDisplayTitle(nextSlide)}
+                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#96690A]">
+                          🏆 路线已走完
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* D1 成就徽章 */}
+          {!worldLoading && (
+            <section data-testid="world-badges" className="space-y-3">
+              <h2 className="text-base sm:text-lg font-extrabold text-[#123B3C]">🏅 漫游成就</h2>
+              <div className="flex flex-wrap gap-2">
+                {computeCultureBadges(passport).map((badge) => (
+                  <div
+                    key={badge.id}
+                    data-testid={`world-badge-${badge.id}`}
+                    title={badge.desc}
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold ${
+                      badge.earned
+                        ? "bg-[#FFF6E0] border-[#F2A93B] text-[#123B3C]"
+                        : "bg-white border-[#D3E4DE] text-[#4E6B69] opacity-70"
+                    }`}
+                  >
+                    <span className="text-base" aria-hidden="true">{badge.icon}</span>
+                    <span>{badge.title}</span>
+                    <span className="tabular-nums font-semibold">
+                      {badge.earned ? "已获得" : `${badge.progress}/${badge.target}`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
 
           {/* 搜索与找站工具栏 */}
@@ -706,7 +782,10 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
             <div ref={worldGridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {filteredSlides.map((slide) => {
                 const isStamped = passport.collectedStamps.includes(slide.id);
+                const hasReading = passport.readingStamps.includes(slide.id);
+                const hasPronunciation = passport.pronunciationStamps.includes(slide.id);
                 const slideLevel = worldLevels[slide.id];
+                const difficulty = getSlideDifficulty(slide);
 
                 return (
                   <Link
@@ -727,10 +806,15 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                         loading="lazy"
                       />
 
-                      {/* 旅行印章浮层 */}
-                      {isStamped && (
-                        <div className="absolute top-2 right-2 flex items-center gap-1 bg-[#F2A93B] text-[#123B3C] px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-md border border-white/80 animate-in zoom-in-75">
-                          <span>✓ 已打卡</span>
+                      {/* 双章浮层：📖 阅读章 / 🎙️ 发音章 */}
+                      {(hasReading || hasPronunciation) && (
+                        <div className="absolute top-2 right-2 flex items-center gap-1">
+                          {hasReading && (
+                            <span className="bg-[#F2A93B] text-[#123B3C] px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-md border border-white/80">📖 阅读章</span>
+                          )}
+                          {hasPronunciation && (
+                            <span className="bg-[#0F7B7A] text-white px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-md border border-white/80">🎙️ 发音章</span>
+                          )}
                         </div>
                       )}
 
@@ -738,7 +822,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                       <div className="absolute bottom-2 left-2">
                         <span className="px-2 py-0.5 rounded-lg bg-black/60 backdrop-blur-md text-white text-[10px] font-bold flex items-center gap-1">
                           <MapPin className="w-2.5 h-2.5 text-[#F2A93B]" />
-                          {slide.region.split("·")[0]}
+                          {normalizeRegion(slide)}
                         </span>
                       </div>
                     </div>
@@ -749,7 +833,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                         <div className="flex items-center justify-between gap-2 mb-0.5">
                           <div className="flex items-center gap-1 text-xs text-[#0F7B7A] font-bold min-w-0">
                             <span>{slide.stamp}</span>
-                            <span className="truncate">{slide.title}</span>
+                            <span className="truncate">{getDisplayTitle(slide)}</span>
                           </div>
                           {slideLevel && (
                             <span
@@ -763,9 +847,15 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                               <span>{slideLevel}</span>
                             </span>
                           )}
+                          <span
+                            className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-[#FFF6E0] text-[#96690A] text-[11px] font-bold leading-none shrink-0"
+                            data-testid={`world-card-difficulty-${slide.id}`}
+                          >
+                            {DIFFICULTY_LABEL[difficulty]}
+                          </span>
                         </div>
                         <h3 className="font-extrabold text-sm text-[#123B3C] group-hover:text-[#0F7B7A] transition-colors line-clamp-1">
-                          {slide.titleZh}
+                          {getDisplayTitleZh(slide)}
                         </h3>
                         <p className="text-xs text-[#4E6B69] line-clamp-2 mt-1 leading-relaxed">
                           {slide.tagline}
@@ -775,7 +865,7 @@ export default ({ defaultTab }: { defaultTab?: "theater" | "world" }) => {
                       {/* 底部打卡状态 */}
                       <div className="pt-3 border-t border-[#D3E4DE] flex items-center justify-between text-xs font-bold">
                         <span className={`text-[11px] ${isStamped ? "text-[#96690A]" : "text-[#4E6B69]"}`}>
-                          {isStamped ? "🌟 已收录护照" : "未收集邮戳"}
+                          {hasReading && hasPronunciation ? "🏅 双章集齐" : hasReading ? "📖 已得阅读章，去跟读拿发音章" : hasPronunciation ? "🎙️ 已得发音章，去答题拿阅读章" : "未收集邮戳"}
                         </span>
                         <span className="text-[#0F7B7A] group-hover:translate-x-1 transition-transform flex items-center gap-0.5">
                           <span>翻开探索</span>

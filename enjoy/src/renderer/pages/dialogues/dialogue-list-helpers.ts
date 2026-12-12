@@ -1,5 +1,7 @@
 import {
+  DIALOGUE_REVIEW_PASS_SCORE,
   DialogueLesson,
+  DialogueLine,
   DialogueProgressMap,
   LessonProgress,
 } from "@renderer/lib/dialogue-service";
@@ -9,15 +11,21 @@ export type DialogueLevelKey = "a1" | "a2" | "b1";
 
 export interface DialogueLevelGroupMeta {
   key: DialogueLevelKey;
+  /** 孩子能懂的梯度名（P1）：内部 a1/a2/b1 代号与 ageBand 都不上屏 */
   label: string;
+  hint: string;
   dotClass: string;
 }
 
 export const DIALOGUE_LEVEL_GROUPS: DialogueLevelGroupMeta[] = [
-  { key: "a1", label: "A1 初级", dotClass: "bg-[#4A90D9]" },
-  { key: "a2", label: "A2 中级", dotClass: "bg-[#3FA46A]" },
-  { key: "b1", label: "B1 高级", dotClass: "bg-[#7C6BD9]" },
+  { key: "a1", label: "入门", hint: "句子短，先从这里开口", dotClass: "bg-[#4A90D9]" },
+  { key: "a2", label: "进阶", hint: "句子变长，话题更丰富", dotClass: "bg-[#3FA46A]" },
+  { key: "b1", label: "挑战", hint: "接近真实聊天，含 Pro 挑战句", dotClass: "bg-[#7C6BD9]" },
 ];
+
+export function dialogueLevelLabel(key: DialogueLevelKey): string {
+  return DIALOGUE_LEVEL_GROUPS.find((g) => g.key === key)?.label || "入门";
+}
 
 export const THEME_ICONS: Record<string, string> = {
   家庭: "🏡",
@@ -132,6 +140,47 @@ export function findContinueLearningTarget(
     totalLines: best.totalLines,
     progressPct,
   };
+}
+
+export interface DialogueReviewItem {
+  line: DialogueLine;
+  score: number;
+}
+
+export interface DialogueReviewGroup {
+  lesson: DialogueLesson;
+  items: DialogueReviewItem[];
+}
+
+/**
+ * 跨课待复习句（P1 闭环）：汇总本机 bestScores 中最好分 < 75 的已练句子，
+ * 按课分组（课序与句序与课包一致）。练到达标（≥75）后 bestScores 更新，
+ * 该句自然不再出现——「达标移出」不需要额外队列状态。
+ * 旁白行不进队列；未练过的句子不算待复习。
+ */
+export function collectDialogueReviewGroups(
+  lessons: DialogueLesson[],
+  progress: DialogueProgressMap
+): { groups: DialogueReviewGroup[]; total: number } {
+  const groups: DialogueReviewGroup[] = [];
+  let total = 0;
+  for (const lesson of lessons) {
+    const bestScores = progress[lesson.lessonId]?.bestScores;
+    if (!bestScores) continue;
+    const items: DialogueReviewItem[] = [];
+    for (const line of lesson.lines) {
+      if (line.lineType === "narration") continue;
+      const score = bestScores[line.seq];
+      if (typeof score === "number" && score < DIALOGUE_REVIEW_PASS_SCORE) {
+        items.push({ line, score });
+      }
+    }
+    if (items.length > 0) {
+      groups.push({ lesson, items });
+      total += items.length;
+    }
+  }
+  return { groups, total };
 }
 
 export const DIALOGUE_LEGEND_TEXT =

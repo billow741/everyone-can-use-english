@@ -54,6 +54,9 @@ export type DialogueProgressMap = Record<string, LessonProgress>;
 export const DIALOGUE_PROGRESS_BASE_KEY = "sunnybridge_dialogue_progress_v1";
 export const DIALOGUE_PROGRESS_EVENT = "sunnybridge:dialogue-progress-updated";
 
+/** 错句回炉 / 待复习达标线：最好分 < 75 进待复习，练到 ≥75 自动移出 */
+export const DIALOGUE_REVIEW_PASS_SCORE = 75;
+
 /**
  * 获取当前用户分桶的 localStorage key
  */
@@ -121,6 +124,44 @@ export const saveDialogueLessonProgress = (
     return current;
   } catch (err) {
     console.error("Failed to save dialogue lesson progress:", err);
+    return {};
+  }
+};
+
+/**
+ * 单句最好分即时落盘（P1 闭环）：Step3/4/错句回炉每出一个真实分就更新本机
+ * bestScores，保留已有星数与完成时间；列表页「待复习句」据此汇总，
+ * 不必等走到小结步才保存。只取历史最高，低分重练不会把最好分拉低。
+ */
+export const updateDialogueBestScore = (
+  lessonId: string,
+  seq: number,
+  score: number,
+  userId?: string
+): DialogueProgressMap => {
+  if (typeof window === "undefined") return {};
+  try {
+    const key = getDialogueProgressKey(userId);
+    const current = getDialogueProgress(userId);
+    const existing = current[lessonId];
+    const mergedScores: Record<number, number> = {
+      ...(existing?.bestScores || {}),
+    };
+    mergedScores[seq] = Math.max(mergedScores[seq] || 0, score);
+    current[lessonId] = {
+      stars: existing?.stars || 0,
+      bestScores: mergedScores,
+      completedAt: existing?.completedAt || new Date().toISOString(),
+    };
+    localStorage.setItem(key, JSON.stringify(current));
+    window.dispatchEvent(
+      new CustomEvent(DIALOGUE_PROGRESS_EVENT, {
+        detail: { lessonId, progress: current[lessonId], all: current },
+      })
+    );
+    return current;
+  } catch (err) {
+    console.error("Failed to update dialogue best score:", err);
     return {};
   }
 };

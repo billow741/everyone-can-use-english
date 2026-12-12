@@ -2546,7 +2546,14 @@
      "text": "Almost! I can't find my index cards anywhere.",
      "translation": "快好了！我怎么也找不到我的提示卡了。",
      "audio": "sb-sb-b1-001-02.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-001-seq2-v1",
+       "text": "Nearly there! My index cards have gone missing.",
+       "translation": "差不多好了！我的提示卡不见了。",
+       "audio": "sb-sb-b1-001-02-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 3,
@@ -2564,7 +2571,14 @@
      "text": "You're a lifesaver, Mia! What's our first class today, English or math?",
      "translation": "你真是救星，Mia！我们今天第一节是英语还是数学？",
      "audio": "sb-sb-b1-001-04.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-001-seq4-v1",
+       "text": "You saved me, Mia! Is English or math first today?",
+       "translation": "你救了我，Mia！今天先上英语还是数学？",
+       "audio": "sb-sb-b1-001-04-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 5,
@@ -2600,7 +2614,14 @@
      "text": "Mostly, though the last two word problems were pretty tricky.",
      "translation": "差不多了，不过最后两道应用题挺棘手的。",
      "audio": "sb-sb-b1-001-08.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-001-seq8-v1",
+       "text": "Almost done, but the last two word problems were really tough.",
+       "translation": "快做完了，不过最后两道应用题真的很难。",
+       "audio": "sb-sb-b1-001-08-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 9,
@@ -2655,7 +2676,14 @@
      "text": "Sure, and after school, let's join the soccer practice on the field.",
      "translation": "好啊，放学后我们去操场参加足球训练吧。",
      "audio": "sb-sb-b1-001-14.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-001-seq14-v1",
+       "text": "Sounds good. After school, let's head to soccer practice on the field.",
+       "translation": "好啊。放学后我们去操场参加足球训练吧。",
+       "audio": "sb-sb-b1-001-14-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 15,
@@ -2691,7 +2719,14 @@
      "text": "You'll do great—you always get the highest score in our group.",
      "translation": "你肯定没问题——你每次都是咱们组最高分。",
      "audio": "sb-sb-b1-001-18.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-001-seq18-v1",
+       "text": "You've got this—you always top our group.",
+       "translation": "你没问题的——你每次都是咱们组第一。",
+       "audio": "sb-sb-b1-001-18-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 19,
@@ -2748,7 +2783,14 @@
      "text": "No problem! Her birthday's this Sunday, right? What do you have in mind?",
      "translation": "小事！她生日就在这周日，对吧？你有什么想法？",
      "audio": "sb-sb-b1-002-02.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-002-seq2-v1",
+       "text": "Of course! It's this Sunday, isn't it? What are you thinking of getting her?",
+       "translation": "当然可以！就在这周日，对吧？你想给她买什么？",
+       "audio": "sb-sb-b1-002-02-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 3,
@@ -2784,7 +2826,14 @@
      "text": "That's way more thoughtful! Plus, the photos inside look amazing.",
      "translation": "这可贴心多了！而且里面的配图看着太棒了。",
      "audio": "sb-sb-b1-002-06.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-002-seq6-v1",
+       "text": "That's a much better idea! The photos inside look fantastic, too.",
+       "translation": "这个主意好多了！里面的配图也特别好看。",
+       "audio": "sb-sb-b1-002-06-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 7,
@@ -2820,7 +2869,14 @@
      "text": "Awesome! You could use the extra money to get some nice wrapping paper.",
      "translation": "太棒了！多出来的钱正好可以买点好看的包装纸。",
      "audio": "sb-sb-b1-002-10.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-002-seq10-v1",
+       "text": "Great! With the money left over, you can buy some pretty wrapping paper.",
+       "translation": "太好了！剩下的钱可以买点好看的包装纸。",
+       "audio": "sb-sb-b1-002-10-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 11,
@@ -2875,7 +2931,14 @@
      "text": "You should also make her a handmade card to go with it.",
      "translation": "你还可以亲手做张贺卡配在里面。",
      "audio": "sb-sb-b1-002-16.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-002-seq16-v1",
+       "text": "Why not make her a handmade card to go with it, too?",
+       "translation": "你还可以亲手做张贺卡一起送给她。",
+       "audio": "sb-sb-b1-002-16-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 17,
@@ -2911,7 +2974,14 @@
      "text": "Anytime! Now let's pay and head back before she wonders where you are.",
      "translation": "随时效劳！快去结账回家吧，免得她奇怪你去哪儿了。",
      "audio": "sb-sb-b1-002-20.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-002-seq20-v1",
+       "text": "Happy to help! Let's pay and get back before she starts wondering where you are.",
+       "translation": "很乐意帮忙！我们快结账回去吧，免得她开始担心你去哪儿了。",
+       "audio": "sb-sb-b1-002-20-v1.mp3"
+      }
+     ]
     }
    ],
    "introZh": "妈妈的生日快到了，Mia 拉上 Leo 去商场挑礼物。鲜花还是菜谱？预算够不够？一起算算账，选一份最贴心的礼物。",
@@ -2950,7 +3020,14 @@
      "text": "Hi, Doctor. I've been feeling pretty awful—I have a pounding headache.",
      "translation": "您好，医生。我一直觉得特别难受——头疼得厉害。",
      "audio": "sb-sb-b1-003-02.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-003-seq2-v1",
+       "text": "Hello, Doctor. I feel really unwell, and my head is pounding.",
+       "translation": "您好，医生。我感觉特别不舒服，头疼得厉害。",
+       "audio": "sb-sb-b1-003-02-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 3,
@@ -2968,7 +3045,14 @@
      "text": "Since yesterday evening. I also have a slight fever, and my throat hurts whenever I swallow.",
      "translation": "从昨天傍晚开始的。还有点低烧，每次咽口水喉咙都疼。",
      "audio": "sb-sb-b1-003-04.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-003-seq4-v1",
+       "text": "It started last night. I have a mild fever, and swallowing hurts my throat.",
+       "translation": "从昨晚开始的。我有点低烧，一咽东西喉咙就疼。",
+       "audio": "sb-sb-b1-003-04-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 5,
@@ -3005,7 +3089,14 @@
      "text": "Do I need to take any medicine for it?",
      "translation": "我需要吃药吗？",
      "audio": "sb-sb-b1-003-08.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-003-seq8-v1",
+       "text": "Will I need any medicine for this?",
+       "translation": "这个情况我需要吃药吗？",
+       "audio": "sb-sb-b1-003-08-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 9,
@@ -3041,7 +3132,14 @@
      "text": "Does that mean I can't go to school tomorrow?",
      "translation": "那是不是说我明天不能去上学了？",
      "audio": "sb-sb-b1-003-12.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-003-seq12-v1",
+       "text": "So should I stay home from school tomorrow?",
+       "translation": "那我明天是不是得在家休息、不去上学？",
+       "audio": "sb-sb-b1-003-12-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 13,
@@ -3095,7 +3193,14 @@
      "text": "Got it. Honestly, I feel a little better just knowing what it is.",
      "translation": "明白了。说真的，知道是什么原因后，我感觉好受多了。",
      "audio": "sb-sb-b1-003-18.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-003-seq18-v1",
+       "text": "I understand. Knowing what's wrong already makes me feel a bit better.",
+       "translation": "明白了。知道是怎么回事，我已经感觉好一点了。",
+       "audio": "sb-sb-b1-003-18-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 19,
@@ -3170,7 +3275,14 @@
      "text": "What time does everything kick off?",
      "translation": "派对几点开始？",
      "audio": "sb-sb-b1-004-04.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-004-seq4-v1",
+       "text": "What time does the party start?",
+       "translation": "派对几点开始？",
+       "audio": "sb-sb-b1-004-04-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 5,
@@ -3188,7 +3300,14 @@
      "text": "Count me in! I'll bring a gift I think you'll really like.",
      "translation": "算我一个！我会带一份我觉得你肯定会喜欢的礼物。",
      "audio": "sb-sb-b1-004-06.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-004-seq6-v1",
+       "text": "I'll be there! And I'll bring a gift I think you'll love.",
+       "translation": "我一定到！还会带一份我觉得你会特别喜欢的礼物。",
+       "audio": "sb-sb-b1-004-06-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 7,
@@ -3225,7 +3344,14 @@
      "text": "Sounds delicious! What kind of games are you planning?",
      "translation": "听着就好吃！你打算玩什么游戏？",
      "audio": "sb-sb-b1-004-10.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-004-seq10-v1",
+       "text": "That sounds yummy! What games have you planned?",
+       "translation": "听着就好吃！你都计划了什么游戏？",
+       "audio": "sb-sb-b1-004-10-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 11,
@@ -3261,7 +3387,14 @@
      "text": "Nice, it'll be a full house. Do you need help setting up before three?",
      "translation": "真好，肯定特别热闹。三点前需要我提前来帮忙布置吗？",
      "audio": "sb-sb-b1-004-14.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-004-seq14-v1",
+       "text": "Great, it'll be packed! Want a hand getting everything ready before three?",
+       "translation": "太好了，肯定挤满人！三点前需要我帮忙准备吗？",
+       "audio": "sb-sb-b1-004-14-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 15,
@@ -3297,7 +3430,14 @@
      "text": "Fair enough, I won't ask. Happy early birthday, Mia!",
      "translation": "好吧，那我不问了。提前祝你生日快乐，Mia！",
      "audio": "sb-sb-b1-004-18.mp3",
-     "variants": []
+     "variants": [
+      {
+       "id": "dlg-SB-B1-004-seq18-v1",
+       "text": "Okay, I won't pry. Happy birthday in advance, Mia!",
+       "translation": "好吧，我不打听了。提前祝你生日快乐，Mia！",
+       "audio": "sb-sb-b1-004-18-v1.mp3"
+      }
+     ]
     },
     {
      "seq": 19,

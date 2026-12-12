@@ -4,9 +4,18 @@ import {
   getCultureCatalog,
   getCultureSlideById,
   recordPassportStamp,
+  recordPronunciationStamp,
   getUserPassport,
+  syncPassportWithCloud,
+  getSlideDifficulty,
+  DIFFICULTY_LABEL,
+  normalizeRegion,
+  getDisplayTitle,
+  getDisplayTitleZh,
+  PRONUNCIATION_STAMP_THRESHOLD,
   CultureSlide,
 } from "@renderer/lib/culture-service";
+import { extractAssessmentScore } from "@renderer/lib/companion-service";
 import { playStandardTts, stopStandardTts } from "@renderer/lib/phonetics-coach";
 import { toggleFavWord, isWordFaved } from "@renderer/lib/listening-sync";
 import { usePronunciationCoach } from "@renderer/context";
@@ -281,6 +290,9 @@ export default () => {
   const [wrongOptions, setWrongOptions] = useState<number[]>([]);
   const [questionSolved, setQuestionSolved] = useState(false);
   const [isPassed, setIsPassed] = useState(false);
+  const [hasReadingStamp, setHasReadingStamp] = useState(false);
+  const [hasPronunciationStamp, setHasPronunciationStamp] = useState(false);
+  const [pronunciationBest, setPronunciationBest] = useState<number | null>(null);
   const [showStampModal, setShowStampModal] = useState(false);
   const [collectedSnapshot, setCollectedSnapshot] = useState<string[]>([]);
 
@@ -325,9 +337,18 @@ export default () => {
             JSON.stringify({ id: s.id, ts: Date.now() })
           );
         } catch {}
-        const pass = getUserPassport();
-        setCollectedSnapshot(pass.collectedStamps);
-        setIsPassed(pass.collectedStamps.includes(s.id));
+        const applyPassport = (pass: ReturnType<typeof getUserPassport>) => {
+          setCollectedSnapshot(pass.collectedStamps);
+          setIsPassed(pass.readingStamps.includes(s.id));
+          setHasReadingStamp(pass.readingStamps.includes(s.id));
+          setHasPronunciationStamp(pass.pronunciationStamps.includes(s.id));
+          setPronunciationBest(pass.pronunciationBest[s.id] ?? null);
+        };
+        applyPassport(getUserPassport());
+        // D1 护照上云合并后刷新双章状态（未部署时静默回落本地）
+        syncPassportWithCloud().then((merged) => {
+          if (mounted) applyPassport(merged);
+        });
 
         const idx = catalog.slides.findIndex((item) => item.id === s.id);
         const resolvedKey = idx >= 0 ? String(idx + 1).padStart(2, "0") : s.id;
@@ -528,10 +549,24 @@ export default () => {
     openAssessment({
       referenceText: sent,
       source: "world",
-      contextTitle: slide.title,
+      contextTitle: getDisplayTitle(slide),
       archiveContext: {
         source: "world",
         contextRef: `${slide.id}/${idx + 1}`,
+      },
+      onSuccess: (assessment) => {
+        // D1 发音章：真实分 ≥75 得章，模拟评测不计
+        const { score, simulated } = extractAssessmentScore(assessment);
+        if (simulated || score === null) return;
+        const { passport: updated, earned } = recordPronunciationStamp(slide.id, score);
+        setCollectedSnapshot(updated.collectedStamps);
+        setHasPronunciationStamp(updated.pronunciationStamps.includes(slide.id));
+        setPronunciationBest(updated.pronunciationBest[slide.id] ?? null);
+        if (earned) {
+          toast.success(`跟读 ${Math.round(score)} 分，获得发音章 🎙️ 金币 +10！`);
+        } else if (score < PRONUNCIATION_STAMP_THRESHOLD) {
+          toast.info(`跟读 ${Math.round(score)} 分，达到 ${PRONUNCIATION_STAMP_THRESHOLD} 分即可获得发音章，再试一句吧。`);
+        }
       },
     });
   };
@@ -591,8 +626,9 @@ export default () => {
         const updatedPass = recordPassportStamp(slide.id, 10);
         setCollectedSnapshot(updatedPass.collectedStamps);
         setIsPassed(true);
+        setHasReadingStamp(true);
         setShowStampModal(true);
-        toast.success("全部答对，获得旅行邮戳，金币 +10。");
+        toast.success("全部答对，获得阅读章 📖 金币 +10。");
       } else {
         toast.success("回答正确！继续下一题吧。");
       }
@@ -647,11 +683,11 @@ export default () => {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <span className="text-[#4E6B69]">{slide.region}</span>
+            <span className="text-[#4E6B69]">{normalizeRegion(slide)}</span>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbPage className="font-bold text-[#123B3C]">
-            {slide.title}
+            {getDisplayTitle(slide)}
           </BreadcrumbPage>
         </BreadcrumbList>
       </Breadcrumb>
@@ -668,19 +704,26 @@ export default () => {
           <div className="md:col-span-5 relative min-h-[300px]">
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
-            {/* 小狮子敢敢旅行邮戳 */}
-            {isPassed && (
-              <div className="absolute top-4 right-4 bg-[#F2A93B] text-[#123B3C] font-extrabold px-3 py-1.5 rounded-xl shadow-xl flex items-center gap-1.5 text-xs animate-in zoom-in-50">
-                <span>已打卡 · 旅行邮戳已收集</span>
-              </div>
-            )}
+            {/* 双章状态：📖 阅读章 / 🎙️ 发音章 */}
+            <div className="absolute top-4 right-4 flex flex-col items-end gap-1.5" data-testid="world-dual-stamps">
+              <span className={`font-extrabold px-3 py-1.5 rounded-xl shadow-xl text-xs ${hasReadingStamp ? "bg-[#F2A93B] text-[#123B3C]" : "bg-black/45 text-white/85"}`}>
+                📖 阅读章{hasReadingStamp ? " ✓" : " · 答题获得"}
+              </span>
+              <span className={`font-extrabold px-3 py-1.5 rounded-xl shadow-xl text-xs ${hasPronunciationStamp ? "bg-[#0F7B7A] text-white" : "bg-black/45 text-white/85"}`}>
+                🎙️ 发音章{hasPronunciationStamp ? " ✓" : ` · 跟读≥${PRONUNCIATION_STAMP_THRESHOLD}分获得`}
+                {pronunciationBest !== null ? `（最高 ${pronunciationBest}）` : ""}
+              </span>
+              <span className="bg-black/45 text-white/90 font-bold px-2.5 py-1 rounded-lg text-[11px]">
+                {DIFFICULTY_LABEL[getSlideDifficulty(slide)]}
+              </span>
+            </div>
 
             <div className="absolute bottom-4 left-4 right-4 text-white">
               <div className="flex items-center gap-1.5 text-xs text-white/90 font-bold mb-1">
                 <MapPin className="w-3.5 h-3.5 text-[#F2A93B]" />
-                <span>{slide.region}</span>
+                <span>{normalizeRegion(slide)}</span>
               </div>
-              <h2 className="text-xl font-extrabold tracking-tight">{slide.title}</h2>
+              <h2 className="text-xl font-extrabold tracking-tight">{getDisplayTitle(slide)}</h2>
             </div>
           </div>
 
@@ -692,7 +735,7 @@ export default () => {
                   <span className="text-2xl shrink-0 leading-none mt-0.5">{slide.stamp}</span>
                   <div className="min-w-0 [text-shadow:0_1px_2px_rgba(255,255,255,0.85)]">
                     <h1 className="text-base sm:text-lg font-extrabold text-[#123B3C] leading-snug text-balance">
-                      {renderBalancedTitle(slide.titleZh)}
+                      {renderBalancedTitle(getDisplayTitleZh(slide))}
                     </h1>
                     <p className="text-xs text-[#4E6B69] mt-0.5">{slide.tagline}</p>
                   </div>
@@ -1088,10 +1131,10 @@ export default () => {
 
             <div className="space-y-2">
               <h2 className="text-2xl font-extrabold text-[#123B3C]">
-                打卡成功！
+                获得阅读章！
               </h2>
               <p className="text-sm text-[#4E6B69] leading-relaxed">
-                已完成【{slide.title}】文化阅读，旅行邮戳已存入护照。
+                已完成【{getDisplayTitle(slide)}】文化小测，阅读章 📖 已存入护照。再跟读一句达到 {PRONUNCIATION_STAMP_THRESHOLD} 分，还能拿发音章 🎙️。
               </p>
             </div>
 

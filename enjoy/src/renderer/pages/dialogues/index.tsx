@@ -36,6 +36,7 @@ import {
   getThemeIcon,
   groupLessonsByLevel,
 } from "./dialogue-list-helpers";
+import { DialogueReviewEntry } from "./dialogue-review-entry";
 
 export default function DialoguesIndex() {
   const isDesktop = useIsDesktop();
@@ -89,7 +90,7 @@ export default function DialoguesIndex() {
     };
   }, []);
 
-  // 统一按级别分组（A1 初级 / A2 中级 / B1 高级）；主题信息保留在课卡上
+  // 统一按梯度分组（入门 / 进阶 / 挑战）；主题信息保留在课卡上
   const groupedLessons = useMemo(() => {
     if (!pack?.lessons) return [];
     const byLevel = groupLessonsByLevel(pack.lessons);
@@ -132,7 +133,7 @@ export default function DialoguesIndex() {
 
   const levelCounts = useMemo(() => {
     const counts = { all: 0, a1: 0, a2: 0, b1: 0 };
-    if (!pack?.lessons) return { all: 12, a1: 6, a2: 5, b1: 1 };
+    if (!pack?.lessons) return { all: 16, a1: 6, a2: 5, b1: 5 };
     counts.all = pack.lessons.length;
     for (const l of pack.lessons) {
       const lvl = mapDialogueLevel(l.level);
@@ -168,7 +169,7 @@ export default function DialoguesIndex() {
               <span>获得 {stats.totalStars} 星</span>
             </span>
             <span className="rounded-full border border-[#D3E4DE] bg-white px-3 py-1 text-xs font-black text-[#4E6B69]">
-              已完成 {stats.completed} / {pack?.lessons?.length || 12} 课
+              已完成 {stats.completed} / {pack?.lessons?.length || 16} 课
             </span>
           </div>
         </div>
@@ -187,7 +188,7 @@ export default function DialoguesIndex() {
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-xl sm:text-2xl font-black text-[#123B3C] tracking-tight">
-                    情景对话 · 12 课五步会话
+                    情景对话 · {pack?.lessons?.length || 16} 课五步会话
                   </h1>
                   <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#0F7B7A]/12 text-[#0A5E5D] border border-[#0F7B7A]/35 whitespace-nowrap shrink-0">
                     <SparklesIcon className="size-3 text-[#0F7B7A]" />
@@ -268,16 +269,21 @@ export default function DialoguesIndex() {
           );
         })()}
 
-        {/* 版块内分级切换：只留 A1 初级 · N 课 口径，去掉内部代号 */}
+        {/* 跨课待复习句入口（本机 bestScores <75 按课分组，无待复习时不占位） */}
+        {!loading && !error && pack && (
+          <DialogueReviewEntry lessons={pack.lessons} progress={progress} />
+        )}
+
+        {/* 版块内梯度切换：入门 / 进阶 / 挑战，内部代号不上屏 */}
         {!loading && !error && (
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#D3E4DE]">
               <span className="text-xs font-black text-[#4E6B69] mr-1">级别筛选：</span>
               {[
                 { id: "all", label: `全部（${levelCounts.all} 课）` },
-                { id: "a1", label: `A1 初级 · ${levelCounts.a1} 课` },
-                { id: "a2", label: `A2 中级 · ${levelCounts.a2} 课` },
-                { id: "b1", label: `B1 高级 · ${levelCounts.b1} 课` },
+                { id: "a1", label: `入门 · ${levelCounts.a1} 课` },
+                { id: "a2", label: `进阶 · ${levelCounts.a2} 课` },
+                { id: "b1", label: `挑战 · ${levelCounts.b1} 课` },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -301,7 +307,7 @@ export default function DialoguesIndex() {
           </div>
         )}
 
-        {/* 主体按级别分组（A1 初级 / A2 中级 / B1 高级）；主题信息保留在课卡上 */}
+        {/* 主体按梯度分组（入门 / 进阶 / 挑战）；主题信息保留在课卡上 */}
         <div ref={lessonsContainerRef} className="space-y-6">
           {!loading && !error && groupedLessons.map((group) => (
             <div key={group.key} className="space-y-3">
@@ -313,6 +319,7 @@ export default function DialoguesIndex() {
                 <span className="text-xs font-bold text-[#4E6B69]">
                   ({group.lessons.length} 课)
                 </span>
+                <span className="text-xs font-medium text-[#4E6B69]">{group.hint}</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

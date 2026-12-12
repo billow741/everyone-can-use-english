@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useState, useRef, useMemo, useContext } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useAudioRecorder } from "react-audio-voice-recorder";
 import { AppSettingsProviderContext } from "@renderer/context";
 import { usePronunciationAssessments } from "@renderer/hooks";
@@ -30,6 +30,8 @@ import {
 import {
   getDialogueLesson,
   saveDialogueLessonProgress,
+  updateDialogueBestScore,
+  DIALOGUE_REVIEW_PASS_SCORE,
   getDialogueProgress,
   DialogueLesson,
   DialogueLine,
@@ -227,6 +229,7 @@ function generateListenQuiz(lesson: DialogueLesson): ListenQuizQuestion[] {
 export default function DialogueShow() {
   const { lessonId } = useParams<{ lessonId: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { EnjoyApp, learningLanguage } = useContext(AppSettingsProviderContext);
   const { createAssessment } = usePronunciationAssessments();
 
@@ -336,8 +339,32 @@ export default function DialogueShow() {
         }
         setLesson(data);
         const history = getDialogueProgress()[lessonId];
+        const historyScores = history?.bestScores || {};
         if (history?.bestScores) {
           setBestScores(history.bestScores);
+        }
+        // 列表页「待复习句」直达：?review=4,8（该课低分句）或 ?review=all
+        const reviewParam = searchParams.get("review");
+        if (reviewParam) {
+          const lowSeqs = data.lines
+            .filter(
+              (l) =>
+                l.lineType !== "narration" &&
+                typeof historyScores[l.seq] === "number" &&
+                historyScores[l.seq] < DIALOGUE_REVIEW_PASS_SCORE
+            )
+            .map((l) => l.seq);
+          const wanted =
+            reviewParam === "all"
+              ? lowSeqs
+              : reviewParam
+                  .split(",")
+                  .map((x) => Number(x.trim()))
+                  .filter((seq) => lowSeqs.includes(seq));
+          if (wanted.length > 0) {
+            setReviewQueue({ seqs: wanted, returnTo: "list" });
+            setMaxStep(5);
+          }
         }
         setLoading(false);
       })
@@ -349,6 +376,12 @@ export default function DialogueShow() {
 
   const [rolePlayInitialSeq, setRolePlayInitialSeq] = useState<number | null>(null);
   const [studyInitialSeq, setStudyInitialSeq] = useState<number | null>(null);
+
+  // P1 错句回炉队列：小结步或列表页「待复习句」进入，逐句重练 <75 分的句子
+  const [reviewQueue, setReviewQueue] = useState<{
+    seqs: number[];
+    returnTo: "summary" | "list";
+  } | null>(null);
 
   // 步骤切换与解锁
   const goToStep = (
@@ -363,6 +396,7 @@ export default function DialogueShow() {
       setStudyInitialSeq(null);
     }
     setStreakRetryHint(false);
+    setReviewQueue(null);
     setCurrentStep(step);
     setMaxStep((prev) => Math.max(prev, step));
   };
@@ -372,9 +406,23 @@ export default function DialogueShow() {
     goToStep(4, { keepRolePlaySeq: true });
   };
 
-  const handleRetryLine = (seq: number) => {
-    setStudyInitialSeq(seq);
-    goToStep(3, { keepStudySeq: true });
+  // 错句回炉：按给定句序逐句重练（小结步全量或单句），练完回小结
+  const startReview = (seqs: number[]) => {
+    if (seqs.length === 0) return;
+    stopActiveAudio();
+    setReviewQueue({ seqs, returnTo: "summary" });
+  };
+
+  const exitReview = () => {
+    stopActiveAudio();
+    const back = reviewQueue?.returnTo;
+    setReviewQueue(null);
+    if (back === "list") {
+      navigate("/dialogues");
+    } else {
+      setCurrentStep(5);
+      setMaxStep((prev) => Math.max(prev, 5));
+    }
   };
 
   // P0 连击（纯荣誉，不参与任何计分）与投降标记（投降后本课不计奖牌）
@@ -390,6 +438,8 @@ export default function DialogueShow() {
       ...prev,
       [seq]: Math.max(prev[seq] || 0, score),
     }));
+    // P1：最好分即时落盘，错句回炉/跨课待复习不等小结结算
+    if (lessonId) updateDialogueBestScore(lessonId, seq, score);
     if (score >= 60) {
       setPausedStreak(0);
       setStreakRetryHint(false);
@@ -512,6 +562,24 @@ export default function DialogueShow() {
 
       {/* 主体步骤内容 */}
       <div className="mx-auto max-w-4xl px-4 pt-6 sm:px-6">
+        {reviewQueue && (
+          <ReviewQueue
+            key={reviewQueue.seqs.join(",")}
+            lesson={lesson}
+            seqs={reviewQueue.seqs}
+            bestScores={bestScores}
+            playAudioFile={playAudioFile}
+            stopActiveAudio={stopActiveAudio}
+            onRecordScore={recordBestScore}
+            onOpenReport={handleOpenReport}
+            returnLabel={reviewQueue.returnTo === "list" ? "返回课程列表" : "回到小结"}
+            onExit={exitReview}
+          />
+        )}
+
+        {!reviewQueue && (
+          <>
+        
         {currentStep === 1 && (
           <Step1Intro
             lesson={lesson}
@@ -568,9 +636,11 @@ export default function DialogueShow() {
             assisted={assisted}
             onReplay={() => goToStep(1)}
             onContinueRolePlay={() => goToStep(4)}
-            onRetryLine={handleRetryLine}
+            onStartReview={startReview}
             onBack={() => navigate("/dialogues")}
           />
+        )}
+          </>
         )}
       </div>
 
@@ -2951,6 +3021,12 @@ function Step4RolePlay({
           <span className="text-xs font-bold text-[#4E6B69]">
             你扮演 {getCharacterName(lesson, "B")} · 进度 {currentIndex + 1}/{lines.length}
           </span>
+          {lines.some((l) => l.variants && l.variants.length > 0) && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#7C6BD9]/40 bg-[#EFECFB] px-2.5 py-0.5 text-[11px] font-black text-[#5546A8]">
+              <SparklesIcon className="size-3.5" />
+              本课含 Pro 挑战句
+            </span>
+          )}
           {streakRetryHint && (
             <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
               这一句再练一次
@@ -3139,42 +3215,52 @@ function Step4RolePlay({
                   </div>
                 )}
 
-                {/* 变体机关：B 行变体在评测后以「还可以这样说」形式展示 */}
-                {bLatestScore !== null && currentLine.variants && currentLine.variants.length > 0 && (
-                  <div className="mt-4 rounded-xl border border-[#D3E4DE] bg-white p-4 space-y-3">
-                    <div className="flex items-center gap-1.5 text-xs font-black text-[#123B3C]">
-                      <SparklesIcon className="size-4 text-[#0F7B7A]" />
-                      <span>替换表达：</span>
-                    </div>
+                {/* Pro 挑战（P1）：B 行变体在评测后（或已练过时）展示地道替换说法，
+                    可听原声并录音模仿对比；不计分、不覆盖原句最好分 */}
+                {(bLatestScore !== null ||
+                  (typeof bestScores[currentLine.seq] === "number" &&
+                    bestScores[currentLine.seq] >= 60)) &&
+                  currentLine.variants &&
+                  currentLine.variants.length > 0 && (
+                    <div
+                      data-testid="dialogue-pro-challenge"
+                      className="mt-4 rounded-xl border border-[#7C6BD9]/40 bg-[#EFECFB]/60 p-4 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#7C6BD9] px-2.5 py-0.5 text-[11px] font-black text-white">
+                          <SparklesIcon className="size-3.5" />
+                          Pro 挑战
+                        </span>
+                        <span className="text-xs font-bold text-[#4E6B69]">
+                          同一句话，还可以这样说——听一听，跟着模仿一遍
+                        </span>
+                      </div>
 
-                    <div className="grid grid-cols-1 gap-2.5">
-                      {currentLine.variants.map((v) => (
-                        <div
-                          key={v.id}
-                          className="flex items-center justify-between rounded-md bg-[#F3FAF8] p-3 border border-[#D3E4DE]"
-                        >
-                          <div>
-                            <div className="text-sm font-black text-[#123B3C] font-serif">
-                              {v.text}
-                            </div>
-                            <div className="text-xs font-semibold text-[#4E6B69] mt-0.5">
-                              {v.translation}
-                            </div>
-                          </div>
-
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => playAudioFile(v.audio)}
-                            className="size-8 p-0 rounded-full bg-white hover:bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]"
+                      <div className="grid grid-cols-1 gap-2.5">
+                        {currentLine.variants.map((v) => (
+                          <div
+                            key={v.id}
+                            className="rounded-md bg-white p-3.5 border border-[#7C6BD9]/30 space-y-2.5"
                           >
-                            <Volume2Icon className="size-4" />
-                          </Button>
-                        </div>
-                      ))}
+                            <div>
+                              <div className="text-base font-black text-[#123B3C] font-serif">
+                                {v.text}
+                              </div>
+                              <div className="text-xs font-semibold text-[#4E6B69] mt-0.5">
+                                {v.translation}
+                              </div>
+                            </div>
+                            <DialogueVoiceRecorder
+                              key={`pro-${v.id}`}
+                              mimicOnly
+                              referenceText={v.text}
+                              teacherAudioSrc={`/assets/tmm-dialogues/audio/${v.audio}`}
+                            />
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
                 {/* 及格后（或配额达上限后）下一句按钮 */}
                 {(bLinePassedMap[currentLine.seq] || quotaBypassedMap[currentLine.seq]) && (
@@ -3209,7 +3295,7 @@ function Step5Summary({
   onReplay,
   onBack,
   onContinueRolePlay,
-  onRetryLine,
+  onStartReview,
 }: {
   lesson: DialogueLesson;
   bestScores: Record<number, number>;
@@ -3218,7 +3304,7 @@ function Step5Summary({
   onReplay: () => void;
   onBack: () => void;
   onContinueRolePlay?: () => void;
-  onRetryLine?: (seq: number) => void;
+  onStartReview?: (seqs: number[]) => void;
 }) {
   // 角色扮演各 B 行最好分
   const bLines = useMemo(
@@ -3233,10 +3319,17 @@ function Step5Summary({
   const answeredCount = answeredLines.length;
   const isAllAnswered = bLines.length > 0 ? answeredCount === bLines.length : true;
 
-  // 低分句回炉：已作答且最好分 < 75 的 B 行（未作答不列入）
+  // 错句回炉（P1）：本课已练过且最好分 < 75 的全部台词（逐句精学与角色扮演
+  // 的分数都算；未练过的不列入，旁白行不列入）
   const lowScoreLines = useMemo(
-    () => answeredLines.filter((l) => (bestScores[l.seq] as number) < 75),
-    [answeredLines, bestScores]
+    () =>
+      lesson.lines.filter(
+        (l) =>
+          l.lineType !== "narration" &&
+          typeof bestScores[l.seq] === "number" &&
+          (bestScores[l.seq] as number) < DIALOGUE_REVIEW_PASS_SCORE
+      ),
+    [lesson, bestScores]
   );
 
   // 本课生词：与第 1 步「先认几个词」一致（若关键词/词汇字段附带中文释义则一并展示）
@@ -3509,17 +3602,31 @@ function Step5Summary({
         </div>
       </div>
 
-      {/* 低分句回炉区：再练一练 */}
-      <div className="rounded-[20px] border border-[#D3E4DE] bg-white p-5 sm:p-7 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* 错句回炉区（P1）：<75 分逐句重练，更新最好分，达标自动移出待复习 */}
+      <div
+        data-testid="dialogue-summary-review"
+        className="rounded-[20px] border border-[#F2A93B]/60 bg-[#FFF8EC] p-5 sm:p-7 shadow-sm space-y-4"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <RotateCcwIcon aria-hidden="true" className="size-4 text-[#0F7B7A] shrink-0" />
-            <h3 className="text-base font-black text-[#123B3C]">再练一练</h3>
+            <RotateCcwIcon aria-hidden="true" className="size-4 text-[#B97A14] shrink-0" />
+            <h3 className="text-base font-black text-[#123B3C]">错句回炉</h3>
+            {lowScoreLines.length > 0 && (
+              <span className="text-xs font-bold text-[#4E6B69]">
+                {lowScoreLines.length} 句低于 {DIALOGUE_REVIEW_PASS_SCORE} 分，逐句重练到达标
+              </span>
+            )}
           </div>
           {lowScoreLines.length > 0 && (
-            <span className="text-xs font-bold text-[#4E6B69]">
-              {lowScoreLines.length} 句低于 75 分，点击重练回到逐句精学
-            </span>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => onStartReview?.(lowScoreLines.map((l) => l.seq))}
+              className="rounded-md bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-black min-h-[44px] sm:min-h-[38px] px-4 flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <RotateCcwIcon aria-hidden="true" className="size-3.5" />
+              <span>逐句重练（{lowScoreLines.length} 句）</span>
+            </Button>
           )}
         </div>
 
@@ -3535,6 +3642,9 @@ function Step5Summary({
                   <div className="min-w-0 space-y-1.5">
                     <div className="text-sm font-black text-[#123B3C] font-serif break-words">
                       {line.text}
+                    </div>
+                    <div className="text-xs font-medium text-[#4E6B69] break-words">
+                      {line.translation}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span
@@ -3552,7 +3662,7 @@ function Step5Summary({
                   <Button
                     type="button"
                     size="sm"
-                    onClick={() => onRetryLine?.(line.seq)}
+                    onClick={() => onStartReview?.([line.seq])}
                     className="w-full sm:w-auto shrink-0 rounded-md bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white font-black min-h-[44px] sm:min-h-[36px] px-4 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <RotateCcwIcon aria-hidden="true" className="size-3.5" />
@@ -3636,6 +3746,262 @@ function Step5Summary({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ==========================================
+// 错句回炉队列（P1 闭环）：<75 分句子逐句重练
+// 每句出分即更新 bestScores 并落盘；≥75 达标自动移出待复习。
+// 入口：小结步「逐句重练」/单句「重练」、列表页「待复习句」?review= 直达。
+// ==========================================
+function ReviewQueue({
+  lesson,
+  seqs,
+  bestScores,
+  playAudioFile,
+  stopActiveAudio,
+  onRecordScore,
+  onOpenReport,
+  returnLabel,
+  onExit,
+}: {
+  lesson: DialogueLesson;
+  seqs: number[];
+  bestScores: Record<number, number>;
+  playAudioFile: (filename: string) => Promise<void>;
+  stopActiveAudio: () => void;
+  onRecordScore: (seq: number, score: number) => void;
+  onOpenReport: (
+    assessment: PronunciationAssessmentType,
+    recordingUrl: string,
+    teacherAudioSrc?: string,
+    referenceText?: string
+  ) => void;
+  returnLabel: string;
+  onExit: () => void;
+}) {
+  const [queue, setQueue] = useState<number[]>(seqs);
+  const [index, setIndex] = useState(0);
+  const [latestScore, setLatestScore] = useState<number | null>(null);
+  const [quotaBypassed, setQuotaBypassed] = useState(false);
+  const [isPlayingDemo, setIsPlayingDemo] = useState(false);
+  const wordIpaMap = useWordIpa();
+
+  const linesBySeq = useMemo(() => {
+    const map = new Map<number, DialogueLine>();
+    for (const l of lesson.lines) map.set(l.seq, l);
+    return map;
+  }, [lesson]);
+
+  const currentSeq = queue[index];
+  const currentLine =
+    typeof currentSeq === "number" ? linesBySeq.get(currentSeq) : undefined;
+  const clearedCount = queue.filter(
+    (seq) => (bestScores[seq] || 0) >= DIALOGUE_REVIEW_PASS_SCORE
+  ).length;
+  const remainingSeqs = queue.filter(
+    (seq) => (bestScores[seq] || 0) < DIALOGUE_REVIEW_PASS_SCORE
+  );
+  const finished = index >= queue.length || !currentLine;
+
+  const goNext = () => {
+    stopActiveAudio();
+    setLatestScore(null);
+    setQuotaBypassed(false);
+    setIndex((i) => i + 1);
+  };
+
+  const restartRemaining = () => {
+    stopActiveAudio();
+    setQueue(remainingSeqs);
+    setIndex(0);
+    setLatestScore(null);
+    setQuotaBypassed(false);
+  };
+
+  if (finished) {
+    const allCleared = remainingSeqs.length === 0;
+    return (
+      <div
+        data-testid="dialogue-review-queue"
+        className="rounded-[20px] border border-[#D3E4DE] bg-white p-6 sm:p-8 shadow-sm text-center space-y-5"
+      >
+        <img
+          src={
+            allCleared
+              ? "/assets/gangan/gangan_celebrate.webp"
+              : "/assets/gangan/gangan_avatar240.png"
+          }
+          alt="敢敢"
+          className="mx-auto size-24 rounded-3xl object-contain drop-shadow-md"
+        />
+        <div className="space-y-1.5">
+          <h2 className="text-base sm:text-lg font-black text-[#123B3C]">
+            {allCleared
+              ? "回炉完成，全部达标！"
+              : `这一轮练完了，还有 ${remainingSeqs.length} 句待达标`}
+          </h2>
+          <p className="text-sm font-bold text-[#4E6B69]">
+            本轮 {queue.length} 句 · 已达标 {clearedCount} 句
+            {!allCleared &&
+              ` · 未达标的句子会留在「待复习句」里，下次接着练`}
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          {!allCleared && (
+            <Button
+              size="lg"
+              onClick={restartRemaining}
+              className="w-full sm:w-auto rounded-xl bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white font-black px-8 h-12 flex items-center justify-center gap-2"
+            >
+              <RotateCcwIcon className="size-4" />
+              <span>再练一轮（{remainingSeqs.length} 句）</span>
+            </Button>
+          )}
+          <Button
+            size="lg"
+            onClick={onExit}
+            className="w-full sm:w-auto rounded-xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-black px-8 h-12 flex items-center justify-center gap-2 shadow-md"
+          >
+            <span>{returnLabel}</span>
+            <ChevronRightIcon className="size-4" />
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const best = bestScores[currentLine.seq];
+
+  return (
+    <div data-testid="dialogue-review-queue" className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F2A93B]/60 bg-[#FFF8EC] p-4 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs font-black text-[#96690A] bg-white px-2.5 py-0.5 rounded-full border border-[#F2A93B]/60">
+            <RotateCcwIcon className="size-3.5" />
+            错句回炉
+          </span>
+          <span className="text-xs font-bold text-[#4E6B69] tabular-nums">
+            第 {index + 1} / {queue.length} 句 · 已达标 {clearedCount} 句 · 目标{" "}
+            {DIALOGUE_REVIEW_PASS_SCORE} 分
+          </span>
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onExit}
+          className="rounded-md border-[#D3E4DE] bg-white text-[#123B3C] font-bold hover:bg-[#E7F2EF] text-xs h-9"
+        >
+          <span>先到这里，{returnLabel}</span>
+        </Button>
+      </div>
+
+      <div className="h-2 overflow-hidden rounded-full bg-[#E7F2EF]">
+        <div
+          className="h-full rounded-full bg-[#F2A93B] transition-all"
+          style={{
+            width: `${queue.length ? Math.round((clearedCount / queue.length) * 100) : 0}%`,
+          }}
+        />
+      </div>
+
+      <div className="rounded-[20px] border border-[#D3E4DE] bg-white p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D3E4DE] pb-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center whitespace-nowrap shrink-0 rounded-md bg-[#E7F2EF] px-2.5 py-1 text-xs font-black text-[#0A5E5D] border border-[#D3E4DE]">
+              {getCharacterName(lesson, currentLine.speaker)} 的台词
+            </span>
+            {typeof best === "number" && (
+              <span
+                className={`rounded-full border px-2.5 py-1 text-xs font-black tabular-nums ${
+                  best >= DIALOGUE_REVIEW_PASS_SCORE
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                    : best >= 60
+                    ? "border-[#0F7B7A]/30 bg-[#E7F2EF] text-[#0A5E5D]"
+                    : "border-amber-300 bg-amber-50 text-amber-900"
+                }`}
+              >
+                最好 {best} 分
+                {best >= DIALOGUE_REVIEW_PASS_SCORE
+                  ? " · 已达标，移出待复习 ✓"
+                  : ` · 还差 ${DIALOGUE_REVIEW_PASS_SCORE - best} 分达标`}
+              </span>
+            )}
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={isPlayingDemo}
+            onClick={async () => {
+              setIsPlayingDemo(true);
+              await playAudioFile(currentLine.audio);
+              setIsPlayingDemo(false);
+            }}
+            className="rounded-xl border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] text-[#123B3C] font-black text-xs h-10 px-4 flex items-center gap-1.5"
+          >
+            <Volume2Icon
+              className={`size-4 text-[#0F7B7A] ${isPlayingDemo ? "animate-pulse" : ""}`}
+            />
+            <span>{isPlayingDemo ? "正在播放原声…" : "听原声示范"}</span>
+          </Button>
+        </div>
+
+        <div className="space-y-2">
+          <WordIpaRow text={currentLine.text} map={wordIpaMap} />
+          <div className="text-sm font-bold text-[#4E6B69]">
+            {currentLine.translation}
+          </div>
+        </div>
+
+        <div className="rounded-xl border-2 border-dashed border-[#D3E4DE] bg-[#F3FAF8] p-5 space-y-4">
+          <DialogueVoiceRecorder
+            key={currentLine.seq}
+            referenceText={currentLine.text}
+            teacherAudioSrc={`/assets/tmm-dialogues/audio/${currentLine.audio}`}
+            bestScore={best}
+            passThreshold={DIALOGUE_REVIEW_PASS_SCORE}
+            archiveContext={{
+              source: "dialogue",
+              contextRef: `${lesson.lessonId}#seq${currentLine.seq}`,
+            }}
+            onAssessmentCompleted={(score) => {
+              onRecordScore(currentLine.seq, score);
+              setLatestScore(score);
+            }}
+            onQuotaReached={() => setQuotaBypassed(true)}
+            onOpenReport={onOpenReport}
+          />
+
+          {latestScore !== null && latestScore >= DIALOGUE_REVIEW_PASS_SCORE && (
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
+              <CheckCircle2Icon className="size-4 text-emerald-600 shrink-0" />
+              <span>达标！这句已移出待复习。</span>
+            </div>
+          )}
+          {latestScore !== null && latestScore < DIALOGUE_REVIEW_PASS_SCORE && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900">
+              还差一点——可以再跟读一次，或先练下一句，这句会留在待复习里。
+            </div>
+          )}
+          {quotaBypassed && latestScore === null && (
+            <div className="rounded-xl border border-[#D3E4DE] bg-white px-4 py-3 text-sm font-bold text-[#4E6B69]">
+              今日深度评测次数已用完，可以先听原声跟读，或先练下一句。
+            </div>
+          )}
+
+          <div className="flex justify-end pt-1">
+            <Button
+              size="sm"
+              onClick={goNext}
+              className="rounded-xl bg-[#F2A93B] hover:bg-[#D69128] font-black text-[#123B3C] h-11 px-6 shadow-md flex items-center gap-1.5 text-sm"
+            >
+              <span>{index + 1 >= queue.length ? "完成回炉" : "下一句"}</span>
+              <ChevronRightIcon className="size-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

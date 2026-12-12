@@ -29,8 +29,10 @@ import {
   findContinueLearningTarget,
   formatDialoguePartLabel,
   getThemeIcon,
+  dialogueLevelLabel,
   groupLessonsByLevel,
 } from "@renderer/pages/dialogues/dialogue-list-helpers";
+import { DialogueReviewEntry } from "@renderer/pages/dialogues/dialogue-review-entry";
 
 // 12 课静态基础清单（dialogue-pack-kids-ok.json 单一真实来源兜底，绝不编造）
 const DEFAULT_LESSONS: DialogueLesson[] = [
@@ -132,7 +134,7 @@ export const DesktopDialogues: React.FC = () => {
     return { completedCount: completed, totalStars: stars };
   }, [allLessons, progress]);
 
-  // 3. 课表按级别分组（A1 / A2 / B1）
+  // 3. 课表按梯度分组（入门 / 进阶 / 挑战）
   const groupedLessons = useMemo(() => {
     return groupLessonsByLevel(allLessons);
   }, [allLessons]);
@@ -220,7 +222,7 @@ export const DesktopDialogues: React.FC = () => {
               )}
               <span className={`pill pill-${levelKey}`}>
                 <span className={`dot dot-${levelKey}`}></span>
-                {levelKey.toUpperCase()}
+                {dialogueLevelLabel(levelKey)}
               </span>
             </div>
           </div>
@@ -286,7 +288,7 @@ export const DesktopDialogues: React.FC = () => {
           </div>
           <div className="txt">
             <div className="title-row">
-              <h1>情景对话 · 12 课五步会话</h1>
+              <h1>情景对话 · {allLessons.length} 课五步会话</h1>
               <span className="badge">五步练习</span>
             </div>
             <p>
@@ -346,7 +348,7 @@ export const DesktopDialogues: React.FC = () => {
                   </h2>
                   <span className={`pill pill-${continueTarget.levelKey}`}>
                     <span className={`dot dot-${continueTarget.levelKey}`}></span>
-                    {continueTarget.levelKey.toUpperCase()}
+                    {dialogueLevelLabel(continueTarget.levelKey)}
                   </span>
                 </div>
                 <div className="continue-meta">
@@ -368,7 +370,10 @@ export const DesktopDialogues: React.FC = () => {
           );
         })()}
 
-        {/* 级别筛选 */}
+        {/* 跨课待复习句入口（本机 bestScores <75 按课分组，无待复习时不占位） */}
+        <DialogueReviewEntry lessons={allLessons} progress={progress} />
+
+        {/* 梯度筛选 */}
         <div className="filters">
           <button
             type="button"
@@ -384,7 +389,7 @@ export const DesktopDialogues: React.FC = () => {
             className={selectedFilter === "a1" ? "on" : ""}
             onClick={() => setSelectedFilter("a1")}
           >
-            A1 初级 · {groupedLessons.a1.length} 课
+            入门 · {groupedLessons.a1.length} 课
           </button>
           <button
             type="button"
@@ -392,7 +397,7 @@ export const DesktopDialogues: React.FC = () => {
             className={selectedFilter === "a2" ? "on" : ""}
             onClick={() => setSelectedFilter("a2")}
           >
-            A2 中级 · {groupedLessons.a2.length} 课
+            进阶 · {groupedLessons.a2.length} 课
           </button>
           <button
             type="button"
@@ -400,11 +405,11 @@ export const DesktopDialogues: React.FC = () => {
             className={selectedFilter === "b1" ? "on" : ""}
             onClick={() => setSelectedFilter("b1")}
           >
-            B1 高级 · {groupedLessons.b1.length} 课
+            挑战 · {groupedLessons.b1.length} 课
           </button>
         </div>
 
-        {/* 按级别分区（A1 初级 / A2 中级 / B1 高级） */}
+        {/* 按梯度分区（入门 / 进阶 / 挑战） */}
         {DIALOGUE_LEVEL_GROUPS.filter(
           (g) => selectedFilter === "all" || selectedFilter === g.key
         ).map((group) => (
@@ -412,6 +417,7 @@ export const DesktopDialogues: React.FC = () => {
             <div className="group-head">
               <span className={`dot dot-${group.key}`}></span>
               <h2>{group.label}</h2>
+              <span className="text-xs font-medium text-[#4E6B69]">{group.hint}</span>
             </div>
             <div className="grid">
               {groupedLessons[group.key].map((l) =>
