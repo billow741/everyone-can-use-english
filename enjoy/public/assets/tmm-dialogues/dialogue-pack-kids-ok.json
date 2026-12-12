@@ -3663,7 +3663,8 @@
      "audio": "sb-sb-b1-005-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "coverImage": "/assets/tmm-dialogues/images/cover-17-sports.webp"
   },
   {
    "lessonId": "dlg-SB-B1-006",
@@ -3863,7 +3864,8 @@
      "audio": "sb-sb-b1-006-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "coverImage": "/assets/tmm-dialogues/images/cover-18-pet.webp"
   },
   {
    "lessonId": "dlg-SB-B1-007",
@@ -4063,7 +4065,8 @@
      "audio": "sb-sb-b1-007-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "coverImage": "/assets/tmm-dialogues/images/cover-19-weather.webp"
   },
   {
    "lessonId": "dlg-SB-B1-008",
@@ -4263,7 +4266,8 @@
      "audio": "sb-sb-b1-008-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "coverImage": "/assets/tmm-dialogues/images/cover-20-directions.webp"
   },
   {
    "lessonId": "dlg-SB-B1-009",
@@ -4463,7 +4467,8 @@
      "audio": "sb-sb-b1-009-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "coverImage": "/assets/tmm-dialogues/images/cover-21-restaurant.webp"
   },
   {
    "lessonId": "dlg-SB-B1-010",
@@ -4663,7 +4668,8 @@
      "audio": "sb-sb-b1-010-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "coverImage": "/assets/tmm-dialogues/images/cover-22-tech.webp"
   },
   {
    "lessonId": "dlg-SB-B1-011",
@@ -4863,7 +4869,8 @@
      "audio": "sb-sb-b1-011-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "coverImage": "/assets/tmm-dialogues/images/cover-23-library.webp"
   },
   {
    "lessonId": "dlg-SB-B1-012",
@@ -5063,7 +5070,8 @@
      "audio": "sb-sb-b1-012-20.mp3",
      "variants": []
     }
-   ]
+   ],
+   "coverImage": "/assets/tmm-dialogues/images/cover-24-travel.webp"
   }
  ]
 }
