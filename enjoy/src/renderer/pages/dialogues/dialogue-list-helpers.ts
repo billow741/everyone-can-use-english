@@ -37,6 +37,12 @@ export const THEME_ICONS: Record<string, string> = {
   数字与字母: "🔢",
   时间: "⏰",
   自然: "🌊",
+  运动: "⚽",
+  宠物: "🐶",
+  天气: "🌦️",
+  交通: "🚌",
+  科技: "💻",
+  图书馆: "📚",
 };
 
 export function getThemeIcon(theme?: string): string {

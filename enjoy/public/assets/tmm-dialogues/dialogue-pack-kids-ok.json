@@ -1,7 +1,7 @@
 {
  "pool": "kids-ok",
  "builtFrom": "dialogues-v2-gemini-final",
- "lessonCount": 16,
+ "lessonCount": 24,
  "lessons": [
   {
    "lessonId": "dlg-D004-M01-003",
@@ -3464,6 +3464,1606 @@
     "A": "Mia",
     "B": "Leo"
    }
+  },
+  {
+   "lessonId": "dlg-SB-B1-005",
+   "dialogueId": "dlg-SB-B1-005",
+   "part": 1,
+   "parts": 1,
+   "level": "Level 3",
+   "unit": "B1",
+   "scene": "The Big Game",
+   "sceneZh": "运动比赛",
+   "theme": "运动",
+   "pool": "kids-ok",
+   "ageBand": "8-12",
+   "introZh": "足球决赛就要开始啦！Leo 和 Mia 有点紧张，但他们练了整整一个月。盯防前锋、瞄准球门角落——不管输赢，都要公平比赛、全力以赴！",
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   },
+   "lines": [
+    {
+     "seq": 1,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Mia, are you nervous about the soccer final this afternoon?",
+     "translation": "Mia，你对今天下午的足球决赛紧张吗？",
+     "audio": "sb-sb-b1-005-01.mp3",
+     "variants": []
+    },
+    {
+     "seq": 2,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "A little, but our team has practiced hard all month.",
+     "translation": "有一点，不过我们队这个月练得很刻苦。",
+     "audio": "sb-sb-b1-005-02.mp3",
+     "variants": []
+    },
+    {
+     "seq": 3,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Coach said the other school has a really fast striker.",
+     "translation": "教练说对方学校有个速度很快的前锋。",
+     "audio": "sb-sb-b1-005-03.mp3",
+     "variants": []
+    },
+    {
+     "seq": 4,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Then our defenders need to stay close and watch him carefully.",
+     "translation": "那我们的后卫就得贴身盯防他。",
+     "audio": "sb-sb-b1-005-04.mp3",
+     "variants": []
+    },
+    {
+     "seq": 5,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "I hope I get to play in the second half.",
+     "translation": "希望我下半场能上场。",
+     "audio": "sb-sb-b1-005-05.mp3",
+     "variants": []
+    },
+    {
+     "seq": 6,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "You will—you scored twice in practice yesterday!",
+     "translation": "肯定的——你昨天训练还进了两球呢！",
+     "audio": "sb-sb-b1-005-06.mp3",
+     "variants": []
+    },
+    {
+     "seq": 7,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Did you bring your lucky water bottle again?",
+     "translation": "你又带你的幸运水壶了吗？",
+     "audio": "sb-sb-b1-005-07.mp3",
+     "variants": []
+    },
+    {
+     "seq": 8,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Of course! It has never let me down in a match.",
+     "translation": "当然！比赛时它从来没让我失望过。",
+     "audio": "sb-sb-b1-005-08.mp3",
+     "variants": []
+    },
+    {
+     "seq": 9,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Look, the stands are already filling up with parents.",
+     "translation": "看，看台上已经坐满家长了。",
+     "audio": "sb-sb-b1-005-09.mp3",
+     "variants": []
+    },
+    {
+     "seq": 10,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "My dad brought a huge banner with our names on it.",
+     "translation": "我爸带了一面写着我们名字的超大横幅。",
+     "audio": "sb-sb-b1-005-10.mp3",
+     "variants": []
+    },
+    {
+     "seq": 11,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "That's so cool. Let's warm up before the referee blows the whistle.",
+     "translation": "太酷了。裁判吹哨前我们先热身吧。",
+     "audio": "sb-sb-b1-005-11.mp3",
+     "variants": []
+    },
+    {
+     "seq": 12,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Good idea. Stretching first helps prevent injuries.",
+     "translation": "好主意。先拉伸能预防受伤。",
+     "audio": "sb-sb-b1-005-12.mp3",
+     "variants": []
+    },
+    {
+     "seq": 13,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "If we win, the whole class gets a pizza party on Friday.",
+     "translation": "如果我们赢了，全班周五能开披萨派对。",
+     "audio": "sb-sb-b1-005-13.mp3",
+     "variants": []
+    },
+    {
+     "seq": 14,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Then we'd better give it everything we've got!",
+     "translation": "那我们更得全力以赴了！",
+     "audio": "sb-sb-b1-005-14.mp3",
+     "variants": []
+    },
+    {
+     "seq": 15,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Remember, pass the ball instead of running alone every time.",
+     "translation": "记住，要传球，别每次都自己带球跑。",
+     "audio": "sb-sb-b1-005-15.mp3",
+     "variants": []
+    },
+    {
+     "seq": 16,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "And if I get a chance, I'll shoot from outside the box.",
+     "translation": "如果有机会，我会在禁区外射门。",
+     "audio": "sb-sb-b1-005-16.mp3",
+     "variants": []
+    },
+    {
+     "seq": 17,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "The goalie is tall, so aim for the corners.",
+     "translation": "守门员个子高，所以瞄准球门角落。",
+     "audio": "sb-sb-b1-005-17.mp3",
+     "variants": []
+    },
+    {
+     "seq": 18,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Got it. Are you ready to shake hands with the other team?",
+     "translation": "明白。你准备好和对方握手了吗？",
+     "audio": "sb-sb-b1-005-18.mp3",
+     "variants": []
+    },
+    {
+     "seq": 19,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Ready! Win or lose, let's play fair and have fun.",
+     "translation": "准备好了！不管输赢，我们都要公平比赛、玩得开心。",
+     "audio": "sb-sb-b1-005-19.mp3",
+     "variants": []
+    },
+    {
+     "seq": 20,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "That's the spirit. Now let's go and win this trophy!",
+     "translation": "这就对了。现在出发，把奖杯赢回来！",
+     "audio": "sb-sb-b1-005-20.mp3",
+     "variants": []
+    }
+   ]
+  },
+  {
+   "lessonId": "dlg-SB-B1-006",
+   "dialogueId": "dlg-SB-B1-006",
+   "part": 1,
+   "parts": 1,
+   "level": "Level 3",
+   "unit": "B1",
+   "scene": "A New Pet",
+   "sceneZh": "我的宠物",
+   "theme": "宠物",
+   "pool": "kids-ok",
+   "ageBand": "8-12",
+   "introZh": "Mia 领养了一只金毛小狗，名字叫 Biscuit！它会咬拖鞋、追松鼠，还只为零食握手。一起学学怎么照顾和训练新宠物吧！",
+   "characters": {
+    "A": "Mia",
+    "B": "Leo"
+   },
+   "lines": [
+    {
+     "seq": 1,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Leo, guess what? My parents finally let me adopt a puppy!",
+     "translation": "Leo，猜猜看？我爸妈终于让我领养小狗了！",
+     "audio": "sb-sb-b1-006-01.mp3",
+     "variants": []
+    },
+    {
+     "seq": 2,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "No way! What kind of dog is it, and what's his name?",
+     "translation": "真的吗！是什么品种，叫什么名字？",
+     "audio": "sb-sb-b1-006-02.mp3",
+     "variants": []
+    },
+    {
+     "seq": 3,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "He's a golden retriever mix, and we named him Biscuit.",
+     "translation": "他是金毛混血，我们给他取名叫 Biscuit（饼干）。",
+     "audio": "sb-sb-b1-006-03.mp3",
+     "variants": []
+    },
+    {
+     "seq": 4,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Biscuit! That's perfect—he looks exactly like a cookie.",
+     "translation": "Biscuit！太贴切了——他长得就像一块饼干。",
+     "audio": "sb-sb-b1-006-04.mp3",
+     "variants": []
+    },
+    {
+     "seq": 5,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "He chewed my slipper this morning, though.",
+     "translation": "不过他今天早上把我的拖鞋咬坏了。",
+     "audio": "sb-sb-b1-006-05.mp3",
+     "variants": []
+    },
+    {
+     "seq": 6,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Puppies do that when their teeth are growing.",
+     "translation": "小狗长牙的时候都会这样。",
+     "audio": "sb-sb-b1-006-06.mp3",
+     "variants": []
+    },
+    {
+     "seq": 7,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "The vet said I should give him chew toys instead.",
+     "translation": "兽医说我应该给他磨牙玩具。",
+     "audio": "sb-sb-b1-006-07.mp3",
+     "variants": []
+    },
+    {
+     "seq": 8,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Have you taught him any tricks yet?",
+     "translation": "你教他什么本领了吗？",
+     "audio": "sb-sb-b1-006-08.mp3",
+     "variants": []
+    },
+    {
+     "seq": 9,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "He can sit and shake hands, but only for treats.",
+     "translation": "他会坐下和握手，不过只为零食。",
+     "audio": "sb-sb-b1-006-09.mp3",
+     "variants": []
+    },
+    {
+     "seq": 10,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Smart dog! How often do you take him for a walk?",
+     "translation": "好聪明的狗狗！你多久带他散步一次？",
+     "audio": "sb-sb-b1-006-10.mp3",
+     "variants": []
+    },
+    {
+     "seq": 11,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Twice a day—once before school and once after dinner.",
+     "translation": "一天两次——上学前一次，晚饭后一次。",
+     "audio": "sb-sb-b1-006-11.mp3",
+     "variants": []
+    },
+    {
+     "seq": 12,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "That sounds like great exercise for both of you.",
+     "translation": "听起来对你俩都是很好的锻炼。",
+     "audio": "sb-sb-b1-006-12.mp3",
+     "variants": []
+    },
+    {
+     "seq": 13,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "It is, but he pulls the leash whenever he sees a squirrel.",
+     "translation": "是啊，不过他一看到松鼠就拽绳子。",
+     "audio": "sb-sb-b1-006-13.mp3",
+     "variants": []
+    },
+    {
+     "seq": 14,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "You need to train him to walk calmly beside you.",
+     "translation": "你得训练他安静地走在你身边。",
+     "audio": "sb-sb-b1-006-14.mp3",
+     "variants": []
+    },
+    {
+     "seq": 15,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "We're starting puppy classes at the park this weekend.",
+     "translation": "我们这周末在公园开始上幼犬训练课。",
+     "audio": "sb-sb-b1-006-15.mp3",
+     "variants": []
+    },
+    {
+     "seq": 16,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Can I come along and help you practice?",
+     "translation": "我能一起去帮你练习吗？",
+     "audio": "sb-sb-b1-006-16.mp3",
+     "variants": []
+    },
+    {
+     "seq": 17,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Sure! He's super friendly—he wags his tail at everyone.",
+     "translation": "当然！他特别亲人——见到谁都摇尾巴。",
+     "audio": "sb-sb-b1-006-17.mp3",
+     "variants": []
+    },
+    {
+     "seq": 18,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Then it's settled. I'll bring some dog biscuits on Saturday.",
+     "translation": "就这么定了。周六我带点狗饼干来。",
+     "audio": "sb-sb-b1-006-18.mp3",
+     "variants": []
+    },
+    {
+     "seq": 19,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Just don't spoil him too much, or he'll follow you home!",
+     "translation": "别太宠他，不然他会跟你回家！",
+     "audio": "sb-sb-b1-006-19.mp3",
+     "variants": []
+    },
+    {
+     "seq": 20,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Honestly, I wouldn't mind that at all.",
+     "translation": "说实话，我一点都不介意。",
+     "audio": "sb-sb-b1-006-20.mp3",
+     "variants": []
+    }
+   ]
+  },
+  {
+   "lessonId": "dlg-SB-B1-007",
+   "dialogueId": "dlg-SB-B1-007",
+   "part": 1,
+   "parts": 1,
+   "level": "Level 3",
+   "unit": "B1",
+   "scene": "Weather and Seasons",
+   "sceneZh": "天气与季节",
+   "theme": "天气",
+   "pool": "kids-ok",
+   "ageBand": "8-12",
+   "introZh": "早上还是晴天，晚上就要下雷阵雨？春天的天气说变就变。Leo 和 Mia 聊起最喜欢的季节，还差点被雨淋成落汤鸡！",
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   },
+   "lines": [
+    {
+     "seq": 1,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "The weather forecast says a storm is coming tonight.",
+     "translation": "天气预报说今晚会有雷阵雨。",
+     "audio": "sb-sb-b1-007-01.mp3",
+     "variants": []
+    },
+    {
+     "seq": 2,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Really? It was sunny and warm all morning.",
+     "translation": "真的吗？整个上午都是晴天，很暖和。",
+     "audio": "sb-sb-b1-007-02.mp3",
+     "variants": []
+    },
+    {
+     "seq": 3,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "That's the thing about spring—everything changes so quickly.",
+     "translation": "春天就是这样——一切变化都很快。",
+     "audio": "sb-sb-b1-007-03.mp3",
+     "variants": []
+    },
+    {
+     "seq": 4,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "I left my umbrella in the classroom today.",
+     "translation": "我今天把雨伞忘在教室里了。",
+     "audio": "sb-sb-b1-007-04.mp3",
+     "variants": []
+    },
+    {
+     "seq": 5,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "You can share mine on the way home.",
+     "translation": "回家路上你可以和我共用一把。",
+     "audio": "sb-sb-b1-007-05.mp3",
+     "variants": []
+    },
+    {
+     "seq": 6,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Thanks. By the way, which season is your favorite?",
+     "translation": "谢谢。对了，你最喜欢哪个季节？",
+     "audio": "sb-sb-b1-007-06.mp3",
+     "variants": []
+    },
+    {
+     "seq": 7,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Autumn, definitely. I love the red and gold leaves.",
+     "translation": "秋天，毫无疑问。我喜欢红金色的树叶。",
+     "audio": "sb-sb-b1-007-07.mp3",
+     "variants": []
+    },
+    {
+     "seq": 8,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Mine is winter, because we can build snowmen in the park.",
+     "translation": "我最喜欢冬天，因为可以在公园堆雪人。",
+     "audio": "sb-sb-b1-007-08.mp3",
+     "variants": []
+    },
+    {
+     "seq": 9,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "But winter mornings are freezing when we wait for the bus.",
+     "translation": "可是冬天早上等校车的时候冻得要命。",
+     "audio": "sb-sb-b1-007-09.mp3",
+     "variants": []
+    },
+    {
+     "seq": 10,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "True. That's why I wear two pairs of socks.",
+     "translation": "是的。所以我穿两双袜子。",
+     "audio": "sb-sb-b1-007-10.mp3",
+     "variants": []
+    },
+    {
+     "seq": 11,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Last summer was so hot that the pool was packed every day.",
+     "translation": "去年夏天太热了，游泳池每天都挤满人。",
+     "audio": "sb-sb-b1-007-11.mp3",
+     "variants": []
+    },
+    {
+     "seq": 12,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "And we ate ice cream almost every afternoon.",
+     "translation": "我们几乎每天下午都吃冰淇淋。",
+     "audio": "sb-sb-b1-007-12.mp3",
+     "variants": []
+    },
+    {
+     "seq": 13,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Do you think it will snow this year before Christmas?",
+     "translation": "你觉得今年圣诞节前会下雪吗？",
+     "audio": "sb-sb-b1-007-13.mp3",
+     "variants": []
+    },
+    {
+     "seq": 14,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "I hope so. A white Christmas would be magical.",
+     "translation": "希望会。白色圣诞节一定很梦幻。",
+     "audio": "sb-sb-b1-007-14.mp3",
+     "variants": []
+    },
+    {
+     "seq": 15,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Look at those dark clouds gathering over the hills.",
+     "translation": "看山那边聚集的乌云。",
+     "audio": "sb-sb-b1-007-15.mp3",
+     "variants": []
+    },
+    {
+     "seq": 16,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "The wind is picking up too—let's hurry home.",
+     "translation": "风也大起来了——我们快点回家吧。",
+     "audio": "sb-sb-b1-007-16.mp3",
+     "variants": []
+    },
+    {
+     "seq": 17,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Wait, I just felt a raindrop on my nose!",
+     "translation": "等等，我刚感觉到一滴雨落在鼻子上！",
+     "audio": "sb-sb-b1-007-17.mp3",
+     "variants": []
+    },
+    {
+     "seq": 18,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Then open the umbrella before we get soaked!",
+     "translation": "那快撑伞，别淋成落汤鸡！",
+     "audio": "sb-sb-b1-007-18.mp3",
+     "variants": []
+    },
+    {
+     "seq": 19,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Good thing we checked the forecast this morning.",
+     "translation": "幸好我们早上看了天气预报。",
+     "audio": "sb-sb-b1-007-19.mp3",
+     "variants": []
+    },
+    {
+     "seq": 20,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Next time, I'm bringing my rain boots just in case.",
+     "translation": "下次我要带上雨靴，以防万一。",
+     "audio": "sb-sb-b1-007-20.mp3",
+     "variants": []
+    }
+   ]
+  },
+  {
+   "lessonId": "dlg-SB-B1-008",
+   "dialogueId": "dlg-SB-B1-008",
+   "part": 1,
+   "parts": 1,
+   "level": "Level 3",
+   "unit": "B1",
+   "scene": "Getting Around Town",
+   "sceneZh": "问路与交通",
+   "theme": "交通",
+   "pool": "kids-ok",
+   "ageBand": "8-12",
+   "introZh": "糟糕，坐错公交车了！博物馆在河对岸，Leo 和 Mia 要过桥、等红灯、问路。恐龙馆和太空模拟器在等着他们，能按时赶到吗？",
+   "characters": {
+    "A": "Mia",
+    "B": "Leo"
+   },
+   "lines": [
+    {
+     "seq": 1,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Leo, I think we took the wrong bus again.",
+     "translation": "Leo，我觉得我们又坐错公交车了。",
+     "audio": "sb-sb-b1-008-01.mp3",
+     "variants": []
+    },
+    {
+     "seq": 2,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Let me check the map on my phone. Where are we now?",
+     "translation": "我看下手机地图。我们现在在哪？",
+     "audio": "sb-sb-b1-008-02.mp3",
+     "variants": []
+    },
+    {
+     "seq": 3,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Near the library, but the museum is across the river.",
+     "translation": "在图书馆附近，但博物馆在河对岸。",
+     "audio": "sb-sb-b1-008-03.mp3",
+     "variants": []
+    },
+    {
+     "seq": 4,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "We need to cross the bridge and turn left at the bank.",
+     "translation": "我们得过桥，在银行处左转。",
+     "audio": "sb-sb-b1-008-04.mp3",
+     "variants": []
+    },
+    {
+     "seq": 5,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Excuse me, sir. How do we get to the science museum?",
+     "translation": "打扰一下，先生。请问科技馆怎么走？",
+     "audio": "sb-sb-b1-008-05.mp3",
+     "variants": []
+    },
+    {
+     "seq": 6,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Thank you, sir! Let's walk—it's only ten minutes from here.",
+     "translation": "谢谢您，先生！我们走过去吧——从这儿走只要十分钟。",
+     "audio": "sb-sb-b1-008-06.mp3",
+     "variants": []
+    },
+    {
+     "seq": 7,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "That's not bad. Walking is faster than waiting for another bus.",
+     "translation": "还不错。走路比等下一班车快。",
+     "audio": "sb-sb-b1-008-07.mp3",
+     "variants": []
+    },
+    {
+     "seq": 8,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Watch out for the bicycles when we cross this street.",
+     "translation": "过这条街时小心自行车。",
+     "audio": "sb-sb-b1-008-08.mp3",
+     "variants": []
+    },
+    {
+     "seq": 9,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "The traffic light is red, so we have to wait.",
+     "translation": "红灯了，我们得等一下。",
+     "audio": "sb-sb-b1-008-09.mp3",
+     "variants": []
+    },
+    {
+     "seq": 10,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "While we wait, tell me what you want to see first.",
+     "translation": "等的时候说说，你想先看什么？",
+     "audio": "sb-sb-b1-008-10.mp3",
+     "variants": []
+    },
+    {
+     "seq": 11,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "The dinosaur hall! I heard they have a real T. rex skeleton.",
+     "translation": "恐龙馆！听说他们有真的霸王龙骨架。",
+     "audio": "sb-sb-b1-008-11.mp3",
+     "variants": []
+    },
+    {
+     "seq": 12,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "I want to try the space simulator on the second floor.",
+     "translation": "我想试试二楼的太空模拟器。",
+     "audio": "sb-sb-b1-008-12.mp3",
+     "variants": []
+    },
+    {
+     "seq": 13,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Look, there's the museum entrance at the end of the road.",
+     "translation": "看，博物馆入口就在路的尽头。",
+     "audio": "sb-sb-b1-008-13.mp3",
+     "variants": []
+    },
+    {
+     "seq": 14,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "We made it! And we still have ten minutes before it opens.",
+     "translation": "我们到了！离开放还有十分钟。",
+     "audio": "sb-sb-b1-008-14.mp3",
+     "variants": []
+    },
+    {
+     "seq": 15,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Next time, let's take the subway instead of the bus.",
+     "translation": "下次我们坐地铁吧，别坐公交了。",
+     "audio": "sb-sb-b1-008-15.mp3",
+     "variants": []
+    },
+    {
+     "seq": 16,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Agreed. The subway station is right near my house.",
+     "translation": "同意。地铁站就在我家附近。",
+     "audio": "sb-sb-b1-008-16.mp3",
+     "variants": []
+    },
+    {
+     "seq": 17,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "And we can buy a travel card to save money.",
+     "translation": "我们还可以买交通卡省钱。",
+     "audio": "sb-sb-b1-008-17.mp3",
+     "variants": []
+    },
+    {
+     "seq": 18,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Good plan. Now, tickets first, then dinosaurs!",
+     "translation": "好计划。现在先买票，然后看恐龙！",
+     "audio": "sb-sb-b1-008-18.mp3",
+     "variants": []
+    },
+    {
+     "seq": 19,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Wait—did you bring your student card for the discount?",
+     "translation": "等等——你带学生卡了吗？可以打折。",
+     "audio": "sb-sb-b1-008-19.mp3",
+     "variants": []
+    },
+    {
+     "seq": 20,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Right here in my pocket. Let's go!",
+     "translation": "就在我口袋里。走吧！",
+     "audio": "sb-sb-b1-008-20.mp3",
+     "variants": []
+    }
+   ]
+  },
+  {
+   "lessonId": "dlg-SB-B1-009",
+   "dialogueId": "dlg-SB-B1-009",
+   "part": 1,
+   "parts": 1,
+   "level": "Level 3",
+   "unit": "B1",
+   "scene": "At the Restaurant",
+   "sceneZh": "餐厅点餐",
+   "theme": "食物",
+   "pool": "kids-ok",
+   "ageBand": "8-12",
+   "introZh": "足球训练后肚子咕咕叫，Leo 和 Mia 来到一家超香的餐厅。看菜单、点鸡肉饭和意面，最后当然少不了巧克力蛋糕！",
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   },
+   "lines": [
+    {
+     "seq": 1,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "This restaurant smells amazing. Have you been here before?",
+     "translation": "这家餐厅闻起来太香了。你来过吗？",
+     "audio": "sb-sb-b1-009-01.mp3",
+     "variants": []
+    },
+    {
+     "seq": 2,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Once, with my cousins. The pasta here is famous.",
+     "translation": "来过一次，和我表哥表姐一起。这里的意面很有名。",
+     "audio": "sb-sb-b1-009-02.mp3",
+     "variants": []
+    },
+    {
+     "seq": 3,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Let's look at the menu. What do you recommend?",
+     "translation": "我们看看菜单。你推荐什么？",
+     "audio": "sb-sb-b1-009-03.mp3",
+     "variants": []
+    },
+    {
+     "seq": 4,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "The tomato pasta is great, but the chicken rice is even better.",
+     "translation": "番茄意面不错，但鸡肉饭更好吃。",
+     "audio": "sb-sb-b1-009-04.mp3",
+     "variants": []
+    },
+    {
+     "seq": 5,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "I'm starving after soccer practice, so I'll order the chicken rice.",
+     "translation": "足球训练后我饿坏了，就点鸡肉饭吧。",
+     "audio": "sb-sb-b1-009-05.mp3",
+     "variants": []
+    },
+    {
+     "seq": 6,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "I'll have the vegetable soup and a cheese sandwich.",
+     "translation": "我要蔬菜汤和芝士三明治。",
+     "audio": "sb-sb-b1-009-06.mp3",
+     "variants": []
+    },
+    {
+     "seq": 7,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Excuse me, we're ready to order, please.",
+     "translation": "打扰一下，我们准备好点餐了。",
+     "audio": "sb-sb-b1-009-07.mp3",
+     "variants": []
+    },
+    {
+     "seq": 8,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "And could we have two glasses of orange juice as well?",
+     "translation": "还能给我们两杯橙汁吗？",
+     "audio": "sb-sb-b1-009-08.mp3",
+     "variants": []
+    },
+    {
+     "seq": 9,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Do you want to share a salad while we wait?",
+     "translation": "等的时候要不要分一份沙拉？",
+     "audio": "sb-sb-b1-009-09.mp3",
+     "variants": []
+    },
+    {
+     "seq": 10,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Sure, but no onions in mine, please—I can't stand them.",
+     "translation": "好啊，不过我的不要洋葱——我受不了洋葱。",
+     "audio": "sb-sb-b1-009-10.mp3",
+     "variants": []
+    },
+    {
+     "seq": 11,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Noted. How was your science project presentation today?",
+     "translation": "记下了。你今天的科学项目展示怎么样？",
+     "audio": "sb-sb-b1-009-11.mp3",
+     "variants": []
+    },
+    {
+     "seq": 12,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Better than I expected. The teacher asked lots of questions.",
+     "translation": "比我预想的好。老师问了很多问题。",
+     "audio": "sb-sb-b1-009-12.mp3",
+     "variants": []
+    },
+    {
+     "seq": 13,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "That usually means she was impressed.",
+     "translation": "那通常说明她印象深刻。",
+     "audio": "sb-sb-b1-009-13.mp3",
+     "variants": []
+    },
+    {
+     "seq": 14,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Oh, our food is here already! That was fast.",
+     "translation": "哦，我们的菜已经来了！真快。",
+     "audio": "sb-sb-b1-009-14.mp3",
+     "variants": []
+    },
+    {
+     "seq": 15,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "This chicken is so tender. Want to try a bite?",
+     "translation": "这鸡肉真嫩。要尝一口吗？",
+     "audio": "sb-sb-b1-009-15.mp3",
+     "variants": []
+    },
+    {
+     "seq": 16,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Mmm, delicious! My soup is really fresh too.",
+     "translation": "嗯，好吃！我的汤也很新鲜。",
+     "audio": "sb-sb-b1-009-16.mp3",
+     "variants": []
+    },
+    {
+     "seq": 17,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Should we order dessert, or are you too full?",
+     "translation": "我们点甜点吗，还是你太饱了？",
+     "audio": "sb-sb-b1-009-17.mp3",
+     "variants": []
+    },
+    {
+     "seq": 18,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "There's always room for chocolate cake.",
+     "translation": "巧克力蛋糕永远有位置。",
+     "audio": "sb-sb-b1-009-18.mp3",
+     "variants": []
+    },
+    {
+     "seq": 19,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Then let's share one slice and ask for the bill.",
+     "translation": "那我们分一块蛋糕，再结账吧。",
+     "audio": "sb-sb-b1-009-19.mp3",
+     "variants": []
+    },
+    {
+     "seq": 20,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Deal. Next time, I'm treating you!",
+     "translation": "成交。下次我请你！",
+     "audio": "sb-sb-b1-009-20.mp3",
+     "variants": []
+    }
+   ]
+  },
+  {
+   "lessonId": "dlg-SB-B1-010",
+   "dialogueId": "dlg-SB-B1-010",
+   "part": 1,
+   "parts": 1,
+   "level": "Level 3",
+   "unit": "B1",
+   "scene": "Tech and Games",
+   "sceneZh": "科技与游戏",
+   "theme": "科技",
+   "pool": "kids-ok",
+   "ageBand": "8-12",
+   "introZh": "编程游戏里机器人老是撞墙？原来需要用循环！Leo 和 Mia 聊起剪辑作业、屏幕时间和一起设计城市的建造游戏。",
+   "characters": {
+    "A": "Mia",
+    "B": "Leo"
+   },
+   "lines": [
+    {
+     "seq": 1,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Leo, have you tried the new coding game our teacher showed us?",
+     "translation": "Leo，你试过老师给我们看的那个编程游戏吗？",
+     "audio": "sb-sb-b1-010-01.mp3",
+     "variants": []
+    },
+    {
+     "seq": 2,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Yes! I built a maze and made the robot escape in five minutes.",
+     "translation": "试了！我建了个迷宫，让机器人五分钟就逃出去了。",
+     "audio": "sb-sb-b1-010-02.mp3",
+     "variants": []
+    },
+    {
+     "seq": 3,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "I got stuck on level three. The robot kept walking into walls.",
+     "translation": "我卡在第三关了。机器人老是撞墙。",
+     "audio": "sb-sb-b1-010-03.mp3",
+     "variants": []
+    },
+    {
+     "seq": 4,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "You need a loop, so it checks the path again and again.",
+     "translation": "你需要用循环，让它反复检查路径。",
+     "audio": "sb-sb-b1-010-04.mp3",
+     "variants": []
+    },
+    {
+     "seq": 5,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Oh, that makes sense. Can you show me after class?",
+     "translation": "哦，有道理。下课后你能教我吗？",
+     "audio": "sb-sb-b1-010-05.mp3",
+     "variants": []
+    },
+    {
+     "seq": 6,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Sure. By the way, did you finish the science video homework?",
+     "translation": "当然。对了，你的科学视频作业做完了吗？",
+     "audio": "sb-sb-b1-010-06.mp3",
+     "variants": []
+    },
+    {
+     "seq": 7,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Almost. I just need to add titles and music.",
+     "translation": "快了。我只需要加标题和音乐。",
+     "audio": "sb-sb-b1-010-07.mp3",
+     "variants": []
+    },
+    {
+     "seq": 8,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "The editing app on the school tablet is really easy to use.",
+     "translation": "学校平板上的剪辑软件特别好用。",
+     "audio": "sb-sb-b1-010-08.mp3",
+     "variants": []
+    },
+    {
+     "seq": 9,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "I know, but I always forget to save my work.",
+     "translation": "我知道，但我总是忘记保存。",
+     "audio": "sb-sb-b1-010-09.mp3",
+     "variants": []
+    },
+    {
+     "seq": 10,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Turn on auto-save, and you'll never lose anything again.",
+     "translation": "打开自动保存，你就再也不会丢东西了。",
+     "audio": "sb-sb-b1-010-10.mp3",
+     "variants": []
+    },
+    {
+     "seq": 11,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Good tip. How much screen time do you get at home?",
+     "translation": "好建议。你在家能用多久屏幕？",
+     "audio": "sb-sb-b1-010-11.mp3",
+     "variants": []
+    },
+    {
+     "seq": 12,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "One hour on school days, and two on weekends.",
+     "translation": "平时上学每天一小时，周末两小时。",
+     "audio": "sb-sb-b1-010-12.mp3",
+     "variants": []
+    },
+    {
+     "seq": 13,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Same here. My mom says our eyes need breaks.",
+     "translation": "我也一样。我妈说眼睛需要休息。",
+     "audio": "sb-sb-b1-010-13.mp3",
+     "variants": []
+    },
+    {
+     "seq": 14,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "She's right. I set a timer so I don't play too long.",
+     "translation": "她说得对。我设定时器，免得玩太久。",
+     "audio": "sb-sb-b1-010-14.mp3",
+     "variants": []
+    },
+    {
+     "seq": 15,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "What game are you playing with your brother lately?",
+     "translation": "你最近和弟弟玩什么游戏？",
+     "audio": "sb-sb-b1-010-15.mp3",
+     "variants": []
+    },
+    {
+     "seq": 16,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "A building game where we design our own city together.",
+     "translation": "一个建造游戏，我们一起设计自己的城市。",
+     "audio": "sb-sb-b1-010-16.mp3",
+     "variants": []
+    },
+    {
+     "seq": 17,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "That sounds creative. Can I join your city this weekend?",
+     "translation": "听起来很有创意。这周末我能加入你们的城市吗？",
+     "audio": "sb-sb-b1-010-17.mp3",
+     "variants": []
+    },
+    {
+     "seq": 18,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Of course! We need someone to design the park.",
+     "translation": "当然！我们需要有人来设计公园。",
+     "audio": "sb-sb-b1-010-18.mp3",
+     "variants": []
+    },
+    {
+     "seq": 19,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "I'll draw a plan on paper first, then build it online.",
+     "translation": "我先在纸上画个设计图，再到游戏里建。",
+     "audio": "sb-sb-b1-010-19.mp3",
+     "variants": []
+    },
+    {
+     "seq": 20,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Perfect. See you online at ten on Saturday!",
+     "translation": "太好了。周六十点线上见！",
+     "audio": "sb-sb-b1-010-20.mp3",
+     "variants": []
+    }
+   ]
+  },
+  {
+   "lessonId": "dlg-SB-B1-011",
+   "dialogueId": "dlg-SB-B1-011",
+   "part": 1,
+   "parts": 1,
+   "level": "Level 3",
+   "unit": "B1",
+   "scene": "At the Library",
+   "sceneZh": "在图书馆",
+   "theme": "图书馆",
+   "pool": "kids-ok",
+   "ageBand": "8-12",
+   "introZh": "图书馆今天特别安静，正好找个窗边的好座位。还书、查目录、借悬疑小说——Leo 和 Mia 的读书俱乐部要添新成员啦！",
+   "characters": {
+    "A": "Leo",
+    "B": "Mia"
+   },
+   "lines": [
+    {
+     "seq": 1,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Mia, the library is so quiet today. Where is everyone?",
+     "translation": "Mia，图书馆今天好安静。大家都去哪了？",
+     "audio": "sb-sb-b1-011-01.mp3",
+     "variants": []
+    },
+    {
+     "seq": 2,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Most students are at the sports field for the match.",
+     "translation": "大多数学生都去操场看比赛了。",
+     "audio": "sb-sb-b1-011-02.mp3",
+     "variants": []
+    },
+    {
+     "seq": 3,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Perfect. Then we can find good seats by the window.",
+     "translation": "太好了。那我们能在窗边找到好座位。",
+     "audio": "sb-sb-b1-011-03.mp3",
+     "variants": []
+    },
+    {
+     "seq": 4,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "I need to return these two books before they're overdue.",
+     "translation": "我得在逾期前把这两本书还了。",
+     "audio": "sb-sb-b1-011-04.mp3",
+     "variants": []
+    },
+    {
+     "seq": 5,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "How long can we borrow books from here?",
+     "translation": "这里的书能借多久？",
+     "audio": "sb-sb-b1-011-05.mp3",
+     "variants": []
+    },
+    {
+     "seq": 6,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Two weeks, and we can renew them once online.",
+     "translation": "两周，还可以在网上续借一次。",
+     "audio": "sb-sb-b1-011-06.mp3",
+     "variants": []
+    },
+    {
+     "seq": 7,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "I'm looking for a book about space for my project.",
+     "translation": "我在找一本关于太空的书做项目。",
+     "audio": "sb-sb-b1-011-07.mp3",
+     "variants": []
+    },
+    {
+     "seq": 8,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "The science section is upstairs, next to the computers.",
+     "translation": "科学区在楼上，电脑旁边。",
+     "audio": "sb-sb-b1-011-08.mp3",
+     "variants": []
+    },
+    {
+     "seq": 9,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Can you help me search the catalogue first?",
+     "translation": "你能先帮我查一下目录吗？",
+     "audio": "sb-sb-b1-011-09.mp3",
+     "variants": []
+    },
+    {
+     "seq": 10,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Sure. Type the title here, and it shows the shelf number.",
+     "translation": "当然。在这里输入书名，就会显示书架号。",
+     "audio": "sb-sb-b1-011-10.mp3",
+     "variants": []
+    },
+    {
+     "seq": 11,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Found it! It's on shelf twelve. Let's go up.",
+     "translation": "找到了！在十二号书架。我们上去吧。",
+     "audio": "sb-sb-b1-011-11.mp3",
+     "variants": []
+    },
+    {
+     "seq": 12,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "While we're here, I want to borrow a mystery novel.",
+     "translation": "既然来了，我想借一本悬疑小说。",
+     "audio": "sb-sb-b1-011-12.mp3",
+     "variants": []
+    },
+    {
+     "seq": 13,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "The one about the missing painting? I loved that book.",
+     "translation": "那本讲名画失踪的？我超爱那本书。",
+     "audio": "sb-sb-b1-011-13.mp3",
+     "variants": []
+    },
+    {
+     "seq": 14,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Don't tell me the ending! I want to guess the thief myself.",
+     "translation": "别告诉我结局！我想自己猜小偷是谁。",
+     "audio": "sb-sb-b1-011-14.mp3",
+     "variants": []
+    },
+    {
+     "seq": 15,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "My lips are sealed. Are you joining the reading club?",
+     "translation": "我守口如瓶。你参加读书俱乐部吗？",
+     "audio": "sb-sb-b1-011-15.mp3",
+     "variants": []
+    },
+    {
+     "seq": 16,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Yes, we meet every Thursday and share our favorite stories.",
+     "translation": "参加，我们每周四聚会，分享喜欢的故事。",
+     "audio": "sb-sb-b1-011-16.mp3",
+     "variants": []
+    },
+    {
+     "seq": 17,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Maybe I'll join too, if there's still a spot.",
+     "translation": "如果还有名额，我也许也加入。",
+     "audio": "sb-sb-b1-011-17.mp3",
+     "variants": []
+    },
+    {
+     "seq": 18,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "I'll ask the librarian when we check out our books.",
+     "translation": "借书的时候我帮你问图书管理员。",
+     "audio": "sb-sb-b1-011-18.mp3",
+     "variants": []
+    },
+    {
+     "seq": 19,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Thanks. This space book has amazing photos of Mars.",
+     "translation": "谢谢。这本太空书里火星的照片太惊人了。",
+     "audio": "sb-sb-b1-011-19.mp3",
+     "variants": []
+    },
+    {
+     "seq": 20,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Then your project is going to be out of this world!",
+     "translation": "那你的科学项目一定会超级棒！",
+     "audio": "sb-sb-b1-011-20.mp3",
+     "variants": []
+    }
+   ]
+  },
+  {
+   "lessonId": "dlg-SB-B1-012",
+   "dialogueId": "dlg-SB-B1-012",
+   "part": 1,
+   "parts": 1,
+   "level": "Level 3",
+   "unit": "B1",
+   "scene": "Planning a Trip",
+   "sceneZh": "旅行计划",
+   "theme": "旅行",
+   "pool": "kids-ok",
+   "ageBand": "8-12",
+   "introZh": "Mia 一家要去山里湖边的小木屋旅行啦！徒步、钓鱼、拍日出，清单上还有防晒霜和手电筒。Leo 也要去海边看祖父母，回来交换照片吧！",
+   "characters": {
+    "A": "Mia",
+    "B": "Leo"
+   },
+   "lines": [
+    {
+     "seq": 1,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Leo, my family is planning a trip to the mountains next month.",
+     "translation": "Leo，我家下个月计划去山里旅行。",
+     "audio": "sb-sb-b1-012-01.mp3",
+     "variants": []
+    },
+    {
+     "seq": 2,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "That sounds wonderful. How long will you stay there?",
+     "translation": "听起来太棒了。你们打算待多久？",
+     "audio": "sb-sb-b1-012-02.mp3",
+     "variants": []
+    },
+    {
+     "seq": 3,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Four days. We're renting a small cabin near a lake.",
+     "translation": "四天。我们租了一间湖边的小木屋。",
+     "audio": "sb-sb-b1-012-03.mp3",
+     "variants": []
+    },
+    {
+     "seq": 4,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Will you go hiking, or just relax by the water?",
+     "translation": "你们会去徒步，还是就在水边放松？",
+     "audio": "sb-sb-b1-012-04.mp3",
+     "variants": []
+    },
+    {
+     "seq": 5,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Both! Dad wants to hike, and Mom wants to read.",
+     "translation": "都要！爸爸想徒步，妈妈想看书。",
+     "audio": "sb-sb-b1-012-05.mp3",
+     "variants": []
+    },
+    {
+     "seq": 6,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "What about you? What's on your list?",
+     "translation": "你呢？你的清单上有什么？",
+     "audio": "sb-sb-b1-012-06.mp3",
+     "variants": []
+    },
+    {
+     "seq": 7,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "I want to try fishing and take photos of the sunrise.",
+     "translation": "我想试试钓鱼，还想拍日出照片。",
+     "audio": "sb-sb-b1-012-07.mp3",
+     "variants": []
+    },
+    {
+     "seq": 8,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Remember to pack warm clothes—it gets cold at night.",
+     "translation": "记得带保暖衣服——晚上会很冷。",
+     "audio": "sb-sb-b1-012-08.mp3",
+     "variants": []
+    },
+    {
+     "seq": 9,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Already on my list, along with sunscreen and a flashlight.",
+     "translation": "已经在清单上了，还有防晒霜和手电筒。",
+     "audio": "sb-sb-b1-012-09.mp3",
+     "variants": []
+    },
+    {
+     "seq": 10,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "How are you getting there, by car or by train?",
+     "translation": "你们怎么去，开车还是坐火车？",
+     "audio": "sb-sb-b1-012-10.mp3",
+     "variants": []
+    },
+    {
+     "seq": 11,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "By train. The station is only ten minutes from the cabin.",
+     "translation": "坐火车。车站离木屋只有十分钟。",
+     "audio": "sb-sb-b1-012-11.mp3",
+     "variants": []
+    },
+    {
+     "seq": 12,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Train rides through the mountains have the best views.",
+     "translation": "穿越山区的火车风景最美。",
+     "audio": "sb-sb-b1-012-12.mp3",
+     "variants": []
+    },
+    {
+     "seq": 13,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "I'm bringing a notebook to write about everything we see.",
+     "translation": "我带了笔记本，记录我们看到的一切。",
+     "audio": "sb-sb-b1-012-13.mp3",
+     "variants": []
+    },
+    {
+     "seq": 14,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "And don't forget snacks for the journey.",
+     "translation": "别忘了带路上吃的零食。",
+     "audio": "sb-sb-b1-012-14.mp3",
+     "variants": []
+    },
+    {
+     "seq": 15,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Mom already bought sandwiches, fruit, and juice boxes.",
+     "translation": "妈妈已经买了三明治、水果和盒装果汁。",
+     "audio": "sb-sb-b1-012-15.mp3",
+     "variants": []
+    },
+    {
+     "seq": 16,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Lucky you! My family might visit my grandparents instead.",
+     "translation": "你真幸运！我家可能会去看我祖父母。",
+     "audio": "sb-sb-b1-012-16.mp3",
+     "variants": []
+    },
+    {
+     "seq": 17,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "That sounds nice too. Do they live far away?",
+     "translation": "那听起来也不错。他们住得远吗？",
+     "audio": "sb-sb-b1-012-17.mp3",
+     "variants": []
+    },
+    {
+     "seq": 18,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "About three hours by car, near the coast.",
+     "translation": "开车大约三小时，在海边附近。",
+     "audio": "sb-sb-b1-012-18.mp3",
+     "variants": []
+    },
+    {
+     "seq": 19,
+     "speaker": "A",
+     "lineType": "spoken",
+     "text": "Then we can swap stories and photos when school starts again.",
+     "translation": "那开学后我们可以交换故事和照片。",
+     "audio": "sb-sb-b1-012-19.mp3",
+     "variants": []
+    },
+    {
+     "seq": 20,
+     "speaker": "B",
+     "lineType": "spoken",
+     "text": "Deal! Have a safe trip, and send me lots of photos!",
+     "translation": "一言为定！祝你旅途平安，记得多给我发照片！",
+     "audio": "sb-sb-b1-012-20.mp3",
+     "variants": []
+    }
+   ]
   }
  ]
 }
