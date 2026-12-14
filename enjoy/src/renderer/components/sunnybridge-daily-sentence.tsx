@@ -23,7 +23,7 @@ export interface SunnyBridgeDailySentenceProps {
 
 /**
  * 今日金句跟读与声学评测组件
- * 句源口径：842 句外教原声 TMM 库（TMM_CURATED_EXERCISES，按年积日轮换，换一句在 842 句内循环；2026-12-11 Roger 定移除 279 条情景对话 TTS 配音）
+ * 句源口径：860 句外教原声 TMM 库（TMM_CURATED_EXERCISES，按年积日轮换，换一句在 860 句内循环；2026-12-11 Roger 定移除 279 条情景对话 TTS 配音）
  * 评测参数：referenceText, translation, audioUrl, phonicsFocus, source: "quote"
  * W6b 状态：onSentenceDone 已移除，不恢复
  */

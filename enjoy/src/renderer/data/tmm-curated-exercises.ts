@@ -9273,5 +9273,203 @@ export const TMM_CURATED_EXERCISES: TmmCuratedExercise[] = [
     "level": "",
     "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0311328.mp3",
     "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmm_s0215333",
+    "text": "It says Hyde Park.",
+    "translation": "牌子上写着海德公园。",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm/audio/tmm_s0215333.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmm_s0221389",
+    "text": "That's the next stop.",
+    "translation": "下一站就是那儿了。",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm/audio/tmm_s0221389.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmm_s0221837",
+    "text": "The color is nice.",
+    "translation": "这个颜色很好看。",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm/audio/tmm_s0221837.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmm_s0428549",
+    "text": "But you get all the sports on television.",
+    "translation": "但电视上什么体育节目都有。",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm/audio/tmm_s0428549.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0313408",
+    "text": "The music at this party is great!",
+    "translation": "这个派对上的音乐太棒了！",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0313408.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0313472",
+    "text": "We're in the same class.",
+    "translation": "我们在同一个班。",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0313472.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0313477",
+    "text": "Is he from Germany?",
+    "translation": "他来自德国吗？",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0313477.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0313509",
+    "text": "Does he watch sports?",
+    "translation": "他看体育节目吗？",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0313509.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0313605",
+    "text": "Does he go to the movies?",
+    "translation": "他去看电影吗？",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0313605.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0315456",
+    "text": "It's a perfect day for brunch.",
+    "translation": "今天真是吃早午餐的好日子。",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0315456.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0315493",
+    "text": "There's one downstairs and one upstairs.",
+    "translation": "楼下有一间，楼上也有一间。",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0315493.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0315525",
+    "text": "Can you make some toast, please?",
+    "translation": "你能做点吐司吗？",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0315525.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0315589",
+    "text": "It's a combination of breakfast and lunch.",
+    "translation": "它是早餐和午餐的结合。",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0315589.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0317573",
+    "text": "It leaves at 1:45 p.m.",
+    "translation": "它下午 1:45 出发。",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0317573.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0317632",
+    "text": "I hope the airport is close.",
+    "translation": "我希望机场离这儿近。",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0317632.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0317664",
+    "text": "What are we doing this week?",
+    "translation": "我们这周要做什么？",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0317664.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0317696",
+    "text": "Are we coming back this weekend?",
+    "translation": "我们这周末回来吗？",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0317696.mp3",
+    "source": "外教原声 (44.1kHz)"
+  },
+  {
+    "id": "rec-tmmus_s0317760",
+    "text": "We're at the airport, it's time to go.",
+    "translation": "我们到机场了，该走了。",
+    "phonicsFocus": "",
+    "targetPhoneme": "",
+    "topic": "转写回收",
+    "level": "",
+    "audioUrl": "/assets/tmm-dialogues/audio/tmmus_s0317760.mp3",
+    "source": "外教原声 (44.1kHz)"
   }
 ];
