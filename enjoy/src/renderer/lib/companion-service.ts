@@ -38,6 +38,8 @@ export interface CompanionBindPreview {
   masked_name?: string;
   textbook_code?: string;
   already_bound?: boolean;
+  bound_to_self?: boolean;
+  bound_device_count?: number;
   error?: string;
   message?: string;
 }
@@ -267,8 +269,17 @@ const safeParseJson = async <T>(res: Response): Promise<T | null> => {
   }
 };
 
+/** 绑定码统一：12 位码大小写敏感（含 -_），绝不转大写。
+ * 归一口径与 CRM normalizeBindingCode / Oracle _normalize_bind_code 一致：
+ * 去全部空白（含全角空格）、全角转半角、保大小写，截 12 位。 */
+export const BIND_CODE_LENGTH = 12;
 export const normalizeBindCode = (raw: string): string =>
-  raw.replace(/\s+/g, "").toUpperCase().slice(0, 6);
+  raw
+    .replace(/[\s\u3000]/g, "")
+    .replace(/[\uFF01-\uFF5E]/g, (c) =>
+      String.fromCharCode(c.charCodeAt(0) - 0xfee0)
+    )
+    .slice(0, BIND_CODE_LENGTH);
 
 export const emitCompanionStatusChanged = (bound?: boolean) => {
   if (typeof window === "undefined") return;
@@ -292,12 +303,28 @@ export const fetchCompanionStatus = async (): Promise<CompanionStatus | null> =>
   }
 };
 
-export const previewBindCode = async (
+let previewInFlight: { code: string; promise: Promise<CompanionBindPreview | null> } | null =
+  null;
+let confirmInFlight: { code: string; promise: Promise<CompanionBindConfirm | null> } | null =
+  null;
+
+export const previewBindCode = (
   code: string
+): Promise<CompanionBindPreview | null> => {
+  const normalized = normalizeBindCode(code);
+  if (previewInFlight?.code === normalized) return previewInFlight.promise;
+  const promise = previewBindCodeOnce(normalized).finally(() => {
+    if (previewInFlight?.promise === promise) previewInFlight = null;
+  });
+  previewInFlight = { code: normalized, promise };
+  return promise;
+};
+
+const previewBindCodeOnce = async (
+  normalized: string
 ): Promise<CompanionBindPreview | null> => {
   try {
     const apiBase = getApiBase();
-    const normalized = normalizeBindCode(code);
     const res = await fetch(`${apiBase}/api/v1/companion/bind/preview`, {
       method: "POST",
       headers: buildHeaders(true),
@@ -313,12 +340,23 @@ export const previewBindCode = async (
   }
 };
 
-export const confirmBindCode = async (
+export const confirmBindCode = (
   code: string
+): Promise<CompanionBindConfirm | null> => {
+  const normalized = normalizeBindCode(code);
+  if (confirmInFlight?.code === normalized) return confirmInFlight.promise;
+  const promise = confirmBindCodeOnce(normalized).finally(() => {
+    if (confirmInFlight?.promise === promise) confirmInFlight = null;
+  });
+  confirmInFlight = { code: normalized, promise };
+  return promise;
+};
+
+const confirmBindCodeOnce = async (
+  normalized: string
 ): Promise<CompanionBindConfirm | null> => {
   try {
     const apiBase = getApiBase();
-    const normalized = normalizeBindCode(code);
     const res = await fetch(`${apiBase}/api/v1/companion/bind/confirm`, {
       method: "POST",
       headers: buildHeaders(true),

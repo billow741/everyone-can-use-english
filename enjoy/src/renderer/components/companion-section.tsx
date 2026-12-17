@@ -195,6 +195,9 @@ export const CompanionSection: React.FC = () => {
   const [correctionLocalBest, setCorrectionLocalBest] = useState<Record<string, number>>({});
 
   const autoPreviewedCodeRef = useRef<string | null>(null);
+  // 防双击：loading state 异步更新挡不住连点，ref 同步守卫 preview/confirm 重入
+  const previewInFlightRef = useRef(false);
+  const confirmInFlightRef = useRef(false);
 
   const bindingsOf = (st: CompanionStatus | null): CompanionStudent[] => {
     if (!st?.bound) return [];
@@ -309,6 +312,7 @@ export const CompanionSection: React.FC = () => {
   }, [isGuestUser, user?.id]);
 
   const handlePreview = async (overrideCode?: string) => {
+    if (previewInFlightRef.current) return;
     const code = normalizeBindCode(overrideCode ?? bindCode);
     setBindError(null);
 
@@ -319,16 +323,19 @@ export const CompanionSection: React.FC = () => {
       return;
     }
 
-    if (!code) {
-      const msg = "请输入 6 位绑定码";
+    if (code.length !== 12) {
+      const msg = "请输入 12 位绑定码";
       setBindError(msg);
       toast.error(msg);
       return;
     }
 
+    previewInFlightRef.current = true;
     setPreviewLoading(true);
-    const res = await previewBindCode(code);
-    setPreviewLoading(false);
+    const res = await previewBindCode(code).finally(() => {
+      previewInFlightRef.current = false;
+      setPreviewLoading(false);
+    });
 
     if (!res) {
       const msg = "网络异常，请稍后重试";
@@ -355,7 +362,7 @@ export const CompanionSection: React.FC = () => {
     setPreviewModalOpen(true);
   };
 
-  // 支持 #/profile?bind_code=XXXXXX 自动填码并触发 preview
+  // 支持 #/profile?bind_code=<12位码> 自动填码并触发 preview（非消费，不烧码）
   useEffect(() => {
     if (!statusLoaded) return;
     const urlCode = readHashBindCode(searchParams);
@@ -363,16 +370,24 @@ export const CompanionSection: React.FC = () => {
     autoPreviewedCodeRef.current = urlCode;
     setBindCode(urlCode);
     if (status?.bound) setShowAddBind(true);
-    handlePreview(urlCode);
+    if (urlCode.length === 12) {
+      handlePreview(urlCode);
+    } else {
+      setBindError("链接中的绑定码不是 12 位，请核对后手动输入");
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusLoaded, status?.bound, searchParams]);
 
   const handleConfirmBind = async () => {
+    if (confirmInFlightRef.current) return;
     const code = normalizeBindCode(bindCode);
-    if (!code) return;
+    if (code.length !== 12) return;
+    confirmInFlightRef.current = true;
     setConfirmLoading(true);
-    const res = await confirmBindCode(code);
-    setConfirmLoading(false);
+    const res = await confirmBindCode(code).finally(() => {
+      confirmInFlightRef.current = false;
+      setConfirmLoading(false);
+    });
 
     if (!res) {
       toast.error("网络异常，请稍后重试");
@@ -974,13 +989,17 @@ export const CompanionSection: React.FC = () => {
         data-testid="companion-code-input"
         aria-label="外教课绑定码"
         value={bindCode}
-        maxLength={6}
+        maxLength={12}
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        disabled={previewLoading}
         onChange={(e) => {
           setBindCode(normalizeBindCode(e.target.value));
           if (bindError) setBindError(null);
         }}
-        placeholder="输入 6 位绑定码（如 A1B2C3）"
-        className="h-10 rounded-md border-[#D3E4DE] bg-[#F3FAF8]/60 font-mono text-sm font-bold tracking-widest uppercase sm:max-w-xs"
+        placeholder="输入 12 位绑定码（大小写敏感）"
+        className="h-10 rounded-md border-[#D3E4DE] bg-[#F3FAF8]/60 font-mono text-sm font-bold tracking-wider sm:max-w-sm"
       />
       <Button
         type="submit"
@@ -1036,7 +1055,7 @@ export const CompanionSection: React.FC = () => {
             )}
             {previewData.already_bound && (
               <p className="pt-1 text-[11px] font-semibold text-amber-700">
-                提示：该学员此前已关联过设备，确认后将同步到当前账号。
+                提示：该学员已绑定当前账号，确认后将更新绑定。
               </p>
             )}
           </div>
@@ -1047,6 +1066,7 @@ export const CompanionSection: React.FC = () => {
             type="button"
             variant="outline"
             size="sm"
+            disabled={confirmLoading}
             className="rounded-md border-[#D3E4DE]"
             onClick={() => setPreviewModalOpen(false)}
           >
@@ -1089,7 +1109,7 @@ export const CompanionSection: React.FC = () => {
                   绑定外教课学员
                 </h2>
                 <p className="text-xs text-[#4E6B69]">
-                  输入老师发放的 6 位绑定码，课后生词、句型与预习自动同步
+                  输入老师发放的 12 位绑定码，课后生词、句型与预习自动同步
                 </p>
               </div>
             </div>
@@ -1214,7 +1234,7 @@ export const CompanionSection: React.FC = () => {
             className="rounded-md border border-[#D3E4DE] bg-[#F3FAF8]/60 p-3.5 space-y-2.5"
           >
             <p className="text-xs text-[#4E6B69]">
-              输入另一位学员的 6 位绑定码，绑定后可切换查看各自课单与作业
+              输入另一位学员的 12 位绑定码，绑定后可切换查看各自课单与作业
             </p>
             {renderBindForm()}
           </div>
