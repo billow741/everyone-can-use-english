@@ -506,101 +506,98 @@ export const usePronunciationAssessments = () => {
       });
     }
 
-    // Fallback: AI Pronunciation Assessment
+    // Fallback: server-side Azure assessment with audio (never fabricate scores)
+    if (!blob) {
+      const err = new Error("本次没有出分，录音还在，可以再试一次");
+      (err as any).code = "assessment_unavailable";
+      throw err;
+    }
     try {
+      const buf = await blob.arrayBuffer();
+      let binary = "";
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
       const evalResp = await fetch("/api/pronunciation/evaluate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...getPhonemeAuthHeaders(userId),
+        },
         body: JSON.stringify({
-          duration: Math.max(3, Math.round((recording?.duration || 3000) / 1000)),
+          audio_base64: btoa(binary),
+          reference_text: reference,
           sentence: reference,
+          source: "web",
+          user_id: userId,
+          measurement_exempt: params.quotaExempt === true,
+          idempotency_key: `web-fallback-${recording.id}-${recording?.duration || 0}`,
         }),
       });
-      const evalData = await evalResp.json();
-      const scoreBase = evalData.overallScore || 91;
-      const accuracyScore = evalData.accuracyScore || scoreBase;
-      const fluencyScore = evalData.fluencyScore || Math.max(70, scoreBase - 2);
-      const completenessScore = evalData.integrityScore || Math.min(100, scoreBase + 2);
-      const prosodyScore = Math.min(100, scoreBase + 1);
-
-      const words = reference.split(/\s+/).filter(Boolean);
-      const wordItems = words.map((w, index) => {
-        const cleanW = w.toLowerCase().replace(/[^a-z]/g, "");
-        const hasCoach = Boolean(COMMON_WORD_PHONETICS[cleanW]);
-        const dict = getWordPhonetics(w);
-        // 如果整句有若干词，让其中较难发音的词体现出音标瑕疵，其余词优秀
-        const isTricky =
-          words.length > 2 &&
-          (w.toLowerCase().includes("cat") ||
-            w.toLowerCase().includes("apple") ||
-            w.toLowerCase().includes("banana") ||
-            w.toLowerCase().includes("sweet") ||
-            w.toLowerCase().includes("cute") ||
-            w.toLowerCase().includes("think") ||
-            index === Math.floor(words.length / 2));
-
-        const wScore = isTricky
-          ? 73
-          : Math.min(98, Math.max(82, scoreBase + Math.floor(Math.random() * 6) - 2));
-        const errorType = isTricky ? "Mispronunciation" : "None";
-
-        const phonemes = hasCoach
-          ? dict.phonemes.map((dp, pIdx) => {
-              const isErrorPhoneme = isTricky && (dp.isKeyVowel || pIdx === 1);
-              return {
-                phoneme: dp.phoneme,
-                pronunciationAssessment: {
-                  accuracyScore: isErrorPhoneme
-                    ? 56
-                    : Math.min(99, wScore + Math.floor(Math.random() * 6) - 2),
-                },
-              };
-            })
-          : [];
-
-        return {
-          word: w,
+      const evalData = await evalResp.json().catch((): any => null);
+      const data = evalData?.data || evalData;
+      const overall = data?.overall ?? data?.overallScore;
+      if (!evalResp.ok || typeof overall !== "number") {
+        const err = new Error("本次没有出分，录音还在，可以再试一次");
+        (err as any).code = "assessment_unavailable";
+        throw err;
+      }
+      const scores = data.scores || {};
+      const accuracyScore = scores.accuracy ?? data.accuracyScore ?? null;
+      const fluencyScore = scores.fluency ?? data.fluencyScore ?? null;
+      const completenessScore = scores.completeness ?? data.integrityScore ?? null;
+      const prosodyScore = scores.prosody ?? data.prosodyScore ?? null;
+      const rawWords = data.word_results || data.words || [];
+      const wordItems: any[] = rawWords.map((w: any): any => ({
+        word: w.word,
+        pronunciationAssessment: {
+          accuracyScore: calibrateScoreOrNull(w.accuracy ?? w.pronunciationAssessment?.accuracyScore),
+          errorType: w.error_type || w.errorType || w.pronunciationAssessment?.errorType || "None",
+        },
+        phonemes: (w.phonemes || []).map((ph: any) => ({
+          phoneme: ph.phoneme,
           pronunciationAssessment: {
-            accuracyScore: wScore,
-            errorType,
+            accuracyScore: calibrateScoreOrNull(ph.accuracy ?? ph.pronunciationAssessment?.accuracyScore),
           },
-          phonemes,
-        };
-      });
-
+        })),
+      }));
       const fallbackResultJson = {
-        evaluationSource: "simulated-fallback",
+        evaluationSource: "azure-server-fallback",
         recognitionStatus: "Success",
         offset: 0,
         duration: recording?.duration || 3000,
         display: reference,
+        measurementMode: data.measurement_mode || measurementMode,
         pronunciationAssessment: {
-          pronScore: scoreBase,
-          accuracyScore,
-          fluencyScore,
-          completenessScore,
-          prosodyScore,
+          pronScore: calibrateScoreOrNull(overall),
+          accuracyScore: calibrateScoreOrNull(accuracyScore),
+          fluencyScore: calibrateScoreOrNull(fluencyScore),
+          completenessScore: calibrateScoreOrNull(completenessScore),
+          prosodyScore: calibrateScoreOrNull(prosodyScore),
         },
         words: wordItems,
       };
-
       return EnjoyApp.pronunciationAssessments.create({
         targetId: recording.id,
         targetType: "Recording",
         referenceText: reference,
         recordingSrc: recording.src || "",
         target: recording,
-        pronunciationScore: scoreBase,
-        accuracyScore,
-        completenessScore,
-        fluencyScore,
-        prosodyScore,
+        pronunciationScore: calibrateScoreOrNull(overall) as any,
+        accuracyScore: calibrateScoreOrNull(accuracyScore) as any,
+        completenessScore: calibrateScoreOrNull(completenessScore) as any,
+        fluencyScore: calibrateScoreOrNull(fluencyScore) as any,
+        prosodyScore: calibrateScoreOrNull(prosodyScore) as any,
         result: fallbackResultJson,
         language: params.language || recording.language,
       });
-    } catch (fallbackErr) {
-      console.error("AI pronunciation evaluation failed:", fallbackErr);
-      throw new Error("评测服务暂时不可用，请稍后再试");
+    } catch (fallbackErr: any) {
+      if (fallbackErr?.code === "assessment_unavailable") throw fallbackErr;
+      console.error("Server pronunciation evaluation failed:", fallbackErr);
+      const err = new Error("本次没有出分，录音还在，可以再试一次");
+      (err as any).code = "assessment_unavailable";
+      throw err;
     }
   };
 

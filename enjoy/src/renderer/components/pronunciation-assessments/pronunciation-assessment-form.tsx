@@ -401,7 +401,9 @@ export const PronunciationAssessmentForm = (props?: {
           return;
         }
         toast.error(err.message);
-        EnjoyApp.recordings.destroy(recording.id);
+        if ((err as any)?.code !== "assessment_unavailable") {
+          EnjoyApp.recordings.destroy(recording.id);
+        }
       })
       .finally(() => setSubmitting(false));
   };
