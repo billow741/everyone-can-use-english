@@ -61,6 +61,14 @@ import {
   unbindCompanion,
 } from "@renderer/lib/companion-service";
 import { ALL_39_PHONEMES } from "@renderer/lib/phoneme-data";
+import {
+  ACCOUNT_CHANGED_EVENT,
+  StoredAccount,
+  getStoredAccount,
+  linkStatusMessage,
+  loginWithAccount,
+  logoutAccount,
+} from "@renderer/lib/account-auth-service";
 import { playStandardTts } from "@renderer/lib/phonetics-coach";
 
 const extractWordText = (item: CompanionVocabItem): string => {
@@ -191,6 +199,26 @@ export const CompanionSection: React.FC = () => {
   const [currentStudentId, setCurrentStudentId] = useState<string | null>(null);
   const [showAddBind, setShowAddBind] = useState(false);
   // 学伴二期④⑤：作业单项完成（本机）/ 纠音本地最佳分（乐观展示，服务端现算为准）
+  // 登录统一一期：家长账号（portal=web）登录态，与微信/游客练习身份并存
+  const [account, setAccount] = useState<StoredAccount | null>(() =>
+    getStoredAccount()
+  );
+  const [acctUsername, setAcctUsername] = useState("");
+  const [acctPassword, setAcctPassword] = useState("");
+  const [acctError, setAcctError] = useState<string | null>(null);
+  const [acctLoading, setAcctLoading] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
+  const [clearPractice, setClearPractice] = useState(false);
+  const [logoutLoading, setLogoutLoading] = useState(false);
+  // 游客练习身份 + 已登录家长账号时，学伴按账号授权走，不再短路为未绑定
+  const companionBlockedAsGuest = isGuestUser && !account;
+
+  useEffect(() => {
+    const sync = () => setAccount(getStoredAccount());
+    window.addEventListener(ACCOUNT_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(ACCOUNT_CHANGED_EVENT, sync);
+  }, []);
+
   const [assignmentDone, setAssignmentDone] = useState<Record<string, string[]>>({});
   const [correctionLocalBest, setCorrectionLocalBest] = useState<Record<string, number>>({});
 
@@ -237,7 +265,7 @@ export const CompanionSection: React.FC = () => {
     forceRefresh = false,
     preferredStudentId?: string | number | null
   ) => {
-    if (isGuestUser) {
+    if (isGuestUser && !getStoredAccount()) {
       setStatus({ status: "ok", bound: false });
       setTodayPack(null);
       setStatusLoaded(true);
@@ -276,7 +304,7 @@ export const CompanionSection: React.FC = () => {
   useEffect(() => {
     let active = true;
     (async () => {
-      if (isGuestUser) {
+      if (isGuestUser && !getStoredAccount()) {
         if (!active) return;
         setStatus({ status: "ok", bound: false });
         setTodayPack(null);
@@ -309,15 +337,64 @@ export const CompanionSection: React.FC = () => {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isGuestUser, user?.id]);
+  }, [companionBlockedAsGuest, user?.id, account?.username, account?.studentIds?.join(",")]);
+
+  const handleAccountLogin = async () => {
+    if (acctLoading) return;
+    const username = acctUsername.trim();
+    if (!username || !acctPassword) {
+      setAcctError("请输入家长账号和密码");
+      return;
+    }
+    setAcctLoading(true);
+    setAcctError(null);
+    const res = await loginWithAccount(username, acctPassword);
+    setAcctLoading(false);
+    if (res.ok === false) {
+      // 429 锁定 / 403 未绑定学员 / 401 密码错误均已在 service 层转成可读提示
+      setAcctError(res.message);
+      toast.error(res.message);
+      return;
+    }
+    setAcctPassword("");
+    setAccount(res.account);
+    toast.success("家长账号登录成功");
+    const linkMsg = linkStatusMessage(res.account.linkStatus);
+    if (linkMsg) {
+      if (res.account.linkStatus === "linked_elsewhere") toast.error(linkMsg);
+      else toast.success(linkMsg);
+    }
+    if (res.account.studentIds.length === 0) {
+      toast.error("该账号尚未绑定学员，绑定后学伴内容会自动显示");
+    }
+    await refreshStatusAndPack(true);
+  };
+
+  const handleAccountLogout = async () => {
+    if (logoutLoading) return;
+    setLogoutLoading(true);
+    const { practiceReset } = await logoutAccount(clearPractice);
+    setLogoutLoading(false);
+    setLogoutOpen(false);
+    setClearPractice(false);
+    setAccount(null);
+    toast.success(
+      practiceReset
+        ? "已退出账号，本机练习身份已重置为新游客"
+        : "已退出家长账号"
+    );
+    setTodayPack(null);
+    setCurrentStudentId(null);
+    await refreshStatusAndPack(true);
+  };
 
   const handlePreview = async (overrideCode?: string) => {
     if (previewInFlightRef.current) return;
     const code = normalizeBindCode(overrideCode ?? bindCode);
     setBindError(null);
 
-    if (isGuestUser) {
-      const msg = "请先用微信登录后再绑定";
+    if (companionBlockedAsGuest) {
+      const msg = "请先用微信登录后再绑定，或用家长账号登录查看学伴";
       setBindError(msg);
       toast.error(msg);
       return;
@@ -976,6 +1053,154 @@ export const CompanionSection: React.FC = () => {
   }, [todayPack?.assignments, currentStudentId, user?.id]);
 
   // 学伴二期③：绑定表单/确认弹窗共用（未绑定首绑 + 已绑定添加另一位学员）
+  // 登录统一一期：家长账号登录卡（与绑定码入口并存；微信扫码仍是练习身份）
+  const renderAccountCard = () => (
+    <div
+      data-testid="companion-account-card"
+      className="bg-white border border-[#D3E4DE] rounded-[14px] p-5 md:p-6 shadow-none space-y-3"
+    >
+      <div className="flex items-center gap-2.5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-[#0F7B7A]/12 text-[#0F7B7A]">
+          <UsersIcon className="size-4" />
+        </span>
+        <div>
+          <h2 className="text-base font-black text-[#123B3C]">家长账号</h2>
+          <p className="text-xs text-[#4E6B69]">
+            {account
+              ? `已登录 ${account.username}，学伴按账号学员显示（换设备登录同一账号即可，不用重新绑定）`
+              : "用家长端同一套账号密码登录，学伴学员自动带过来；微信扫码仍是本机练习身份"}
+          </p>
+        </div>
+      </div>
+      {account ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F2EF] px-2.5 py-0.5 text-xs font-bold text-[#0F7B7A]">
+            {account.username}
+            {account.studentIds.length > 0
+              ? ` · ${account.studentIds.length} 位学员`
+              : " · 未绑定学员"}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="companion-account-logout-btn"
+            onClick={() => setLogoutOpen(true)}
+            className="h-8 rounded-md border-[#D3E4DE] text-xs font-semibold text-[#4E6B69] hover:text-rose-600 hover:border-rose-300 cursor-pointer"
+          >
+            退出账号
+          </Button>
+          {account.linkStatus === "linked_elsewhere" && (
+            <p className="w-full text-[11px] font-semibold text-amber-700">
+              本机练习档案已关联其他账号，未自动转移；学伴按原有关联/设备绑定显示，如需转移请联系管理员。
+            </p>
+          )}
+        </div>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleAccountLogin();
+          }}
+          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+        >
+          <Input
+            data-testid="companion-account-username"
+            aria-label="家长账号"
+            value={acctUsername}
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            disabled={acctLoading}
+            onChange={(e) => {
+              setAcctUsername(e.target.value);
+              if (acctError) setAcctError(null);
+            }}
+            placeholder="家长账号（与家长端相同）"
+            className="h-10 rounded-md border-[#D3E4DE] bg-[#F3FAF8]/60 text-sm sm:max-w-[220px]"
+          />
+          <Input
+            data-testid="companion-account-password"
+            aria-label="家长账号密码"
+            type="password"
+            value={acctPassword}
+            disabled={acctLoading}
+            onChange={(e) => {
+              setAcctPassword(e.target.value);
+              if (acctError) setAcctError(null);
+            }}
+            placeholder="密码"
+            className="h-10 rounded-md border-[#D3E4DE] bg-[#F3FAF8]/60 text-sm sm:max-w-[200px]"
+          />
+          <Button
+            type="submit"
+            data-testid="companion-account-login-btn"
+            disabled={acctLoading}
+            className="h-10 px-5 rounded-md bg-[#0F7B7A] hover:bg-[#0B6362] text-white font-bold text-xs cursor-pointer shadow-none border-none"
+          >
+            {acctLoading && <Loader2Icon className="size-3.5 mr-1.5 animate-spin" />}
+            <span>登录</span>
+          </Button>
+        </form>
+      )}
+      {acctError && (
+        <p className="text-xs font-semibold text-rose-600 flex items-center gap-1.5">
+          <AlertCircleIcon className="size-3.5 shrink-0" />
+          <span>{acctError}</span>
+        </p>
+      )}
+    </div>
+  );
+
+  const renderLogoutDialog = () => (
+    <Dialog open={logoutOpen} onOpenChange={setLogoutOpen}>
+      <DialogContent className="sm:max-w-md rounded-[20px] border-[#D3E4DE] bg-white overscroll-contain">
+        <DialogHeader>
+          <DialogTitle className="text-base font-black text-[#123B3C]">
+            退出家长账号
+          </DialogTitle>
+          <DialogDescription className="text-xs text-[#4E6B69]">
+            退出后本机不再按账号显示学伴学员，其他设备不受影响。本机练习档案默认保留，可继续练习。
+          </DialogDescription>
+        </DialogHeader>
+        <label className="flex items-start gap-2 text-xs text-[#123B3C] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={clearPractice}
+            onChange={(e) => setClearPractice(e.target.checked)}
+            className="mt-0.5"
+          />
+          <span>
+            同时清除本机练习身份，重置为新游客（公用/二手设备防串号；微信登录的练习身份需另行退出微信）
+          </span>
+        </label>
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={logoutLoading}
+            className="rounded-md border-[#D3E4DE]"
+            onClick={() => setLogoutOpen(false)}
+          >
+            取消
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            data-testid="companion-account-logout-confirm"
+            disabled={logoutLoading}
+            onClick={handleAccountLogout}
+            className="rounded-md bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-bold cursor-pointer shadow-none border-none"
+          >
+            {logoutLoading && <Loader2Icon className="size-3.5 mr-1.5 animate-spin" />}
+            <span>确认退出</span>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
   const renderBindForm = () => (
     <>
     <form
@@ -1094,7 +1319,8 @@ export const CompanionSection: React.FC = () => {
 
   if (!isBound) {
     return (
-      <>
+      <div className="space-y-4">
+        {renderAccountCard()}
         <div
           data-testid="companion-bind-card"
           className="bg-white border border-[#D3E4DE] rounded-[14px] p-5 md:p-6 shadow-none space-y-4"
@@ -1119,12 +1345,14 @@ export const CompanionSection: React.FC = () => {
         </div>
 
         {renderBindDialog()}
-      </>
+        {renderLogoutDialog()}
+      </div>
     );
   }
 
   return (
-    <>
+    <div className="space-y-4">
+      {renderAccountCard()}
       <div
         data-testid="companion-bound-card"
         className="bg-white border border-[#D3E4DE] rounded-[14px] p-5 md:p-6 shadow-none space-y-4"
@@ -1176,17 +1404,23 @@ export const CompanionSection: React.FC = () => {
               />
               <span>刷新</span>
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              data-testid="companion-unbind-btn"
-              onClick={() => setUnbindModalOpen(true)}
-              className="h-8 rounded-md border-[#D3E4DE] text-xs font-semibold text-[#4E6B69] hover:text-rose-600 hover:border-rose-300 gap-1 cursor-pointer"
-            >
-              <UnlinkIcon className="size-3.5" />
-              <span>{bindings.length > 1 ? "解绑当前学员" : "解绑"}</span>
-            </Button>
+            {currentBinding?.device_bound !== false ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="companion-unbind-btn"
+                onClick={() => setUnbindModalOpen(true)}
+                className="h-8 rounded-md border-[#D3E4DE] text-xs font-semibold text-[#4E6B69] hover:text-rose-600 hover:border-rose-300 gap-1 cursor-pointer"
+              >
+                <UnlinkIcon className="size-3.5" />
+                <span>{bindings.length > 1 ? "解绑当前学员" : "解绑"}</span>
+              </Button>
+            ) : (
+              <span className="text-[11px] font-semibold text-[#4E6B69]">
+                账号授权学员，退出账号后不再显示
+              </span>
+            )}
           </div>
         </div>
 
@@ -1559,6 +1793,7 @@ export const CompanionSection: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+      {renderLogoutDialog()}
+    </div>
   );
 };

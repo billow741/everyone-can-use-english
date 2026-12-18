@@ -1,4 +1,5 @@
 import { getApiBase, getPhonemeAuthHeaders, getPhonemeUserId } from "./phoneme-cloud-sync";
+import { getStoredAccount } from "./account-auth-service";
 
 export const COMPANION_STATUS_EVENT = "sunnybridge:companion-status-updated";
 export const COMPANION_BANNER_DISMISS_PREFIX = "sunnybridge_companion_banner_dismissed:";
@@ -13,6 +14,11 @@ export interface CompanionStudent {
   // 学伴二期②课表只读：CRM study-pack 扩字段，缺失时前端不显示
   scheduled_at?: string;
   remaining_lessons?: number;
+  // 登录统一一期：授权来源。account=账号 student_ids 授权（优先），
+  // device=本机设备绑定（双轨兼容，观察期不收紧）；缺省按 device 理解
+  source?: "account" | "device";
+  // 是否同时有本机设备绑定（账号授权但无设备绑定时解绑按钮不适用）
+  device_bound?: boolean;
 }
 
 /** 学伴二期②：下节课课表（字段全部可选，容错缺失） */
@@ -254,11 +260,53 @@ export interface TodayPack {
 const buildHeaders = (includeJson = false): Record<string, string> => {
   const userId = getPhonemeUserId();
   const authHeaders = getPhonemeAuthHeaders(userId);
+  // 登录统一一期：已登录家长账号时附带 CRM 会话，供学伴服务端按账号
+  // student_ids 授权（双轨：账号优先、设备绑定兼容）。练习身份鉴权头不变，
+  // 未登录账号时不带此头，行为与旧版一致。
+  const account = getStoredAccount();
   return {
     Accept: "application/json",
     ...(includeJson ? { "Content-Type": "application/json" } : {}),
     ...authHeaders,
+    ...(account?.token
+      ? { "X-Crm-Account-Token": account.token }
+      : {}),
   };
+};
+
+/**
+ * 登录统一一期学伴授权双轨合并：账号 student_ids 授权优先排前，
+ * 设备绑定学员兼容并入（同 id 去重，保留设备侧姓名/教材等展示字段，
+ * 来源标 account）。账号学员在本机无设备绑定时只有 id，姓名待课单同步后补。
+ */
+export const mergeAccountBindings = (
+  deviceBindings: CompanionStudent[]
+): CompanionStudent[] => {
+  const account = getStoredAccount();
+  const device = deviceBindings.map((b) => ({
+    ...b,
+    source: b.source ?? ("device" as const),
+    device_bound: true,
+  }));
+  if (!account || account.studentIds.length === 0) return device;
+  const byId = new Map(device.map((b) => [String(b.student_id), b]));
+  const merged: CompanionStudent[] = account.studentIds.map((sid) => {
+    const hit = byId.get(String(sid));
+    return hit
+      ? { ...hit, source: "account" as const, device_bound: true }
+      : {
+          student_id: sid,
+          display_name: "外教课学员",
+          source: "account" as const,
+          device_bound: false,
+        };
+  });
+  for (const b of device) {
+    if (!account.studentIds.map(String).includes(String(b.student_id))) {
+      merged.push(b);
+    }
+  }
+  return merged;
 };
 
 const safeParseJson = async <T>(res: Response): Promise<T | null> => {
@@ -289,17 +337,38 @@ export const emitCompanionStatusChanged = (bound?: boolean) => {
 };
 
 export const fetchCompanionStatus = async (): Promise<CompanionStatus | null> => {
+  // 登录统一一期：账号学员即使本机无设备绑定也算已授权（双轨合并）；
+  // 服务端状态取不到时，账号授权仍成立，不把已登录家长误判为未绑定。
+  const accountOnly = (): CompanionStatus | null => {
+    const bindings = mergeAccountBindings([]);
+    return bindings.length > 0
+      ? { status: "ok", bound: true, student: bindings[0], bindings }
+      : null;
+  };
   try {
     const apiBase = getApiBase();
     const res = await fetch(`${apiBase}/api/v1/companion/status`, {
       method: "GET",
       headers: buildHeaders(false),
     });
-    if (!res.ok) return null;
+    if (!res.ok) return accountOnly();
     const data = await safeParseJson<CompanionStatus>(res);
-    return data;
+    if (!data) return accountOnly();
+    const deviceBindings =
+      Array.isArray(data.bindings) && data.bindings.length > 0
+        ? data.bindings
+        : data.student
+          ? [data.student]
+          : [];
+    const bindings = mergeAccountBindings(deviceBindings);
+    return {
+      ...data,
+      bound: bindings.length > 0,
+      student: bindings[0],
+      bindings,
+    };
   } catch {
-    return null;
+    return accountOnly();
   }
 };
 
