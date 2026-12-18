@@ -65,10 +65,9 @@ import {
   ACCOUNT_CHANGED_EVENT,
   StoredAccount,
   getStoredAccount,
-  linkStatusMessage,
-  loginWithAccount,
   logoutAccount,
 } from "@renderer/lib/account-auth-service";
+import { AccountAuthPanel } from "@renderer/components/account-auth-panel";
 import { playStandardTts } from "@renderer/lib/phonetics-coach";
 
 const extractWordText = (item: CompanionVocabItem): string => {
@@ -199,14 +198,10 @@ export const CompanionSection: React.FC = () => {
   const [currentStudentId, setCurrentStudentId] = useState<string | null>(null);
   const [showAddBind, setShowAddBind] = useState(false);
   // 学伴二期④⑤：作业单项完成（本机）/ 纠音本地最佳分（乐观展示，服务端现算为准）
-  // 登录统一一期：家长账号（portal=web）登录态，与微信/游客练习身份并存
+  // 登录统一：家长/自学账号（portal=web）登录态，与游客练习身份并存
   const [account, setAccount] = useState<StoredAccount | null>(() =>
     getStoredAccount()
   );
-  const [acctUsername, setAcctUsername] = useState("");
-  const [acctPassword, setAcctPassword] = useState("");
-  const [acctError, setAcctError] = useState<string | null>(null);
-  const [acctLoading, setAcctLoading] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [clearPractice, setClearPractice] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
@@ -339,37 +334,6 @@ export const CompanionSection: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companionBlockedAsGuest, user?.id, account?.username, account?.studentIds?.join(",")]);
 
-  const handleAccountLogin = async () => {
-    if (acctLoading) return;
-    const username = acctUsername.trim();
-    if (!username || !acctPassword) {
-      setAcctError("请输入家长账号和密码");
-      return;
-    }
-    setAcctLoading(true);
-    setAcctError(null);
-    const res = await loginWithAccount(username, acctPassword);
-    setAcctLoading(false);
-    if (res.ok === false) {
-      // 429 锁定 / 403 未绑定学员 / 401 密码错误均已在 service 层转成可读提示
-      setAcctError(res.message);
-      toast.error(res.message);
-      return;
-    }
-    setAcctPassword("");
-    setAccount(res.account);
-    toast.success("家长账号登录成功");
-    const linkMsg = linkStatusMessage(res.account.linkStatus);
-    if (linkMsg) {
-      if (res.account.linkStatus === "linked_elsewhere") toast.error(linkMsg);
-      else toast.success(linkMsg);
-    }
-    if (res.account.studentIds.length === 0) {
-      toast.error("该账号尚未绑定学员，绑定后学伴内容会自动显示");
-    }
-    await refreshStatusAndPack(true);
-  };
-
   const handleAccountLogout = async () => {
     if (logoutLoading) return;
     setLogoutLoading(true);
@@ -381,7 +345,7 @@ export const CompanionSection: React.FC = () => {
     toast.success(
       practiceReset
         ? "已退出账号，本机练习身份已重置为新游客"
-        : "已退出家长账号"
+        : "已退出账号"
     );
     setTodayPack(null);
     setCurrentStudentId(null);
@@ -394,7 +358,7 @@ export const CompanionSection: React.FC = () => {
     setBindError(null);
 
     if (companionBlockedAsGuest) {
-      const msg = "请先用微信登录后再绑定，或用家长账号登录查看学伴";
+      const msg = "请先用家长账号登录查看学伴，或注册自学账号后再绑定学员";
       setBindError(msg);
       toast.error(msg);
       return;
@@ -422,7 +386,8 @@ export const CompanionSection: React.FC = () => {
     }
 
     if (res.error === "forbidden" || res.message === "请先用微信登录后再绑定") {
-      const msg = res.message || "请先用微信登录后再绑定";
+      // 存量服务端旧文案兼容映射（微信扫码已下线，不再原样展示）
+      const msg = "请先用家长账号登录查看学伴，或注册自学账号后再绑定学员";
       setBindError(msg);
       toast.error(msg);
       return;
@@ -1053,7 +1018,8 @@ export const CompanionSection: React.FC = () => {
   }, [todayPack?.assignments, currentStudentId, user?.id]);
 
   // 学伴二期③：绑定表单/确认弹窗共用（未绑定首绑 + 已绑定添加另一位学员）
-  // 登录统一一期：家长账号登录卡（与绑定码入口并存；微信扫码仍是练习身份）
+  // 登录统一二期：账号卡与登录页共用 AccountAuthPanel（去重），
+  // 家长登录为主、自学注册次之；绑定码入口仍在下方学伴区。
   const renderAccountCard = () => (
     <div
       data-testid="companion-account-card"
@@ -1064,11 +1030,15 @@ export const CompanionSection: React.FC = () => {
           <UsersIcon className="size-4" />
         </span>
         <div>
-          <h2 className="text-base font-black text-[#123B3C]">家长账号</h2>
+          <h2 className="text-base font-black text-[#123B3C]">
+            {account?.role === "learner" && account.studentIds.length === 0 ? "自学账号" : "家长账号"}
+          </h2>
           <p className="text-xs text-[#4E6B69]">
             {account
-              ? `已登录 ${account.username}，学伴按账号学员显示（换设备登录同一账号即可，不用重新绑定）`
-              : "用家长端同一套账号密码登录，学伴学员自动带过来；微信扫码仍是本机练习身份"}
+              ? account.studentIds.length > 0
+                ? `已登录 ${account.username}，学伴按账号学员显示（换设备登录同一账号即可，不用重新绑定）`
+                : `已登录 ${account.username}，练习记录挂账号保存；报课后输入 12 位绑定码即可点亮学伴`
+              : "报课学员用家长账号登录，学伴学员自动带过来；未报课可注册自学账号，练习记录跨设备保存"}
           </p>
         </div>
       </div>
@@ -1097,57 +1067,17 @@ export const CompanionSection: React.FC = () => {
           )}
         </div>
       ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleAccountLogin();
+        <AccountAuthPanel
+          compact
+          testIdPrefix="companion-account"
+          onSuccess={(acct) => {
+            setAccount(acct);
+            if (acct.studentIds.length === 0) {
+              toast.success("已登录，绑定学员后学伴内容会自动显示");
+            }
+            void refreshStatusAndPack(true);
           }}
-          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
-        >
-          <Input
-            data-testid="companion-account-username"
-            aria-label="家长账号"
-            value={acctUsername}
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            disabled={acctLoading}
-            onChange={(e) => {
-              setAcctUsername(e.target.value);
-              if (acctError) setAcctError(null);
-            }}
-            placeholder="家长账号（与家长端相同）"
-            className="h-10 rounded-md border-[#D3E4DE] bg-[#F3FAF8]/60 text-sm sm:max-w-[220px]"
-          />
-          <Input
-            data-testid="companion-account-password"
-            aria-label="家长账号密码"
-            type="password"
-            value={acctPassword}
-            disabled={acctLoading}
-            onChange={(e) => {
-              setAcctPassword(e.target.value);
-              if (acctError) setAcctError(null);
-            }}
-            placeholder="密码"
-            className="h-10 rounded-md border-[#D3E4DE] bg-[#F3FAF8]/60 text-sm sm:max-w-[200px]"
-          />
-          <Button
-            type="submit"
-            data-testid="companion-account-login-btn"
-            disabled={acctLoading}
-            className="h-10 px-5 rounded-md bg-[#0F7B7A] hover:bg-[#0B6362] text-white font-bold text-xs cursor-pointer shadow-none border-none"
-          >
-            {acctLoading && <Loader2Icon className="size-3.5 mr-1.5 animate-spin" />}
-            <span>登录</span>
-          </Button>
-        </form>
-      )}
-      {acctError && (
-        <p className="text-xs font-semibold text-rose-600 flex items-center gap-1.5">
-          <AlertCircleIcon className="size-3.5 shrink-0" />
-          <span>{acctError}</span>
-        </p>
+        />
       )}
     </div>
   );
@@ -1157,7 +1087,7 @@ export const CompanionSection: React.FC = () => {
       <DialogContent className="sm:max-w-md rounded-[20px] border-[#D3E4DE] bg-white overscroll-contain">
         <DialogHeader>
           <DialogTitle className="text-base font-black text-[#123B3C]">
-            退出家长账号
+            退出账号
           </DialogTitle>
           <DialogDescription className="text-xs text-[#4E6B69]">
             退出后本机不再按账号显示学伴学员，其他设备不受影响。本机练习档案默认保留，可继续练习。
@@ -1171,7 +1101,7 @@ export const CompanionSection: React.FC = () => {
             className="mt-0.5"
           />
           <span>
-            同时清除本机练习身份，重置为新游客（公用/二手设备防串号；微信登录的练习身份需另行退出微信）
+            同时清除本机练习身份，重置为新游客（公用/二手设备防串号）
           </span>
         </label>
         <DialogFooter className="gap-2 sm:gap-2">

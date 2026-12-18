@@ -262,23 +262,23 @@ export default () => {
   const [isEditingName, setIsEditingName] = useState<boolean>(false);
   const [newNameInput, setNewNameInput] = useState<string>("");
 
-  // Default WeChat-ID-based designation
-  const defaultWechatName = user?.isGuest
+  // 默认学员名（微信扫码已下线，不再以微信身份命名；存量 id 只取尾号）
+  const defaultStudentName = user?.isGuest
     ? "阳光桥体验学员"
     : user?.id
-    ? `微信学员_${user.id.replace(/^mock_wx_|^wx_student_/, "").slice(-6).toUpperCase()}`
+    ? `阳光桥学员_${user.id.replace(/^mock_wx_|^wx_student_|^guest_/, "").slice(-6).toUpperCase()}`
     : "阳光桥学员";
 
-  const displayName = user?.name || defaultWechatName;
+  const displayName = user?.name || defaultStudentName;
 
   const handleOpenEdit = () => {
-    setNewNameInput(user?.name || defaultWechatName);
+    setNewNameInput(user?.name || defaultStudentName);
     setIsEditingName(true);
   };
 
   const handleSaveName = async () => {
     const trimmed = newNameInput.trim();
-    const finalName = trimmed || defaultWechatName;
+    const finalName = trimmed || defaultStudentName;
 
     const updatedUser = {
       ...(user || {}),
@@ -301,7 +301,7 @@ export default () => {
       console.error("Save user error:", e);
     }
 
-    // 服务端存档：微信正式用户改名同步到服务器，退出重登不丢（游客仍只存本地）
+    // 服务端存档：正式账号改名同步到服务器，退出重登不丢（游客仍只存本地）
     const syncToken = (updatedUser as any).accessToken;
     if (!updatedUser.isGuest && syncToken) {
       try {
@@ -1227,10 +1227,10 @@ export default () => {
                 size="sm"
                 variant="outline"
                 className="h-7 text-xs rounded-full px-2.5 bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground"
-                onClick={() => setNewNameInput(defaultWechatName)}
+                onClick={() => setNewNameInput(defaultStudentName)}
               >
                 <RotateCcwIcon className="size-3 mr-1" />
-                还原为微信学籍号 ({defaultWechatName})
+                还原为默认学员号 ({defaultStudentName})
               </Button>
             </div>
           </div>
