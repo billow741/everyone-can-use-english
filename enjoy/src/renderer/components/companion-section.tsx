@@ -67,7 +67,7 @@ import {
   getStoredAccount,
   logoutAccount,
 } from "@renderer/lib/account-auth-service";
-import { AccountAuthPanel } from "@renderer/components/account-auth-panel";
+import { AccountAuthPanel, AccountToolsPanel } from "@renderer/components/account-auth-panel";
 import { playStandardTts } from "@renderer/lib/phonetics-coach";
 
 const extractWordText = (item: CompanionVocabItem): string => {
@@ -1031,7 +1031,7 @@ export const CompanionSection: React.FC = () => {
         </span>
         <div>
           <h2 className="text-base font-black text-[#123B3C]">
-            {account?.role === "learner" && account.studentIds.length === 0 ? "自学账号" : "家长账号"}
+            {account?.isSelfRegistered && account.studentIds.length === 0 ? "自学账号" : "家长账号"}
           </h2>
           <p className="text-xs text-[#4E6B69]">
             {account
@@ -1060,6 +1060,9 @@ export const CompanionSection: React.FC = () => {
           >
             退出账号
           </Button>
+          <div className="w-full">
+            <AccountToolsPanel onDeleted={() => setAccount(null)} />
+          </div>
           {account.linkStatus === "linked_elsewhere" && (
             <p className="w-full text-[11px] font-semibold text-amber-700">
               本机练习档案已关联其他账号，未自动转移；学伴按原有关联/设备绑定显示，如需转移请联系管理员。

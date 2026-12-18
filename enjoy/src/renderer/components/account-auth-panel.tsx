@@ -2,13 +2,20 @@ import React, { useEffect, useState } from "react";
 import { AlertCircleIcon, CheckCircle2Icon, Loader2Icon } from "lucide-react";
 import { Button, Input, toast } from "@renderer/components/ui";
 import {
+  AGE_BANDS,
+  CHILD_PRIVACY_TEXT,
   CaptchaChallenge,
+  Entitlements,
   GUARDIAN_CONSENT_TEXT,
   StoredAccount,
+  deleteAccount,
+  entitlementsLabel,
   fetchCaptcha,
+  fetchEntitlements,
   linkStatusMessage,
   loginWithAccount,
   recoverAccount,
+  regenerateRecoveryCode,
   registerAccount,
   validatePassword,
   validateRegisterForm,
@@ -19,7 +26,7 @@ import {
  * 账号面板（登录统一二期，登录页与学伴区共用同一组件去重）：
  * 家长账号登录为主入口，自学注册次之，恢复码重置为辅助入口。
  * 游客入口不在此面板（登录页第三入口 / 学伴区游客态本身）。
- * 验证码为占位可替换组件（后端定稿后只换 CaptchaField 与取题契约）。
+ * 验证码为后端算术题（POST /auth/register/captcha，一次性、5 分钟过期）。
  */
 
 export const THREE_AUDIENCES_LINES = [
@@ -30,7 +37,7 @@ export const THREE_AUDIENCES_LINES = [
 
 type Mode = "login" | "register" | "recover";
 
-/** 验证码占位：取到题面才渲染输入；取不到明示待接入，不伪造验证码。 */
+/** 算术验证码：题面文本 + 答案输入；取不到明示并可重试，注册被拦截不带空码提交。 */
 const CaptchaField: React.FC<{
   challenge: CaptchaChallenge | null;
   answer: string;
@@ -39,31 +46,33 @@ const CaptchaField: React.FC<{
 }> = ({ challenge, answer, onAnswer, onRefresh }) => {
   if (!challenge) {
     return (
-      <p data-testid="captcha-placeholder" className="text-[11px] text-muted-foreground">
-        图形验证码待后端接入（占位）：接入后注册需先完成验证码，防批量注册。
-      </p>
+      <div className="flex items-center gap-2">
+        <p data-testid="captcha-unavailable" className="text-[11px] text-muted-foreground">
+          验证码加载中或取不到（注册必须完成验证码防批量注册）。
+        </p>
+        <button type="button" data-testid="captcha-refresh" onClick={onRefresh} className="text-xs font-semibold text-[#0F7B7A] cursor-pointer shrink-0">
+          重新取题
+        </button>
+      </div>
     );
   }
   return (
     <div className="flex items-center gap-2">
-      {challenge.image ? (
-        <img src={challenge.image} alt="图形验证码" className="h-10 w-28 rounded-md border object-contain bg-white" />
-      ) : (
-        <span className="text-sm font-bold">{challenge.question ?? "验证码"}</span>
-      )}
+      <span data-testid="captcha-question" className="text-sm font-bold">{challenge.question}</span>
       <Input
         data-testid="captcha-answer-input"
-        aria-label="验证码"
+        aria-label="验证码答案"
         value={answer}
+        inputMode="numeric"
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
         onChange={(e) => onAnswer(e.target.value)}
-        placeholder="验证码"
+        placeholder="答案"
         className="h-10 rounded-md text-sm max-w-[140px]"
       />
-      <button type="button" onClick={onRefresh} className="text-xs font-semibold text-[#0F7B7A] cursor-pointer">
-        换一张
+      <button type="button" data-testid="captcha-refresh" onClick={onRefresh} className="text-xs font-semibold text-[#0F7B7A] cursor-pointer">
+        换一题
       </button>
     </div>
   );
@@ -81,7 +90,10 @@ export const AccountAuthPanel: React.FC<{
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [recoveryInput, setRecoveryInput] = useState("");
+  const [nickname, setNickname] = useState("");
+  const [ageBand, setAgeBand] = useState("");
   const [consent, setConsent] = useState(false);
+  const [privacyAgreed, setPrivacyAgreed] = useState(false);
   const [captcha, setCaptcha] = useState<CaptchaChallenge | null>(null);
   const [captchaAnswer, setCaptchaAnswer] = useState("");
   const [busy, setBusy] = useState(false);
@@ -133,8 +145,19 @@ export const AccountAuthPanel: React.FC<{
       err = validateUsername(username) ?? (!password ? "请输入密码" : null);
     } else if (mode === "register") {
       err =
-        validateRegisterForm({ username, password, confirm, guardianConsent: consent }) ??
-        (captcha && !captchaAnswer.trim() ? "请输入验证码" : null);
+        validateRegisterForm({
+          username,
+          password,
+          confirm,
+          guardianConsent: consent,
+          childPrivacyAgreed: privacyAgreed,
+          ageBand,
+        }) ??
+        (!captcha
+          ? "验证码还没取到，请点「重新取题」后再注册"
+          : !captchaAnswer.trim()
+            ? "请输入验证码答案"
+            : null);
     } else {
       err =
         validateUsername(username) ??
@@ -155,8 +178,11 @@ export const AccountAuthPanel: React.FC<{
           ? await registerAccount({
               username,
               password,
+              nickname: nickname.trim() || undefined,
+              ageBand,
               guardianConsent: consent,
-              captchaId: captcha?.captchaId ?? null,
+              childPrivacyAgreed: privacyAgreed,
+              captchaId: captcha.captchaId,
               captchaAnswer: captchaAnswer.trim(),
             })
           : await recoverAccount({ username, recoveryCode: recoveryInput, newPassword: password });
@@ -165,12 +191,15 @@ export const AccountAuthPanel: React.FC<{
       // 429 锁定 / 403 未绑定 / 409 用户名占用等已在 service 层转可读提示
       setError(res.message);
       toast.error(res.message);
-      if (mode === "register" && captcha) loadCaptcha();
+      if (mode === "register") loadCaptcha(); // 验证码一次性，失败即换新题
       return;
     }
     setPassword("");
     setConfirm("");
     setRecoveryInput("");
+    if (mode === "recover" && res.revokedSessions) {
+      toast.success(`其他设备 ${res.revokedSessions} 个旧会话已退出`);
+    }
     finish(
       res.account,
       mode === "login" ? undefined : res.recoveryCode,
@@ -191,7 +220,7 @@ export const AccountAuthPanel: React.FC<{
           </p>
         ) : (
           <p className="text-xs font-semibold text-amber-700">
-            服务端未返回恢复码（后端二期未定稿时可能出现），请联系老师确认账号找回方式。
+            服务端未返回恢复码，请联系老师确认账号找回方式。
           </p>
         )}
         <p className="text-[11px] leading-relaxed text-muted-foreground">
@@ -299,9 +328,22 @@ export const AccountAuthPanel: React.FC<{
           setUsername(e.target.value);
           if (error) setError(null);
         }}
-        placeholder={mode === "register" ? "自设用户名（3–32 位字母/数字/下划线）" : "账号（家长端设置的用户名）"}
+        placeholder={mode === "register" ? "自设用户名（3–32 位字母/数字/._-）" : "账号（家长端设置的用户名）"}
         className={inputCls}
       />
+      {mode === "register" && (
+        <Input
+          data-testid={`${testIdPrefix}-nickname`}
+          aria-label="孩子昵称"
+          value={nickname}
+          autoCorrect="off"
+          spellCheck={false}
+          disabled={busy}
+          onChange={(e) => setNickname(e.target.value)}
+          placeholder="孩子昵称（可选）"
+          className={inputCls}
+        />
+      )}
       {mode === "recover" && (
         <Input
           data-testid={`${testIdPrefix}-recovery-code`}
@@ -344,6 +386,25 @@ export const AccountAuthPanel: React.FC<{
 
       {mode === "register" && (
         <>
+          <p className="text-[11px] text-muted-foreground">孩子年龄段（只选区间，不填生日）</p>
+          <div data-testid="age-band-picker" className="flex flex-wrap gap-1.5">
+            {AGE_BANDS.map((band) => (
+              <button
+                key={band}
+                type="button"
+                data-testid={`age-band-${band}`}
+                aria-pressed={ageBand === band}
+                onClick={() => setAgeBand(band)}
+                className={`h-8 rounded-full px-3 text-xs font-bold cursor-pointer border ${
+                  ageBand === band
+                    ? "bg-[#0F7B7A] text-white border-[#0F7B7A]"
+                    : "bg-white text-[#4E6B69] border-[#D3E4DE]"
+                }`}
+              >
+                {band === "16+" ? "16 岁以上" : `${band} 岁`}
+              </button>
+            ))}
+          </div>
           <CaptchaField
             challenge={captcha}
             answer={captchaAnswer}
@@ -359,6 +420,16 @@ export const AccountAuthPanel: React.FC<{
               className="mt-0.5"
             />
             <span>{GUARDIAN_CONSENT_TEXT}</span>
+          </label>
+          <label className="flex items-start gap-2 text-[11px] leading-relaxed cursor-pointer">
+            <input
+              type="checkbox"
+              data-testid="child-privacy-checkbox"
+              checked={privacyAgreed}
+              onChange={(e) => setPrivacyAgreed(e.target.checked)}
+              className="mt-0.5"
+            />
+            <span>{CHILD_PRIVACY_TEXT}</span>
           </label>
           <p className="text-[11px] text-muted-foreground">
             注册后本机练习记录自动关联到账号；以后报课，输入 12 位绑定码即可升级为学员家长，不换账号。
@@ -414,5 +485,159 @@ export const AccountAuthPanel: React.FC<{
         </button>
       ) : null}
     </form>
+  );
+};
+
+/**
+ * 已登录账号工具（契约对齐新增）：权益展示、重发恢复码（验密码）、
+ * 注销删档（验密码+确认勾选，30 天保留期）。学伴区已登录态渲染；
+ * 注销成功回调 onDeleted 让上层清账号态。
+ */
+export const AccountToolsPanel: React.FC<{
+  onDeleted?: () => void;
+}> = ({ onDeleted }) => {
+  const [entitlements, setEntitlements] = useState<Entitlements | null>(null);
+  const [password, setPassword] = useState("");
+  const [newCode, setNewCode] = useState<string | null>(null);
+  const [codeSaved, setCodeSaved] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void fetchEntitlements().then((res) => {
+      if (res.ok) setEntitlements(res.data);
+    });
+  }, []);
+
+  const onRegenerate = async () => {
+    if (busy) return;
+    if (!password) return setError("重发恢复码需先输入当前密码");
+    setBusy(true);
+    setError(null);
+    const res = await regenerateRecoveryCode(password);
+    setBusy(false);
+    if (res.ok === false) return setError(res.message);
+    setNewCode(res.data.recoveryCode);
+    setCodeSaved(false);
+    setPassword("");
+  };
+
+  const onDelete = async () => {
+    if (busy) return;
+    if (!password) return setError("注销需先输入当前密码");
+    if (!deleteConfirm) return setError("请先勾选确认注销");
+    setBusy(true);
+    setError(null);
+    const res = await deleteAccount(password);
+    setBusy(false);
+    if (res.ok === false) return setError(res.message);
+    toast.success(
+      `账号已注销并停用${res.data.purgeAfter ? `，档案保留至 ${res.data.purgeAfter.slice(0, 10)} 后删除` : ""}`
+    );
+    onDeleted?.();
+  };
+
+  return (
+    <div data-testid="account-tools-panel" className="space-y-2.5 text-left border-t border-[#D3E4DE] pt-3">
+      <h3 className="text-sm font-black">账号权益</h3>
+      <p data-testid="entitlements-label" className="text-[11px] text-muted-foreground">
+        {entitlements ? entitlementsLabel(entitlements) : "权益加载中…（取不到不影响练习）"}
+      </p>
+      {newCode ? (
+        <>
+          <p className="text-[11px] text-muted-foreground">新恢复码只展示这一次，旧恢复码已作废：</p>
+          <p
+            data-testid="regenerated-recovery-code"
+            className="select-all rounded-md border bg-white px-3 py-2 text-center text-lg font-black tracking-wider"
+          >
+            {newCode}
+          </p>
+          <button
+            type="button"
+            data-testid="regenerated-code-copy"
+            className="text-xs font-semibold text-[#0F7B7A] cursor-pointer"
+            onClick={() => {
+              void navigator.clipboard?.writeText(newCode).then(
+                () => toast.success("新恢复码已复制"),
+                () => toast.error("复制失败，请手动抄下恢复码")
+              );
+            }}
+          >
+            复制新恢复码
+          </button>
+          <label className="flex items-start gap-2 text-xs cursor-pointer">
+            <input
+              type="checkbox"
+              data-testid="regenerated-code-saved-checkbox"
+              checked={codeSaved}
+              onChange={(e) => setCodeSaved(e.target.checked)}
+              className="mt-0.5"
+            />
+            <span>我已保存新恢复码</span>
+          </label>
+          <Button
+            type="button"
+            data-testid="regenerated-code-done"
+            disabled={!codeSaved}
+            onClick={() => setNewCode(null)}
+            className="w-full h-10 rounded-md bg-[#0F7B7A] hover:bg-[#0B6362] text-white font-bold text-xs cursor-pointer"
+          >
+            完成
+          </Button>
+        </>
+      ) : (
+        <>
+          <Input
+            data-testid="account-tools-password"
+            aria-label="当前密码"
+            type="password"
+            value={password}
+            disabled={busy}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="当前密码（重发恢复码 / 注销时验证）"
+            className="h-10 rounded-md text-sm"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            data-testid="recovery-code-regenerate"
+            disabled={busy}
+            onClick={() => void onRegenerate()}
+            className="h-9 rounded-md border-[#D3E4DE] text-xs font-semibold cursor-pointer"
+          >
+            重发恢复码
+          </Button>
+          <label className="flex items-start gap-2 text-[11px] leading-relaxed cursor-pointer">
+            <input
+              type="checkbox"
+              data-testid="account-delete-confirm-checkbox"
+              checked={deleteConfirm}
+              onChange={(e) => setDeleteConfirm(e.target.checked)}
+              className="mt-0.5"
+            />
+            <span>
+              我确认注销账号：立即停用、所有设备退出，档案保留 30 天后删除；学员课时与老师反馈是机构记录，不随注销删除。
+            </span>
+          </label>
+          <Button
+            type="button"
+            variant="outline"
+            data-testid="account-delete-submit"
+            disabled={busy || !deleteConfirm}
+            onClick={() => void onDelete()}
+            className="h-9 rounded-md border-[#D3E4DE] text-xs font-semibold text-rose-600 hover:border-rose-300 cursor-pointer"
+          >
+            注销账号
+          </Button>
+        </>
+      )}
+      {error && (
+        <p className="text-xs font-semibold text-rose-600 flex items-center gap-1.5">
+          <AlertCircleIcon className="size-3.5 shrink-0" />
+          <span>{error}</span>
+        </p>
+      )}
+    </div>
   );
 };

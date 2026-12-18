@@ -9,22 +9,28 @@ import { getPhonemeUserId } from "./phoneme-cloud-sync";
  * - 游客是本机练习身份（app_user_id），登录/注册时带上自动 link 关联账号；
  *   已关联他号时后端不抢绑，只回 link_status=linked_elsewhere，不挡登录。
  * - 学伴授权双轨：账号 student_ids 优先，设备绑定兼容（观察期不收紧）。
- * - role 只作来源标记（parent/learner），家长权限看 student_ids 是否非空。
+ * - 自学 role 亦为 parent，靠 account_source/is_self_registered 标记；家长权限看 student_ids。
  *
- * 后端契约（登录一期已部署；注册/恢复/验证码为二期契约假设，待后端定稿对齐）：
+ * 后端契约（CRM 定稿 08d139d，docs/login-unify-phase2-contract.md）：
  *   POST {CRM}/api/v1/auth/login { username, password, portal:"web", app_user_id }
- *   POST {CRM}/api/v1/auth/register { username, password, portal:"web", app_user_id,
- *     guardian_consent:true, captcha_id?, captcha_answer? }
- *   POST {CRM}/api/v1/auth/recover { username, recovery_code, new_password,
- *     portal:"web", app_user_id }
- *   GET  {CRM}/api/v1/auth/captcha → { data:{ captcha_id, image?|question? } }（占位）
- *     成功 { data: { token, account:{username,student_ids,role}, link_status,
- *       recovery_code?（注册/恢复时一次性展示） } }
+ *   POST {CRM}/api/v1/auth/register/captcha { device_id }
+ *     → { data:{ captcha_id, question:"3 + 4 = ?", expires_in_seconds:300 } }
+ *   POST {CRM}/api/v1/auth/register 201 { username, password, nickname?,
+ *     age_band, guardian_consent:true, child_privacy_agreed:true, device_id,
+ *     app_user_id?, captcha_id, captcha_answer }
+ *     → { data:{ token, account:{username,student_ids,role:"parent",
+ *       account_source:"self_registered",is_self_registered,student_bound},
+ *       learner_profile, entitlement, link_status, recovery_code } }
+ *   POST {CRM}/api/v1/auth/recovery/reset { username, recovery_code, new_password }
+ *     → { data:{ token, account, recovery_code:新码, revoked_sessions } }
+ *   POST {CRM}/api/v1/auth/recovery-code/regenerate { password }（Bearer）
+ *   GET  {CRM}/api/v1/auth/entitlements（Bearer）
+ *   GET|PATCH {CRM}/api/v1/auth/learner-profile（Bearer）
+ *   POST {CRM}/api/v1/auth/account/delete { password, confirm:true }（Bearer）
  *     link_status: "linked" | "already_linked" | "linked_elsewhere" | null
- *     失败 { error: { code, message } }：429 RATE_LIMITED（失败锁定/限流）、
- *     403 NO_STUDENT_BOUND（仅 portal=parent，web 不应出现，前端仍兼容提示）、
- *     409 USERNAME_TAKEN、401 INVALID_CREDENTIALS、
- *     400 WEAK_PASSWORD|CONSENT_REQUIRED|CAPTCHA_INVALID|INVALID_RECOVERY_CODE。
+ *     失败 { error: { code, message } }：429 RATE_LIMITED、403 NO_STUDENT_BOUND、
+ *     409 USERNAME_TAKEN、401 INVALID_CREDENTIALS|RECOVERY_CODE_INVALID、
+ *     400 WEAK_PASSWORD|GUARDIAN_CONSENT_REQUIRED|CAPTCHA_INVALID|VALIDATION。
  *   POST {CRM}/api/v1/auth/logout（Bearer，只吊销当前会话）
  */
 
@@ -39,8 +45,12 @@ export interface StoredAccount {
   token: string;
   username: string;
   studentIds: string[];
-  /** 来源标记 parent/learner，仅展示；缺省按 studentIds 推断。 */
+  /** 服务端 role（自学亦 parent），仅展示。 */
   role: string | null;
+  /** 账号来源 self_registered=自学注册，仅展示。 */
+  accountSource: string | null;
+  isSelfRegistered: boolean;
+  studentBound: boolean;
   linkStatus: LinkStatus;
   /** 登录时关联的练习身份 id（app_user_id） */
   appUserId: string;
@@ -48,22 +58,48 @@ export interface StoredAccount {
 }
 
 export type AccountLoginResult =
-  | { ok: true; account: StoredAccount; recoveryCode?: string | null }
+  | {
+      ok: true;
+      account: StoredAccount;
+      recoveryCode?: string | null;
+      revokedSessions?: number | null;
+    }
   | { ok: false; code: string; message: string; status: number };
 
 export interface CaptchaChallenge {
   captchaId: string;
-  image: string | null;
-  question: string | null;
+  question: string;
+  expiresInSeconds: number | null;
 }
 
+export const AGE_BANDS = ["3-5", "6-8", "9-11", "12-13", "14-15", "16+"] as const;
+
 export const GUARDIAN_CONSENT_TEXT =
-  "我是孩子的监护人，或已取得监护人同意，并同意《儿童个人信息保护协议》（协议文案待法务定稿）。";
+  "我是孩子的监护人，或已取得监护人同意，同意孩子注册使用。";
+export const CHILD_PRIVACY_TEXT =
+  "同意《儿童个人信息保护协议》（协议文案待法务定稿）。";
+
+/** 稳定设备标识（验证码/注册限频）：localStorage UUID，生成一次。 */
+export const getDeviceId = (): string => {
+  const KEY = "sunnybridge_device_id";
+  try {
+    const existing = localStorage.getItem(KEY);
+    if (existing && existing.length >= 8) return existing;
+    const fresh =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`;
+    localStorage.setItem(KEY, fresh);
+    return fresh;
+  } catch {
+    return `web-ephemeral-${Math.random().toString(36).slice(2, 14)}`;
+  }
+};
 
 export const validateUsername = (raw: string): string | null => {
   const u = raw.trim();
   if (!u) return "请输入用户名";
-  if (!/^[A-Za-z0-9_]{3,32}$/.test(u)) return "用户名需 3–32 位字母、数字或下划线";
+  if (!/^[A-Za-z0-9._-]{3,32}$/.test(u)) return "用户名需 3–32 位字母、数字或 . _ -";
   return null;
 };
 
@@ -80,11 +116,38 @@ export const validateRegisterForm = (args: {
   password: string;
   confirm: string;
   guardianConsent: boolean;
+  childPrivacyAgreed: boolean;
+  ageBand: string;
 }): string | null =>
   validateUsername(args.username) ??
   validatePassword(args.password) ??
   (args.password !== args.confirm ? "两次输入的密码不一致" : null) ??
-  (!args.guardianConsent ? "请先勾选监护人同意，未勾选不能注册" : null);
+  (!(AGE_BANDS as readonly string[]).includes(args.ageBand)
+    ? "请选择孩子的年龄段"
+    : null) ??
+  (!args.guardianConsent ? "请先勾选监护人授权，未勾选不能注册" : null) ??
+  (!args.childPrivacyAgreed
+    ? "请先勾选同意《儿童个人信息保护协议》，未勾选不能注册"
+    : null);
+
+export interface Entitlements {
+  plan: string;
+  reportDepth: string | null;
+  quotaTier: string | null;
+  dailyFullAssessmentQuota: number | null;
+  expiresAt: string | null;
+  deepReport: boolean;
+}
+
+export const entitlementsLabel = (e: Entitlements): string => {
+  const plan = e.plan === "premium" ? "高级版" : "免费版";
+  const quota =
+    e.dailyFullAssessmentQuota != null
+      ? `每日完整评测 ${e.dailyFullAssessmentQuota} 次`
+      : "完整评测配额以服务端为准";
+  const report = e.deepReport ? "深度报告已开通" : "深度报告未开通";
+  return `${plan} · ${quota} · ${report}（练习、反馈、证据星不限）`;
+};
 
 const emitAccountChanged = () => {
   if (typeof window === "undefined") return;
@@ -105,6 +168,16 @@ export const getStoredAccount = (): StoredAccount | null => {
         ? parsed.studentIds.map(String)
         : [],
       role: parsed.role ? String(parsed.role) : null,
+      accountSource: parsed.accountSource ? String(parsed.accountSource) : null,
+      // 存量旧会话 role=learner 为旧假设，迁移为自学标记
+      isSelfRegistered:
+        parsed.isSelfRegistered === true ||
+        parsed.accountSource === "self_registered" ||
+        parsed.role === "learner",
+      studentBound:
+        typeof parsed.studentBound === "boolean"
+          ? parsed.studentBound
+          : Array.isArray(parsed.studentIds) && parsed.studentIds.length > 0,
       linkStatus: (parsed.linkStatus as LinkStatus) ?? null,
       appUserId: String(parsed.appUserId || ""),
       savedAt: Number(parsed.savedAt || 0),
@@ -140,7 +213,7 @@ const loginErrorMessage = (
   serverMessage?: string
 ): string => {
   if (status === 429 || code === "RATE_LIMITED") {
-    return "登录失败次数过多，账号已暂时锁定，请稍后再试（约 10 分钟后自动解锁）";
+    return "操作太频繁或失败次数过多，账号可能已暂时锁定，请稍后再试";
   }
   if (status === 403 && code === "NO_STUDENT_BOUND") {
     return "该账号尚未绑定学员。网站练习可继续使用；绑定学员后即可查看外教课学伴内容";
@@ -152,13 +225,17 @@ const loginErrorMessage = (
     return "这个用户名已被注册，请换一个用户名，或直接用它登录";
   }
   if (code === "WEAK_PASSWORD") return "密码至少 10 位，且要同时包含字母和数字";
-  if (code === "CONSENT_REQUIRED") return "请先勾选监护人同意，未勾选不能注册";
-  if (code === "CAPTCHA_INVALID" || code === "CAPTCHA_REQUIRED") {
+  if (code === "GUARDIAN_CONSENT_REQUIRED") {
+    return "请先勾选监护人授权与《儿童个人信息保护协议》，两项都勾选才能注册";
+  }
+  if (code === "CAPTCHA_INVALID") {
     return "验证码不正确或已过期，请刷新验证码后重试";
   }
-  if (code === "INVALID_RECOVERY_CODE") {
-    return "恢复码不正确或已使用，请核对后重试；恢复码丢了将无法找回账号";
+  if (code === "RECOVERY_CODE_INVALID") {
+    return "用户名或恢复码不正确，请核对后重试；恢复码丢了将无法找回账号，只能重新注册";
   }
+  if (code === "VALIDATION") return "填写有误，请检查用户名、年龄段等信息后重试";
+  if (code === "FORBIDDEN") return "这个账号不能这样操作，请联系老师确认";
   return serverMessage || `操作失败（${status}），请稍后重试`;
 };
 
@@ -168,7 +245,8 @@ const loginErrorMessage = (
  */
 const postAccountAuth = async (
   path: string,
-  body: Record<string, unknown>
+  body: Record<string, unknown>,
+  opts: { portal?: boolean; linkPractice?: boolean; openid?: boolean } = {}
 ): Promise<AccountLoginResult> => {
   const appUserId = getPracticeIdentityId();
   let res: Response;
@@ -181,10 +259,14 @@ const postAccountAuth = async (
       },
       body: JSON.stringify({
         ...body,
-        portal: "web",
-        app_user_id: appUserId,
-        // 与学伴 bridge 的 app_openid 同值，后端只认 app_user_id，多带不影响
-        app_openid: appUserId,
+        ...(opts.portal === false ? {} : { portal: "web" }),
+        ...(opts.linkPractice === false
+          ? {}
+          : {
+              app_user_id: appUserId,
+              // 登录沿用一期 app_openid 同值；注册按定稿字段只带 app_user_id
+              ...(opts.openid === false ? {} : { app_openid: appUserId }),
+            }),
       }),
     });
   } catch {
@@ -194,9 +276,17 @@ const postAccountAuth = async (
   const payload = (await res.json().catch((): null => null)) as {
     data?: {
       token?: string;
-      account?: { username?: string; student_ids?: unknown[]; role?: string };
+      account?: {
+        username?: string;
+        student_ids?: unknown[];
+        role?: string;
+        account_source?: string;
+        is_self_registered?: boolean;
+        student_bound?: boolean;
+      };
       link_status?: LinkStatus;
       recovery_code?: string;
+      revoked_sessions?: number;
     };
     error?: { code?: string; message?: string };
   } | null;
@@ -218,12 +308,31 @@ const postAccountAuth = async (
       ? payload.data.account.student_ids.map(String)
       : [],
     role: payload.data.account?.role ? String(payload.data.account.role) : null,
+    accountSource: payload.data.account?.account_source
+      ? String(payload.data.account.account_source)
+      : null,
+    isSelfRegistered:
+      payload.data.account?.is_self_registered === true ||
+      payload.data.account?.account_source === "self_registered",
+    studentBound:
+      typeof payload.data.account?.student_bound === "boolean"
+        ? payload.data.account.student_bound
+        : Array.isArray(payload.data.account?.student_ids) &&
+          payload.data.account.student_ids.length > 0,
     linkStatus: payload.data.link_status ?? null,
     appUserId,
     savedAt: Date.now(),
   };
   saveAccount(account);
-  return { ok: true, account, recoveryCode: payload.data.recovery_code ?? null };
+  return {
+    ok: true,
+    account,
+    recoveryCode: payload.data.recovery_code ?? null,
+    revokedSessions:
+      typeof payload.data.revoked_sessions === "number"
+        ? payload.data.revoked_sessions
+        : null,
+  };
 };
 
 /** 家长账号密码登录（portal=web，与家长端同一套）。 */
@@ -234,68 +343,225 @@ export const loginWithAccount = async (
   postAccountAuth("/api/v1/auth/login", { username: username.trim(), password });
 
 /**
- * 自学注册（契约假设）：注册即 link 本机练习身份，
- * 成功回一次性恢复码，UI 必须展示并要求保存确认。
+ * 自学注册（后端定稿）：双勾选+年龄段+算术验证码+device_id，
+ * 注册即 link 本机练习身份，成功回一次性恢复码。
  */
 export const registerAccount = async (args: {
   username: string;
   password: string;
+  nickname?: string;
+  ageBand: string;
   guardianConsent: boolean;
-  captchaId?: string | null;
-  captchaAnswer?: string;
+  childPrivacyAgreed: boolean;
+  captchaId: string;
+  captchaAnswer: string;
 }): Promise<AccountLoginResult> =>
-  postAccountAuth("/api/v1/auth/register", {
-    username: args.username.trim(),
-    password: args.password,
-    guardian_consent: args.guardianConsent,
-    ...(args.captchaId
-      ? { captcha_id: args.captchaId, captcha_answer: args.captchaAnswer ?? "" }
-      : {}),
-  });
+  postAccountAuth(
+    "/api/v1/auth/register",
+    {
+      username: args.username.trim(),
+      password: args.password,
+      ...(args.nickname?.trim() ? { nickname: args.nickname.trim() } : {}),
+      age_band: args.ageBand,
+      guardian_consent: args.guardianConsent,
+      child_privacy_agreed: args.childPrivacyAgreed,
+      device_id: getDeviceId(),
+      captcha_id: args.captchaId,
+      captcha_answer: args.captchaAnswer.trim(),
+    },
+    { portal: false, openid: false }
+  );
 
-/** 恢复码重置密码（契约假设）：旧码用后即焚，成功回新恢复码。 */
+/** 恢复码重置密码（后端定稿）：旧码作废、旧会话全吊销，成功回新恢复码。 */
 export const recoverAccount = async (args: {
   username: string;
   recoveryCode: string;
   newPassword: string;
 }): Promise<AccountLoginResult> =>
-  postAccountAuth("/api/v1/auth/recover", {
-    username: args.username.trim(),
-    recovery_code: args.recoveryCode.trim(),
-    new_password: args.newPassword,
-  });
+  postAccountAuth(
+    "/api/v1/auth/recovery/reset",
+    {
+      username: args.username.trim(),
+      recovery_code: args.recoveryCode.trim(),
+      new_password: args.newPassword,
+    },
+    { portal: false, linkPractice: false }
+  );
 
 /**
- * 图形验证码占位取题（契约假设）：后端未接入/取不到回 null，
- * UI 明示占位且不带验证码字段提交；定稿后只换此函数与渲染组件。
+ * 注册算术验证码取题（后端定稿）：POST register/captcha {device_id}。
+ * 取不到回 null，UI 明示并拦截注册（后端强制校验，不带空码提交）。
  */
 export const fetchCaptcha = async (): Promise<CaptchaChallenge | null> => {
   try {
-    const res = await fetch(`${CRM_API_BASE}/api/v1/auth/captcha`, {
-      headers: { Accept: "application/json" },
+    const res = await fetch(`${CRM_API_BASE}/api/v1/auth/register/captcha`, {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ device_id: getDeviceId() }),
     });
     if (!res.ok) return null;
     const payload = (await res.json().catch((): null => null)) as {
       data?: {
         captcha_id?: string;
-        id?: string;
-        image?: string;
-        image_base64?: string;
-        image_url?: string;
         question?: string;
+        expires_in_seconds?: number;
       };
     } | null;
     const d = payload?.data;
-    const id = d?.captcha_id || d?.id;
-    if (!id) return null;
+    if (!d?.captcha_id || !d?.question) return null;
     return {
-      captchaId: String(id),
-      image: d?.image || d?.image_base64 || d?.image_url || null,
-      question: d?.question || null,
+      captchaId: String(d.captcha_id),
+      question: String(d.question),
+      expiresInSeconds:
+        typeof d.expires_in_seconds === "number" ? d.expires_in_seconds : null,
     };
   } catch {
     return null;
   }
+};
+
+type AuthedResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; code: string; message: string; status: number };
+
+const authedRequest = async <T>(
+  path: string,
+  init: { method?: string; body?: Record<string, unknown> } = {}
+): Promise<AuthedResult<T>> => {
+  const stored = getStoredAccount();
+  if (!stored?.token) {
+    return { ok: false, code: "NO_SESSION", message: "请先登录账号", status: 401 };
+  }
+  let res: Response;
+  try {
+    res = await fetch(`${CRM_API_BASE}${path}`, {
+      method: init.method ?? "GET",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${stored.token}`,
+      },
+      ...(init.body ? { body: JSON.stringify(init.body) } : {}),
+    });
+  } catch {
+    return { ok: false, code: "NETWORK", message: "网络异常，请稍后重试", status: 0 };
+  }
+  const payload = (await res.json().catch((): null => null)) as {
+    data?: T;
+    error?: { code?: string; message?: string };
+  } | null;
+  if (!res.ok) {
+    const code = payload?.error?.code || `http_${res.status}`;
+    return {
+      ok: false,
+      code,
+      message: loginErrorMessage(res.status, code, payload?.error?.message),
+      status: res.status,
+    };
+  }
+  return { ok: true, data: payload?.data as T };
+};
+
+/** 权益展示（登录态）：付费墙只拦报告深度，练习不拦。 */
+export const fetchEntitlements = async (): Promise<AuthedResult<Entitlements>> => {
+  const res = await authedRequest<{
+    plan?: string;
+    report_depth?: string;
+    quota_tier?: string;
+    daily_full_assessment_quota?: number;
+    expires_at?: string | null;
+    features?: { deep_report?: boolean };
+  }>("/api/v1/auth/entitlements");
+  if (res.ok === false) return res;
+  const d = res.data ?? {};
+  return {
+    ok: true,
+    data: {
+      plan: String(d.plan || "free"),
+      reportDepth: d.report_depth ?? null,
+      quotaTier: d.quota_tier ?? null,
+      dailyFullAssessmentQuota:
+        typeof d.daily_full_assessment_quota === "number"
+          ? d.daily_full_assessment_quota
+          : null,
+      expiresAt: d.expires_at ?? null,
+      deepReport: d.features?.deep_report === true,
+    },
+  };
+};
+
+/** 重发恢复码（登录态验密码）：旧未用码作废，新码明文仅此一次。 */
+export const regenerateRecoveryCode = async (
+  password: string
+): Promise<AuthedResult<{ recoveryCode: string }>> => {
+  const res = await authedRequest<{ recovery_code?: string }>(
+    "/api/v1/auth/recovery-code/regenerate",
+    { method: "POST", body: { password } }
+  );
+  if (res.ok === false) return res;
+  if (!res.data?.recovery_code) {
+    return { ok: false, code: "BAD_RESPONSE", message: "服务端未返回新恢复码", status: 0 };
+  }
+  return { ok: true, data: { recoveryCode: String(res.data.recovery_code) } };
+};
+
+/** 自学档案（登录态）：GET 档案或 null；PATCH 改昵称/年龄段。 */
+export const fetchLearnerProfile = async (): Promise<
+  AuthedResult<{ nickname: string | null; ageBand: string | null } | null>
+> => {
+  const res = await authedRequest<{ nickname?: string; age_band?: string } | null>(
+    "/api/v1/auth/learner-profile"
+  );
+  if (res.ok === false) return res;
+  if (!res.data) return { ok: true, data: null };
+  return {
+    ok: true,
+    data: {
+      nickname: res.data.nickname ?? null,
+      ageBand: res.data.age_band ?? null,
+    },
+  };
+};
+
+export const updateLearnerProfile = async (args: {
+  nickname?: string;
+  ageBand?: string;
+}): Promise<AuthedResult<{ nickname: string | null; ageBand: string | null } | null>> => {
+  const res = await authedRequest<{ nickname?: string; age_band?: string } | null>(
+    "/api/v1/auth/learner-profile",
+    {
+      method: "PATCH",
+      body: {
+        ...(args.nickname !== undefined ? { nickname: args.nickname } : {}),
+        ...(args.ageBand !== undefined ? { age_band: args.ageBand } : {}),
+      },
+    }
+  );
+  if (res.ok === false) return res;
+  if (!res.data) return { ok: true, data: null };
+  return {
+    ok: true,
+    data: {
+      nickname: res.data.nickname ?? null,
+      ageBand: res.data.age_band ?? null,
+    },
+  };
+};
+
+/**
+ * 注销删档（登录态验密码）：软删即停用、会话全吊销、30 天保留期后硬删；
+ * 成功清本地账号态。学员运营记录不随账号注销删除。
+ */
+export const deleteAccount = async (
+  password: string
+): Promise<AuthedResult<{ purgeAfter: string | null }>> => {
+  const res = await authedRequest<{ deleted?: boolean; purge_after?: string }>(
+    "/api/v1/auth/account/delete",
+    { method: "POST", body: { password, confirm: true } }
+  );
+  if (res.ok === false) return res;
+  clearStoredAccount();
+  return { ok: true, data: { purgeAfter: res.data?.purge_after ?? null } };
 };
 
 /** link_status → 给家长看的提示（不抢绑口径说清） */
