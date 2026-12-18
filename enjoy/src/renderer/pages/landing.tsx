@@ -12,9 +12,10 @@ import {
 import { SparklesIcon } from "lucide-react";
 
 /**
- * 登录页（登录统一二期）：家长账号主入口、注册自学次之、游客第三。
+ * 登录页（登录统一二期）：统一「账号登录 / 注册账号」，游客第三入口。
  * 微信扫码登录已下线：按钮/弹窗/轮询/文案全撤，服务端接口停用另单不删数据。
- * 三类人：报课学员用家长账号、未报课可注册自学账号、只想看看用游客。
+ * 现有账号直接登录；注册默认练习权益、跨设备同步，报课后绑 12 位码
+ * 自动开通学伴与家长端；只想看看用游客。
  */
 export default () => {
   const { initialized, user, login, setLibraryPath } = useContext(AppSettingsProviderContext);
@@ -51,7 +52,7 @@ export default () => {
     await enterAsPracticeIdentity("阳光桥体验学员", true);
   };
 
-  // 家长账号登录 / 自学注册成功：账号已落本地并 link 本机练习身份，
+  // 账号登录 / 注册成功：账号已落本地并 link 本机练习身份，
   // 以同一练习身份进入应用，学伴按账号 student_ids 显示。
   const handleAccountSuccess = async (account: StoredAccount) => {
     await enterAsPracticeIdentity(account.username, false);
@@ -103,7 +104,7 @@ export default () => {
           结合原版分级听读内容，随时录音跟读、获取 AI 逐音发音评估报告。
         </p>
 
-        {/* 主入口：家长账号登录 / 注册自学（共用账号面板） */}
+        {/* 主入口：账号登录 / 注册账号（共用账号面板） */}
         <AccountAuthPanel onSuccess={handleAccountSuccess} testIdPrefix="landing-account" />
 
         <div className="flex items-center gap-3 my-4" aria-hidden="true">

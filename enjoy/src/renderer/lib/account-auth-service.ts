@@ -1,7 +1,7 @@
 import { getPhonemeUserId } from "./phoneme-cloud-sync";
 
 /**
- * 登录统一（网站 App 前端）：家长账号登录为主、自学注册、游客次之，portal=web。
+ * 登录统一（网站 App 前端）：统一账号登录/注册、游客次之，portal=web。
  * 微信扫码登录已下线（Roger 定版）：入口与文案全撤，服务端接口停用另单。
  *
  * 口径（方案 login-unify DECISION-DRAFT v3 二期）：
@@ -9,7 +9,7 @@ import { getPhonemeUserId } from "./phoneme-cloud-sync";
  * - 游客是本机练习身份（app_user_id），登录/注册时带上自动 link 关联账号；
  *   已关联他号时后端不抢绑，只回 link_status=linked_elsewhere，不挡登录。
  * - 学伴授权双轨：账号 student_ids 优先，设备绑定兼容（观察期不收紧）。
- * - 自学 role 亦为 parent，靠 account_source/is_self_registered 标记；家长权限看 student_ids。
+ * - role/account_source 为内部标记不展示；学伴/家长端权限看 student_ids，展示看绑定状态与权益。
  *
  * 后端契约（CRM 定稿 08d139d，docs/login-unify-phase2-contract.md）：
  *   POST {CRM}/api/v1/auth/login { username, password, portal:"web", app_user_id }
@@ -45,9 +45,9 @@ export interface StoredAccount {
   token: string;
   username: string;
   studentIds: string[];
-  /** 服务端 role（自学亦 parent），仅展示。 */
+  /** 服务端 role（内部字段，不展示）。 */
   role: string | null;
-  /** 账号来源 self_registered=自学注册，仅展示。 */
+  /** 账号来源（内部标记，不展示）。 */
   accountSource: string | null;
   isSelfRegistered: boolean;
   studentBound: boolean;
@@ -169,7 +169,7 @@ export const getStoredAccount = (): StoredAccount | null => {
         : [],
       role: parsed.role ? String(parsed.role) : null,
       accountSource: parsed.accountSource ? String(parsed.accountSource) : null,
-      // 存量旧会话 role=learner 为旧假设，迁移为自学标记
+      // 存量旧会话 role=learner 为旧假设，迁移为内部标记（不展示）
       isSelfRegistered:
         parsed.isSelfRegistered === true ||
         parsed.accountSource === "self_registered" ||
@@ -335,7 +335,7 @@ const postAccountAuth = async (
   };
 };
 
-/** 家长账号密码登录（portal=web，与家长端同一套）。 */
+/** 账号密码登录（portal=web，现有账号直接登录）。 */
 export const loginWithAccount = async (
   username: string,
   password: string
@@ -343,7 +343,7 @@ export const loginWithAccount = async (
   postAccountAuth("/api/v1/auth/login", { username: username.trim(), password });
 
 /**
- * 自学注册（后端定稿）：双勾选+年龄段+算术验证码+device_id，
+ * 注册账号（后端定稿）：双勾选+年龄段+算术验证码+device_id，
  * 注册即 link 本机练习身份，成功回一次性恢复码。
  */
 export const registerAccount = async (args: {
@@ -505,7 +505,7 @@ export const regenerateRecoveryCode = async (
   return { ok: true, data: { recoveryCode: String(res.data.recovery_code) } };
 };
 
-/** 自学档案（登录态）：GET 档案或 null；PATCH 改昵称/年龄段。 */
+/** 练习档案（登录态）：GET 档案或 null；PATCH 改昵称/年龄段。 */
 export const fetchLearnerProfile = async (): Promise<
   AuthedResult<{ nickname: string | null; ageBand: string | null } | null>
 > => {
@@ -564,7 +564,7 @@ export const deleteAccount = async (
   return { ok: true, data: { purgeAfter: res.data?.purge_after ?? null } };
 };
 
-/** link_status → 给家长看的提示（不抢绑口径说清） */
+/** link_status → 用户提示（不抢绑口径说清） */
 export const linkStatusMessage = (status: LinkStatus): string | null => {
   switch (status) {
     case "linked":

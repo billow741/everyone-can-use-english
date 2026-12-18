@@ -12,6 +12,7 @@ import {
   entitlementsLabel,
   fetchCaptcha,
   fetchEntitlements,
+  getStoredAccount,
   linkStatusMessage,
   loginWithAccount,
   recoverAccount,
@@ -24,14 +25,14 @@ import {
 
 /**
  * 账号面板（登录统一二期，登录页与学伴区共用同一组件去重）：
- * 家长账号登录为主入口，自学注册次之，恢复码重置为辅助入口。
+ * 统一「账号登录 / 注册账号」，不区分账号类型；恢复码重置为辅助入口。
  * 游客入口不在此面板（登录页第三入口 / 学伴区游客态本身）。
  * 验证码为后端算术题（POST /auth/register/captcha，一次性、5 分钟过期）。
  */
 
-export const THREE_AUDIENCES_LINES = [
-  "报课学员：用家长账号登录（与家长端同一套）",
-  "未报课：注册自学账号，练习记录跨设备保存",
+export const ACCOUNT_ENTRY_LINES = [
+  "已有账号直接登录；还没有账号就注册一个，练习记录跨设备同步",
+  "报课学员登录后输入 12 位绑定码，自动开通学伴与家长端",
   "只想看看：用游客模式，不用注册",
 ];
 
@@ -203,7 +204,7 @@ export const AccountAuthPanel: React.FC<{
     finish(
       res.account,
       mode === "login" ? undefined : res.recoveryCode,
-      mode === "login" ? "家长账号登录" : mode === "register" ? "注册" : "密码重置"
+      mode === "login" ? "账号登录" : mode === "register" ? "注册账号" : "密码重置"
     );
   };
 
@@ -280,8 +281,8 @@ export const AccountAuthPanel: React.FC<{
       className="space-y-2.5 text-left"
     >
       {!compact && (
-        <ul data-testid="three-audiences-text" className="space-y-1 text-[11px] leading-relaxed text-muted-foreground">
-          {THREE_AUDIENCES_LINES.map((line) => (
+        <ul data-testid="account-entry-text" className="space-y-1 text-[11px] leading-relaxed text-muted-foreground">
+          {ACCOUNT_ENTRY_LINES.map((line) => (
             <li key={line} className="flex items-start gap-1.5">
               <CheckCircle2Icon className="size-3 mt-0.5 shrink-0 text-[#0F7B7A]" />
               <span>{line}</span>
@@ -300,7 +301,7 @@ export const AccountAuthPanel: React.FC<{
               : "bg-white text-[#4E6B69] border-[#D3E4DE]"
           }`}
         >
-          家长账号登录
+          账号登录
         </button>
         <button
           type="button"
@@ -312,7 +313,7 @@ export const AccountAuthPanel: React.FC<{
               : "bg-white text-[#4E6B69] border-[#D3E4DE]"
           }`}
         >
-          注册自学账号
+          注册账号
         </button>
       </div>
 
@@ -328,7 +329,7 @@ export const AccountAuthPanel: React.FC<{
           setUsername(e.target.value);
           if (error) setError(null);
         }}
-        placeholder={mode === "register" ? "自设用户名（3–32 位字母/数字/._-）" : "账号（家长端设置的用户名）"}
+        placeholder={mode === "register" ? "自设用户名（3–32 位字母/数字/._-）" : "账号（用户名）"}
         className={inputCls}
       />
       {mode === "register" && (
@@ -432,7 +433,7 @@ export const AccountAuthPanel: React.FC<{
             <span>{CHILD_PRIVACY_TEXT}</span>
           </label>
           <p className="text-[11px] text-muted-foreground">
-            注册后本机练习记录自动关联到账号；以后报课，输入 12 位绑定码即可升级为学员家长，不换账号。
+            注册后本机练习记录自动关联到账号，跨设备同步；报课后输入 12 位绑定码，自动开通学伴与家长端，不换账号。
           </p>
         </>
       )}
@@ -455,11 +456,11 @@ export const AccountAuthPanel: React.FC<{
           {mode === "login"
             ? busy
               ? "登录中…"
-              : "家长账号登录"
+              : "账号登录"
             : mode === "register"
               ? busy
                 ? "注册中…"
-                : "注册自学账号"
+                : "注册账号"
               : busy
                 ? "重置中…"
                 : "用恢复码重置密码"}
@@ -543,6 +544,14 @@ export const AccountToolsPanel: React.FC<{
       <h3 className="text-sm font-black">账号权益</h3>
       <p data-testid="entitlements-label" className="text-[11px] text-muted-foreground">
         {entitlements ? entitlementsLabel(entitlements) : "权益加载中…（取不到不影响练习）"}
+      </p>
+      <p data-testid="student-bound-label" className="text-[11px] text-muted-foreground">
+        {(() => {
+          const acct = getStoredAccount();
+          return acct && acct.studentIds.length > 0
+            ? `学员绑定：已绑定 ${acct.studentIds.length} 位学员，学伴与家长端已开通`
+            : "学员绑定：尚未绑定学员；报课后输入 12 位绑定码，自动开通学伴与家长端";
+        })()}
       </p>
       {newCode ? (
         <>

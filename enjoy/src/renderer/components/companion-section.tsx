@@ -198,14 +198,14 @@ export const CompanionSection: React.FC = () => {
   const [currentStudentId, setCurrentStudentId] = useState<string | null>(null);
   const [showAddBind, setShowAddBind] = useState(false);
   // 学伴二期④⑤：作业单项完成（本机）/ 纠音本地最佳分（乐观展示，服务端现算为准）
-  // 登录统一：家长/自学账号（portal=web）登录态，与游客练习身份并存
+  // 登录统一：统一账号（portal=web）登录态，与游客练习身份并存
   const [account, setAccount] = useState<StoredAccount | null>(() =>
     getStoredAccount()
   );
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [clearPractice, setClearPractice] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
-  // 游客练习身份 + 已登录家长账号时，学伴按账号授权走，不再短路为未绑定
+  // 游客练习身份 + 已登录账号时，学伴按账号授权走，不再短路为未绑定
   const companionBlockedAsGuest = isGuestUser && !account;
 
   useEffect(() => {
@@ -358,7 +358,7 @@ export const CompanionSection: React.FC = () => {
     setBindError(null);
 
     if (companionBlockedAsGuest) {
-      const msg = "请先用家长账号登录查看学伴，或注册自学账号后再绑定学员";
+      const msg = "请先登录或注册账号，再输入绑定码开通学伴";
       setBindError(msg);
       toast.error(msg);
       return;
@@ -387,7 +387,7 @@ export const CompanionSection: React.FC = () => {
 
     if (res.error === "forbidden" || res.message === "请先用微信登录后再绑定") {
       // 存量服务端旧文案兼容映射（微信扫码已下线，不再原样展示）
-      const msg = "请先用家长账号登录查看学伴，或注册自学账号后再绑定学员";
+      const msg = "请先登录或注册账号，再输入绑定码开通学伴";
       setBindError(msg);
       toast.error(msg);
       return;
@@ -1019,7 +1019,7 @@ export const CompanionSection: React.FC = () => {
 
   // 学伴二期③：绑定表单/确认弹窗共用（未绑定首绑 + 已绑定添加另一位学员）
   // 登录统一二期：账号卡与登录页共用 AccountAuthPanel（去重），
-  // 家长登录为主、自学注册次之；绑定码入口仍在下方学伴区。
+  // 统一账号登录/注册；绑定码入口仍在下方学伴区。
   const renderAccountCard = () => (
     <div
       data-testid="companion-account-card"
@@ -1031,14 +1031,14 @@ export const CompanionSection: React.FC = () => {
         </span>
         <div>
           <h2 className="text-base font-black text-[#123B3C]">
-            {account?.isSelfRegistered && account.studentIds.length === 0 ? "自学账号" : "家长账号"}
+            {"我的账号"}
           </h2>
           <p className="text-xs text-[#4E6B69]">
             {account
               ? account.studentIds.length > 0
-                ? `已登录 ${account.username}，学伴按账号学员显示（换设备登录同一账号即可，不用重新绑定）`
-                : `已登录 ${account.username}，练习记录挂账号保存；报课后输入 12 位绑定码即可点亮学伴`
-              : "报课学员用家长账号登录，学伴学员自动带过来；未报课可注册自学账号，练习记录跨设备保存"}
+                ? `已登录 ${account.username}，已绑定 ${account.studentIds.length} 位学员，学伴与家长端已开通（换设备登录同一账号即可）`
+                : `已登录 ${account.username}，尚未绑定学员，练习记录挂账号跨设备同步；报课后输入 12 位绑定码，自动开通学伴与家长端`
+              : "已有账号直接登录，还没有账号就注册一个，练习记录跨设备同步；报课学员绑 12 位码后自动开通学伴与家长端"}
           </p>
         </div>
       </div>

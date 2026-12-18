@@ -260,7 +260,7 @@ export interface TodayPack {
 const buildHeaders = (includeJson = false): Record<string, string> => {
   const userId = getPhonemeUserId();
   const authHeaders = getPhonemeAuthHeaders(userId);
-  // 登录统一一期：已登录家长账号时附带 CRM 会话，供学伴服务端按账号
+  // 登录统一：已登录账号时附带 CRM 会话，供学伴服务端按账号
   // student_ids 授权（双轨：账号优先、设备绑定兼容）。练习身份鉴权头不变，
   // 未登录账号时不带此头，行为与旧版一致。
   const account = getStoredAccount();
@@ -338,7 +338,7 @@ export const emitCompanionStatusChanged = (bound?: boolean) => {
 
 export const fetchCompanionStatus = async (): Promise<CompanionStatus | null> => {
   // 登录统一一期：账号学员即使本机无设备绑定也算已授权（双轨合并）；
-  // 服务端状态取不到时，账号授权仍成立，不把已登录家长误判为未绑定。
+  // 服务端状态取不到时，账号授权仍成立，不把已登录账号误判为未绑定。
   const accountOnly = (): CompanionStatus | null => {
     const bindings = mergeAccountBindings([]);
     return bindings.length > 0
