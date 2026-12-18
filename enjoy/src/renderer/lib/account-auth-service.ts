@@ -96,10 +96,9 @@ export interface CaptchaChallenge {
 
 export const AGE_BANDS = ["3-5", "6-8", "9-11", "12-13", "14-15", "16+"] as const;
 
-export const GUARDIAN_CONSENT_TEXT =
-  "我是孩子的监护人，或已取得监护人同意，同意孩子注册使用。";
-export const CHILD_PRIVACY_TEXT =
-  "同意《儿童个人信息保护协议》（协议文案待法务定稿）。";
+export const GUARDIAN_CONSENT_TEXT = "我是监护人，或已取得监护人同意";
+// 协议文案待法务定稿：页面只显示协议名，定稿后在此回填全文/链接，勿把内部备注上页面。
+export const CHILD_PRIVACY_TEXT = "同意《儿童个人信息保护协议》";
 
 /** 稳定设备标识（验证码/注册限频）：localStorage UUID，生成一次。 */
 export const getDeviceId = (): string => {

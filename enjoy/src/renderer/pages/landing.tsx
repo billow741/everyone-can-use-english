@@ -100,10 +100,6 @@ export default () => {
           发音纠错与原版听读练习平台
         </p>
 
-        <p className="text-xs text-muted-foreground leading-relaxed mb-5">
-          结合原版分级听读内容，随时录音跟读、获取 AI 逐音发音评估报告。
-        </p>
-
         {/* 主入口：账号登录 / 注册账号（共用账号面板） */}
         <AccountAuthPanel onSuccess={handleAccountSuccess} testIdPrefix="landing-account" />
 
@@ -118,10 +114,11 @@ export default () => {
           variant="outline"
           className="w-full border-dashed border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-950/20 text-amber-900 dark:text-amber-200 hover:bg-amber-100/60 rounded-xl h-10 text-xs font-semibold gap-1.5"
           onClick={handleGuestEntry}
+          title="记录只存本机"
           data-testid="guest-login-button"
         >
           <SparklesIcon className="size-4 text-amber-500 shrink-0" />
-          <span>游客模式体验（只想看看，仅本机保存）</span>
+          <span>游客体验</span>
         </Button>
       </div>
     </div>

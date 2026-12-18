@@ -1038,7 +1038,7 @@ export const CompanionSection: React.FC = () => {
               ? account.studentIds.length > 0
                 ? `已登录 ${account.username}，已绑定 ${account.studentIds.length} 位学员，学伴与家长端已开通（换设备登录同一账号即可）`
                 : `已登录 ${account.username}，尚未绑定学员，练习记录挂账号跨设备同步；报课后输入 12 位绑定码，自动开通学伴与家长端`
-              : "已有账号直接登录，还没有账号就注册一个，练习记录跨设备同步；报课学员绑 12 位码后自动开通学伴与家长端"}
+              : "登录后看老师反馈与课表"}
           </p>
         </div>
       </div>

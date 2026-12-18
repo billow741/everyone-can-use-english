@@ -30,11 +30,7 @@ import {
  * 验证码为后端算术题（POST /auth/register/captcha，一次性、5 分钟过期）。
  */
 
-export const ACCOUNT_ENTRY_LINES = [
-  "已有账号直接登录；还没有账号就注册一个，练习记录跨设备同步",
-  "报课学员登录后输入 12 位绑定码，自动开通学伴与家长端",
-  "只想看看：用游客模式，不用注册",
-];
+export const ACCOUNT_ENTRY_LINES = ["报课学员登录后绑码开通学伴"];
 
 type Mode = "login" | "register" | "recover";
 
@@ -49,7 +45,7 @@ const CaptchaField: React.FC<{
     return (
       <div className="flex items-center gap-2">
         <p data-testid="captcha-unavailable" className="text-[11px] text-muted-foreground">
-          验证码加载中或取不到（注册必须完成验证码防批量注册）。
+          验证码没加载出来，点「重新取题」
         </p>
         <button type="button" data-testid="captcha-refresh" onClick={onRefresh} className="text-xs font-semibold text-[#0F7B7A] cursor-pointer shrink-0">
           重新取题
@@ -155,7 +151,7 @@ export const AccountAuthPanel: React.FC<{
           ageBand,
         }) ??
         (!captcha
-          ? "验证码还没取到，请点「重新取题」后再注册"
+          ? "验证码没加载出来，点「重新取题」"
           : !captchaAnswer.trim()
             ? "请输入验证码答案"
             : null);
@@ -204,7 +200,7 @@ export const AccountAuthPanel: React.FC<{
     finish(
       res.account,
       mode === "login" ? undefined : res.recoveryCode,
-      mode === "login" ? "账号登录" : mode === "register" ? "注册账号" : "密码重置"
+      mode === "login" ? "登录" : mode === "register" ? "注册" : "密码重置"
     );
   };
 
@@ -301,7 +297,7 @@ export const AccountAuthPanel: React.FC<{
               : "bg-white text-[#4E6B69] border-[#D3E4DE]"
           }`}
         >
-          账号登录
+          登录
         </button>
         <button
           type="button"
@@ -313,13 +309,14 @@ export const AccountAuthPanel: React.FC<{
               : "bg-white text-[#4E6B69] border-[#D3E4DE]"
           }`}
         >
-          注册账号
+          注册
         </button>
       </div>
 
+      <div className="space-y-1">
       <Input
         data-testid={`${testIdPrefix}-username`}
-        aria-label="账号"
+        aria-label="用户名"
         value={username}
         autoCapitalize="off"
         autoCorrect="off"
@@ -329,9 +326,13 @@ export const AccountAuthPanel: React.FC<{
           setUsername(e.target.value);
           if (error) setError(null);
         }}
-        placeholder={mode === "register" ? "自设用户名（3–32 位字母/数字/._-）" : "账号（用户名）"}
+        placeholder="用户名"
         className={inputCls}
       />
+      {mode === "register" && (
+        <p className="text-[11px] text-muted-foreground">3–32 位字母、数字或 ._-</p>
+      )}
+      </div>
       {mode === "register" && (
         <Input
           data-testid={`${testIdPrefix}-nickname`}
@@ -359,6 +360,7 @@ export const AccountAuthPanel: React.FC<{
           className={inputCls}
         />
       )}
+      <div className="space-y-1">
       <Input
         data-testid={`${testIdPrefix}-password`}
         aria-label="密码"
@@ -369,9 +371,13 @@ export const AccountAuthPanel: React.FC<{
           setPassword(e.target.value);
           if (error) setError(null);
         }}
-        placeholder={mode === "login" ? "密码" : "密码（至少 10 位，含字母+数字）"}
+        placeholder="密码"
         className={inputCls}
       />
+      {mode !== "login" && (
+        <p className="text-[11px] text-muted-foreground">至少 10 位，含字母和数字</p>
+      )}
+      </div>
       {mode !== "login" && (
         <Input
           data-testid={`${testIdPrefix}-confirm`}
@@ -387,7 +393,7 @@ export const AccountAuthPanel: React.FC<{
 
       {mode === "register" && (
         <>
-          <p className="text-[11px] text-muted-foreground">孩子年龄段（只选区间，不填生日）</p>
+          <p className="text-[11px] text-muted-foreground">孩子年龄</p>
           <div data-testid="age-band-picker" className="flex flex-wrap gap-1.5">
             {AGE_BANDS.map((band) => (
               <button
@@ -432,9 +438,6 @@ export const AccountAuthPanel: React.FC<{
             />
             <span>{CHILD_PRIVACY_TEXT}</span>
           </label>
-          <p className="text-[11px] text-muted-foreground">
-            注册后本机练习记录自动关联到账号，跨设备同步；报课后输入 12 位绑定码，自动开通学伴与家长端，不换账号。
-          </p>
         </>
       )}
 
@@ -456,11 +459,11 @@ export const AccountAuthPanel: React.FC<{
           {mode === "login"
             ? busy
               ? "登录中…"
-              : "账号登录"
+              : "登录"
             : mode === "register"
               ? busy
                 ? "注册中…"
-                : "注册账号"
+                : "注册"
               : busy
                 ? "重置中…"
                 : "用恢复码重置密码"}
@@ -474,7 +477,7 @@ export const AccountAuthPanel: React.FC<{
           onClick={() => switchMode("recover")}
           className="text-[11px] font-semibold text-[#0F7B7A] cursor-pointer"
         >
-          忘密码？用恢复码重置
+          忘密码？
         </button>
       ) : mode === "recover" ? (
         <button
