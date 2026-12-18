@@ -5,19 +5,27 @@ import {
   AGE_BANDS,
   CHILD_PRIVACY_TEXT,
   CaptchaChallenge,
+  EMAIL_BIND_HINT_TEXT,
+  EMAIL_FORGOT_SENT_TEXT,
   Entitlements,
   GUARDIAN_CONSENT_TEXT,
   StoredAccount,
+  bindEmail,
+  confirmBindEmail,
   deleteAccount,
   entitlementsLabel,
+  fetchAccountMe,
   fetchCaptcha,
   fetchEntitlements,
+  forgotPasswordByEmail,
   getStoredAccount,
   linkStatusMessage,
   loginWithAccount,
   recoverAccount,
   regenerateRecoveryCode,
   registerAccount,
+  unbindEmail,
+  validateEmail,
   validatePassword,
   validateRegisterForm,
   validateUsername,
@@ -33,6 +41,8 @@ import {
 export const ACCOUNT_ENTRY_LINES = ["报课学员登录后绑码开通学伴"];
 
 type Mode = "login" | "register" | "recover";
+/** 忘密码两种找回并列：邮箱找回（重置链接）/ 恢复码。 */
+type RecoverMethod = "email" | "recovery-code";
 
 /** 算术验证码：题面文本 + 答案输入；取不到明示并可重试，注册被拦截不带空码提交。 */
 const CaptchaField: React.FC<{
@@ -99,6 +109,9 @@ export const AccountAuthPanel: React.FC<{
   const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
   const [pendingAccount, setPendingAccount] = useState<StoredAccount | null>(null);
   const [recoverySaved, setRecoverySaved] = useState(false);
+  const [recoverMethod, setRecoverMethod] = useState<RecoverMethod>("email");
+  const [forgotInput, setForgotInput] = useState("");
+  const [forgotSent, setForgotSent] = useState(false);
 
   const loadCaptcha = () => {
     void fetchCaptcha().then((c) => {
@@ -137,6 +150,23 @@ export const AccountAuthPanel: React.FC<{
 
   const submit = async () => {
     if (busy) return;
+    if (mode === "recover" && recoverMethod === "email") {
+      if (!forgotInput.trim()) {
+        setError("请输入用户名或邮箱");
+        return;
+      }
+      setBusy(true);
+      setError(null);
+      const res = await forgotPasswordByEmail(forgotInput);
+      setBusy(false);
+      if (res.ok === false) {
+        setError(res.message);
+        return;
+      }
+      // 防枚举：只展示统一提示，不区分账号是否存在/绑没绑邮箱。
+      setForgotSent(true);
+      return;
+    }
     let err: string | null = null;
     if (mode === "login") {
       err = validateUsername(username) ?? (!password ? "请输入密码" : null);
@@ -313,6 +343,61 @@ export const AccountAuthPanel: React.FC<{
         </button>
       </div>
 
+      {mode === "recover" && (
+        <div className="flex gap-2" role="tablist" aria-label="找回方式">
+          <button
+            type="button"
+            data-testid={`${testIdPrefix}-recover-method-email`}
+            onClick={() => { setRecoverMethod("email"); setError(null); }}
+            className={`flex-1 h-9 rounded-full text-xs font-bold cursor-pointer border ${
+              recoverMethod === "email"
+                ? "bg-[#0F7B7A] text-white border-[#0F7B7A]"
+                : "bg-white text-[#4E6B69] border-[#D3E4DE]"
+            }`}
+          >
+            邮箱找回
+          </button>
+          <button
+            type="button"
+            data-testid={`${testIdPrefix}-recover-method-recovery-code`}
+            onClick={() => { setRecoverMethod("recovery-code"); setError(null); }}
+            className={`flex-1 h-9 rounded-full text-xs font-bold cursor-pointer border ${
+              recoverMethod === "recovery-code"
+                ? "bg-[#0F7B7A] text-white border-[#0F7B7A]"
+                : "bg-white text-[#4E6B69] border-[#D3E4DE]"
+            }`}
+          >
+            恢复码
+          </button>
+        </div>
+      )}
+
+      {mode === "recover" && recoverMethod === "email" ? (
+        <div className="space-y-1">
+          <Input
+            data-testid={`${testIdPrefix}-forgot-username-or-email`}
+            aria-label="用户名或邮箱"
+            value={forgotInput}
+            type="email"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            disabled={busy}
+            onChange={(e) => {
+              setForgotInput(e.target.value);
+              if (error) setError(null);
+            }}
+            placeholder="用户名或邮箱"
+            className={inputCls}
+          />
+          {forgotSent && (
+            <p data-testid={`${testIdPrefix}-forgot-sent`} className="text-[11px] leading-relaxed text-muted-foreground">
+              {EMAIL_FORGOT_SENT_TEXT}点开邮件里的链接即可设新密码。
+            </p>
+          )}
+        </div>
+      ) : (
+      <>
       <div className="space-y-1">
       <Input
         data-testid={`${testIdPrefix}-username`}
@@ -390,6 +475,8 @@ export const AccountAuthPanel: React.FC<{
           className={inputCls}
         />
       )}
+      </>
+      )}
 
       {mode === "register" && (
         <>
@@ -464,9 +551,15 @@ export const AccountAuthPanel: React.FC<{
               ? busy
                 ? "注册中…"
                 : "注册"
-              : busy
-                ? "重置中…"
-                : "用恢复码重置密码"}
+              : recoverMethod === "email"
+                ? busy
+                  ? "发送中…"
+                  : forgotSent
+                    ? "重新发送重置邮件"
+                    : "发送重置邮件"
+                : busy
+                  ? "重置中…"
+                  : "用恢复码重置密码"}
         </span>
       </Button>
 
@@ -507,12 +600,79 @@ export const AccountToolsPanel: React.FC<{
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [boundEmail, setBoundEmail] = useState<string | null>(
+    () => getStoredAccount()?.email ?? null
+  );
+  const [emailInput, setEmailInput] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [emailCodeSentTo, setEmailCodeSentTo] = useState<string | null>(null);
+  const [resendIn, setResendIn] = useState(0);
+  const [unbindArmed, setUnbindArmed] = useState(false);
 
   useEffect(() => {
     void fetchEntitlements().then((res) => {
       if (res.ok) setEntitlements(res.data);
     });
+    // 脱敏邮箱以服务端 /auth/me 为准，取不到按存量展示
+    void fetchAccountMe().then((res) => {
+      if (res.ok) setBoundEmail(res.data.email);
+    });
   }, []);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn(resendIn - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
+
+  const onSendEmailCode = async () => {
+    if (busy) return;
+    const err = validateEmail(emailInput) ?? (!password ? "绑邮箱需先输入当前密码" : null);
+    if (err) return setError(err);
+    setBusy(true);
+    setError(null);
+    const res = await bindEmail(emailInput.trim(), password);
+    setBusy(false);
+    if (res.ok === false) return setError(res.message);
+    setEmailCodeSentTo(emailInput.trim());
+    setEmailCode("");
+    setResendIn(60);
+    toast.success("验证码已发送，请查收邮件");
+  };
+
+  const onConfirmEmailCode = async () => {
+    if (busy || !emailCodeSentTo) return;
+    if (!/^\d{6}$/.test(emailCode.trim())) return setError("请输入邮件里的 6 位验证码");
+    setBusy(true);
+    setError(null);
+    const res = await confirmBindEmail(emailCodeSentTo, emailCode.trim());
+    setBusy(false);
+    if (res.ok === false) return setError(res.message);
+    setBoundEmail(res.data.email);
+    setEmailCodeSentTo(null);
+    setEmailInput("");
+    setEmailCode("");
+    setPassword("");
+    toast.success("邮箱已绑定，忘密码可用邮箱找回");
+  };
+
+  const onUnbindEmail = async () => {
+    if (busy) return;
+    if (!password) return setError("解绑需先输入当前密码");
+    if (!unbindArmed) {
+      setUnbindArmed(true);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const res = await unbindEmail(password);
+    setBusy(false);
+    if (res.ok === false) return setError(res.message);
+    setBoundEmail(null);
+    setUnbindArmed(false);
+    setPassword("");
+    toast.success("邮箱已解绑");
+  };
 
   const onRegenerate = async () => {
     if (busy) return;
@@ -556,6 +716,97 @@ export const AccountToolsPanel: React.FC<{
             : "学员绑定：尚未绑定学员；报课后输入 12 位绑定码，自动开通学伴与家长端";
         })()}
       </p>
+      <Input
+          data-testid="account-tools-password"
+          aria-label="当前密码"
+          type="password"
+          value={password}
+          disabled={busy}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="当前密码（绑邮箱 / 重发恢复码 / 注销时验证）"
+          className="h-10 rounded-md text-sm"
+        />
+      <h3 className="text-sm font-black pt-1">邮箱</h3>
+      <p data-testid="bound-email-label" className="text-[11px] text-muted-foreground">
+        {boundEmail
+          ? `已绑邮箱 ${boundEmail}，忘密码可用邮箱找回`
+          : EMAIL_BIND_HINT_TEXT}
+      </p>
+      {emailCodeSentTo ? (
+        <>
+          <p data-testid="email-code-sent-text" className="text-[11px] text-muted-foreground">
+            验证码已发送到 {emailCodeSentTo}，请输入 6 位验证码
+          </p>
+          <Input
+            data-testid="email-code-input"
+            aria-label="邮箱验证码"
+            value={emailCode}
+            inputMode="numeric"
+            maxLength={6}
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            disabled={busy}
+            onChange={(e) => setEmailCode(e.target.value)}
+            placeholder="6 位验证码"
+            className="h-10 rounded-md text-sm"
+          />
+          <Button
+            type="button"
+            data-testid="email-bind-confirm"
+            disabled={busy || emailCode.trim().length !== 6}
+            onClick={() => void onConfirmEmailCode()}
+            className="h-9 rounded-md bg-[#0F7B7A] hover:bg-[#0B6362] text-white text-xs font-bold cursor-pointer"
+          >
+            确认绑定
+          </Button>
+          <button
+            type="button"
+            data-testid="email-code-resend"
+            disabled={busy || resendIn > 0}
+            onClick={() => void onSendEmailCode()}
+            className="text-[11px] font-semibold text-[#0F7B7A] cursor-pointer disabled:opacity-50"
+          >
+            {resendIn > 0 ? `没收到？${resendIn} 秒后可重新发送` : "没收到？重新发送验证码"}
+          </button>
+        </>
+      ) : (
+        <>
+          <Input
+            data-testid="email-bind-input"
+            aria-label="邮箱"
+            type="email"
+            value={emailInput}
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            disabled={busy}
+            onChange={(e) => setEmailInput(e.target.value)}
+            placeholder={boundEmail ? "换绑的新邮箱" : "邮箱"}
+            className="h-10 rounded-md text-sm"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            data-testid="email-bind-send"
+            disabled={busy || !emailInput.trim()}
+            onClick={() => void onSendEmailCode()}
+            className="h-9 rounded-md border-[#D3E4DE] text-xs font-semibold cursor-pointer"
+          >
+            {boundEmail ? "发送验证码换绑" : "发送验证码绑定"}
+          </Button>
+          {boundEmail && (
+            <button
+              type="button"
+              data-testid="email-unbind"
+              onClick={() => void onUnbindEmail()}
+              className="text-[11px] font-semibold text-[#0F7B7A] cursor-pointer"
+            >
+              {unbindArmed ? "确认解绑？解绑后不能再用邮箱找回" : "解绑邮箱"}
+            </button>
+          )}
+        </>
+      )}
       {newCode ? (
         <>
           <p className="text-[11px] text-muted-foreground">新恢复码只展示这一次，旧恢复码已作废：</p>
@@ -600,16 +851,6 @@ export const AccountToolsPanel: React.FC<{
         </>
       ) : (
         <>
-          <Input
-            data-testid="account-tools-password"
-            aria-label="当前密码"
-            type="password"
-            value={password}
-            disabled={busy}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="当前密码（重发恢复码 / 注销时验证）"
-            className="h-10 rounded-md text-sm"
-          />
           <Button
             type="button"
             variant="outline"

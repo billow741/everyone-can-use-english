@@ -32,6 +32,16 @@ import { getPhonemeUserId } from "./phoneme-cloud-sync";
  *     409 USERNAME_TAKEN、401 INVALID_CREDENTIALS|RECOVERY_CODE_INVALID、
  *     400 WEAK_PASSWORD|GUARDIAN_CONSENT_REQUIRED|CAPTCHA_INVALID|VALIDATION。
  *   POST {CRM}/api/v1/auth/logout（Bearer，只吊销当前会话）
+ *   绑邮箱找回（可选，后端并行施工）：
+ *   GET  {CRM}/api/v1/auth/me（Bearer）→ account.email 为脱敏邮箱（未绑 null）
+ *   POST {CRM}/api/v1/auth/email/bind { email, password }（Bearer）→ 发 6 位验证码
+ *   POST {CRM}/api/v1/auth/email/bind/confirm { email, code }（Bearer）
+ *   POST {CRM}/api/v1/auth/email/unbind { password }（Bearer）
+ *   POST {CRM}/api/v1/auth/email/forgot { username_or_email }（防枚举统一文案）
+ *   POST {CRM}/api/v1/auth/email/reset { token, new_password }
+ *   重置链接落地：本站 HashRouter，邮件链接须为
+ *   https://app.sunnybridge.qzz.io/#/reset-password?token=…（router 另兼容
+ *   根路径 ?token=… 自动转入落地页）。
  */
 
 export const CRM_API_BASE = "https://api.sunnybridge.qzz.io";
@@ -74,6 +84,8 @@ export interface StoredAccount {
   benefits: AccountBenefits;
   studentBound: boolean;
   linkStatus: LinkStatus;
+  /** 已绑邮箱（服务端脱敏）；未绑/未知为 null。 */
+  email: string | null;
   /** 登录时关联的练习身份 id（app_user_id） */
   appUserId: string;
   savedAt: number;
@@ -99,6 +111,39 @@ export const AGE_BANDS = ["3-5", "6-8", "9-11", "12-13", "14-15", "16+"] as cons
 export const GUARDIAN_CONSENT_TEXT = "我是监护人，或已取得监护人同意";
 // 协议文案待法务定稿：页面只显示协议名，定稿后在此回填全文/链接，勿把内部备注上页面。
 export const CHILD_PRIVACY_TEXT = "同意《儿童个人信息保护协议》";
+// 绑邮箱的隐私/用途说明文案待法务定稿：页面只显示「绑邮箱，忘密码可找回」，
+// 定稿后在此回填全文/链接，勿把内部备注上页面。
+export const EMAIL_BIND_HINT_TEXT = "绑邮箱，忘密码可找回";
+/** 邮箱找回统一提示（防枚举：账号存在与否、绑没绑邮箱都同一句）。 */
+export const EMAIL_FORGOT_SENT_TEXT =
+  "如该账号已绑邮箱，重置链接已发送，请查收邮件。";
+
+export const validateEmail = (raw: string): string | null => {
+  const e = raw.trim();
+  if (!e) return "请输入邮箱";
+  if (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) {
+    return "邮箱格式不对，请核对后重试";
+  }
+  return null;
+};
+
+/** 脱敏邮箱字段兼容解析（email / email_masked / masked_email，account 内外都认）。 */
+export const parseMaskedEmail = (data: unknown): string | null => {
+  if (!data || typeof data !== "object") return null;
+  const d = data as Record<string, unknown>;
+  const account =
+    d.account && typeof d.account === "object"
+      ? (d.account as Record<string, unknown>)
+      : {};
+  const pick = (o: Record<string, unknown>) => {
+    for (const k of ["email_masked", "masked_email", "email"]) {
+      const v = o[k];
+      if (typeof v === "string" && v.trim()) return v.trim();
+    }
+    return null;
+  };
+  return pick(d) ?? pick(account);
+};
 
 /** 稳定设备标识（验证码/注册限频）：localStorage UUID，生成一次。 */
 export const getDeviceId = (): string => {
@@ -199,6 +244,7 @@ export const getStoredAccount = (): StoredAccount | null => {
           ? parsed.studentBound
           : Array.isArray(parsed.studentIds) && parsed.studentIds.length > 0,
       linkStatus: (parsed.linkStatus as LinkStatus) ?? null,
+      email: typeof parsed.email === "string" && parsed.email ? parsed.email : null,
       appUserId: String(parsed.appUserId || ""),
       savedAt: Number(parsed.savedAt || 0),
     };
@@ -240,6 +286,16 @@ const loginErrorMessage = (
   }
   if (status === 401 || code === "INVALID_CREDENTIALS") {
     return "账号或密码错误，请核对后重试";
+  }
+  if (code === "EMAIL_INVALID") return "邮箱格式不对，请核对后重试";
+  if (code === "EMAIL_TAKEN" || code === "EMAIL_ALREADY_BOUND") {
+    return "这个邮箱已被其他账号绑定，请换一个邮箱";
+  }
+  if (code === "EMAIL_CODE_INVALID" || code === "EMAIL_CODE_EXPIRED") {
+    return "验证码不正确或已过期，请重新发送后再试";
+  }
+  if (code === "RESET_TOKEN_INVALID" || code === "RESET_TOKEN_EXPIRED") {
+    return "重置链接无效或已过期，请重新发送找回邮件";
   }
   if (status === 409 || code === "USERNAME_TAKEN") {
     return "这个用户名已被注册，请换一个用户名，或直接用它登录";
@@ -302,6 +358,8 @@ const postAccountAuth = async (
         is_registered_account?: boolean;
         benefits?: unknown;
         student_bound?: boolean;
+        email?: string | null;
+        email_masked?: string | null;
       };
       link_status?: LinkStatus;
       recovery_code?: string;
@@ -339,6 +397,7 @@ const postAccountAuth = async (
         : Array.isArray(payload.data.account?.student_ids) &&
           payload.data.account.student_ids.length > 0,
     linkStatus: payload.data.link_status ?? null,
+    email: parseMaskedEmail(payload.data),
     appUserId,
     savedAt: Date.now(),
   };
@@ -582,6 +641,131 @@ export const deleteAccount = async (
   clearStoredAccount();
   return { ok: true, data: { purgeAfter: res.data?.purge_after ?? null } };
 };
+
+/**
+ * 当前账号态（登录态）：GET /auth/me 取脱敏邮箱并回写本地账号态；
+ * 取不到回 ok:false，UI 按存量展示、不清会话。
+ */
+export const fetchAccountMe = async (): Promise<
+  AuthedResult<{ email: string | null; username: string | null }>
+> => {
+  const res = await authedRequest<Record<string, unknown>>("/api/v1/auth/me");
+  if (res.ok === false) return res;
+  const email = parseMaskedEmail(res.data);
+  const account =
+    res.data?.account && typeof res.data.account === "object"
+      ? (res.data.account as Record<string, unknown>)
+      : {};
+  const username =
+    typeof account.username === "string"
+      ? account.username
+      : typeof res.data?.username === "string"
+        ? res.data.username
+        : null;
+  const stored = getStoredAccount();
+  if (stored && stored.email !== email) saveAccount({ ...stored, email });
+  return { ok: true, data: { email, username } };
+};
+
+/** 绑邮箱第一步（登录态验密码）：向该邮箱发 6 位验证码；换绑同走此路。 */
+export const bindEmail = async (
+  email: string,
+  password: string
+): Promise<AuthedResult<Record<string, unknown>>> =>
+  authedRequest("/api/v1/auth/email/bind", {
+    method: "POST",
+    body: { email: email.trim(), password },
+  });
+
+/** 绑邮箱第二步（登录态验码确认）；成功回写脱敏邮箱到本地账号态。 */
+export const confirmBindEmail = async (
+  email: string,
+  code: string
+): Promise<AuthedResult<{ email: string | null }>> => {
+  const res = await authedRequest<Record<string, unknown>>(
+    "/api/v1/auth/email/bind/confirm",
+    { method: "POST", body: { email: email.trim(), code: code.trim() } }
+  );
+  if (res.ok === false) return res;
+  let masked = parseMaskedEmail(res.data);
+  if (!masked) {
+    const me = await fetchAccountMe();
+    if (me.ok) masked = me.data.email;
+  }
+  const stored = getStoredAccount();
+  if (stored) saveAccount({ ...stored, email: masked });
+  return { ok: true, data: { email: masked } };
+};
+
+/** 解绑邮箱（登录态验密码）；成功清本地脱敏邮箱。 */
+export const unbindEmail = async (
+  password: string
+): Promise<AuthedResult<Record<string, unknown>>> => {
+  const res = await authedRequest<Record<string, unknown>>(
+    "/api/v1/auth/email/unbind",
+    { method: "POST", body: { password } }
+  );
+  if (res.ok === false) return res;
+  const stored = getStoredAccount();
+  if (stored) saveAccount({ ...stored, email: null });
+  return res;
+};
+
+type PlainResult =
+  | { ok: true }
+  | { ok: false; code: string; message: string; status: number };
+
+const postPlain = async (
+  path: string,
+  body: Record<string, unknown>
+): Promise<PlainResult> => {
+  let res: Response;
+  try {
+    res = await fetch(`${CRM_API_BASE}${path}`, {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    return { ok: false, code: "NETWORK", message: "网络异常，请稍后重试", status: 0 };
+  }
+  const payload = (await res.json().catch((): null => null)) as {
+    error?: { code?: string; message?: string };
+  } | null;
+  if (!res.ok) {
+    const code = payload?.error?.code || `http_${res.status}`;
+    return {
+      ok: false,
+      code,
+      message: loginErrorMessage(res.status, code, payload?.error?.message),
+      status: res.status,
+    };
+  }
+  return { ok: true };
+};
+
+/**
+ * 邮箱找回（未登录）：防枚举——成功只回 ok，UI 展示统一提示；
+ * 失败也只透出限流/网络类提示，不区分账号是否存在。
+ */
+export const forgotPasswordByEmail = async (
+  usernameOrEmail: string
+): Promise<PlainResult> => {
+  const res = await postPlain("/api/v1/auth/email/forgot", {
+    username_or_email: usernameOrEmail.trim(),
+  });
+  if (res.ok === false && res.status !== 429 && res.code !== "NETWORK") {
+    return { ...res, message: "暂时发不了找回邮件，请稍后再试" };
+  }
+  return res;
+};
+
+/** 重置链接落地（未登录）：token 设新密码，成功后回登录页用新密码登录。 */
+export const resetPasswordByEmailToken = async (
+  token: string,
+  newPassword: string
+): Promise<PlainResult> =>
+  postPlain("/api/v1/auth/email/reset", { token, new_password: newPassword });
 
 /** link_status → 用户提示（不抢绑口径说清） */
 export const linkStatusMessage = (status: LinkStatus): string | null => {

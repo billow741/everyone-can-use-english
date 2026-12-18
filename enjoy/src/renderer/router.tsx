@@ -3,6 +3,7 @@ import { Layout } from "@renderer/components";
 import Vocabulary from "./pages/vocabulary";
 import ErrorPage from "./pages/error-page";
 import Landing from "./pages/landing";
+import ResetPassword from "./pages/reset-password";
 import Audio from "./pages/audio";
 import Video from "./pages/video";
 import Audios from "./pages/audios";
@@ -41,6 +42,15 @@ import VoaIndex from "./pages/voa/index";
 import FablesIndex from "./pages/fables/index";
 import { ProtectedPage } from "./pages/protected-page";
 
+// 邮箱找回兼容：邮件链接若建成根路径 ?token=…（无 hash 路由），转入重置落地页。
+// 标准链接格式：https://app.sunnybridge.qzz.io/#/reset-password?token=…
+if (typeof window !== "undefined") {
+  const rootToken = new URLSearchParams(window.location.search).get("token");
+  if (rootToken && !window.location.hash.includes("reset-password")) {
+    window.location.hash = `#/reset-password?token=${encodeURIComponent(rootToken)}`;
+  }
+}
+
 export default createHashRouter([
   {
     path: "/",
@@ -48,6 +58,7 @@ export default createHashRouter([
     errorElement: <ErrorPage />,
     children: [
       { path: "/landing", element: <Landing /> },
+      { path: "/reset-password", element: <ResetPassword /> },
       {
         index: true,
         element: (
