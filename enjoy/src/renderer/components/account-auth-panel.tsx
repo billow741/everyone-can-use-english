@@ -548,7 +548,7 @@ export const AccountToolsPanel: React.FC<{
       <p data-testid="student-bound-label" className="text-[11px] text-muted-foreground">
         {(() => {
           const acct = getStoredAccount();
-          return acct && acct.studentIds.length > 0
+          return acct?.benefits.parentPortal
             ? `学员绑定：已绑定 ${acct.studentIds.length} 位学员，学伴与家长端已开通`
             : "学员绑定：尚未绑定学员；报课后输入 12 位绑定码，自动开通学伴与家长端";
         })()}

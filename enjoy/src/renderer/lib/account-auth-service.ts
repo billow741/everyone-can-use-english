@@ -9,7 +9,7 @@ import { getPhonemeUserId } from "./phoneme-cloud-sync";
  * - 游客是本机练习身份（app_user_id），登录/注册时带上自动 link 关联账号；
  *   已关联他号时后端不抢绑，只回 link_status=linked_elsewhere，不挡登录。
  * - 学伴授权双轨：账号 student_ids 优先，设备绑定兼容（观察期不收紧）。
- * - role/account_source 为内部标记不展示；学伴/家长端权限看 student_ids，展示看绑定状态与权益。
+ * - 不区分账号类型：展示与入口显隐只看 benefits 权益标记与学员绑定状态。
  *
  * 后端契约（CRM 定稿 08d139d，docs/login-unify-phase2-contract.md）：
  *   POST {CRM}/api/v1/auth/login { username, password, portal:"web", app_user_id }
@@ -18,8 +18,8 @@ import { getPhonemeUserId } from "./phoneme-cloud-sync";
  *   POST {CRM}/api/v1/auth/register 201 { username, password, nickname?,
  *     age_band, guardian_consent:true, child_privacy_agreed:true, device_id,
  *     app_user_id?, captcha_id, captcha_answer }
- *     → { data:{ token, account:{username,student_ids,role:"parent",
- *       account_source:"self_registered",is_self_registered,student_bound},
+ *     → { data:{ token, account:{username,student_ids,is_registered_account,
+ *       benefits:{self_learning,student_companion,parent_portal},student_bound},
  *       learner_profile, entitlement, link_status, recovery_code } }
  *   POST {CRM}/api/v1/auth/recovery/reset { username, recovery_code, new_password }
  *     → { data:{ token, account, recovery_code:新码, revoked_sessions } }
@@ -41,15 +41,37 @@ export const ACCOUNT_CHANGED_EVENT = "sunnybridge:account-changed";
 
 export type LinkStatus = "linked" | "already_linked" | "linked_elsewhere" | null;
 
+/** 账号权益标记（契约 benefits）：练习随注册账号，学伴/家长端只看学员绑定。 */
+export interface AccountBenefits {
+  selfLearning: boolean;
+  studentCompanion: boolean;
+  parentPortal: boolean;
+}
+
+export const parseBenefits = (raw: unknown, studentIds: string[]): AccountBenefits => {
+  const bound = studentIds.length > 0;
+  if (raw && typeof raw === "object") {
+    const b = raw as Record<string, unknown>;
+    const pick = (snake: string, camel: string) =>
+      typeof b[snake] === "boolean" ? (b[snake] as boolean)
+        : typeof b[camel] === "boolean" ? (b[camel] as boolean) : bound;
+    return {
+      selfLearning: b.self_learning !== false && b.selfLearning !== false,
+      studentCompanion: pick("student_companion", "studentCompanion"),
+      parentPortal: pick("parent_portal", "parentPortal"),
+    };
+  }
+  return { selfLearning: true, studentCompanion: bound, parentPortal: bound };
+};
+
 export interface StoredAccount {
   token: string;
   username: string;
   studentIds: string[];
-  /** 服务端 role（内部字段，不展示）。 */
-  role: string | null;
-  /** 账号来源（内部标记，不展示）。 */
-  accountSource: string | null;
-  isSelfRegistered: boolean;
+  /** 是否已设密码的注册账号（is_registered_account）。 */
+  isRegisteredAccount: boolean;
+  /** 权益标记（benefits）：入口显隐与展示只看它，不看账号来源/类型。 */
+  benefits: AccountBenefits;
   studentBound: boolean;
   linkStatus: LinkStatus;
   /** 登录时关联的练习身份 id（app_user_id） */
@@ -167,13 +189,12 @@ export const getStoredAccount = (): StoredAccount | null => {
       studentIds: Array.isArray(parsed.studentIds)
         ? parsed.studentIds.map(String)
         : [],
-      role: parsed.role ? String(parsed.role) : null,
-      accountSource: parsed.accountSource ? String(parsed.accountSource) : null,
-      // 存量旧会话 role=learner 为旧假设，迁移为内部标记（不展示）
-      isSelfRegistered:
-        parsed.isSelfRegistered === true ||
-        parsed.accountSource === "self_registered" ||
-        parsed.role === "learner",
+      // 存量会话旧来源/类型标记一律忽略，权益按学员绑定状态派生
+      isRegisteredAccount: parsed.isRegisteredAccount !== false,
+      benefits: parseBenefits(
+        parsed.benefits,
+        Array.isArray(parsed.studentIds) ? parsed.studentIds.map(String) : []
+      ),
       studentBound:
         typeof parsed.studentBound === "boolean"
           ? parsed.studentBound
@@ -279,9 +300,8 @@ const postAccountAuth = async (
       account?: {
         username?: string;
         student_ids?: unknown[];
-        role?: string;
-        account_source?: string;
-        is_self_registered?: boolean;
+        is_registered_account?: boolean;
+        benefits?: unknown;
         student_bound?: boolean;
       };
       link_status?: LinkStatus;
@@ -307,13 +327,13 @@ const postAccountAuth = async (
     studentIds: Array.isArray(payload.data.account?.student_ids)
       ? payload.data.account.student_ids.map(String)
       : [],
-    role: payload.data.account?.role ? String(payload.data.account.role) : null,
-    accountSource: payload.data.account?.account_source
-      ? String(payload.data.account.account_source)
-      : null,
-    isSelfRegistered:
-      payload.data.account?.is_self_registered === true ||
-      payload.data.account?.account_source === "self_registered",
+    isRegisteredAccount: payload.data.account?.is_registered_account !== false,
+    benefits: parseBenefits(
+      payload.data.account?.benefits,
+      Array.isArray(payload.data.account?.student_ids)
+        ? payload.data.account.student_ids.map(String)
+        : []
+    ),
     studentBound:
       typeof payload.data.account?.student_bound === "boolean"
         ? payload.data.account.student_bound
