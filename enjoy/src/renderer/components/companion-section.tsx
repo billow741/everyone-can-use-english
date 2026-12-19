@@ -5,6 +5,8 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   CalendarIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
   CheckCircle2Icon,
   CheckIcon,
   ClipboardListIcon,
@@ -15,6 +17,7 @@ import {
   PlusIcon,
   RefreshCwIcon,
   SparklesIcon,
+  Undo2Icon,
   UnlinkIcon,
   UsersIcon,
   Volume2Icon,
@@ -238,6 +241,16 @@ export const CompanionSection: React.FC = () => {
     string | null
   >(null);
   const practiceCompleteReportedRef = useRef<Set<number>>(new Set());
+  // 手机屏优先：练习全屏单题流程（answer 检查前 / feedback 答后 / done 完成页）
+  const [practiceSession, setPracticeSession] = useState<{
+    setId: number;
+    pos: number;
+    phase: "answer" | "feedback" | "done";
+    lastScore: number | null;
+    explainOpen: boolean;
+  } | null>(null);
+  // 手机屏优先：首页二级行展开项（反馈/课表/作业/预习/账号与学员）
+  const [secondaryOpen, setSecondaryOpen] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -341,6 +354,8 @@ export const CompanionSection: React.FC = () => {
     if (sid === currentStudentId) return;
     setCurrentStudentId(sid);
     setCompanionCurrentStudent(user?.id, sid);
+    setPracticeSession(null);
+    setSecondaryOpen(null);
     setTodayPack(null);
     setCorrectionLocalBest({});
     await loadBoundData(false, sid);
@@ -834,7 +849,7 @@ export const CompanionSection: React.FC = () => {
     idx: number
   ) => {
     const { score, simulated } = extractAssessmentScore(assessment);
-    if (simulated) return;
+    if (simulated) return { score: null, simulated: true };
     const key = practiceItemKey(item, idx);
     const prev =
       practiceProgress[set.id] ??
@@ -883,6 +898,7 @@ export const CompanionSection: React.FC = () => {
         }
       });
     }
+    return { score, simulated: false };
   };
 
   const handlePracticeCorrection = async (
@@ -937,152 +953,159 @@ export const CompanionSection: React.FC = () => {
     );
   };
 
-  const renderPracticeSets = () => {
-    const sets = practiceSets.filter((s) => s.items.length > 0).slice(0, 3);
+  // 手机屏优先①：学伴首页只留「开始练习」一个主动作。练习集标题/AI 标注
+  // 原样用后端 honest_label / ai_generated_label；无已发布练习整卡不显示（静默）。
+  const visiblePracticeSets = () =>
+    practiceSets.filter((set) => set.items.length > 0).slice(0, 3);
+
+  const practiceProgressOf = (set: CompanionPracticeSet) =>
+    practiceProgress[set.id] ??
+    getCompanionPracticeProgress(user?.id, currentStudentId, set.id);
+
+  const practiceEntriesOf = (set: CompanionPracticeSet) =>
+    set.items
+      .map((item, idx) => ({
+        item,
+        idx,
+        targetText: (item.answer_text || item.prompt_text || "").trim(),
+      }))
+      .filter((e) => e.targetText);
+
+  const formatPracticeDate = (set: CompanionPracticeSet): string => {
+    const raw = set.published_at || set.created_at;
+    if (!raw) return "";
+    const d = new Date(String(raw).replace(" ", "T"));
+    if (Number.isNaN(d.getTime())) return "";
+    return `${d.getMonth() + 1}月${d.getDate()}日`;
+  };
+
+  const startPracticeSession = (set: CompanionPracticeSet) => {
+    const entries = practiceEntriesOf(set);
+    if (entries.length === 0) return;
+    const progress = practiceProgressOf(set);
+    const firstUndone = entries.findIndex(
+      (e) => !progress.done.includes(practiceItemKey(e.item, e.idx))
+    );
+    setPracticeCorrectionOpenKey(null);
+    setPracticeSession({
+      setId: set.id,
+      pos: firstUndone === -1 ? 0 : firstUndone,
+      phase: "answer",
+      lastScore: null,
+      explainOpen: false,
+    });
+  };
+
+  const renderPracticeHero = () => {
+    const sets = visiblePracticeSets();
     if (sets.length === 0) return null;
     return (
       <>
-        {sets.map((set) => {
-          const progress =
-            practiceProgress[set.id] ??
-            getCompanionPracticeProgress(user?.id, currentStudentId, set.id);
-          const doneCount = set.items.filter((it, i) =>
-            progress.done.includes(practiceItemKey(it, i))
+        {sets.map((set, setIdx) => {
+          const progress = practiceProgressOf(set);
+          const entries = practiceEntriesOf(set);
+          const doneCount = entries.filter((e) =>
+            progress.done.includes(practiceItemKey(e.item, e.idx))
           ).length;
           const completed = set.status === "completed";
+          const dateLabel = formatPracticeDate(set);
+          const focusWords = entries
+            .filter(
+              (e) =>
+                e.item.type === "word_follow_read" ||
+                e.item.type === "phonics_drill"
+            )
+            .map((e) => e.targetText);
+          const focusLabel = (focusWords.length > 0
+            ? focusWords
+            : entries.map((e) => e.targetText)
+          )
+            .slice(0, 3)
+            .join(" / ");
+          const isHero = setIdx === 0;
           return (
             <div
               key={set.id}
               data-testid="companion-practice-set-card"
-              className="rounded-xl border border-[#0F7B7A]/25 bg-[#F3FAF8]/65 p-4 space-y-3"
+              className="rounded-[22px] bg-[#F2F8F5] p-5 space-y-3"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-2xl bg-[#0F7B7A] px-2 py-0.5 text-[11px] font-bold text-white">
-                    课后练习
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full bg-[#0E7A6B] px-3 py-1 text-[13px] font-bold text-white">
+                  课后练习
+                </span>
+                {set.ai_generated_label && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E3F0EB] px-3 py-1 text-[13px] font-bold text-[#0E7A6B]">
+                    <SparklesIcon className="size-3.5" />
+                    {set.ai_generated_label}
                   </span>
-                  <h3 className="text-sm font-black text-[#123B3C]">
-                    {set.honest_label || set.title}
-                  </h3>
-                  {set.ai_generated_label && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-semibold text-[#0F7B7A]">
-                      <SparklesIcon className="size-3" />
-                      {set.ai_generated_label}
-                    </span>
-                  )}
-                </div>
-                {completed ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-bold text-[#0F7B7A]">
-                    <CheckCircle2Icon className="size-3.5" />
+                )}
+                {completed && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[13px] font-bold text-[#0E7A6B]">
+                    <CheckCircle2Icon className="size-4" />
                     已完成
                     {typeof set.completion_score === "number" &&
                       ` · ${Math.round(set.completion_score)} 分`}
                   </span>
-                ) : (
-                  <span className="text-[11px] font-semibold text-[#4E6B69]">
-                    {doneCount}/{set.items.length} 题
-                  </span>
                 )}
               </div>
-              <div className="space-y-2">
-                {set.items.map((item, idx) => {
-                  const key = practiceItemKey(item, idx);
-                  const done = progress.done.includes(key);
-                  const targetText = (item.answer_text || item.prompt_text || "").trim();
-                  if (!targetText) return null;
-                  const isWord =
-                    item.type === "word_follow_read" ||
-                    item.type === "phonics_drill";
-                  const correctionKey = `${set.id}:${key}`;
-                  return (
-                    <div
-                      key={key}
-                      data-testid="companion-practice-item-row"
-                      className={`rounded-md border px-3 py-2.5 space-y-1.5 ${
-                        done
-                          ? "border-[#0F7B7A]/40 bg-[#E7F2EF]/60"
-                          : "border-[#D3E4DE] bg-white"
-                      }`}
+              <h3 className="text-[22px] font-extrabold leading-snug text-[#12211C]">
+                {set.honest_label || set.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-[#7A8A84]">
+                {[dateLabel, `${entries.length} 题`, `约 ${Math.max(1, Math.ceil(entries.length * 0.6))} 分钟`]
+                  .filter(Boolean)
+                  .join(" · ")}
+                {doneCount > 0 && !completed && ` · 已练 ${doneCount}/${entries.length}`}
+                {focusLabel && (
+                  <>
+                    <br />
+                    重点：{focusLabel}
+                  </>
+                )}
+              </p>
+              {focusWords.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {focusWords.slice(0, 4).map((word, i) => (
+                    <button
+                      key={`${word}-${i}`}
+                      type="button"
+                      onClick={() => playStandardTts(word)}
+                      className="rounded-[14px] border-[1.5px] border-[#DCE7E1] bg-white px-3.5 py-2 text-base font-semibold text-[#12211C] transition-colors hover:border-[#0E7A6B] cursor-pointer"
+                      title="点击听发音"
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <p
-                          className={`min-w-0 flex-1 font-bold text-[#123B3C] leading-snug ${
-                            isWord ? "text-base" : "text-sm"
-                          }`}
-                        >
-                          {done && (
-                            <CheckIcon className="mr-1 inline size-4 text-[#0F7B7A]" />
-                          )}
-                          {item.prompt_text || targetText}
-                        </p>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => playStandardTts(targetText)}
-                            className="h-8 rounded-2xl border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#E7F2EF] gap-1 cursor-pointer"
-                          >
-                            <Volume2Icon className="size-3.5" />
-                            <span>听读</span>
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            data-testid="companion-practice-shadow-btn"
-                            onClick={() =>
-                              openAssessment({
-                                referenceText: targetText,
-                                source: "companion",
-                                contextTitle: set.honest_label || "课后练习跟读",
-                                contextRef: `companion-practice/${set.id}/${idx}`,
-                                archiveContext: {
-                                  source: "companion",
-                                  contextRef: `companion-practice/${set.id}/${idx}`,
-                                },
-                                onSuccess: (assessment: unknown) =>
-                                  handlePracticeItemSuccess(
-                                    assessment,
-                                    set,
-                                    item,
-                                    idx
-                                  ),
-                              })
-                            }
-                            className="h-8 rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
-                          >
-                            <MicIcon className="size-3.5" />
-                            <span>{done ? "再练" : "跟读"}</span>
-                          </Button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setPracticeCorrectionOpenKey(
-                                practiceCorrectionOpenKey === correctionKey
-                                  ? null
-                                  : correctionKey
-                              )
-                            }
-                            className="text-[11px] font-semibold text-[#4E6B69] hover:text-[#0F7B7A] cursor-pointer"
-                          >
-                            这题不对？
-                          </button>
-                        </div>
-                      </div>
-                      {practiceCorrectionOpenKey === correctionKey && (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[11px] text-[#4E6B69]">
-                            这道题：
-                          </span>
-                          {practiceCorrectionButtons(set, item)}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                      {word}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {doneCount > 0 && (
+                <div className="h-2.5 overflow-hidden rounded-full bg-[#EEF1EF]">
+                  <div
+                    className="h-full rounded-full bg-[#FFC93C] transition-all"
+                    style={{
+                      width: `${entries.length ? Math.round((doneCount / entries.length) * 100) : 0}%`,
+                    }}
+                  />
+                </div>
+              )}
+              <button
+                type="button"
+                data-testid="companion-practice-start-btn"
+                onClick={() => startPracticeSession(set)}
+                className={`w-full rounded-full font-extrabold text-white transition-colors cursor-pointer ${
+                  isHero
+                    ? "h-[60px] bg-[#0E7A6B] text-[19px] hover:bg-[#0A5E5D]"
+                    : "h-12 bg-[#18B26B] text-base hover:bg-[#159947]"
+                }`}
+              >
+                {completed
+                  ? "再练一遍"
+                  : doneCount > 0
+                    ? "继续练习"
+                    : "开始练习"}
+              </button>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] text-[#4E6B69]">
+                <span className="text-[11px] text-[#7A8A84]">
                   这套练习不合适？
                 </span>
                 {practiceCorrectionButtons(set)}
@@ -1091,6 +1114,384 @@ export const CompanionSection: React.FC = () => {
           );
         })}
       </>
+    );
+  };
+
+  // 手机屏优先②③：练习全屏一屏一题、无导航；底部退出 + 检查/继续大按钮。
+  // 逐题听读复用 playStandardTts，跟读检查复用现有评测（配额口径不变）；
+  // 只有真实分进反馈卡，模拟分不计完成、诚实提示重练。
+  const practiceItemTitle = (item: CompanionPracticeItem): string => {
+    if (item.type === "word_follow_read") return "跟读这个词";
+    if (item.type === "phonics_drill") return "拼读练习";
+    if (item.type === "pattern_drill") return "句型跟读";
+    if (item.type === "grammar_drill") return "造一个短语";
+    return "跟读这句话";
+  };
+
+  const practiceBucketLabel = (item: CompanionPracticeItem): string => {
+    if (item.bucket === "weak") return "本节薄弱点";
+    if (item.bucket === "review") return "间隔复习";
+    if (item.bucket === "easy") return "易成功巩固";
+    return "";
+  };
+
+  const renderPracticeSession = () => {
+    if (!practiceSession) return null;
+    const set = practiceSets.find((s) => s.id === practiceSession.setId);
+    if (!set) return null;
+    const entries = practiceEntriesOf(set);
+    if (entries.length === 0) return null;
+    const pos = Math.min(practiceSession.pos, entries.length - 1);
+    const entry = entries[pos];
+    const { item, idx, targetText } = entry;
+    const isWord =
+      item.type === "word_follow_read" || item.type === "phonics_drill";
+    const isSentence = !isWord;
+    const tiles = isWord ? [targetText] : targetText.split(/\s+/).filter(Boolean);
+    const phase = practiceSession.phase;
+    const progressPct = Math.round(
+      ((pos + (phase === "answer" ? 0 : 1)) / entries.length) * 100
+    );
+    const progress = practiceProgressOf(set);
+    const realScores = Object.values(progress.scores);
+    const avgScore =
+      realScores.length > 0
+        ? Math.round(realScores.reduce((a, b) => a + b, 0) / realScores.length)
+        : null;
+    const correctionKey = `${set.id}:${practiceItemKey(item, idx)}`;
+    const bucketLabel = practiceBucketLabel(item);
+
+    const exitSession = () => {
+      setPracticeSession(null);
+      setPracticeCorrectionOpenKey(null);
+    };
+
+    const checkCurrent = () => {
+      openAssessment({
+        referenceText: targetText,
+        source: "companion",
+        contextTitle: set.honest_label || "课后练习跟读",
+        contextRef: `companion-practice/${set.id}/${idx}`,
+        archiveContext: {
+          source: "companion",
+          contextRef: `companion-practice/${set.id}/${idx}`,
+        },
+        onSuccess: (assessment: unknown) => {
+          const result = handlePracticeItemSuccess(assessment, set, item, idx);
+          if (result.simulated) {
+            toast.error("本次为模拟评测，不计完成，请再检查一次");
+            return;
+          }
+          setPracticeSession((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  phase: "feedback",
+                  lastScore: result.score,
+                  explainOpen: false,
+                }
+              : prev
+          );
+        },
+      });
+    };
+
+    const continueNext = () => {
+      if (pos + 1 >= entries.length) {
+        setPracticeSession((prev) =>
+          prev ? { ...prev, phase: "done", explainOpen: false } : prev
+        );
+      } else {
+        setPracticeCorrectionOpenKey(null);
+        setPracticeSession((prev) =>
+          prev
+            ? {
+                ...prev,
+                pos: pos + 1,
+                phase: "answer",
+                lastScore: null,
+                explainOpen: false,
+              }
+            : prev
+        );
+      }
+    };
+
+    return (
+      <div
+        data-testid="companion-practice-session"
+        className="fixed inset-0 z-50 bg-white"
+        role="dialog"
+        aria-label={set.honest_label || "课后练习"}
+      >
+        <div className="mx-auto flex h-full w-full max-w-[480px] flex-col px-6 pb-7 pt-6 lg:max-w-[560px]">
+          <div className="h-2.5 overflow-hidden rounded-full bg-[#EEF1EF]">
+            <div
+              className="h-full rounded-full bg-[#FFC93C] transition-all"
+              style={{ width: `${phase === "done" ? 100 : progressPct}%` }}
+            />
+          </div>
+          <p className="mt-2 text-right text-xs font-semibold text-[#9AA8A2]">
+            {phase === "done" ? entries.length : pos + 1}/{entries.length}
+          </p>
+
+          {phase === "done" ? (
+            <div className="flex flex-1 flex-col items-center justify-center text-center space-y-3">
+              <CheckCircle2Icon className="size-16 text-[#18B26B]" />
+              <h2 className="text-[28px] font-extrabold text-[#12211C]">
+                练习完成
+              </h2>
+              <p className="text-[15px] text-[#7A8A84]">
+                {set.honest_label || set.title}
+                {set.ai_generated_label && ` · ${set.ai_generated_label}`}
+              </p>
+              {avgScore !== null && (
+                <p className="text-lg font-bold text-[#159947]">
+                  平均 {avgScore} 分
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-1 flex-col overflow-y-auto">
+              <h2 className="mt-2 text-[28px] font-extrabold text-[#12211C]">
+                {practiceItemTitle(item)}
+              </h2>
+              <p className="mt-1 text-sm text-[#7A8A84]">
+                {set.honest_label || set.title}
+                {set.ai_generated_label && ` · ${set.ai_generated_label}`}
+              </p>
+
+              {isSentence && (
+                <div className="mt-5 rounded-[18px] border-[1.5px] border-[#E4EAE6] p-4 text-[15px] text-[#7A8A84]">
+                  需要使用这样肯定句结构：
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="rounded-[10px] bg-[#2E9BFF] px-3.5 py-1.5 text-base font-bold text-white">
+                      主语
+                    </span>
+                    <span>+</span>
+                    <span className="rounded-[10px] bg-[#22C55E] px-3.5 py-1.5 text-base font-bold text-white">
+                      动词
+                    </span>
+                    <span>+</span>
+                    <span className="rounded-[10px] border-[1.5px] border-[#E4EAE6] bg-white px-3.5 py-1.5 text-base font-bold text-[#999]">
+                      …
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <div
+                data-testid="companion-practice-item-row"
+                className="mt-7 flex flex-wrap items-center gap-2.5"
+              >
+                {tiles.map((tile, tileIdx) => (
+                  <span
+                    key={`${tile}-${tileIdx}`}
+                    className={`rounded-[18px] font-bold ${
+                      isWord
+                        ? "px-6 py-4 text-[32px] text-[#12211C] border-[1.5px] border-[#E4EAE6] bg-white"
+                        : tileIdx === 0
+                          ? "bg-[#2E9BFF] px-5 py-3.5 text-[22px] text-white"
+                          : tileIdx === 1
+                            ? "bg-[#22C55E] px-5 py-3.5 text-[22px] text-white"
+                            : "border-[1.5px] border-[#E4EAE6] bg-white px-5 py-3.5 text-[22px] text-[#12211C]"
+                    }`}
+                  >
+                    {tile}
+                  </span>
+                ))}
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => playStandardTts(targetText)}
+                  className="inline-flex h-12 items-center gap-2 rounded-full border-[1.5px] border-[#DCE7E1] bg-white px-5 text-base font-bold text-[#0E7A6B] transition-colors hover:border-[#0E7A6B] cursor-pointer"
+                >
+                  <Volume2Icon className="size-5" />
+                  听读
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPracticeCorrectionOpenKey(
+                      practiceCorrectionOpenKey === correctionKey
+                        ? null
+                        : correctionKey
+                    )
+                  }
+                  className="text-sm font-semibold text-[#9AA8A2] hover:text-[#0E7A6B] cursor-pointer"
+                >
+                  这题不对？
+                </button>
+              </div>
+              {practiceCorrectionOpenKey === correctionKey && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-[#7A8A84]">这道题：</span>
+                  {practiceCorrectionButtons(set, item)}
+                </div>
+              )}
+
+              {phase === "feedback" && (
+                <div
+                  data-testid="companion-practice-feedback"
+                  className={`mt-auto rounded-[22px] p-5 ${
+                    practiceSession.lastScore !== null &&
+                    practiceSession.lastScore < 75
+                      ? "bg-[#FFF8EC]"
+                      : "bg-[#E7F8EE]"
+                  }`}
+                >
+                  <h3
+                    className={`text-[26px] font-extrabold ${
+                      practiceSession.lastScore !== null &&
+                      practiceSession.lastScore < 75
+                        ? "text-[#96690A]"
+                        : "text-[#159947]"
+                    }`}
+                  >
+                    {practiceSession.lastScore === null
+                      ? "已完成"
+                      : practiceSession.lastScore >= 75
+                        ? "正确"
+                        : "再试一次会更好"}
+                    {practiceSession.lastScore !== null &&
+                      ` · ${Math.round(practiceSession.lastScore)} 分`}
+                  </h3>
+                  <p
+                    className={`mt-1 text-[19px] ${
+                      practiceSession.lastScore !== null &&
+                      practiceSession.lastScore < 75
+                        ? "text-[#96690A]"
+                        : "text-[#159947]"
+                    }`}
+                  >
+                    {targetText}
+                  </p>
+                  <button
+                    type="button"
+                    data-testid="companion-practice-explain-btn"
+                    onClick={() =>
+                      setPracticeSession((prev) =>
+                        prev ? { ...prev, explainOpen: !prev.explainOpen } : prev
+                      )
+                    }
+                    className="mt-3.5 w-full rounded-2xl border-[1.5px] border-[#C9B8F5] bg-white py-3.5 text-center font-bold text-[#7C4DFF] transition-colors hover:bg-[#F5F0FF] cursor-pointer"
+                  >
+                    ✦ 解释我的答案
+                  </button>
+                  {practiceSession.explainOpen && (
+                    <p className="mt-3 text-sm leading-relaxed text-[#4E6B69]">
+                      {bucketLabel
+                        ? `这道题属于「${bucketLabel}」。`
+                        : "这道题来自本套练习。"}
+                      {set.ai_generated_label &&
+                        `本套练习${set.ai_generated_label}，`}
+                      目标是把「{targetText}」读准
+                      {isSentence && "，注意主语（蓝）+ 动词（绿）的顺序"}
+                      。分数来自跟读评测，75 分达标。
+                    </p>
+                  )}
+                  {practiceSession.lastScore !== null &&
+                    practiceSession.lastScore < 75 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPracticeSession((prev) =>
+                            prev
+                              ? { ...prev, phase: "answer", explainOpen: false }
+                              : prev
+                          )
+                        }
+                        className="mt-3 w-full rounded-2xl bg-white py-3 text-center font-bold text-[#96690A] border-[1.5px] border-[#F2A93B]/60 cursor-pointer"
+                      >
+                        再练一次
+                      </button>
+                    )}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="mt-5 flex items-center gap-3.5">
+            <button
+              type="button"
+              data-testid="companion-practice-exit-btn"
+              onClick={exitSession}
+              aria-label="退出练习"
+              className="grid size-[60px] flex-none place-items-center rounded-full bg-white text-[#12211C] shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-colors hover:bg-[#F0F3F1] cursor-pointer"
+            >
+              <Undo2Icon className="size-6" />
+            </button>
+            {phase === "done" ? (
+              <button
+                type="button"
+                onClick={exitSession}
+                className="h-[60px] flex-1 rounded-full bg-[#18B26B] text-[19px] font-extrabold text-white transition-colors hover:bg-[#159947] cursor-pointer"
+              >
+                回到学伴首页
+              </button>
+            ) : phase === "feedback" ? (
+              <button
+                type="button"
+                data-testid="companion-practice-continue-btn"
+                onClick={continueNext}
+                className="h-[60px] flex-1 rounded-full bg-[#18B26B] text-[19px] font-extrabold text-white transition-colors hover:bg-[#159947] cursor-pointer"
+              >
+                继续
+              </button>
+            ) : (
+              <button
+                type="button"
+                data-testid="companion-practice-shadow-btn"
+                onClick={checkCurrent}
+                className="inline-flex h-[60px] flex-1 items-center justify-center gap-2 rounded-full bg-[#18B26B] text-[19px] font-extrabold text-white transition-colors hover:bg-[#159947] cursor-pointer"
+              >
+                <MicIcon className="size-5" />
+                检查
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // 手机屏优先①：反馈/课表/作业等收二级行，点开才展开原有内容（不删功能）
+  const renderSecondaryRow = (
+    key: string,
+    title: string,
+    subtitle: string,
+    content: React.ReactNode
+  ) => {
+    const open = secondaryOpen === key;
+    return (
+      <div key={key} className="border-b border-[#EEF1EF]">
+        <button
+          type="button"
+          data-testid={`companion-secondary-${key}`}
+          aria-expanded={open}
+          onClick={() => setSecondaryOpen(open ? null : key)}
+          className="flex w-full items-center justify-between gap-3 px-1 py-[17px] text-left cursor-pointer"
+        >
+          <span className="min-w-0">
+            <span className="block text-[17px] font-bold text-[#12211C]">
+              {title}
+            </span>
+            {subtitle && (
+              <span className="mt-0.5 block truncate text-[13px] text-[#9AA8A2]">
+                {subtitle}
+              </span>
+            )}
+          </span>
+          {open ? (
+            <ChevronDownIcon className="size-5 flex-none text-[#9AA8A2]" />
+          ) : (
+            <ChevronRightIcon className="size-5 flex-none text-[#9AA8A2]" />
+          )}
+        </button>
+        {open && <div className="space-y-3 pb-4">{content}</div>}
+      </div>
     );
   };
 
@@ -1574,9 +1975,304 @@ export const CompanionSection: React.FC = () => {
     </Dialog>
   );
 
+
+  // 手机屏优先：原复习/预习/学员切换内容原样收进二级行展开区
+  const renderReviewCard = () => (
+    <>
+  {/* 复习卡 */}
+  {review && (
+    <div
+      data-testid="companion-review-card"
+      className="rounded-xl border border-[#0F7B7A]/25 bg-[#F3FAF8]/65 p-4 space-y-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center rounded-2xl bg-[#0F7B7A] px-2 py-0.5 text-[11px] font-bold text-white">
+            课后复习
+          </span>
+          <h3 className="text-sm font-black text-[#123B3C]">
+            {formatClassHeading(review)}
+          </h3>
+        </div>
+        {review.date && (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4E6B69]">
+            <CalendarIcon className="size-3.5" />
+            <span>{review.date}</span>
+          </span>
+        )}
+      </div>
+
+      {/* 生词 chips */}
+      {Array.isArray(review.vocab) && review.vocab.length > 0 && (
+        <div className="space-y-2">
+          <div className="text-xs font-bold text-[#4E6B69]">
+            重点生词（点击听发音，或点跟读打分）
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {review.vocab.map((item, idx) => {
+              const word = extractWordText(item);
+              const meaning = extractWordMeaning(item);
+              if (!word) return null;
+              return (
+                <div
+                  key={`${word}-${idx}`}
+                  data-testid="companion-word-chip"
+                  className="inline-flex items-center rounded-md border border-[#D3E4DE] bg-white overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => playStandardTts(word)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-[#123B3C] hover:bg-[#E7F2EF] transition-colors cursor-pointer"
+                    title="点击播放标准发音"
+                  >
+                    <Volume2Icon className="size-3.5 text-[#0F7B7A]" />
+                    <span>{word}</span>
+                    {meaning && (
+                      <span className="text-[11px] font-normal text-[#4E6B69]">
+                        {meaning}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="companion-shadow-btn"
+                    onClick={() =>
+                      openAssessment({
+                        referenceText: word,
+                        translation: meaning || undefined,
+                        source: "companion",
+                        contextTitle: "外教课生词跟读",
+                        contextRef: `crm/${review.class_id}/vocab/${word}`,
+                        archiveContext: {
+                          source: "companion",
+                          contextRef: `crm/${review.class_id}/vocab/${word}`,
+                        },
+                        onSuccess: (assessment: unknown) =>
+                          handlePracticeSuccess(
+                            assessment,
+                            review.class_id,
+                            currentStudentId
+                          ),
+                      })
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 border-l border-[#D3E4DE] bg-[#F2A93B]/20 hover:bg-[#F2A93B] text-[#123B3C] text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    <MicIcon className="size-3" />
+                    <span>跟读</span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 句型列表 */}
+      {Array.isArray(review.patterns) && review.patterns.length > 0 && (
+        <div className="space-y-2">
+          <div className="text-xs font-bold text-[#4E6B69]">核心句型</div>
+          <div className="space-y-2">
+            {review.patterns.map((pattern, idx) => (
+              <div
+                key={`${pattern.text}-${idx}`}
+                data-testid="companion-pattern-row"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-md border border-[#D3E4DE] bg-white px-3 py-2.5"
+              >
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="text-sm font-bold text-[#123B3C] leading-snug">
+                    {pattern.text}
+                  </p>
+                  {pattern.translation && (
+                    <p className="text-xs text-[#4E6B69]">
+                      {pattern.translation}
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => playStandardTts(pattern.text)}
+                    className="h-8 rounded-2xl border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#E7F2EF] gap-1 cursor-pointer"
+                  >
+                    <Volume2Icon className="size-3.5" />
+                    <span>听读</span>
+                  </Button>
+                  {pattern.follow_read && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      data-testid="companion-shadow-btn"
+                      onClick={() =>
+                        openAssessment({
+                          referenceText: pattern.text,
+                          translation: pattern.translation || undefined,
+                          source: "companion",
+                          contextTitle: "外教课句型跟读",
+                          contextRef: `crm/${review.class_id}/pattern/${idx}`,
+                          archiveContext: {
+                            source: "companion",
+                            contextRef: `crm/${review.class_id}/pattern/${idx}`,
+                          },
+                          onSuccess: (assessment: unknown) =>
+                            handlePracticeSuccess(
+                              assessment,
+                              review.class_id,
+                              currentStudentId
+                            ),
+                        })
+                      }
+                      className="h-8 rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
+                    >
+                      <MicIcon className="size-3.5" />
+                      <span>跟读</span>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 老师纠音 */}
+      {renderPronunciationErrors(review.pronunciation_errors, review.class_id)}
+
+      {/* 课后作业 */}
+      {renderHomework(review.homework)}
+
+      {/* 拼读入口 */}
+      {renderPhonicsEntry(review)}
+    </div>
+  )}
+    </>
+  );
+
+  const renderPreviewCard = () => (
+    <>
+  {/* 预习卡 */}
+  {preview && (
+    <div
+      data-testid="companion-preview-card"
+      className="rounded-xl border border-[#D3E4DE] bg-white p-4 space-y-3"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center rounded-2xl bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-bold text-[#0F7B7A]">
+            下节课预习
+          </span>
+          {(preview.textbook_code || preview.unit_number !== undefined) && (
+            <h3 className="text-sm font-black text-[#123B3C]">
+              {formatClassHeading(preview)}
+            </h3>
+          )}
+        </div>
+        {(preview.scheduled_date || preview.date) && (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4E6B69]">
+            <CalendarIcon className="size-3.5" />
+            <span>{preview.scheduled_date || preview.date}</span>
+          </span>
+        )}
+      </div>
+
+      {Array.isArray(preview.vocab) && preview.vocab.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {preview.vocab.map((item, idx) => {
+            const word = extractWordText(item);
+            const meaning = extractWordMeaning(item);
+            if (!word) return null;
+            return (
+              <button
+                key={`${word}-${idx}`}
+                type="button"
+                onClick={() => playStandardTts(word)}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] px-3 py-1.5 text-xs font-bold text-[#123B3C] transition-colors cursor-pointer"
+              >
+                <Volume2Icon className="size-3.5 text-[#0F7B7A]" />
+                <span>{word}</span>
+                {meaning && (
+                  <span className="text-[11px] font-normal text-[#4E6B69]">
+                    {meaning}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {preview.preview_note && (
+        <p className="text-xs text-[#4E6B69] leading-relaxed flex items-start gap-1.5">
+          <BookOpenIcon className="size-3.5 text-[#0F7B7A] shrink-0 mt-0.5" />
+          <span>{preview.preview_note}</span>
+        </p>
+      )}
+    </div>
+  )}
+    </>
+  );
+
+  const renderStudentSwitcher = () => (
+    <>
+  {/* 学伴二期③多孩：学员切换 + 添加另一位学员 */}
+  <div
+    data-testid="companion-student-switcher"
+    className="flex flex-wrap items-center gap-2"
+  >
+    <span className="text-xs font-bold text-[#4E6B69] flex items-center gap-1.5">
+      <UsersIcon className="size-3.5 text-[#0F7B7A]" />
+      <span>当前学员</span>
+    </span>
+    {bindings.map((b) => {
+      const active = String(b.student_id) === String(currentStudentId);
+      return (
+        <button
+          key={String(b.student_id)}
+          type="button"
+          data-testid="companion-student-chip"
+          onClick={() => handleSwitchStudent(b.student_id)}
+          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer border ${
+            active
+              ? "bg-[#0F7B7A] text-white border-[#0F7B7A]"
+              : "bg-[#F3FAF8] text-[#0F7B7A] border-[#D3E4DE] hover:border-[#0F7B7A]"
+          }`}
+        >
+          {active && <CheckIcon className="size-3" />}
+          <span>{b.display_name || `学员 ${b.student_id}`}</span>
+        </button>
+      );
+    })}
+    <button
+      type="button"
+      data-testid="companion-add-student-btn"
+      onClick={() => setShowAddBind((v) => !v)}
+      className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-[#96690A] border border-dashed border-[#F2A93B] bg-[#FFF8EC] hover:bg-[#F2A93B]/20 transition-colors cursor-pointer"
+    >
+      <PlusIcon className="size-3" />
+      <span>添加学员</span>
+    </button>
+  </div>
+  {showAddBind && (
+    <div
+      data-testid="companion-add-bind-panel"
+      className="rounded-md border border-[#D3E4DE] bg-[#F3FAF8]/60 p-3.5 space-y-2.5"
+    >
+      <p className="text-xs text-[#4E6B69]">
+        输入另一位学员的 12 位绑定码，绑定后可切换查看各自课单与作业
+      </p>
+      {renderBindForm()}
+    </div>
+  )}
+    </>
+  );
+
   if (!isBound) {
     return (
-      <div className="space-y-4">
+      <div
+        data-testid="companion-mobile-shell"
+        className="mx-auto w-full max-w-[480px] space-y-4 lg:max-w-[560px]"
+      >
         {renderAccountCard()}
         <div
           data-testid="companion-bind-card"
@@ -1607,403 +2303,191 @@ export const CompanionSection: React.FC = () => {
     );
   }
 
+  const scheduleSubtitle = [
+    schedule.scheduled_at
+      ? `下节课 ${formatScheduledAt(schedule.scheduled_at)}`
+      : "",
+    schedule.teacher_name ? `授课 ${schedule.teacher_name}` : "",
+    schedule.remaining_lessons !== undefined
+      ? `剩余 ${schedule.remaining_lessons} 课时`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const assignmentCount = todayPack?.assignments?.length || 0;
+  const hasAssignments =
+    assignmentCount > 0 || Boolean(todayPack?.reading_recommendation?.level);
+  const hasAnyContent = Boolean(
+    review ||
+      preview ||
+      hasAssignments ||
+      visiblePracticeSets().length > 0
+  );
+
+  // 手机屏优先①：容器手机宽居中（大屏只放大到 560px，不另布局）；
+  // 首页单列只留「开始练习」主动作，反馈/课表/作业/预习/账号收二级行。
   return (
-    <div className="space-y-4">
-      {renderAccountCard()}
+    <div
+      data-testid="companion-mobile-shell"
+      className="mx-auto w-full max-w-[480px] lg:max-w-[560px]"
+    >
       <div
         data-testid="companion-bound-card"
-        className="bg-white border border-[#D3E4DE] rounded-[14px] p-5 md:p-6 shadow-none space-y-4"
+        className="rounded-[22px] bg-white p-5 shadow-none md:p-6"
       >
-        {/* 头部：学员信息 + 刷新 + 解绑 */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#0F7B7A]/12 text-[#0F7B7A]">
-              <GraduationCapIcon className="size-5" />
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-black text-[#123B3C]">
-                  外教课练习
-                </h2>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F2EF] px-2.5 py-0.5 text-xs font-bold text-[#0F7B7A]">
-                  {studentName}
-                </span>
-                {textbookCode && (
-                  <span className="text-[11px] font-semibold text-[#4E6B69]">
-                    {textbookCode}
-                  </span>
-                )}
-                {teacherName && (
-                  <span className="text-[11px] font-semibold text-[#4E6B69]">
-                    · {teacherName}
-                  </span>
-                )}
-              </div>
-              {todayPack?.stale && (
-                <p className="text-[11px] font-medium text-amber-700 mt-0.5">
-                  课单同步延迟，显示的是上次内容
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={packLoading}
-              onClick={() => loadBoundData(true, currentStudentId)}
-              className="h-8 rounded-md border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#F3FAF8] gap-1 cursor-pointer"
-            >
-              <RefreshCwIcon
-                className={`size-3.5 ${packLoading ? "animate-spin" : ""}`}
-              />
-              <span>刷新</span>
-            </Button>
-            {currentBinding?.device_bound !== false ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                data-testid="companion-unbind-btn"
-                onClick={() => setUnbindModalOpen(true)}
-                className="h-8 rounded-md border-[#D3E4DE] text-xs font-semibold text-[#4E6B69] hover:text-rose-600 hover:border-rose-300 gap-1 cursor-pointer"
-              >
-                <UnlinkIcon className="size-3.5" />
-                <span>{bindings.length > 1 ? "解绑当前学员" : "解绑"}</span>
-              </Button>
-            ) : (
-              <span className="text-[11px] font-semibold text-[#4E6B69]">
-                账号授权学员，退出账号后不再显示
-              </span>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-[28px] font-extrabold leading-tight text-[#12211C]">
+              外教课练习
+            </h2>
+            {(scheduleSubtitle || textbookCode || teacherName) && (
+              <p className="mt-1.5 text-[15px] text-[#7A8A84]">
+                {[
+                  schedule.remaining_lessons !== undefined
+                    ? `剩余 ${schedule.remaining_lessons} 课时`
+                    : "",
+                  schedule.scheduled_at
+                    ? `下节课 ${formatScheduledAt(schedule.scheduled_at)}`
+                    : "",
+                  textbookCode || "",
+                  teacherName || "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            )}
+            {todayPack?.stale && (
+              <p className="mt-1 text-[11px] font-medium text-amber-700">
+                课单同步延迟，显示的是上次内容
+              </p>
             )}
           </div>
-        </div>
-
-        {/* 学伴二期③多孩：学员切换 + 添加另一位学员 */}
-        <div
-          data-testid="companion-student-switcher"
-          className="flex flex-wrap items-center gap-2"
-        >
-          <span className="text-xs font-bold text-[#4E6B69] flex items-center gap-1.5">
-            <UsersIcon className="size-3.5 text-[#0F7B7A]" />
-            <span>当前学员</span>
+          <span className="inline-flex flex-none items-center gap-1 rounded-full bg-[#E3F0EB] px-3 py-1 text-[13px] font-bold text-[#0E7A6B]">
+            {studentName}
           </span>
-          {bindings.map((b) => {
-            const active = String(b.student_id) === String(currentStudentId);
-            return (
-              <button
-                key={String(b.student_id)}
-                type="button"
-                data-testid="companion-student-chip"
-                onClick={() => handleSwitchStudent(b.student_id)}
-                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer border ${
-                  active
-                    ? "bg-[#0F7B7A] text-white border-[#0F7B7A]"
-                    : "bg-[#F3FAF8] text-[#0F7B7A] border-[#D3E4DE] hover:border-[#0F7B7A]"
-                }`}
-              >
-                {active && <CheckIcon className="size-3" />}
-                <span>{b.display_name || `学员 ${b.student_id}`}</span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            data-testid="companion-add-student-btn"
-            onClick={() => setShowAddBind((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-[#96690A] border border-dashed border-[#F2A93B] bg-[#FFF8EC] hover:bg-[#F2A93B]/20 transition-colors cursor-pointer"
-          >
-            <PlusIcon className="size-3" />
-            <span>添加学员</span>
-          </button>
         </div>
-        {showAddBind && (
-          <div
-            data-testid="companion-add-bind-panel"
-            className="rounded-md border border-[#D3E4DE] bg-[#F3FAF8]/60 p-3.5 space-y-2.5"
-          >
-            <p className="text-xs text-[#4E6B69]">
-              输入另一位学员的 12 位绑定码，绑定后可切换查看各自课单与作业
-            </p>
-            {renderBindForm()}
-          </div>
-        )}
 
-        {/* 学伴二期②课表只读行：下节课时间 · 老师 · 剩余课时（缺字段逐项隐藏） */}
-        {hasSchedule && (
-          <div
-            data-testid="companion-schedule-row"
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-[#D3E4DE] bg-[#F3FAF8] px-3.5 py-2.5 text-xs text-[#123B3C]"
-          >
-            {schedule.scheduled_at && (
-              <span className="inline-flex items-center gap-1.5 font-bold">
-                <CalendarIcon className="size-3.5 text-[#0F7B7A]" />
-                <span>下节课 {formatScheduledAt(schedule.scheduled_at)}</span>
-              </span>
-            )}
-            {schedule.teacher_name && (
-              <span className="font-semibold text-[#4E6B69]">
-                授课 {schedule.teacher_name}
-              </span>
-            )}
-            {schedule.remaining_lessons !== undefined && (
-              <span className="font-semibold text-[#4E6B69]">
-                剩余{" "}
-                <span className="font-black text-[#0F7B7A]">
-                  {schedule.remaining_lessons}
-                </span>{" "}
-                课时
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* 学伴二期④老师作业 + ⑥绘本推荐 */}
-        {renderAssignments()}
-        {renderPracticeSets()}
-        {renderReadingRecommendation()}
-
-        {/* 课单加载状态 */}
         {packLoading && !todayPack && (
-          <div className="rounded-md border border-[#D3E4DE] bg-[#F3FAF8] p-4 flex items-center gap-2 text-xs text-[#4E6B69]">
-            <Loader2Icon className="size-4 animate-spin text-[#0F7B7A]" />
+          <div className="mt-4 flex items-center gap-2 rounded-[18px] bg-[#F2F8F5] p-4 text-sm text-[#7A8A84]">
+            <Loader2Icon className="size-4 animate-spin text-[#0E7A6B]" />
             <span>正在同步外教课练习课单…</span>
           </div>
         )}
 
-        {/* 复习卡 */}
-        {review && (
-          <div
-            data-testid="companion-review-card"
-            className="rounded-xl border border-[#0F7B7A]/25 bg-[#F3FAF8]/65 p-4 space-y-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center rounded-2xl bg-[#0F7B7A] px-2 py-0.5 text-[11px] font-bold text-white">
-                  课后复习
-                </span>
-                <h3 className="text-sm font-black text-[#123B3C]">
-                  {formatClassHeading(review)}
-                </h3>
-              </div>
-              {review.date && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4E6B69]">
-                  <CalendarIcon className="size-3.5" />
-                  <span>{review.date}</span>
-                </span>
-              )}
-            </div>
+        {/* 主动作：已发布练习（无已发布练习时静默不显卡） */}
+        <div className="mt-4 space-y-3">{renderPracticeHero()}</div>
 
-            {/* 生词 chips */}
-            {Array.isArray(review.vocab) && review.vocab.length > 0 && (
-              <div className="space-y-2">
-                <div className="text-xs font-bold text-[#4E6B69]">
-                  重点生词（点击听发音，或点跟读打分）
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {review.vocab.map((item, idx) => {
-                    const word = extractWordText(item);
-                    const meaning = extractWordMeaning(item);
-                    if (!word) return null;
-                    return (
-                      <div
-                        key={`${word}-${idx}`}
-                        data-testid="companion-word-chip"
-                        className="inline-flex items-center rounded-md border border-[#D3E4DE] bg-white overflow-hidden"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => playStandardTts(word)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-[#123B3C] hover:bg-[#E7F2EF] transition-colors cursor-pointer"
-                          title="点击播放标准发音"
-                        >
-                          <Volume2Icon className="size-3.5 text-[#0F7B7A]" />
-                          <span>{word}</span>
-                          {meaning && (
-                            <span className="text-[11px] font-normal text-[#4E6B69]">
-                              {meaning}
-                            </span>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          data-testid="companion-shadow-btn"
-                          onClick={() =>
-                            openAssessment({
-                              referenceText: word,
-                              translation: meaning || undefined,
-                              source: "companion",
-                              contextTitle: "外教课生词跟读",
-                              contextRef: `crm/${review.class_id}/vocab/${word}`,
-                              archiveContext: {
-                                source: "companion",
-                                contextRef: `crm/${review.class_id}/vocab/${word}`,
-                              },
-                              onSuccess: (assessment: unknown) =>
-                                handlePracticeSuccess(
-                                  assessment,
-                                  review.class_id,
-                                  currentStudentId
-                                ),
-                            })
-                          }
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 border-l border-[#D3E4DE] bg-[#F2A93B]/20 hover:bg-[#F2A93B] text-[#123B3C] text-[11px] font-bold transition-colors cursor-pointer"
-                        >
-                          <MicIcon className="size-3" />
-                          <span>跟读</span>
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+        {/* 二级行：原有内容全部可达，不删功能 */}
+        <div className="mt-2">
+          {review &&
+            renderSecondaryRow(
+              "feedback",
+              "老师反馈",
+              [formatClassHeading(review), review.date || ""]
+                .filter(Boolean)
+                .join(" · "),
+              renderReviewCard()
             )}
-
-            {/* 句型列表 */}
-            {Array.isArray(review.patterns) && review.patterns.length > 0 && (
-              <div className="space-y-2">
-                <div className="text-xs font-bold text-[#4E6B69]">核心句型</div>
-                <div className="space-y-2">
-                  {review.patterns.map((pattern, idx) => (
-                    <div
-                      key={`${pattern.text}-${idx}`}
-                      data-testid="companion-pattern-row"
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-md border border-[#D3E4DE] bg-white px-3 py-2.5"
-                    >
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <p className="text-sm font-bold text-[#123B3C] leading-snug">
-                          {pattern.text}
-                        </p>
-                        {pattern.translation && (
-                          <p className="text-xs text-[#4E6B69]">
-                            {pattern.translation}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => playStandardTts(pattern.text)}
-                          className="h-8 rounded-2xl border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#E7F2EF] gap-1 cursor-pointer"
-                        >
-                          <Volume2Icon className="size-3.5" />
-                          <span>听读</span>
-                        </Button>
-                        {pattern.follow_read && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            data-testid="companion-shadow-btn"
-                            onClick={() =>
-                              openAssessment({
-                                referenceText: pattern.text,
-                                translation: pattern.translation || undefined,
-                                source: "companion",
-                                contextTitle: "外教课句型跟读",
-                                contextRef: `crm/${review.class_id}/pattern/${idx}`,
-                                archiveContext: {
-                                  source: "companion",
-                                  contextRef: `crm/${review.class_id}/pattern/${idx}`,
-                                },
-                                onSuccess: (assessment: unknown) =>
-                                  handlePracticeSuccess(
-                                    assessment,
-                                    review.class_id,
-                                    currentStudentId
-                                  ),
-                              })
-                            }
-                            className="h-8 rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
-                          >
-                            <MicIcon className="size-3.5" />
-                            <span>跟读</span>
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* 老师纠音 */}
-            {renderPronunciationErrors(review.pronunciation_errors, review.class_id)}
-
-            {/* 课后作业 */}
-            {renderHomework(review.homework)}
-
-            {/* 拼读入口 */}
-            {renderPhonicsEntry(review)}
-          </div>
-        )}
-
-        {/* 预习卡 */}
-        {preview && (
-          <div
-            data-testid="companion-preview-card"
-            className="rounded-xl border border-[#D3E4DE] bg-white p-4 space-y-3"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center rounded-2xl bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-bold text-[#0F7B7A]">
-                  下节课预习
-                </span>
-                {(preview.textbook_code || preview.unit_number !== undefined) && (
-                  <h3 className="text-sm font-black text-[#123B3C]">
-                    {formatClassHeading(preview)}
-                  </h3>
+          {hasSchedule &&
+            renderSecondaryRow(
+              "schedule",
+              "课表",
+              scheduleSubtitle,
+              <div
+                data-testid="companion-schedule-row"
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[18px] bg-[#F2F8F5] px-4 py-3 text-sm text-[#12211C]"
+              >
+                {schedule.scheduled_at && (
+                  <span className="inline-flex items-center gap-1.5 font-bold">
+                    <CalendarIcon className="size-4 text-[#0E7A6B]" />
+                    <span>下节课 {formatScheduledAt(schedule.scheduled_at)}</span>
+                  </span>
+                )}
+                {schedule.teacher_name && (
+                  <span className="font-semibold text-[#7A8A84]">
+                    授课 {schedule.teacher_name}
+                  </span>
+                )}
+                {schedule.remaining_lessons !== undefined && (
+                  <span className="font-semibold text-[#7A8A84]">
+                    剩余{" "}
+                    <span className="font-extrabold text-[#0E7A6B]">
+                      {schedule.remaining_lessons}
+                    </span>{" "}
+                    课时
+                  </span>
                 )}
               </div>
-              {(preview.scheduled_date || preview.date) && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4E6B69]">
-                  <CalendarIcon className="size-3.5" />
-                  <span>{preview.scheduled_date || preview.date}</span>
-                </span>
-              )}
-            </div>
-
-            {Array.isArray(preview.vocab) && preview.vocab.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {preview.vocab.map((item, idx) => {
-                  const word = extractWordText(item);
-                  const meaning = extractWordMeaning(item);
-                  if (!word) return null;
-                  return (
-                    <button
-                      key={`${word}-${idx}`}
-                      type="button"
-                      onClick={() => playStandardTts(word)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] px-3 py-1.5 text-xs font-bold text-[#123B3C] transition-colors cursor-pointer"
-                    >
-                      <Volume2Icon className="size-3.5 text-[#0F7B7A]" />
-                      <span>{word}</span>
-                      {meaning && (
-                        <span className="text-[11px] font-normal text-[#4E6B69]">
-                          {meaning}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+            )}
+          {hasAssignments &&
+            renderSecondaryRow(
+              "homework",
+              "课后作业",
+              assignmentCount > 0 ? `${assignmentCount} 项` : "绘本推荐",
+              <>
+                {renderAssignments()}
+                {renderReadingRecommendation()}
+              </>
+            )}
+          {preview &&
+            renderSecondaryRow(
+              "preview",
+              "下节课预习",
+              [
+                formatClassHeading(preview),
+                preview.scheduled_date || preview.date || "",
+              ]
+                .filter(Boolean)
+                .join(" · "),
+              renderPreviewCard()
+            )}
+          {renderSecondaryRow(
+            "account",
+            "账号与学员",
+            bindings.length > 1
+              ? `${bindings.length} 位学员 · 当前 ${studentName}`
+              : studentName,
+            <>
+              {renderAccountCard()}
+              {renderStudentSwitcher()}
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={packLoading}
+                  onClick={() => loadBoundData(true, currentStudentId)}
+                  className="h-9 rounded-full border-[#DCE7E1] text-xs font-semibold text-[#0E7A6B] hover:bg-[#F2F8F5] gap-1 cursor-pointer"
+                >
+                  <RefreshCwIcon
+                    className={`size-3.5 ${packLoading ? "animate-spin" : ""}`}
+                  />
+                  <span>刷新课单</span>
+                </Button>
+                {currentBinding?.device_bound !== false ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    data-testid="companion-unbind-btn"
+                    onClick={() => setUnbindModalOpen(true)}
+                    className="h-9 rounded-full border-[#DCE7E1] text-xs font-semibold text-[#7A8A84] hover:text-rose-600 hover:border-rose-300 gap-1 cursor-pointer"
+                  >
+                    <UnlinkIcon className="size-3.5" />
+                    <span>{bindings.length > 1 ? "解绑当前学员" : "解绑"}</span>
+                  </Button>
+                ) : (
+                  <span className="text-[11px] font-semibold text-[#7A8A84]">
+                    账号授权学员，退出账号后不再显示
+                  </span>
+                )}
               </div>
-            )}
+            </>
+          )}
+        </div>
 
-            {preview.preview_note && (
-              <p className="text-xs text-[#4E6B69] leading-relaxed flex items-start gap-1.5">
-                <BookOpenIcon className="size-3.5 text-[#0F7B7A] shrink-0 mt-0.5" />
-                <span>{preview.preview_note}</span>
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* 已绑定但暂无课单 */}
-        {!packLoading && !review && !preview && !(todayPack?.assignments?.length) && !todayPack?.reading_recommendation?.level && (
-          <div className="rounded-md border border-[#D3E4DE] bg-[#F3FAF8] p-4 text-xs text-[#4E6B69]">
+        {!packLoading && !hasAnyContent && (
+          <div className="mt-4 rounded-[18px] bg-[#F2F8F5] p-4 text-sm text-[#7A8A84]">
             暂无外教课课单，课程结束后将自动同步复习与预习内容。
           </div>
         )}
@@ -2052,6 +2536,7 @@ export const CompanionSection: React.FC = () => {
         </DialogContent>
       </Dialog>
       {renderLogoutDialog()}
+      {renderPracticeSession()}
     </div>
   );
 };
