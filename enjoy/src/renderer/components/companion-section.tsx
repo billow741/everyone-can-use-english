@@ -40,14 +40,21 @@ import {
   CompanionPronunciationError,
   CompanionReviewPack,
   CompanionStatus,
+  CompanionPracticeCorrectionReason,
+  CompanionPracticeItem,
+  CompanionPracticeProgress,
+  CompanionPracticeSet,
   CompanionStudent,
   CompanionVocabItem,
   NormalizedAssignment,
+  completeCompanionPracticeSet,
   confirmBindCode,
   extractAssessmentScore,
+  fetchCompanionPracticeSets,
   fetchCompanionStatus,
   fetchTodayPack,
   getAssignmentDoneItems,
+  getCompanionPracticeProgress,
   getCompanionCurrentStudent,
   normalizeAssignment,
   normalizeBindCode,
@@ -55,7 +62,9 @@ import {
   reportAssignmentComplete,
   reportCompanionPractice,
   resolveCompanionSchedule,
+  submitCompanionPracticeCorrection,
   setAssignmentDoneItems,
+  setCompanionPracticeProgress,
   setCompanionCurrentStudent,
   TodayPack,
   unbindCompanion,
@@ -216,6 +225,47 @@ export const CompanionSection: React.FC = () => {
 
   const [assignmentDone, setAssignmentDone] = useState<Record<string, string[]>>({});
   const [correctionLocalBest, setCorrectionLocalBest] = useState<Record<string, number>>({});
+
+  // 外教课练习增强 P0：已发布练习集（直连 CRM；影子/未发布/无账号 token 时为空，不显示卡）
+  const [practiceSets, setPracticeSets] = useState<CompanionPracticeSet[]>([]);
+  const [practiceProgress, setPracticeProgress] = useState<
+    Record<number, CompanionPracticeProgress>
+  >({});
+  const [practiceCorrectionOpenKey, setPracticeCorrectionOpenKey] = useState<
+    string | null
+  >(null);
+  const [practiceCorrectionBusyKey, setPracticeCorrectionBusyKey] = useState<
+    string | null
+  >(null);
+  const practiceCompleteReportedRef = useRef<Set<number>>(new Set());
+
+  useEffect(() => {
+    let active = true;
+    if (!currentStudentId || !account?.token) {
+      setPracticeSets([]);
+      return;
+    }
+    fetchCompanionPracticeSets(currentStudentId).then((sets) => {
+      if (!active) return;
+      setPracticeSets(sets);
+      setPracticeProgress((prev) => {
+        const next = { ...prev };
+        for (const set of sets) {
+          if (!next[set.id]) {
+            next[set.id] = getCompanionPracticeProgress(
+              user?.id,
+              currentStudentId,
+              set.id
+            );
+          }
+        }
+        return next;
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [currentStudentId, account?.username, account?.token, user?.id]);
 
   const autoPreviewedCodeRef = useRef<string | null>(null);
   // 防双击：loading state 异步更新挡不住连点，ref 同步守卫 preview/confirm 重入
@@ -768,6 +818,280 @@ export const CompanionSection: React.FC = () => {
     if (classId !== undefined && classId !== null) {
       reportCompanionPractice(classId, currentStudentId);
     }
+  };
+
+  // 外教课练习增强 P0：练习集渲染。标题/AI 标注原样用后端 honest_label /
+  // ai_generated_label（L3/L4「阶段巩固复习」不得改写成针对性文案）；
+  // 无已发布练习（影子模式）整卡不显示、不报错。缺资源纯文本 TTS+跟读降级，
+  // 不拼造音频/图片 URL；跟读走现有评测（配额口径不变），模拟分不计完成。
+  const practiceItemKey = (item: CompanionPracticeItem, idx: number): string =>
+    `${idx}:${item.ref}`;
+
+  const handlePracticeItemSuccess = (
+    assessment: unknown,
+    set: CompanionPracticeSet,
+    item: CompanionPracticeItem,
+    idx: number
+  ) => {
+    const { score, simulated } = extractAssessmentScore(assessment);
+    if (simulated) return;
+    const key = practiceItemKey(item, idx);
+    const prev =
+      practiceProgress[set.id] ??
+      getCompanionPracticeProgress(user?.id, currentStudentId, set.id);
+    const next: CompanionPracticeProgress = {
+      done: prev.done.includes(key) ? prev.done : [...prev.done, key],
+      scores:
+        score !== null
+          ? { ...prev.scores, [key]: Math.max(prev.scores[key] ?? 0, score) }
+          : prev.scores,
+    };
+    setPracticeProgress((s) => ({ ...s, [set.id]: next }));
+    setCompanionPracticeProgress(user?.id, currentStudentId, set.id, next);
+    if (set.class_id) reportCompanionPractice(set.class_id, currentStudentId);
+    const allDone = set.items.every((it, i) =>
+      next.done.includes(practiceItemKey(it, i))
+    );
+    if (
+      allDone &&
+      set.status !== "completed" &&
+      !practiceCompleteReportedRef.current.has(set.id)
+    ) {
+      practiceCompleteReportedRef.current.add(set.id);
+      const realScores = Object.values(next.scores);
+      const avg =
+        realScores.length > 0
+          ? realScores.reduce((a, b) => a + b, 0) / realScores.length
+          : null;
+      completeCompanionPracticeSet(set.id, avg).then((ok) => {
+        if (ok) {
+          toast.success(`「${set.honest_label || set.title || "课后练习"}」已完成`);
+          setPracticeSets((sets) =>
+            sets.map((s) =>
+              s.id === set.id
+                ? {
+                    ...s,
+                    status: "completed",
+                    completion_score:
+                      avg !== null ? Math.round(avg) : s.completion_score,
+                  }
+                : s
+            )
+          );
+        } else {
+          practiceCompleteReportedRef.current.delete(set.id);
+        }
+      });
+    }
+  };
+
+  const handlePracticeCorrection = async (
+    set: CompanionPracticeSet,
+    reason: CompanionPracticeCorrectionReason,
+    item?: CompanionPracticeItem
+  ) => {
+    const busyKey = `${set.id}:${item?.ref ?? "set"}:${reason}`;
+    if (practiceCorrectionBusyKey) return;
+    setPracticeCorrectionBusyKey(busyKey);
+    const ok = await submitCompanionPracticeCorrection(
+      set.id,
+      reason,
+      item?.ref ?? null
+    );
+    setPracticeCorrectionBusyKey(null);
+    if (ok) {
+      toast.success("已收到反馈，后续练习会避开这类题目");
+      setPracticeCorrectionOpenKey(null);
+    } else {
+      toast.error("提交失败，请稍后重试");
+    }
+  };
+
+  const practiceCorrectionButtons = (
+    set: CompanionPracticeSet,
+    item?: CompanionPracticeItem
+  ) => {
+    const reasons: { reason: CompanionPracticeCorrectionReason; label: string }[] = [
+      { reason: "not_learned", label: "没学过" },
+      { reason: "too_hard", label: "太难" },
+      { reason: "irrelevant", label: "不相关" },
+    ];
+    return (
+      <span className="inline-flex flex-wrap items-center gap-1.5">
+        {reasons.map(({ reason, label }) => {
+          const busyKey = `${set.id}:${item?.ref ?? "set"}:${reason}`;
+          return (
+            <button
+              key={reason}
+              type="button"
+              data-testid="companion-practice-correction-btn"
+              disabled={practiceCorrectionBusyKey !== null}
+              onClick={() => handlePracticeCorrection(set, reason, item)}
+              className="inline-flex items-center rounded-full border border-[#D3E4DE] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#4E6B69] hover:bg-[#F3FAF8] disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              {practiceCorrectionBusyKey === busyKey ? "提交中…" : label}
+            </button>
+          );
+        })}
+      </span>
+    );
+  };
+
+  const renderPracticeSets = () => {
+    const sets = practiceSets.filter((s) => s.items.length > 0).slice(0, 3);
+    if (sets.length === 0) return null;
+    return (
+      <>
+        {sets.map((set) => {
+          const progress =
+            practiceProgress[set.id] ??
+            getCompanionPracticeProgress(user?.id, currentStudentId, set.id);
+          const doneCount = set.items.filter((it, i) =>
+            progress.done.includes(practiceItemKey(it, i))
+          ).length;
+          const completed = set.status === "completed";
+          return (
+            <div
+              key={set.id}
+              data-testid="companion-practice-set-card"
+              className="rounded-xl border border-[#0F7B7A]/25 bg-[#F3FAF8]/65 p-4 space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center rounded-2xl bg-[#0F7B7A] px-2 py-0.5 text-[11px] font-bold text-white">
+                    课后练习
+                  </span>
+                  <h3 className="text-sm font-black text-[#123B3C]">
+                    {set.honest_label || set.title}
+                  </h3>
+                  {set.ai_generated_label && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-semibold text-[#0F7B7A]">
+                      <SparklesIcon className="size-3" />
+                      {set.ai_generated_label}
+                    </span>
+                  )}
+                </div>
+                {completed ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F2EF] px-2 py-0.5 text-[11px] font-bold text-[#0F7B7A]">
+                    <CheckCircle2Icon className="size-3.5" />
+                    已完成
+                    {typeof set.completion_score === "number" &&
+                      ` · ${Math.round(set.completion_score)} 分`}
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-semibold text-[#4E6B69]">
+                    {doneCount}/{set.items.length} 题
+                  </span>
+                )}
+              </div>
+              <div className="space-y-2">
+                {set.items.map((item, idx) => {
+                  const key = practiceItemKey(item, idx);
+                  const done = progress.done.includes(key);
+                  const targetText = (item.answer_text || item.prompt_text || "").trim();
+                  if (!targetText) return null;
+                  const isWord =
+                    item.type === "word_follow_read" ||
+                    item.type === "phonics_drill";
+                  const correctionKey = `${set.id}:${key}`;
+                  return (
+                    <div
+                      key={key}
+                      data-testid="companion-practice-item-row"
+                      className={`rounded-md border px-3 py-2.5 space-y-1.5 ${
+                        done
+                          ? "border-[#0F7B7A]/40 bg-[#E7F2EF]/60"
+                          : "border-[#D3E4DE] bg-white"
+                      }`}
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <p
+                          className={`min-w-0 flex-1 font-bold text-[#123B3C] leading-snug ${
+                            isWord ? "text-base" : "text-sm"
+                          }`}
+                        >
+                          {done && (
+                            <CheckIcon className="mr-1 inline size-4 text-[#0F7B7A]" />
+                          )}
+                          {item.prompt_text || targetText}
+                        </p>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => playStandardTts(targetText)}
+                            className="h-8 rounded-2xl border-[#D3E4DE] text-xs font-semibold text-[#0F7B7A] hover:bg-[#E7F2EF] gap-1 cursor-pointer"
+                          >
+                            <Volume2Icon className="size-3.5" />
+                            <span>听读</span>
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            data-testid="companion-practice-shadow-btn"
+                            onClick={() =>
+                              openAssessment({
+                                referenceText: targetText,
+                                source: "companion",
+                                contextTitle: set.honest_label || "课后练习跟读",
+                                contextRef: `companion-practice/${set.id}/${idx}`,
+                                archiveContext: {
+                                  source: "companion",
+                                  contextRef: `companion-practice/${set.id}/${idx}`,
+                                },
+                                onSuccess: (assessment: unknown) =>
+                                  handlePracticeItemSuccess(
+                                    assessment,
+                                    set,
+                                    item,
+                                    idx
+                                  ),
+                              })
+                            }
+                            className="h-8 rounded-2xl bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-bold gap-1 cursor-pointer shadow-none border-none"
+                          >
+                            <MicIcon className="size-3.5" />
+                            <span>{done ? "再练" : "跟读"}</span>
+                          </Button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPracticeCorrectionOpenKey(
+                                practiceCorrectionOpenKey === correctionKey
+                                  ? null
+                                  : correctionKey
+                              )
+                            }
+                            className="text-[11px] font-semibold text-[#4E6B69] hover:text-[#0F7B7A] cursor-pointer"
+                          >
+                            这题不对？
+                          </button>
+                        </div>
+                      </div>
+                      {practiceCorrectionOpenKey === correctionKey && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[11px] text-[#4E6B69]">
+                            这道题：
+                          </span>
+                          {practiceCorrectionButtons(set, item)}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] text-[#4E6B69]">
+                  这套练习不合适？
+                </span>
+                {practiceCorrectionButtons(set)}
+              </div>
+            </div>
+          );
+        })}
+      </>
+    );
   };
 
   const renderAssignments = () => {
@@ -1438,6 +1762,7 @@ export const CompanionSection: React.FC = () => {
 
         {/* 学伴二期④老师作业 + ⑥绘本推荐 */}
         {renderAssignments()}
+        {renderPracticeSets()}
         {renderReadingRecommendation()}
 
         {/* 课单加载状态 */}

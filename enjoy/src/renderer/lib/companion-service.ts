@@ -1,5 +1,5 @@
 import { getApiBase, getPhonemeAuthHeaders, getPhonemeUserId } from "./phoneme-cloud-sync";
-import { getStoredAccount } from "./account-auth-service";
+import { CRM_API_BASE, getStoredAccount } from "./account-auth-service";
 
 export const COMPANION_STATUS_EVENT = "sunnybridge:companion-status-updated";
 export const COMPANION_BANNER_DISMISS_PREFIX = "sunnybridge_companion_banner_dismissed:";
@@ -734,4 +734,201 @@ export const extractAssessmentScore = (
             .pronunciationAssessment.pronScore as number)
         : null;
   return { score: raw !== null && Number.isFinite(raw) ? raw : null, simulated };
+};
+
+/**
+ * 外教课练习增强 P0（协议 docs/companion-practice-contract.md）：
+ * 练习集由 CRM 后台根据教师反馈自动生成（教师零负担），网站学伴直连 CRM 读取。
+ * 鉴权：注册账号 CRM 会话 token 以 Bearer 直连 api.sunnybridge.qzz.io
+ * （与 account-auth-service 登录/权益同一通道，CORS 放行 *.sunnybridge.qzz.io）；
+ * 无账号 token（纯设备绑定/游客）时静默返回空——影子模式/未发布同样无卡，不报错。
+ * 标题与 AI 标注原样展示后端 honest_label / ai_generated_label，前端不改写。
+ */
+export type CompanionPracticeItemType =
+  | "word_follow_read"
+  | "sentence_follow_read"
+  | "pattern_drill"
+  | "grammar_drill"
+  | "phonics_drill";
+
+export interface CompanionPracticeItem {
+  ref: string;
+  resource_type?: string;
+  taxonomy?: string;
+  type: CompanionPracticeItemType | string;
+  prompt_text: string;
+  answer_text?: string;
+  bucket?: string;
+  anchor?: string;
+  weight?: number;
+  required_sound?: string;
+}
+
+export interface CompanionPracticeSet {
+  id: number;
+  class_id?: number;
+  student_id?: number;
+  teacher_id?: number;
+  status: "published" | "completed" | string;
+  fallback_level?: number;
+  honest_label: string;
+  title?: string;
+  ai_generated_label?: string;
+  items: CompanionPracticeItem[];
+  item_count?: number;
+  published_at?: string | null;
+  completed_at?: string | null;
+  completion_score?: number | null;
+  created_at?: string;
+}
+
+export type CompanionPracticeCorrectionReason =
+  | "not_learned"
+  | "too_hard"
+  | "irrelevant";
+
+const crmPracticeHeaders = (
+  includeJson = false
+): Record<string, string> | null => {
+  const account = getStoredAccount();
+  if (!account?.token) return null;
+  return {
+    Accept: "application/json",
+    ...(includeJson ? { "Content-Type": "application/json" } : {}),
+    Authorization: `Bearer ${account.token}`,
+  };
+};
+
+/** 已发布练习集（绑定学员）；无 token/无数据/任何失败一律静默空数组（不显示空白卡） */
+export const fetchCompanionPracticeSets = async (
+  studentId?: string | number | null
+): Promise<CompanionPracticeSet[]> => {
+  const headers = crmPracticeHeaders(false);
+  if (!headers || studentId === undefined || studentId === null || studentId === "") {
+    return [];
+  }
+  try {
+    const res = await fetch(
+      `${CRM_API_BASE}/api/v1/companion-practice/students/${encodeURIComponent(
+        String(studentId)
+      )}/sets`,
+      { method: "GET", headers }
+    );
+    if (!res.ok) return [];
+    const payload = await safeParseJson<{ data?: unknown }>(res);
+    const rows = Array.isArray(payload?.data) ? payload.data : [];
+    return rows.filter(
+      (r): r is CompanionPracticeSet =>
+        Boolean(r) &&
+        typeof r === "object" &&
+        typeof (r as CompanionPracticeSet).id === "number" &&
+        ((r as CompanionPracticeSet).status === "published" ||
+          (r as CompanionPracticeSet).status === "completed") &&
+        Array.isArray((r as CompanionPracticeSet).items) &&
+        (r as CompanionPracticeSet).items.length > 0
+    );
+  } catch {
+    return [];
+  }
+};
+
+/** 完成回流（幂等）；只有真实评测分才传 score，无分不传，绝不编分 */
+export const completeCompanionPracticeSet = async (
+  setId: number,
+  score?: number | null
+): Promise<boolean> => {
+  const headers = crmPracticeHeaders(true);
+  if (!headers) return false;
+  const body: Record<string, unknown> = {};
+  if (typeof score === "number" && Number.isFinite(score) && score >= 0 && score <= 100) {
+    body.score = Math.round(score);
+  }
+  try {
+    const res = await fetch(
+      `${CRM_API_BASE}/api/v1/companion-practice/sets/${setId}/complete`,
+      { method: "POST", headers, body: JSON.stringify(body) }
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
+};
+
+/** 纠偏入口：没学过/太难/不相关，可带题目 item_ref；不转教师 */
+export const submitCompanionPracticeCorrection = async (
+  setId: number,
+  reason: CompanionPracticeCorrectionReason,
+  itemRef?: string | null
+): Promise<boolean> => {
+  const headers = crmPracticeHeaders(true);
+  if (!headers) return false;
+  try {
+    const res = await fetch(
+      `${CRM_API_BASE}/api/v1/companion-practice/sets/${setId}/corrections`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          reason,
+          ...(itemRef ? { item_ref: itemRef } : {}),
+        }),
+      }
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
+};
+
+/** 练习集单项进度存本机（按用户+学员+练习集）：done 题目键 + 真实评测分（模拟分不入） */
+export const COMPANION_PRACTICE_PROGRESS_PREFIX =
+  "sunnybridge_companion_practice_progress:";
+
+export interface CompanionPracticeProgress {
+  done: string[];
+  scores: Record<string, number>;
+}
+
+export const getCompanionPracticeProgress = (
+  userId: string | null | undefined,
+  studentId: string | number | null | undefined,
+  setId: number
+): CompanionPracticeProgress => {
+  if (!userId || typeof localStorage === "undefined") return { done: [], scores: {} };
+  try {
+    const raw = localStorage.getItem(
+      `${COMPANION_PRACTICE_PROGRESS_PREFIX}${userId}:${studentId ?? ""}:${setId}`
+    );
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (!parsed || typeof parsed !== "object") return { done: [], scores: {} };
+    const done = Array.isArray(parsed.done)
+      ? parsed.done.filter((x: unknown) => typeof x === "string")
+      : [];
+    const scores: Record<string, number> = {};
+    if (parsed.scores && typeof parsed.scores === "object") {
+      for (const [k, v] of Object.entries(parsed.scores)) {
+        if (typeof v === "number" && Number.isFinite(v)) scores[k] = v;
+      }
+    }
+    return { done, scores };
+  } catch {
+    return { done: [], scores: {} };
+  }
+};
+
+export const setCompanionPracticeProgress = (
+  userId: string | null | undefined,
+  studentId: string | number | null | undefined,
+  setId: number,
+  progress: CompanionPracticeProgress
+) => {
+  if (!userId || typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(
+      `${COMPANION_PRACTICE_PROGRESS_PREFIX}${userId}:${studentId ?? ""}:${setId}`,
+      JSON.stringify(progress)
+    );
+  } catch {
+    return;
+  }
 };
