@@ -260,6 +260,23 @@ const saveAccount = (account: StoredAccount) => {
   emitAccountChanged();
 };
 
+/** 绑定/解绑学员后回写本地账号态并广播，身份判定以此为准（2026-12-20 修游客误判）。 */
+export const updateStoredAccountStudents = (studentIds: string[]) => {
+  const account = getStoredAccount();
+  if (!account) return;
+  const ids = Array.from(new Set(studentIds.map(String).filter(Boolean)));
+  saveAccount({
+    ...account,
+    studentIds: ids,
+    studentBound: ids.length > 0,
+    benefits: parseBenefits(null, ids),
+  });
+};
+
+/** 显示名跟账户走（2026-12-20 Roger 定）：已登录显账号 username，未登录返回 null 走本地名。 */
+export const getAccountUsername = (): string | null =>
+  getStoredAccount()?.username?.trim() || null;
+
 export const clearStoredAccount = () => {
   try {
     localStorage.removeItem(ACCOUNT_STORAGE_KEY);

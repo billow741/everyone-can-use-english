@@ -1,5 +1,5 @@
 import { getApiBase, getPhonemeAuthHeaders, getPhonemeUserId } from "./phoneme-cloud-sync";
-import { CRM_API_BASE, getStoredAccount } from "./account-auth-service";
+import { CRM_API_BASE, getStoredAccount, updateStoredAccountStudents } from "./account-auth-service";
 
 export const COMPANION_STATUS_EVENT = "sunnybridge:companion-status-updated";
 export const COMPANION_BANNER_DISMISS_PREFIX = "sunnybridge_companion_banner_dismissed:";
@@ -436,6 +436,9 @@ const confirmBindCodeOnce = async (
       return data || { bound: false, error: `http_${res.status}` };
     }
     if (data?.bound) {
+      const ids = (data.bindings?.length ? data.bindings : data.student ? [data.student] : [])
+        .map((b) => String(b.student_id));
+      if (ids.length) updateStoredAccountStudents(ids);
       emitCompanionStatusChanged(true);
     }
     return data;
@@ -463,8 +466,11 @@ export const unbindCompanion = async (
       return data || { bound: true, error: `http_${res.status}` };
     }
     if (data && data.bound === false) {
+      updateStoredAccountStudents([]);
       emitCompanionStatusChanged(false);
     } else if (data?.bound) {
+      const ids = (data.bindings || []).map((b) => String(b.student_id));
+      updateStoredAccountStudents(ids);
       emitCompanionStatusChanged(true);
     }
     return data;

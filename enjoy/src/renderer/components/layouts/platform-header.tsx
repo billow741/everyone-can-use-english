@@ -16,6 +16,7 @@ import {
   ALL_39_PHONEMES,
 } from "@renderer/lib/phoneme-data";
 import { isGuestAccount } from "@renderer/lib/home-continue";
+import { ACCOUNT_CHANGED_EVENT, getAccountUsername } from "@renderer/lib/account-auth-service";
 
 export const PlatformHeader = () => {
   const location = useLocation();
@@ -26,6 +27,13 @@ export const PlatformHeader = () => {
   const [masteryMap, setMasteryMap] = useState<Record<string, boolean>>(() =>
     getPhonemeMasteryMap()
   );
+
+  const [, setAccountTick] = useState(0);
+  useEffect(() => {
+    const onChange = () => setAccountTick((t) => t + 1);
+    window.addEventListener(ACCOUNT_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(ACCOUNT_CHANGED_EVENT, onChange);
+  }, []);
 
   useEffect(() => {
     const unsub = subscribePhonemeMastery((state) => {
@@ -160,7 +168,7 @@ export const PlatformHeader = () => {
               <AvatarImage src={user.avatarUrl} alt="" />
             </Avatar>
             <span className="hidden sm:inline text-xs font-black text-amber-900 dark:text-amber-200 max-w-[90px] truncate">
-              {user.name || (user.isGuest ? "学习者" : "学员")}
+              {getAccountUsername() || user.name || (isGuestAccount(user) ? "学习者" : "学员")}
             </span>
           </Link>
         )}

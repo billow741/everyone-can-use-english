@@ -27,6 +27,7 @@ import {
 } from "@renderer/lib/home-continue";
 import { subscribePhonemeMastery } from "@renderer/lib/phoneme-data";
 import { subscribeDialogueProgress } from "@renderer/lib/dialogue-service";
+import { ACCOUNT_CHANGED_EVENT, getAccountUsername } from "@renderer/lib/account-auth-service";
 
 export interface DesktopSidebarProps {
   activeTab?:
@@ -52,6 +53,12 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   const location = useLocation();
   const pathname = location.pathname;
   const vocabBadge = useVocabBadge();
+  const [, setAccountTick] = useState(0);
+  useEffect(() => {
+    const onChange = () => setAccountTick((t) => t + 1);
+    window.addEventListener(ACCOUNT_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(ACCOUNT_CHANGED_EVENT, onChange);
+  }, []);
   const isGuest = isGuestAccount(user);
   const [todayPronCount, setTodayPronCount] = useState<number>(() =>
     getTodayPronunciationCount()
@@ -414,7 +421,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
 
       {/* 底部用户卡：合并原「我的成就」入口，整卡点击进个人页（成就区在个人页内） */}
       {(() => {
-        const displayName = user?.name?.trim() || "学员";
+        const displayName = getAccountUsername() || user?.name?.trim() || "学员";
         const displayInitial = Array.from(displayName)[0]?.toUpperCase() || "学";
         return (
           <Link

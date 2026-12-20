@@ -31,6 +31,7 @@ import {
 import { DailyFableCard } from "@renderer/components/levels/daily-fable-card";
 import { useCardStagger } from "@renderer/lib/motion";
 import { HomeTaskCard, useHomeContinueData } from "@renderer/lib/home-continue";
+import { getAccountUsername } from "@renderer/lib/account-auth-service";
 
 const DESKTOP_SECTION_ICONS: Record<SectionKey, React.ComponentType<any>> = {
   phonics: BookOpen,
@@ -78,7 +79,7 @@ export const DesktopHome: React.FC = () => {
     return "晚上好";
   }, []);
 
-  const displayName = user?.name?.trim() || (isGuest ? "学习者" : "学员");
+  const displayName = getAccountUsername() || user?.name?.trim() || (isGuest ? "学习者" : "学员");
 
   const renderSectionCard = (key: SectionKey) => {
     const meta = SECTION_METAS[key];

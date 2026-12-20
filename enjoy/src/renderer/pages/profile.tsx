@@ -29,6 +29,8 @@ import {
   ChevronDownIcon,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { isGuestAccount } from "@renderer/lib/home-continue";
+import { ACCOUNT_CHANGED_EVENT, getAccountUsername, getStoredAccount } from "@renderer/lib/account-auth-service";
 import dayjs from "@renderer/lib/dayjs";
 import {
   LanguageSettings,
@@ -248,11 +250,14 @@ export default () => {
   const stars = useUserStars();
   const { activeCount: weeklyActiveCount, days: weeklyActiveDays } =
     useWeeklyActiveDays();
-  const isInformalStudent =
-    !user ||
-    Boolean(user.isGuest) ||
-    String(user.id || "").startsWith("guest_") ||
-    user.id === "sunnybridge_guest";
+  const [, setAccountTick] = useState(0);
+  useEffect(() => {
+    const onChange = () => setAccountTick((t) => t + 1);
+    window.addEventListener(ACCOUNT_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(ACCOUNT_CHANGED_EVENT, onChange);
+  }, []);
+  const isInformalStudent = isGuestAccount(user);
+  const accountBound = Boolean(getStoredAccount()?.studentBound);
 
   const [vocabularyCount, setVocabularyCount] = useState<number>(0);
   const [courses, setCourses] = useState<any[]>([]);
@@ -263,16 +268,17 @@ export default () => {
   const [newNameInput, setNewNameInput] = useState<string>("");
 
   // 默认学员名（微信扫码已下线，不再以微信身份命名；存量 id 只取尾号）
-  const defaultStudentName = user?.isGuest
+  const defaultStudentName = isInformalStudent
     ? "阳光桥体验学员"
     : user?.id
     ? `阳光桥学员_${user.id.replace(/^mock_wx_|^wx_student_|^guest_/, "").slice(-6).toUpperCase()}`
     : "阳光桥学员";
 
-  const displayName = user?.name || defaultStudentName;
+  const accountUsername = getAccountUsername();
+  const displayName = accountUsername || user?.name || defaultStudentName;
 
   const handleOpenEdit = () => {
-    setNewNameInput(user?.name || defaultStudentName);
+    setNewNameInput(displayName);
     setIsEditingName(true);
   };
 
@@ -577,7 +583,7 @@ export default () => {
           <div className="relative md:row-span-3 self-center md:self-start">
             <img
               src={user?.avatarUrl || "/assets/qiaobao_sunny240.png"}
-              alt={user?.name || "学员头像"}
+              alt={displayName || "学员头像"}
               className="size-14 md:size-24 rounded-full object-cover border-2 md:border-4 border-background shadow-none bg-white"
             />
             <div className="absolute -bottom-0.5 -right-0.5 md:-bottom-1 md:-right-1 bg-[#0F7B7A] text-white p-0.5 md:p-1 rounded-full border-2 border-background">
@@ -591,6 +597,7 @@ export default () => {
               <h1 className="text-lg md:text-2xl font-bold font-serif text-foreground break-words">
                 {displayName}
               </h1>
+              {!accountUsername && (
               <Button
                 variant="outline"
                 size="sm"
@@ -600,9 +607,14 @@ export default () => {
                 <PencilIcon className="size-3" />
                 <span>修改名字</span>
               </Button>
-              {user?.isGuest ? (
+              )}
+              {isInformalStudent ? (
                 <span className="text-[11px] md:text-xs px-2.5 md:px-3 py-0.5 md:py-1 rounded-full font-semibold bg-[#F2A93B]/15 text-[#96690A] border border-[#F2A93B]/35 shrink-0">
                   游客模式
+                </span>
+              ) : !(companionBound || accountBound) ? (
+                <span className="text-[11px] md:text-xs px-2.5 md:px-3 py-0.5 md:py-1 rounded-full font-semibold bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE] shrink-0">
+                  注册账号
                 </span>
               ) : (
                 <span className="text-[11px] md:text-xs px-2.5 md:px-3 py-0.5 md:py-1 rounded-full font-semibold bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE] inline-flex items-center gap-1 shrink-0">
@@ -613,7 +625,7 @@ export default () => {
             </div>
 
             <p className="text-[11px] md:text-xs text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-0.5 md:gap-4 pt-1 md:pt-1.5">
-              {user?.isGuest ? (
+              {isInformalStudent ? (
                 <span className="flex items-center gap-1.5">
                   <CalendarIcon className="size-3.5 text-[#0F7B7A]" />
                   游客模式 · 数据只存本机
@@ -636,6 +648,7 @@ export default () => {
 
           {/* Action Buttons Row */}
           <div className="col-span-2 md:col-span-1 md:col-start-2 pt-0.5 md:pt-1 flex flex-wrap items-center gap-2">
+            {!accountUsername && (
             <Button
               size="sm"
               variant="outline"
@@ -645,6 +658,7 @@ export default () => {
               <PencilIcon className="size-3.5" />
               <span>修改名字</span>
             </Button>
+            )}
             <Button
               size="sm"
               variant="outline"

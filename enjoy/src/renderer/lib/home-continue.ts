@@ -15,6 +15,7 @@ import {
 import { getFinishedLocal } from "@renderer/lib/listening-sync";
 import { getRecentListening, RecentListeningItem } from "@renderer/lib/desktop-data";
 import { useVocabularyCount } from "@renderer/lib/vocab-count";
+import { getStoredAccount, ACCOUNT_CHANGED_EVENT } from "@renderer/lib/account-auth-service";
 import {
   calculateLevelProgress,
   determineCurrentLevel,
@@ -42,6 +43,8 @@ export interface HeroPrimaryCta {
 }
 
 export function isGuestAccount(user: UserType | null | undefined): boolean {
+  // 已登录注册账号即非游客：本地练习身份的 isGuest 不再覆盖账号态（2026-12-20）。
+  if (getStoredAccount()) return false;
   if (!user) return true;
   if (user.isGuest) return true;
   const id = String(user.id || "");
@@ -96,6 +99,12 @@ export function hasAnyRealProgress(params?: {
 }
 
 export function useHomeContinueData(user: UserType | null | undefined) {
+  const [, setAccountTick] = useState(0);
+  useEffect(() => {
+    const onChange = () => setAccountTick((t) => t + 1);
+    window.addEventListener(ACCOUNT_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(ACCOUNT_CHANGED_EVENT, onChange);
+  }, []);
   const isGuest = isGuestAccount(user);
   const vocabCount = useVocabularyCount();
   const { resources } = useLevelRegistry();

@@ -43,6 +43,8 @@ import { AppSettingsProviderContext } from "@renderer/context";
 import { useContext, useEffect, useState, useMemo } from "react";
 import { NoticiationsChannel } from "@renderer/cables";
 import { useVocabBadge } from "@renderer/lib/vocab-count";
+import { isGuestAccount } from "@renderer/lib/home-continue";
+import { ACCOUNT_CHANGED_EVENT, getAccountUsername, getStoredAccount } from "@renderer/lib/account-auth-service";
 import {
   useLevelRegistry,
   calculateLevelProgress,
@@ -534,6 +536,14 @@ const SidebarItem = (props: {
 const SidebarHeader = (props: { isCollapsed: boolean }) => {
   const { isCollapsed } = props;
   const { user, logout } = useContext(AppSettingsProviderContext);
+  const [, setAccountTick] = useState(0);
+  useEffect(() => {
+    const onChange = () => setAccountTick((t) => t + 1);
+    window.addEventListener(ACCOUNT_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(ACCOUNT_CHANGED_EVENT, onChange);
+  }, []);
+  const guestMode = isGuestAccount(user);
+  const accountBound = Boolean(getStoredAccount()?.studentBound);
   const navigate = useNavigate();
 
   if (!user) return null;
@@ -555,19 +565,20 @@ const SidebarHeader = (props: { isCollapsed: boolean }) => {
               <>
                 <div className="ml-2 flex flex-col leading-none overflow-hidden text-left">
                   <span className="text-xs font-black line-clamp-1 truncate text-foreground">
-                    {user.name ||
-                      (user.isGuest
+                    {getAccountUsername() ||
+                      user.name ||
+                      (guestMode
                         ? "学习者"
                         : `学员_${user.id?.slice(-4) || ""}`)}
                   </span>
                   <div className="text-left mt-1">
-                    {user.isGuest ? (
+                    {guestMode ? (
                       <span className="text-[9px] text-amber-800 dark:text-amber-300 bg-amber-500/20 px-1.5 py-0.2 rounded-full font-bold">
                         游客模式
                       </span>
                     ) : (
                       <span className="text-[9px] text-emerald-800 dark:text-emerald-300 bg-emerald-500/20 px-1.5 py-0.2 rounded-full font-bold">
-                        正式学员
+                        {accountBound ? "正式学员" : "注册账号"}
                       </span>
                     )}
                   </div>
