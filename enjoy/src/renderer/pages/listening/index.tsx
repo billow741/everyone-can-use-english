@@ -15,7 +15,7 @@ import {
 import { loadCatalog } from "@renderer/lib/listening-sync";
 import {
   getBookListeningTimes,
-  getRecentListening,
+  getRecentListeningExcluding,
   RecentListeningItem,
 } from "@renderer/lib/desktop-data";
 import type { BookMeta, CatalogEntry } from "./types";
@@ -44,7 +44,8 @@ export default function ListeningIndex() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const recentListening = useMemo<RecentListeningItem | null>(() => {
-    return getRecentListening();
+    // 经典听读只显本版块最近收听，VOA/寓言/环球不串进来
+    return getRecentListeningExcluding(STORY_EXCLUDED_BOOKS);
   }, []);
 
   const bookTimes = useMemo<Record<string, number>>(() => {

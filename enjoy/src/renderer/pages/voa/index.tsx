@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@renderer/components/ui";
 import { loadCatalog, isChapterFinished } from "@renderer/lib/listening-sync";
-import { getRecentListening } from "@renderer/lib/desktop-data";
+import { getRecentListeningForBook } from "@renderer/lib/desktop-data";
 import {
   VOA_THEMES,
   VOA_TIERS,
@@ -66,7 +66,7 @@ export default function VoaIndex() {
   );
   const tiersRef = useRef<HTMLDivElement>(null);
 
-  const recentListening = useMemo(() => getRecentListening(), [chapters.length]);
+  const recentListening = useMemo(() => getRecentListeningForBook("voa"), [chapters.length]);
 
   useEffect(() => {
     let mounted = true;

@@ -215,11 +215,12 @@ export const VoaWarmupVocab: React.FC<VoaWarmupVocabProps> = ({
       data-testid={`${testIdPrefix}-warmup-vocab`}
       className="rounded-xl border border-[#D3E4DE] bg-[#F3FAF8] p-4 shadow-2xs"
     >
-      <details
-        open={isOpen}
-        onToggle={(e) => setIsOpen(e.currentTarget.open)}
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((v) => !v)}
+        className="w-full flex items-center justify-between gap-2 cursor-pointer select-none text-left"
       >
-        <summary className="list-none [&::-webkit-details-marker]:hidden flex items-center justify-between gap-2 cursor-pointer select-none">
           <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#123B3C]">
             <ChevronDown
               className={`size-4 text-[#0F7B7A] shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
@@ -233,8 +234,9 @@ export const VoaWarmupVocab: React.FC<VoaWarmupVocabProps> = ({
           <span className="text-[11px] font-semibold text-[#4E6B69]">
             {canFav ? `前 ${items.length} 词 · 点词发音可收藏` : `前 ${items.length} 词 · 点词听发音`}
           </span>
-        </summary>
+      </button>
 
+      {isOpen && (
         <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           {items.map((item, idx) => {
             const isSpeaking = playingWord === item.word;
@@ -300,7 +302,7 @@ export const VoaWarmupVocab: React.FC<VoaWarmupVocabProps> = ({
             );
           })}
         </div>
-      </details>
+      )}
     </div>
   );
 };

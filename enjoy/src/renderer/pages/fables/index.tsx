@@ -28,7 +28,7 @@ import {
   getFavSentencesLocal,
   getFavWordsLocal,
 } from "@renderer/lib/listening-sync";
-import { getRecentListening } from "@renderer/lib/desktop-data";
+import { getRecentListeningForBook } from "@renderer/lib/desktop-data";
 import {
   FABLES_SHADOW_UPDATED_EVENT,
   FABLES_THEMES,
@@ -165,7 +165,7 @@ export default function FablesIndex() {
   const [syncTick, setSyncTick] = useState(0);
   const tiersRef = useRef<HTMLDivElement>(null);
 
-  const recentListening = useMemo(() => getRecentListening(), [chapters.length, syncTick]);
+  const recentListening = useMemo(() => getRecentListeningForBook("fables"), [chapters.length, syncTick]);
 
   const favMap = useMemo(() => {
     const sents = getFavSentencesLocal()?.fables || {};

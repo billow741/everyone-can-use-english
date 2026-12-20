@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2, AlertCircle } from "lucide-react";
 import { loadCatalog } from "@renderer/lib/listening-sync";
-import { getRecentListening, RecentListeningItem } from "@renderer/lib/desktop-data";
+import { getRecentListeningForBook, RecentListeningItem } from "@renderer/lib/desktop-data";
 import { useIsDesktop } from "@renderer/hooks";
 import { DesktopFooter } from "@renderer/components/desktop/desktop-footer";
 import { useCardStagger } from "@renderer/lib/motion";
@@ -98,8 +98,8 @@ export default function ListeningBook() {
   );
 
   const recentListening = useMemo<RecentListeningItem | null>(
-    () => getRecentListening(),
-    [bookMeta?.book]
+    () => (book ? getRecentListeningForBook(book) : null),
+    [book, bookMeta?.book]
   );
 
   useCardStagger(

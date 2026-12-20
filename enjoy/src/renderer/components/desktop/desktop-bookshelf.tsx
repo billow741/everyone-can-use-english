@@ -5,7 +5,7 @@ import { DesktopSidebar } from "./desktop-sidebar";
 import { DesktopFooter } from "./desktop-footer";
 import {
   getBookListeningTimes,
-  getRecentListening,
+  getRecentListeningExcluding,
   RecentListeningItem,
 } from "@renderer/lib/desktop-data";
 import { loadCatalog } from "@renderer/lib/listening-sync";
@@ -31,7 +31,7 @@ export const DesktopBookshelf: React.FC = () => {
   const shelfStackRef = useRef<HTMLDivElement>(null);
 
   const recentListening = useMemo<RecentListeningItem | null>(() => {
-    return getRecentListening();
+    return getRecentListeningExcluding(STORY_EXCLUDED_BOOKS);
   }, []);
 
   const bookTimes = useMemo<Record<string, number>>(() => {

@@ -130,6 +130,7 @@ export interface RecentListeningItem {
 }
 
 const BOOK_LISTEN_TIMES_KEY = "sunnybridge_listening_book_times_v1";
+const RECENT_BY_BOOK_KEY = "sunnybridge_listening_recent_by_book_v1";
 
 /**
  * 获取每本书最近一次收听时间戳（用于书架按最近收听排序）
@@ -165,30 +166,71 @@ export function getBookListeningTimes(): Record<string, number> {
   return times;
 }
 
+function parseRecentListening(data: any): RecentListeningItem | null {
+  if (data?.book && data?.chapter && data?.duration > 0) {
+    const pct = Math.min(100, Math.max(1, Math.round((data.currentTime / data.duration) * 100)));
+    return {
+      book: data.book,
+      chapter: data.chapter,
+      title: data.title || "The Tale of Peter Rabbit",
+      level: data.level || "a1",
+      sentenceCount: data.sentenceCount || 57,
+      duration: data.duration,
+      currentTime: data.currentTime || 0,
+      progressPercent: pct,
+    };
+  }
+  return null;
+}
+
+function readRecentByBook(): Record<string, any> {
+  try {
+    const raw = localStorage.getItem(RECENT_BY_BOOK_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
 /**
- * 获取真实最近收听进度
+ * 获取真实最近收听进度（全局，首页继续学用）
  */
 export function getRecentListening(): RecentListeningItem | null {
   try {
     const raw = localStorage.getItem("sunnybridge_listening_recent");
-    if (raw) {
-      const data = JSON.parse(raw);
-      if (data?.book && data?.chapter && data?.duration > 0) {
-        const pct = Math.min(100, Math.max(1, Math.round((data.currentTime / data.duration) * 100)));
-        return {
-          book: data.book,
-          chapter: data.chapter,
-          title: data.title || "The Tale of Peter Rabbit",
-          level: data.level || "a1",
-          sentenceCount: data.sentenceCount || 57,
-          duration: data.duration,
-          currentTime: data.currentTime || 0,
-          progressPercent: pct,
-        };
-      }
-    }
+    if (raw) return parseRecentListening(JSON.parse(raw));
   } catch {}
   return null;
+}
+
+/**
+ * 只取某一本书的最近收听（VOA / 伊索寓言 / 单书页用，避免串到别的版块）。
+ * 旧版只有全局单条记录：与本书一致才回落使用，不清档。
+ */
+export function getRecentListeningForBook(book: string): RecentListeningItem | null {
+  const item = parseRecentListening(readRecentByBook()[book]);
+  if (item) return item;
+  const legacy = getRecentListening();
+  return legacy && legacy.book === book ? legacy : null;
+}
+
+/**
+ * 取排除指定书目后的最近一条（经典听读用：排除 voa / fables / world）。
+ * 按书记录里挑 updatedAt 最新的一条；旧全局记录不在排除名单才回落。
+ */
+export function getRecentListeningExcluding(
+  excluded: ReadonlySet<string>
+): RecentListeningItem | null {
+  const candidates = Object.values(readRecentByBook())
+    .filter((d) => d?.book && !excluded.has(d.book))
+    .sort((a, b) => (b?.updatedAt || 0) - (a?.updatedAt || 0));
+  for (const c of candidates) {
+    const item = parseRecentListening(c);
+    if (item) return item;
+  }
+  const legacy = getRecentListening();
+  return legacy && !excluded.has(legacy.book) ? legacy : null;
 }
 
 export function saveRecentListening(item: {
@@ -206,6 +248,11 @@ export function saveRecentListening(item: {
       ...item,
       updatedAt: now,
     }));
+  } catch {}
+  try {
+    const byBook = readRecentByBook();
+    byBook[item.book] = { ...item, updatedAt: now };
+    localStorage.setItem(RECENT_BY_BOOK_KEY, JSON.stringify(byBook));
   } catch {}
   try {
     const rawMap = localStorage.getItem(BOOK_LISTEN_TIMES_KEY);
