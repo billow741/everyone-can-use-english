@@ -544,7 +544,7 @@ export default function AlphabetSongPage() {
   const progressPercent = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
-    <div className="min-h-full px-3 sm:px-4 pt-3 sm:pt-6 pb-44 min-[1280px]:pb-8 lg:px-8 max-w-5xl mx-auto space-y-2.5 sm:space-y-5 select-none">
+    <div data-testid="alphabet-song-page" className="sm:min-h-full px-3 sm:px-4 pt-2 sm:pt-6 pb-3 sm:pb-44 min-[1280px]:pb-8 lg:px-8 max-w-5xl mx-auto space-y-2 sm:space-y-5 select-none">
       {/* 隐藏的底层音频元素，preload="auto"，纯事件驱动 */}
       <audio
         ref={audioRef}
@@ -553,8 +553,8 @@ export default function AlphabetSongPage() {
       />
 
       {/* 1. 标题区（页面顶部，移动紧凑） */}
-      <div className="relative overflow-hidden rounded-[20px] bg-white border border-[#D3E4DE] p-3 sm:p-5 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+      <div data-testid="alphabet-title-card" className={`relative overflow-hidden rounded-[20px] bg-white border border-[#D3E4DE] p-3 sm:p-5 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none ${resumePromptIndex === null ? "max-sm:hidden" : ""}`}>
+        <div className="hidden sm:flex sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
           {/* 左侧：眉题＋标题同行 */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#123B3C] shrink-0">
@@ -584,11 +584,11 @@ export default function AlphabetSongPage() {
 
         {/* 断点续唱药丸（有记录时占第二行，触控热区 >= 44px） */}
         {resumePromptIndex !== null && (
-          <div className="mt-2.5 pt-2.5 border-t border-[#D3E4DE]/50">
+          <div className="sm:mt-2.5 sm:pt-2.5 sm:border-t sm:border-[#D3E4DE]/50">
             <button
               type="button"
               onClick={handleResumeClick}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full bg-[#E7F2EF] text-[#123B3C] text-xs font-semibold border border-[#0F7B7A]/40 hover:bg-[#D3E4DE] transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full max-sm:w-full max-sm:justify-center bg-[#E7F2EF] text-[#123B3C] text-xs font-semibold border border-[#0F7B7A]/40 hover:bg-[#D3E4DE] transition-all cursor-pointer"
             >
               <Sparkles className="size-3.5 text-[#0F7B7A]" />
               <span>上次练到 {ALPHABET_SONG_CONFIG[resumePromptIndex].letterDisplay}，点击继续</span>
@@ -607,17 +607,17 @@ export default function AlphabetSongPage() {
           <div
             key={currentLetter.letter}
             ref={spotlightInnerRef}
-            className="flex items-baseline gap-3 bg-white/95 backdrop-blur-md border border-[#D3E4DE] px-[22px] py-[10px] md:px-[28px] md:py-[12px] rounded-full shadow-[0_4px_16px_rgba(18,59,60,0.1)]"
+            className="flex items-baseline gap-2 sm:gap-3 bg-white/95 backdrop-blur-md border border-[#D3E4DE] px-4 py-1.5 sm:px-[22px] sm:py-[10px] md:px-[28px] md:py-[12px] rounded-full shadow-[0_4px_16px_rgba(18,59,60,0.1)]"
           >
             <span
               data-testid="spotlight-big-letter"
-              className="font-[CharisSIL,serif] font-bold text-[56px] md:text-[68px] text-[#123B3C] leading-none"
+              className="font-[CharisSIL,serif] font-bold text-[40px] sm:text-[56px] md:text-[68px] text-[#123B3C] leading-none"
             >
               {currentLetter.letterDisplay}
             </span>
             <span
               data-testid="spotlight-ipa"
-              className="font-[CharisSIL,serif] font-bold text-[24px] md:text-[30px] text-[#0F7B7A] leading-none"
+              className="font-[CharisSIL,serif] font-bold text-[20px] sm:text-[24px] md:text-[30px] text-[#0F7B7A] leading-none"
             >
               {currentLetter.soundIpa}
             </span>
@@ -629,7 +629,7 @@ export default function AlphabetSongPage() {
       <div
         ref={gridRef}
         data-testid="alphabet-grid"
-        className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 sm:gap-3"
+        className="grid grid-cols-4 sm:grid-cols-6 gap-2 sm:gap-3"
       >
         {ALPHABET_SONG_CONFIG.map((item, idx) => {
           const isCurrent = currentIndex === idx;
@@ -645,7 +645,7 @@ export default function AlphabetSongPage() {
               data-sounding={isSounding ? "true" : undefined}
               onClick={() => handleCardClick(idx)}
               aria-label={`字母 ${item.letterDisplay}, 字母音 ${item.soundIpa}`}
-              className={`relative flex flex-col items-center justify-center p-1.5 sm:p-3 rounded-[14px] min-h-[54px] sm:min-h-[82px] transition-colors cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-[3px] ${
+              className={`relative flex flex-col items-center justify-center p-1 sm:p-3 rounded-[14px] min-h-[52px] sm:min-h-[82px] transition-colors cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-[3px] ${
                 isHighlighted
                   ? "bg-[#E7F2EF] border-2 border-[#0F7B7A] -translate-y-1 shadow-[0_4px_12px_rgba(15,123,122,0.2)]"
                   : "bg-white border border-[#D3E4DE] hover:border-[#0F7B7A]/60 hover:-translate-y-0.5 shadow-xs"
@@ -659,7 +659,7 @@ export default function AlphabetSongPage() {
               {/* 字母本身 */}
               <span
                 data-testid={`card-letter-${item.letter}`}
-                className="font-[CharisSIL,serif] font-bold text-[18px] sm:text-[26px] text-[#123B3C] leading-tight"
+                className="font-[CharisSIL,serif] font-bold text-[19px] sm:text-[26px] text-[#123B3C] leading-none sm:leading-tight"
               >
                 {item.letterDisplay}
               </span>
@@ -667,7 +667,7 @@ export default function AlphabetSongPage() {
               {/* 对应美音字母音 IPA */}
               <span
                 data-testid={`card-ipa-${item.letter}`}
-                className="font-[CharisSIL,serif] text-[11px] sm:text-[12.5px] text-[#4E6B69] mt-0.5"
+                className="font-[CharisSIL,serif] text-[11px] sm:text-[12.5px] text-[#4E6B69] mt-1 leading-none sm:leading-normal"
               >
                 {item.soundIpa}
               </span>
@@ -709,7 +709,7 @@ export default function AlphabetSongPage() {
       {/* 7. 底部播放条（紧随内容且配合 pb-44，确保不被 MobileTabBar 遮挡或切半；桌面端 sticky 吸底） */}
       <div
         data-testid="playback-control-bar"
-        className="relative xl:sticky xl:bottom-4 z-30 w-full rounded-[20px] bg-white/95 backdrop-blur-md border border-[#D3E4DE] p-2.5 sm:p-4 shadow-[0_4px_16px_rgba(18,59,60,0.1)] flex flex-col gap-2 sm:gap-3"
+        className="relative xl:sticky xl:bottom-4 z-30 w-full rounded-[20px] bg-white/95 backdrop-blur-md border border-[#D3E4DE] p-2 sm:p-4 shadow-[0_4px_16px_rgba(18,59,60,0.1)] flex flex-col gap-2 sm:gap-3"
       >
         {/* 顶部加一行「正在唱」歌词字幕 */}
         {status === "playing" && (
@@ -729,7 +729,7 @@ export default function AlphabetSongPage() {
             data-testid="btn-play-toggle"
             onClick={togglePlay}
             aria-label={status === "playing" ? "暂停" : "播放"}
-            className="size-12 rounded-full bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white flex items-center justify-center shrink-0 shadow-sm transition-all active:scale-[0.97] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F7B7A]"
+            className="size-11 sm:size-12 rounded-full bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white flex items-center justify-center shrink-0 shadow-sm transition-all active:scale-[0.97] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F7B7A]"
           >
             {status === "playing" ? (
               <Pause className="size-5 fill-white" />
@@ -853,23 +853,23 @@ export default function AlphabetSongPage() {
       {/* 8. 下一步入口卡片：音素卡 & 词族乐园 */}
       <div
         data-testid="phonics-hub-entry-cards"
-        className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4"
+        className="grid grid-cols-2 gap-2 sm:gap-4"
       >
         <Link
           to="/phonemes"
           data-testid="entry-card-phonemes"
           className="group block rounded-[20px] focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-[3px]"
         >
-          <article className="h-full rounded-[20px] bg-white dark:bg-card border border-[#D3E4DE] hover:border-[#0F7B7A]/60 hover:bg-[#F3FAF8] p-3.5 sm:p-5 flex items-center justify-between gap-3 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] transition-all">
-            <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-              <div className="size-10 sm:size-12 rounded-[12px] bg-[#E7F2EF] border border-[#D3E4DE] flex items-center justify-center shrink-0">
+          <article className="h-full rounded-[20px] bg-white dark:bg-card border border-[#D3E4DE] hover:border-[#0F7B7A]/60 hover:bg-[#F3FAF8] p-2 sm:p-5 flex items-center justify-between gap-2 sm:gap-3 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] transition-all">
+            <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
+              <div className="size-9 sm:size-12 rounded-[12px] bg-[#E7F2EF] border border-[#D3E4DE] flex items-center justify-center shrink-0">
                 <Layers aria-hidden="true" className="size-5 sm:size-6 text-[#0F7B7A]" />
               </div>
               <div className="min-w-0 space-y-0.5">
                 <h2 className="text-sm sm:text-base font-bold text-[#123B3C] dark:text-foreground">
                   音素卡
                 </h2>
-                <p className="text-xs sm:text-sm text-[#4E6B69] dark:text-muted-foreground">
+                <p className="hidden sm:block text-xs sm:text-sm text-[#4E6B69] dark:text-muted-foreground">
                   39 个音素 · 随时点听
                 </p>
               </div>
@@ -886,16 +886,16 @@ export default function AlphabetSongPage() {
           data-testid="entry-card-families"
           className="group block rounded-[20px] focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-[3px]"
         >
-          <article className="h-full rounded-[20px] bg-white dark:bg-card border border-[#D3E4DE] hover:border-[#0F7B7A]/60 hover:bg-[#F3FAF8] p-3.5 sm:p-5 flex items-center justify-between gap-3 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] transition-all">
-            <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-              <div className="size-10 sm:size-12 rounded-[12px] bg-[#E7F2EF] border border-[#D3E4DE] flex items-center justify-center shrink-0">
+          <article className="h-full rounded-[20px] bg-white dark:bg-card border border-[#D3E4DE] hover:border-[#0F7B7A]/60 hover:bg-[#F3FAF8] p-2 sm:p-5 flex items-center justify-between gap-2 sm:gap-3 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] transition-all">
+            <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
+              <div className="size-9 sm:size-12 rounded-[12px] bg-[#E7F2EF] border border-[#D3E4DE] flex items-center justify-center shrink-0">
                 <BookOpen aria-hidden="true" className="size-5 sm:size-6 text-[#0F7B7A]" />
               </div>
               <div className="min-w-0 space-y-0.5">
                 <h2 className="text-sm sm:text-base font-bold text-[#123B3C] dark:text-foreground">
                   词族练习
                 </h2>
-                <p className="text-xs sm:text-sm text-[#4E6B69] dark:text-muted-foreground">
+                <p className="hidden sm:block text-xs sm:text-sm text-[#4E6B69] dark:text-muted-foreground">
                   82 个词族 · 五步拼读
                 </p>
               </div>
