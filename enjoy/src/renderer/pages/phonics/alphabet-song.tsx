@@ -853,20 +853,20 @@ export default function AlphabetSongPage() {
       {/* 8. 下一步入口卡片：音素卡 & 词族乐园 */}
       <div
         data-testid="phonics-hub-entry-cards"
-        className="grid grid-cols-2 gap-2 sm:gap-4"
+        className="grid grid-cols-2 gap-2 sm:gap-4 max-sm:max-w-[320px] max-sm:mx-auto max-sm:w-full"
       >
         <Link
           to="/phonemes"
           data-testid="entry-card-phonemes"
-          className="group block rounded-[20px] focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-[3px]"
+          className="group block rounded-[20px] max-sm:rounded-full focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-[3px]"
         >
-          <article className="h-full rounded-[20px] bg-white dark:bg-card border border-[#D3E4DE] hover:border-[#0F7B7A]/60 hover:bg-[#F3FAF8] p-2 sm:p-5 flex items-center justify-between gap-2 sm:gap-3 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] transition-all">
+          <article className="h-full rounded-[20px] bg-white dark:bg-card border border-[#D3E4DE] hover:border-[#0F7B7A]/60 hover:bg-[#F3FAF8] p-2 sm:p-5 flex items-center justify-between gap-2 sm:gap-3 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] transition-all max-sm:min-h-[44px] max-sm:justify-center max-sm:gap-1 max-sm:border-0 max-sm:bg-transparent dark:max-sm:bg-transparent max-sm:shadow-none max-sm:p-0 max-sm:hover:bg-transparent">
             <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
-              <div className="size-9 sm:size-12 rounded-[12px] bg-[#E7F2EF] border border-[#D3E4DE] flex items-center justify-center shrink-0">
+              <div className="hidden sm:flex size-12 rounded-[12px] bg-[#E7F2EF] border border-[#D3E4DE] items-center justify-center shrink-0">
                 <Layers aria-hidden="true" className="size-5 sm:size-6 text-[#0F7B7A]" />
               </div>
               <div className="min-w-0 space-y-0.5">
-                <h2 className="text-sm sm:text-base font-bold text-[#123B3C] dark:text-foreground">
+                <h2 className="text-[13px] sm:text-base font-medium sm:font-bold text-[#4E6B69] sm:text-[#123B3C] dark:text-foreground">
                   音素卡
                 </h2>
                 <p className="hidden sm:block text-xs sm:text-sm text-[#4E6B69] dark:text-muted-foreground">
@@ -876,7 +876,7 @@ export default function AlphabetSongPage() {
             </div>
             <ArrowRight
               aria-hidden="true"
-              className="size-4 sm:size-5 text-[#0F7B7A] shrink-0 transition-transform group-hover:translate-x-0.5"
+              className="size-3.5 sm:size-5 text-[#8AA8A5] sm:text-[#0F7B7A] shrink-0 transition-transform group-hover:translate-x-0.5"
             />
           </article>
         </Link>
@@ -884,15 +884,15 @@ export default function AlphabetSongPage() {
         <Link
           to="/families"
           data-testid="entry-card-families"
-          className="group block rounded-[20px] focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-[3px]"
+          className="group block rounded-[20px] max-sm:rounded-full focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-[3px]"
         >
-          <article className="h-full rounded-[20px] bg-white dark:bg-card border border-[#D3E4DE] hover:border-[#0F7B7A]/60 hover:bg-[#F3FAF8] p-2 sm:p-5 flex items-center justify-between gap-2 sm:gap-3 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] transition-all">
+          <article className="h-full rounded-[20px] bg-white dark:bg-card border border-[#D3E4DE] hover:border-[#0F7B7A]/60 hover:bg-[#F3FAF8] p-2 sm:p-5 flex items-center justify-between gap-2 sm:gap-3 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] transition-all max-sm:min-h-[44px] max-sm:justify-center max-sm:gap-1 max-sm:border-0 max-sm:bg-transparent dark:max-sm:bg-transparent max-sm:shadow-none max-sm:p-0 max-sm:hover:bg-transparent">
             <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
-              <div className="size-9 sm:size-12 rounded-[12px] bg-[#E7F2EF] border border-[#D3E4DE] flex items-center justify-center shrink-0">
+              <div className="hidden sm:flex size-12 rounded-[12px] bg-[#E7F2EF] border border-[#D3E4DE] items-center justify-center shrink-0">
                 <BookOpen aria-hidden="true" className="size-5 sm:size-6 text-[#0F7B7A]" />
               </div>
               <div className="min-w-0 space-y-0.5">
-                <h2 className="text-sm sm:text-base font-bold text-[#123B3C] dark:text-foreground">
+                <h2 className="text-[13px] sm:text-base font-medium sm:font-bold text-[#4E6B69] sm:text-[#123B3C] dark:text-foreground">
                   词族练习
                 </h2>
                 <p className="hidden sm:block text-xs sm:text-sm text-[#4E6B69] dark:text-muted-foreground">
@@ -902,7 +902,7 @@ export default function AlphabetSongPage() {
             </div>
             <ArrowRight
               aria-hidden="true"
-              className="size-4 sm:size-5 text-[#0F7B7A] shrink-0 transition-transform group-hover:translate-x-0.5"
+              className="size-3.5 sm:size-5 text-[#8AA8A5] sm:text-[#0F7B7A] shrink-0 transition-transform group-hover:translate-x-0.5"
             />
           </article>
         </Link>
