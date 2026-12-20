@@ -674,18 +674,6 @@ export default function PhonemeShow() {
       ))}
       </div>
 
-      {/* 页尾单条导流：去练这个音的词族（字典评审 P1-7，核心区不放导流） */}
-      <div className={`${step !== 3 ? "max-sm:hidden" : ""} flex justify-center pt-1 pb-2`}>
-        <Link
-          to="/families"
-          data-testid="phoneme-to-families"
-          className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[12px] border border-[#D3E4DE] bg-white dark:bg-card text-[#0A5E5D] dark:text-emerald-300 text-xs font-black hover:bg-[#E7F2EF] transition-colors"
-        >
-          <span>词族练习</span>
-          <ArrowRightIcon className="size-3.5" />
-        </Link>
-      </div>
-
       <div data-testid="phoneme-step-bar" className="fixed inset-x-0 bottom-0 z-50 sm:hidden bg-white/95 backdrop-blur border-t border-[#D3E4DE] px-4 pt-3 pb-5">
         <div className="flex items-center gap-3 mb-3">
           <span data-testid="phoneme-step-progress" className="text-xs font-black text-[#0A5E5D] tabular-nums">{step + 1}/4</span>
@@ -706,7 +694,7 @@ export default function PhonemeShow() {
           <div className="flex gap-2.5">
             <button type="button" data-testid="phoneme-step-prev" onClick={() => setStep(2)} className="min-h-[52px] px-4 rounded-[14px] border border-[#D3E4DE] bg-white font-black text-[#123B3C]">上一步</button>
             <Link to={`/phonemes/${next.slug}`} data-testid="phoneme-step-next-phoneme" className="min-h-[52px] px-4 rounded-[14px] border border-[#D3E4DE] bg-white font-black text-[#123B3C] inline-flex items-center">下一个音</Link>
-            <Link to="/families" data-testid="phoneme-step-families" className="flex-1 min-h-[52px] rounded-[14px] bg-[#0F7B7A] text-white font-black inline-flex items-center justify-center">词族练习</Link>
+            <Link to={`/families?phoneme=${encodeURIComponent(displayAnchor?.letter || currentPhoneme.symbol || "")}&zone=${encodeURIComponent(displayAnchor?.zone || "")}`} data-testid="phoneme-step-families" className="flex-1 min-h-[52px] rounded-[14px] bg-[#0F7B7A] text-white font-black inline-flex items-center justify-center">词族练习</Link>
           </div>
         )}
       </div>

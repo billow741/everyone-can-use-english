@@ -262,9 +262,6 @@ export const MinimalPairsChallenge: React.FC<MinimalPairsChallengeProps> = ({
               </span>
               <span>{minimalPair.pairTitle}</span>
             </CardTitle>
-            <p className="text-xs text-[#4E6B69] dark:text-muted-foreground">
-              易混音对比辨音练习
-            </p>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -293,10 +290,10 @@ export const MinimalPairsChallenge: React.FC<MinimalPairsChallengeProps> = ({
         <Tabs defaultValue="compare" className="w-full">
           <TabsList className="grid grid-cols-2 w-full max-w-sm mx-auto mb-3 p-1 h-auto rounded-[14px] bg-[#E7F2EF]">
             <TabsTrigger value="compare" className="min-h-[44px] rounded-[10px] text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-[#0A5E5D]">
-              双音对比精听
+              对比
             </TabsTrigger>
             <TabsTrigger value="quiz" className="min-h-[44px] rounded-[10px] text-xs font-bold py-2 flex items-center gap-1.5 data-[state=active]:bg-white data-[state=active]:text-[#0A5E5D]">
-              <span>易混音辨音练习</span>
+              <span>辨音</span>
               {streak > 0 && (
                 <span className="size-2 rounded-full bg-[#F2A93B] inline-block" />
               )}

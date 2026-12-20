@@ -728,6 +728,7 @@ export const getPhonemeCoach = (
 };
 
 let currentStandardTtsAudio: HTMLAudioElement | null = null;
+let currentStandardTtsKey = "";
 
 // 停止当前正在播放的标准 TTS 示范音频与浏览器语音合成
 export const stopStandardTts = (): void => {
@@ -780,8 +781,12 @@ export const playStandardTts = (
       onTimeUpdate,
     } = options || {};
 
+    // 同一文案正在播放时去重，避免双声（arm/mats 实测）
+    const dedupeKey = `${text}|${voice}|${rate}`;
+    if (currentStandardTtsAudio && currentStandardTtsKey === dedupeKey && !currentStandardTtsAudio.paused) { resolve(); return; }
     // 停止正在播放的 TTS，避免前后音频重叠
     stopStandardTts();
+    currentStandardTtsKey = dedupeKey;
 
     onStart?.();
 
@@ -794,6 +799,8 @@ export const playStandardTts = (
     currentStandardTtsAudio = audio;
 
     let finished = false;
+    let started = false;
+    audio.onplaying = () => { started = true; };
     const cleanup = () => {
       if (finished) return;
       finished = true;
@@ -812,6 +819,7 @@ export const playStandardTts = (
     };
     audio.onended = cleanup;
     audio.onerror = () => {
+      if (started) { cleanup(); return; }
       if (finished || currentStandardTtsAudio !== audio) {
         cleanup();
         return;
@@ -854,6 +862,7 @@ export const playStandardTts = (
     };
 
     audio.play().catch(() => {
+      if (started) { cleanup(); return; }
       if (finished || currentStandardTtsAudio !== audio) {
         cleanup();
         return;

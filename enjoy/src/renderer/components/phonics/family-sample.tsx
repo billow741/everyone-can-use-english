@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import gsap from "gsap";
 import { StarIcon } from "lucide-react";
 import { playPhonemeSound } from "@renderer/lib/phoneme-data";
@@ -3826,6 +3827,19 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
 
 export const FamilySampleSection: React.FC = () => {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
+  const phonemeFilter = (searchParams.get("phoneme") || "").trim();
+  const zoneFilter = (searchParams.get("zone") || "").trim();
+  const visibleFamilies = useMemo(() => {
+    if (!phonemeFilter) return FAMILIES;
+    const norm = (v: string) => v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+    const key = norm(phonemeFilter.split("/")[0]);
+    if (!key) return FAMILIES;
+    const zoneGroup: Record<string, string> = { short_vowels: "short-vowel", long_vowels: "long-vowel", r_controlled: "r-controlled" };
+    const grp = zoneGroup[zoneFilter];
+    const hit = FAMILIES.filter((f) => (!grp || f.group === grp) && (norm(f.rime).includes(key) || f.words.some((w) => norm(w.onset) === key)));
+    return hit.length ? hit : FAMILIES;
+  }, [phonemeFilter, zoneFilter]);
   const openFamily = FAMILIES.find((f) => f.id === openId) || null;
   const sectionRef = useRef<HTMLElement | null>(null);
 
@@ -4032,7 +4046,7 @@ export const FamilySampleSection: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 className="text-xl sm:text-2xl font-black text-[#123B3C]">
-            词族练习 · {FAMILIES.length} 族
+            词族练习 · {visibleFamilies.length} 族
           </h2>
           <span
             data-testid="families-progress-summary"
@@ -4062,6 +4076,7 @@ export const FamilySampleSection: React.FC = () => {
           </span>
         </div>
       </div>
+      {phonemeFilter && !openFamily && (<div data-testid="families-phoneme-filter" className="mb-4 flex items-center gap-3 text-sm font-bold text-[#0A5E5D]"><span>含 {phonemeFilter} 的词族 · {visibleFamilies.length} 族</span><Link to="/families" className="min-h-[44px] inline-flex items-center underline">看全部</Link></div>)}
       {!openFamily ? (
         <div className="flex flex-col gap-7">
           {[...GROUPS]
@@ -4086,7 +4101,7 @@ export const FamilySampleSection: React.FC = () => {
                 );
               }
 
-              const groupFamilies = FAMILIES.filter((f) => f.group === grp.id);
+              const groupFamilies = visibleFamilies.filter((f) => f.group === grp.id);
               if (!groupFamilies.length) return null;
               const groupLearnedCount = groupFamilies.filter(
                 (f) => familyStatusMap[f.id]?.status === "learned"

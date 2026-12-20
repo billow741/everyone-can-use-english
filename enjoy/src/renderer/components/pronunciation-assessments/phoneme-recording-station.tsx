@@ -385,7 +385,7 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
               </div>
               <div>
                 <div className="hidden sm:block text-xs text-white/75">当前跟读目标</div>
-                <div className="text-sm font-bold text-white flex items-center gap-2 mt-0.5">
+                <div className="hidden sm:flex text-sm font-bold text-white items-center gap-2 mt-0.5">
                   <span>{currentTarget.label}</span>
                   {currentTarget.translation && (
                     <Badge variant="secondary" className="hidden sm:inline-flex text-[10px] px-1.5 py-0 bg-white/15 text-white border-white/20">

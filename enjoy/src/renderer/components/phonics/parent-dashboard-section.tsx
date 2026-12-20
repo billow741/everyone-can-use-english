@@ -184,7 +184,7 @@ export default function ParentDashboardSection() {
         </span>
       </div>
 
-      {/* 三轨分开计数 + 可拼读词量（空态/有数据均分轨透明展示） */}
+      {/* 三轨分开计数 + 可拼读词（空态/有数据均分轨透明展示） */}
       <div
         data-testid="parent-three-tracks-grid"
         className="grid grid-cols-2 sm:grid-cols-4 gap-2.5"
@@ -193,18 +193,18 @@ export default function ParentDashboardSection() {
           data-testid="track-card-self"
           className="p-3 rounded-[12px] bg-trust-blue/5 border border-trust-blue/20 text-center"
         >
-          <div className="text-[11px] font-bold text-trust-blue">自评星（手动）</div>
+          <div className="text-[11px] font-bold text-trust-blue">自评</div>
           <div className="text-lg font-bold text-[#123B3C] font-mono tabular-nums mt-0.5">
             {selfRatedCount} / 39
           </div>
-          <div className="text-[10px] text-[#4E6B69]">手动点亮</div>
+          
         </div>
 
         <div
           data-testid="track-card-evidence"
           className="p-3 rounded-[12px] bg-trust-blue/5 border border-trust-blue/20 text-center"
         >
-          <div className="text-[11px] font-bold text-trust-blue">证据星（系统）</div>
+          <div className="text-[11px] font-bold text-trust-blue">证据</div>
           <div className="text-lg font-bold text-[#123B3C] font-mono tabular-nums mt-0.5">
             {evidenceLitCount} / 39
           </div>
@@ -218,7 +218,7 @@ export default function ParentDashboardSection() {
           data-testid="track-card-exposure"
           className="p-3 rounded-[12px] bg-trust-blue/5 border border-trust-blue/20 text-center"
         >
-          <div className="text-[11px] font-bold text-trust-blue">学习曝光（接触）</div>
+          <div className="text-[11px] font-bold text-trust-blue">曝光</div>
           <div className="text-lg font-bold text-[#123B3C] font-mono tabular-nums mt-0.5">
             {exposedPhonemeCount} / 39
           </div>
@@ -235,7 +235,7 @@ export default function ParentDashboardSection() {
           <div className="text-lg font-bold text-[#123B3C] font-mono tabular-nums mt-0.5">
             {decodableCount === null ? "…" : decodableCount}
           </div>
-          <div className="text-[10px] text-[#4E6B69]">按自评音素从 1,236 词库测算</div>
+          
         </div>
       </div>
 
@@ -249,7 +249,7 @@ export default function ParentDashboardSection() {
           />
           <span className="font-bold text-trust-blue">SunnyBridge 伴学指南</span>
         </div>
-        <span className="text-[11px]">坚持每日 8 分钟，拼读能力稳步积累</span>
+        
       </div>
     </div>
   );
