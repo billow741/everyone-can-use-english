@@ -1,6 +1,8 @@
 // 阳光桥少儿英语 · 自然拼读通关岛专属 Web Audio 音效合成器
 // 无需外部音频文件加载，低延迟、高响应、专为儿童游戏化互动设计
 
+import { claimVoice, releaseVoice } from "./single-voice";
+
 class PhonicsAudioFx {
   private ctx: AudioContext | null = null;
 
@@ -177,6 +179,9 @@ export const phonicsAudioFx = new PhonicsAudioFx();
 // 失败时回落浏览器朗读（优先挑中文女声，音调 1.0 不捏尖）
 let currentGanganAudio: HTMLAudioElement | null = null;
 
+let currentGanganToken: ReturnType<typeof claimVoice> = null;
+let currentGanganKey = "";
+
 export const stopGanganPrompt = () => {
   try {
     if (currentGanganAudio) {
@@ -185,6 +190,9 @@ export const stopGanganPrompt = () => {
       currentGanganAudio = null;
     }
   } catch {}
+  currentGanganKey = "";
+  releaseVoice(currentGanganToken);
+  currentGanganToken = null;
   try {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
@@ -200,14 +208,26 @@ export const speakGanganPrompt = (
     options?.onEnd?.();
     return;
   }
+  const key = `gangan|${text}`;
+  if (currentGanganAudio && currentGanganKey === key) return;
   let done = false;
+  let started = false;
+  let fallbackDone = false;
   const finish = () => {
     if (!done) {
       done = true;
+      if (currentGanganKey === key) {
+        currentGanganKey = "";
+        releaseVoice(currentGanganToken);
+        currentGanganToken = null;
+      }
       options?.onEnd?.();
     }
   };
   const fallbackBrowserSpeak = () => {
+    // onerror 与 play().catch 双触发只回落一次；已出声绝不回落第二声
+    if (fallbackDone || done || started) { if (started) finish(); return; }
+    fallbackDone = true;
     if (!("speechSynthesis" in window)) {
       finish();
       return;
@@ -238,6 +258,17 @@ export const speakGanganPrompt = (
     const url = `/api/ai/tts?text=${encodeURIComponent(text)}&voice=zh-CN-XiaoxiaoNeural&rate=-5%`;
     const audio = new Audio(url);
     currentGanganAudio = audio;
+    currentGanganKey = key;
+    currentGanganToken = claimVoice(key, () => {
+      try { audio.pause(); } catch {}
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+      finish();
+    });
+    if (!currentGanganToken) { finish(); return; }
+    audio.onplaying = () => { started = true; };
+    audio.ontimeupdate = () => { if (audio.currentTime > 0.05) started = true; };
     audio.onended = () => {
       if (currentGanganAudio === audio) currentGanganAudio = null;
       finish();

@@ -1858,7 +1858,12 @@ export const ArticulatoryTongueVisualizer = ({
         }
       };
 
+      let vizStarted = false;
+      let vizFallbackDone = false;
+      audio.onplaying = () => { vizStarted = true; };
       audio.onerror = () => {
+        if (vizFallbackDone || vizStarted || audio.currentTime > 0.05) return;
+        vizFallbackDone = true;
         console.warn("Phoneme audio error, falling back to Web Speech API");
         if (typeof window !== "undefined" && "speechSynthesis" in window) {
           try {

@@ -1,4 +1,5 @@
 import { useEffect, useState, useContext } from "react";
+import { playSingleAudio } from "@renderer/lib/single-voice";
 import { DictProviderContext, ThemeProviderContext } from "@/renderer/context";
 import Frame, { useFrame } from "react-frame-component";
 import { getExtension } from "@/utils";
@@ -202,9 +203,7 @@ export const DictLookupResultInner = ({
     const data = await handleReadResource(href);
     const ext: string = getExtension(href, "wav");
     const url = await normalizer.createUrl(MIME[ext] || "audio", data);
-    const _audio = new Audio(url);
-
-    _audio.play();
+    playSingleAudio(url);
   }
 
   function handleJump(e: Event, el: Element) {

@@ -3,6 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import gsap from "gsap";
 import { StarIcon } from "lucide-react";
 import { playPhonemeSound } from "@renderer/lib/phoneme-data";
+import { playStandardTts } from "@renderer/lib/phonetics-coach";
+import { playSingleAudio } from "@renderer/lib/single-voice";
 import { submitPronunciationArchive } from "@renderer/hooks/use-pronunciation-assessments";
 import {
   getApiBase,
@@ -2333,22 +2335,15 @@ const STEP_LABEL: Record<Step, string> = {
 };
 
 function playWord(word: string, mark?: (w: string) => void) {
-  try {
-    const audio = new Audio(
-      `/api/ai/tts?text=${encodeURIComponent(word)}&voice=en-US-AriaNeural&rate=-5%`
-    );
-    audio.play().catch(() => {});
-  } catch (e) {}
+  // 统一走 playStandardTts：单声互斥+回落只推进一次，不再各播一份叠声
+  playStandardTts(word, { voice: "en-US-AriaNeural", rate: "-5%" }).catch(() => {});
   if (mark) mark(word);
 }
 
 // 韵脚 / 声母组合音频走预生成的静态文件（Azure 按 IPA 合成）：单词 TTS 会把 ap/ag 这类非词字母串读成字母名（2026-11-06 实测）
 function playRime(rime: string, mark?: (w: string) => void, isBlend = false) {
-  try {
-    const dir = isBlend ? "blends" : "rimes";
-    const audio = new Audio(`/assets/phonics/${dir}/${rime}-v2.mp3`);
-    audio.play().catch(() => {});
-  } catch (e) {}
+  const dir = isBlend ? "blends" : "rimes";
+  playSingleAudio(`/assets/phonics/${dir}/${rime}-v2.mp3`);
   if (mark) mark(rime);
 }
 
@@ -2437,10 +2432,7 @@ function speakLetter(
 ) {
   if (BLEND_CHUNKS.has(letter)) {
     if (mark) mark(letter);
-    try {
-      const audio = new Audio(`/assets/phonics/blends/${letter}-v2.mp3`);
-      audio.play().catch(() => {});
-    } catch (e) {}
+    playSingleAudio(`/assets/phonics/blends/${letter}-v2.mp3`);
     return;
   }
   const pid =
@@ -3024,7 +3016,7 @@ export const FamilyGame: React.FC<FamilyGameProps> = ({ family, onExit }) => {
     const url = recUrls[word];
     if (!url) return;
     try {
-      new Audio(url).play().catch(() => {});
+      playSingleAudio(url);
     } catch (e) {}
   };
 

@@ -42,6 +42,7 @@ import { incDialogueClear } from "@renderer/lib/clear-counts";
 import { speakGanganPrompt, stopGanganPrompt } from "@renderer/lib/phonics-audio-fx";
 import { getScopedKey } from "@renderer/lib/phoneme-cloud-sync";
 import { playStandardTts, stopStandardTts } from "@renderer/lib/phonetics-coach";
+import { playSingleAudio } from "@renderer/lib/single-voice";
 import { toggleFavWord, isWordFaved } from "@renderer/lib/listening-sync";
 import { DialogueReportDialog } from "./dialogue-report-dialog";
 import { PitchContourOverlay } from "@renderer/components/pronunciation-assessments";
@@ -293,30 +294,19 @@ export default function DialogueShow() {
   const playAudioFile = (filename: string): Promise<void> => {
     stopActiveAudio();
     return new Promise((resolve) => {
-      try {
-        const audio = new Audio(`/assets/tmm-dialogues/audio/${filename}`);
-        audioInstanceRef.current = audio;
-        audio.onended = () => {
-          if (audioInstanceRef.current === audio) {
-            audioInstanceRef.current = null;
-          }
-          resolve();
-        };
-        audio.onerror = () => {
-          if (audioInstanceRef.current === audio) {
-            audioInstanceRef.current = null;
-          }
-          resolve();
-        };
-        audio.play().catch(() => {
-          if (audioInstanceRef.current === audio) {
-            audioInstanceRef.current = null;
-          }
-          resolve();
-        });
-      } catch {
+      const done = () => {
+        if (audioInstanceRef.current && audioInstanceRef.current.src.includes(filename)) {
+          audioInstanceRef.current = null;
+        }
         resolve();
-      }
+      };
+      const audio = playSingleAudio(`/assets/tmm-dialogues/audio/${filename}`, {
+        onEnded: done,
+        onError: done,
+        onStopped: done,
+      });
+      audioInstanceRef.current = audio;
+      if (!audio) resolve();
     });
   };
 

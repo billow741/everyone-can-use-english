@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { usePronunciationCoach } from "@renderer/context/pronunciation-coach-context";
 import { getPhonemeUserId } from "@renderer/lib/phoneme-cloud-sync";
+import { playSingleAudio } from "./single-voice";
 import {
   AssessmentScorePanel,
   extractPlacementScore,
@@ -279,12 +280,10 @@ export const DiagnosticDialog = ({
 
   const playDemo = (q: DiagnosticQuestion) => {
     try {
-      if (audioRef.current) audioRef.current.pause();
-      const audio = new Audio(q.audioUrl || ttsUrl(q.target));
+      const audio = playSingleAudio(q.audioUrl || ttsUrl(q.target), {
+        onError: () => toast.info("示范音播放失败，请检查网络后重试"),
+      });
       audioRef.current = audio;
-      audio.play().catch(() =>
-        toast.info("示范音播放失败，请检查网络后重试")
-      );
     } catch (_) {
       toast.info("示范音播放失败，请检查网络后重试");
     }

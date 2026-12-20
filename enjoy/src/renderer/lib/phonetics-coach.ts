@@ -3,6 +3,7 @@
 
 import wordIpaData from "../../../assets/tmm-dialogues/word-ipa.json";
 import { md5 } from "js-md5";
+import { claimVoice, releaseVoice, type VoiceToken } from "./single-voice";
 
 export interface PhonemeGuide {
   name: string;
@@ -729,6 +730,7 @@ export const getPhonemeCoach = (
 
 let currentStandardTtsAudio: HTMLAudioElement | null = null;
 let currentStandardTtsKey = "";
+let currentStandardTtsToken: VoiceToken | null = null;
 
 // 停止当前正在播放的标准 TTS 示范音频与浏览器语音合成
 export const stopStandardTts = (): void => {
@@ -736,13 +738,16 @@ export const stopStandardTts = (): void => {
     try {
       currentStandardTtsAudio.pause();
       currentStandardTtsAudio.currentTime = 0;
-    } catch (e) {}
+    } catch (e) { void e; }
     currentStandardTtsAudio = null;
   }
+  currentStandardTtsKey = "";
+  releaseVoice(currentStandardTtsToken);
+  currentStandardTtsToken = null;
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     try {
       window.speechSynthesis.cancel();
-    } catch (e) {}
+    } catch (e) { void e; }
   }
 };
 
@@ -781,93 +786,140 @@ export const playStandardTts = (
       onTimeUpdate,
     } = options || {};
 
-    // 同一文案正在播放时去重，避免双声（arm/mats 实测）
-    const dedupeKey = `${text}|${voice}|${rate}`;
-    if (currentStandardTtsAudio && currentStandardTtsKey === dedupeKey && !currentStandardTtsAudio.paused) { resolve(); return; }
-    // 停止正在播放的 TTS，避免前后音频重叠
+    // 同一文案加载中/播放中去重（arm 双声实测：加载中 paused=true，旧去重漏过）
+    const dedupeKey = `tts|${text}|${voice}|${rate}`;
+    if (currentStandardTtsAudio && currentStandardTtsKey === dedupeKey) {
+      resolve();
+      return;
+    }
+    // 停旧声（含其他组件的示范声），保证同一点击只出一声
     stopStandardTts();
-    currentStandardTtsKey = dedupeKey;
-
-    onStart?.();
 
     const apiUrl = `/api/ai/tts?text=${encodeURIComponent(
       text
     )}&voice=${encodeURIComponent(voice)}&rate=${encodeURIComponent(rate)}`;
     const staticUrl = ttsStaticUrl(text, voice, rate);
-    let triedApi = !staticUrl;
     const audio = new Audio(staticUrl || apiUrl);
     currentStandardTtsAudio = audio;
+    currentStandardTtsKey = dedupeKey;
 
     let finished = false;
     let started = false;
-    audio.onplaying = () => { started = true; };
+    // 回落状态机：static -> api -> speech，每级只推进一次。
+    // arm 根因：静态 404 时 onerror 与 play().catch 先后触发，旧代码两处都
+    // 调回落，第一下切到 API、第二下在 API 出声前又切到 speechSynthesis，
+    // 于是浏览器女声 + Sonia 前后两声。按 src 记已处理失败，双触发只认一次。
+    const handledFailures = new Set<string>();
+    let stage: "static" | "api" | "speech" = staticUrl ? "static" : "api";
+
+    const token = claimVoice(dedupeKey, () => {
+      try { audio.pause(); } catch (e) { void e; }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) { void e; }
+      }
+      cleanup();
+    });
+    if (!token) {
+      // 同 key 已有声在播（其他入口刚 claim），本次去重
+      if (currentStandardTtsAudio === audio) {
+        currentStandardTtsAudio = null;
+        currentStandardTtsKey = "";
+      }
+      resolve();
+      return;
+    }
+    currentStandardTtsToken = token;
+
     const cleanup = () => {
       if (finished) return;
       finished = true;
       if (currentStandardTtsAudio === audio) {
         currentStandardTtsAudio = null;
+        currentStandardTtsKey = "";
       }
+      if (currentStandardTtsToken === token) currentStandardTtsToken = null;
+      releaseVoice(token);
       onEnd?.();
       resolve();
     };
 
+    onStart?.();
+    audio.onplaying = () => { started = true; };
     audio.ontimeupdate = () => {
+      if (audio.currentTime > 0.05) started = true;
       if (finished) return;
       if (onTimeUpdate && Number.isFinite(audio.duration) && audio.duration > 0) {
         onTimeUpdate(audio.currentTime, audio.duration);
       }
     };
     audio.onended = cleanup;
-    audio.onerror = () => {
-      if (started) { cleanup(); return; }
+
+    const handleFailure = (failedSrc: string) => {
       if (finished || currentStandardTtsAudio !== audio) {
         cleanup();
         return;
       }
-      if (!triedApi) {
-        // 静态未命中（404）：回落 API 合成，服务端落盘后下次静态命中
-        triedApi = true;
-        audio.src = apiUrl;
-        audio.play().catch(() => {
-          if (!finished && currentStandardTtsAudio === audio) audio.onerror(null as any);
-        });
+      // 已出声绝不回落第二声源
+      if (started || audio.currentTime > 0.05) {
+        cleanup();
         return;
       }
-      // 降级使用 Web SpeechSynthesis，锁定英音 Sonia / en-GB
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "en-GB";
-        u.rate = rate.includes("-") ? 0.82 : 0.9;
-        const voices = window.speechSynthesis.getVoices();
-        const v =
-          voices.find((vo) => vo.name.toLowerCase().includes("sonia")) ||
-          voices.find(
-            (vo) =>
-              vo.lang.toLowerCase() === "en-gb" &&
-              (vo.name.includes("Natural") ||
-                vo.name.includes("George") ||
-                vo.name.includes("Hazel") ||
-                vo.name.includes("Susan"))
-          ) ||
-          voices.find((vo) => vo.lang.toLowerCase().startsWith("en-gb")) ||
-          voices.find((vo) => vo.lang.startsWith("en"));
-        if (v) u.voice = v;
-        u.onend = cleanup;
-        u.onerror = cleanup;
-        window.speechSynthesis.speak(u);
-      } else {
-        cleanup();
+      // 同一 src 的 onerror + play().catch 双触发只处理一次。
+      // 注意两处拿到的 src 形式不同（相对路径 vs currentSrc 绝对 URL），
+      // 必须归一化到 pathname+search 再去重，否则仍会连推两级（实测）。
+      let failKey = failedSrc || stage;
+      try {
+        const u = new URL(failedSrc, window.location.href);
+        failKey = u.pathname + u.search;
+      } catch (e) { void e; }
+      // 已推进到下一级后到达的上一级迟到失败，直接忽略
+      if (stage === "api" && failKey.includes("tts_cache")) return;
+      if (stage === "static" && failKey.includes("/api/ai/tts")) return;
+      if (handledFailures.has(failKey)) return;
+      handledFailures.add(failKey);
+
+      if (stage === "static") {
+        // 静态未命中（404，含浏览器缓存的旧 404）：回落 API 合成
+        stage = "api";
+        audio.src = apiUrl;
+        audio.play().catch(() => handleFailure(apiUrl));
+        return;
       }
+      if (stage === "api") {
+        stage = "speech";
+        // 降级使用 Web SpeechSynthesis，锁定英音 Sonia / en-GB
+        if (typeof window !== "undefined" && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-GB";
+          u.rate = rate.includes("-") ? 0.82 : 0.9;
+          const voices = window.speechSynthesis.getVoices();
+          const v =
+            voices.find((vo) => vo.name.toLowerCase().includes("sonia")) ||
+            voices.find(
+              (vo) =>
+                vo.lang.toLowerCase() === "en-gb" &&
+                (vo.name.includes("Natural") ||
+                  vo.name.includes("George") ||
+                  vo.name.includes("Hazel") ||
+                  vo.name.includes("Susan"))
+            ) ||
+            voices.find((vo) => vo.lang.toLowerCase().startsWith("en-gb")) ||
+            voices.find((vo) => vo.lang.startsWith("en"));
+          if (v) u.voice = v;
+          u.onend = cleanup;
+          u.onerror = cleanup;
+          window.speechSynthesis.speak(u);
+        } else {
+          cleanup();
+        }
+        return;
+      }
+      cleanup();
     };
 
-    audio.play().catch(() => {
-      if (started) { cleanup(); return; }
-      if (finished || currentStandardTtsAudio !== audio) {
-        cleanup();
-        return;
-      }
-      audio.onerror(null as any);
-    });
+    audio.onerror = () => handleFailure(audio.currentSrc || audio.src);
+    const firstSrc = staticUrl || apiUrl;
+    audio.play().catch(() => handleFailure(firstSrc));
   });
 };

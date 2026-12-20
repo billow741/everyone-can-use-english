@@ -24,6 +24,7 @@ import {
   Volume2Icon,
 } from "lucide-react";
 import quizPilotData from "./oxford-quiz-pilot.json";
+import { playSingleAudio } from "./single-voice";
 
 /* ================= 通用类型（结构化，避免与 stories.tsx 循环依赖） ================= */
 
@@ -565,11 +566,11 @@ export const OxfordPlacementDialog = ({
 
   const playDemo = (sentence: string) => {
     try {
-      if (audioRef.current) audioRef.current.pause();
       const url = `https://app.sunnybridge.qzz.io/api/ai/tts?text=${encodeURIComponent(sentence)}&voice=en-GB-SoniaNeural&rate=-5%`;
-      const audio = new Audio(url);
+      const audio = playSingleAudio(url, {
+        onError: () => toast.info("示范音播放失败，请检查网络后重试"),
+      });
       audioRef.current = audio;
-      audio.play().catch(() => toast.info("示范音播放失败，请检查网络后重试"));
     } catch (_) {
       toast.info("示范音播放失败，请检查网络后重试");
     }

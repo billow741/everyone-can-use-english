@@ -20,6 +20,7 @@ import {
   getWordPhonetics,
   playStandardTts,
 } from "@renderer/lib/phonetics-coach";
+import { claimVoice, releaseVoice } from "@renderer/lib/single-voice";
 import {
   analyzeAssessmentWords,
   WORD_PASS_THRESHOLD,
@@ -135,15 +136,31 @@ export const PronunciationDiagnosticDetail = (props: {
     setPlayingSentence(true);
     if (isNativeAudio) {
       const audio = new Audio(effectiveTeacherAudio);
-      audio.onended = () => setPlayingSentence(false);
-      audio.onerror = () => {
+      let started = false;
+      let fallbackDone = false;
+      const doFallback = () => {
+        if (fallbackDone || started || audio.currentTime > 0.05) {
+          if (started) setPlayingSentence(false);
+          return;
+        }
+        fallbackDone = true;
+        releaseVoice(voiceToken);
         playStandardTts(referenceText, {
           rate: "-5%",
           voice: "en-GB-SoniaNeural",
           onEnd: () => setPlayingSentence(false),
         });
       };
-      audio.play().catch(() => setPlayingSentence(false));
+      const voiceToken = claimVoice(`diag-sentence|${effectiveTeacherAudio}`, () => {
+        try { audio.pause(); } catch {}
+        setPlayingSentence(false);
+      });
+      if (!voiceToken) { setPlayingSentence(false); return; }
+      audio.onplaying = () => { started = true; };
+      audio.ontimeupdate = () => { if (audio.currentTime > 0.05) started = true; };
+      audio.onended = () => { releaseVoice(voiceToken); setPlayingSentence(false); };
+      audio.onerror = doFallback;
+      audio.play().catch(doFallback);
     } else {
       await playStandardTts(referenceText, {
         rate: "-5%",

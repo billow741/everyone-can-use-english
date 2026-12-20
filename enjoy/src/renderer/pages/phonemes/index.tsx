@@ -39,6 +39,7 @@ import {
 } from "@renderer/components/pronunciation-assessments/articulatory-tongue-visualizer";
 import ParentDashboardSection from "@renderer/components/phonics/parent-dashboard-section";
 import { getPhonemeUserId, getPhonemeAuthHeaders } from "@renderer/lib/phoneme-cloud-sync";
+import { playSingleAudio } from "@renderer/lib/single-voice";
 import {
   EVIDENCE_STAR_MIN_ATTEMPTS,
   EVIDENCE_STAR_MAX_ERROR_RATE,
@@ -289,23 +290,18 @@ export default function PhonemesIndex() {
       CLASSIC_3D_FILES[item.ipaSlug];
 
     if (audioFile) {
-      const audio = new Audio(`/assets/phonetics-3d/audio/${audioFile}.mp3`);
+      const audio = playSingleAudio(`/assets/phonetics-3d/audio/${audioFile}.mp3`, {
+        onEnded: () => {
+          entryAudioRef.current = null;
+          setPlayingAnchorId(null);
+          currentAudioRef.current = null;
+        },
+        onError: () => setPlayingAnchorId(null),
+        onStopped: () => setPlayingAnchorId(null),
+      });
       currentAudioRef.current = audio;
       entryAudioRef.current = audio;
-
-      audio.onended = () => {
-        entryAudioRef.current = null;
-        setPlayingAnchorId(null);
-        currentAudioRef.current = null;
-      };
-
-      audio.onerror = () => {
-        setPlayingAnchorId(null);
-      };
-
-      audio.play().catch(() => {
-        setPlayingAnchorId(null);
-      });
+      if (!audio) setPlayingAnchorId(null);
     } else {
       playPhonemeSound(item.ipaSymbol, {
         onEnd: () => setPlayingAnchorId(null),

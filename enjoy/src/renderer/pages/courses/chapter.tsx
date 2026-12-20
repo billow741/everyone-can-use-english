@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState, useRef } from "react";
+import { playSingleAudio, stopCurrentVoice } from "@renderer/lib/single-voice";
 import { Link, useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { AppSettingsProviderContext, CourseProvider } from "@renderer/context";
 import {
@@ -122,23 +123,23 @@ export default () => {
 
   // 音频播放逻辑
   const playAudio = (url: string, id: string, onEnded?: () => void) => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
-    const a = new Audio(url);
-    a.playbackRate = audioSpeed;
-    audioRef.current = a;
     setPlayingId(id);
-
-    a.play().catch(() => setPlayingId(null));
-    a.onended = () => {
-      setPlayingId(null);
-      onEnded?.();
-    };
-    a.onerror = () => setPlayingId(null);
+    const a = playSingleAudio(url, {
+      key: `course|${id}|${url}`,
+      playbackRate: audioSpeed,
+      onEnded: () => {
+        setPlayingId(null);
+        onEnded?.();
+      },
+      onError: () => setPlayingId(null),
+      onStopped: () => setPlayingId(null),
+    });
+    audioRef.current = a;
+    if (!a) setPlayingId(null);
   };
 
   const stopAudio = () => {
+    stopCurrentVoice();
     if (audioRef.current) {
       audioRef.current.pause();
     }

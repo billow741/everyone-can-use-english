@@ -17,6 +17,7 @@ import { useDailySentence } from "@renderer/lib/daily-sentence";
 import { useDailyLoop, recordDailyLoop, DAILY_LOOP_PASS_SCORE } from "@renderer/lib/daily-loop";
 import { useHomeContinueData } from "@renderer/lib/home-continue";
 import { getAccountUsername } from "@renderer/lib/account-auth-service";
+import { playSingleAudio } from "@renderer/lib/single-voice";
 
 export default function Home() {
   const isDesktop = useIsDesktop();
@@ -153,7 +154,7 @@ export default function Home() {
           {dailySentence.translation && <p className="mt-1.5 text-[13px] text-[#4E6B69] dark:text-slate-400">{dailySentence.translation}</p>}
           <div className="mt-3.5 flex gap-2.5">
             <button type="button" aria-label="听原声" data-testid="mobile-today-sentence-play"
-              onClick={() => { if (dailySentence.audioUrl) { const a = new Audio(dailySentence.audioUrl); a.play().catch(() => {}); } }}
+              onClick={() => { if (dailySentence.audioUrl) playSingleAudio(dailySentence.audioUrl); }}
               className="flex size-[46px] shrink-0 items-center justify-center rounded-full border border-[#F3DFAE] bg-white text-[#D97A16] cursor-pointer">
               <PlayIcon className="size-5" />
             </button>

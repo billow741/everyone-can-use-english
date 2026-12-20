@@ -1,4 +1,5 @@
 import { Button } from "@renderer/components/ui";
+import { playSingleAudio } from "@renderer/lib/single-voice";
 import { useCamdict } from "@renderer/hooks";
 import { Volume2Icon } from "lucide-react";
 import { t } from "i18next";
@@ -39,8 +40,7 @@ export const CamdictLookupResult = (props: { word: string }) => {
                           size="icon"
                           className="rounded-full p-0 w-6 h-6"
                           onClick={() => {
-                            const audio = new Audio(pron.audio);
-                            audio.play();
+                            playSingleAudio(pron.audio);
                           }}
                         >
                           <Volume2Icon className="w-4 h-4" />

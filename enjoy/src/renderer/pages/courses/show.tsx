@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
+import { playSingleAudio, stopCurrentVoice } from "@renderer/lib/single-voice";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { AppSettingsProviderContext } from "@renderer/context";
 import {
@@ -79,14 +80,17 @@ export default () => {
 
   const handlePlayAudio = (url: string) => {
     if (playingAudio === url) {
+      stopCurrentVoice();
       setPlayingAudio(null);
       return;
     }
-    const a = new Audio(url);
     setPlayingAudio(url);
-    a.play().catch(() => setPlayingAudio(null));
-    a.onended = () => setPlayingAudio(null);
-    a.onerror = () => setPlayingAudio(null);
+    const a = playSingleAudio(url, {
+      onEnded: () => setPlayingAudio(null),
+      onError: () => setPlayingAudio(null),
+      onStopped: () => setPlayingAudio(null),
+    });
+    if (!a) setPlayingAudio(null);
   };
 
   if (loading) {

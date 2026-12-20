@@ -1,4 +1,6 @@
 import { Fragment, useState, useContext, useRef, useEffect, useLayoutEffect, useMemo, useCallback, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { playStandardTts } from "@renderer/lib/phonetics-coach";
+import { playSingleAudio } from "@renderer/lib/single-voice";
 import {
   Button,
   Badge,
@@ -1873,25 +1875,28 @@ export default () => {
       url = `https://app.sunnybridge.qzz.io/api/ai/tts?text=${encodeURIComponent(clean)}&voice=en-GB-SoniaNeural&rate=-5%`;
     }
 
-    const audio = new Audio(url);
-    pageAudioRef.current = audio;
     setPageAudioPlaying(true);
     setPlayingPageNum(pageObj.page);
-
-    audio.onended = () => {
-      setPageAudioPlaying(false);
-      setPlayingPageNum(null);
-    };
-    audio.onerror = (e) => {
-      console.warn("TTS audio load error:", e);
-      setPageAudioPlaying(false);
-      setPlayingPageNum(null);
-    };
-    audio.play().catch((err) => {
-      console.warn("TTS audio play error:", err);
-      setPageAudioPlaying(false);
-      setPlayingPageNum(null);
+    const audio = playSingleAudio(url, {
+      key: `story-page|${url}`,
+      onEnded: () => {
+        setPageAudioPlaying(false);
+        setPlayingPageNum(null);
+      },
+      onError: () => {
+        setPageAudioPlaying(false);
+        setPlayingPageNum(null);
+      },
+      onStopped: () => {
+        setPageAudioPlaying(false);
+        setPlayingPageNum(null);
+      },
     });
+    pageAudioRef.current = audio;
+    if (!audio) {
+      setPageAudioPlaying(false);
+      setPlayingPageNum(null);
+    }
   };
 
   // 连读时间区间同步逻辑（匹配 [audioStart, audioEnd)，未匹配或 "0" 不乱跳）
@@ -2683,16 +2688,10 @@ export default () => {
   // Azure TTS 单词发音
   const playWordPronunciation = (cleanWord: string) => {
     if (!cleanWord) return;
-    try {
-      if (wordAudioRef.current) {
-        wordAudioRef.current.pause();
-        wordAudioRef.current = null;
-      }
-      const ttsUrl = `https://app.sunnybridge.qzz.io/api/ai/tts?text=${encodeURIComponent(cleanWord)}&voice=en-GB-SoniaNeural`;
-      const audio = new Audio(ttsUrl);
-      wordAudioRef.current = audio;
-      audio.play().catch(() => {});
-    } catch (_) {}
+    // 点词发音统一走 playStandardTts（单声互斥），不再与整页/整本原声叠播
+    if (pageAudioRef.current) { pageAudioRef.current.pause(); pageAudioRef.current = null; setPageAudioPlaying(false); setPlayingPageNum(null); }
+    if (fullAudioRef.current && !fullAudioRef.current.paused) { fullAudioRef.current.pause(); setFullAudioPlaying(false); }
+    playStandardTts(cleanWord, { voice: "en-GB-SoniaNeural", rate: "-5%" }).catch(() => {});
   };
 
   // 记录本册查词次数 +1

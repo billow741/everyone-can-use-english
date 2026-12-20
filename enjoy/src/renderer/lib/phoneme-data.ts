@@ -1,6 +1,8 @@
 // 阳光桥少儿英语 · 39 国际音标全景数据库
 // 包含 39 个核心音标元数据、分类群组、三步黄金口诀、例词库与最小对立体 (Minimal Pairs)
 
+import { claimVoice, releaseVoice } from "./single-voice";
+
 export type PhonemeGroupKey =
   | "all"
   | "monophthongs"
@@ -6981,8 +6983,10 @@ export const playPhonemeSound = (
       } catch (e) {}
     }
 
+    let voiceToken: ReturnType<typeof claimVoice> = null;
     const cleanup = () => {
-      activePhonemeAudio = null;
+      if (activePhonemeAudio && voiceToken) activePhonemeAudio = null;
+      releaseVoice(voiceToken);
       options?.onEnd?.();
       resolve();
     };
@@ -7021,6 +7025,11 @@ export const playPhonemeSound = (
         audio.muted = options.muted;
       }
       activePhonemeAudio = audio;
+      voiceToken = claimVoice(`phoneme|${audioUrl}`, () => {
+        try { audio.pause(); } catch {}
+        cleanup();
+      });
+      if (!voiceToken) { cleanup(); return; }
       audio.onended = cleanup;
       audio.onerror = () => cleanup();
       audio.play().catch(() => cleanup());

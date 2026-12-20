@@ -5,6 +5,7 @@ import { Button, toast } from "@renderer/components/ui";
 import { useDailyLoop, recordDailyLoop, DAILY_LOOP_PASS_SCORE } from "@renderer/lib/daily-loop";
 import { useDailySentence } from "@renderer/lib/daily-sentence";
 import { playStandardTts } from "@renderer/lib/phonetics-coach";
+import { claimVoice, releaseVoice } from "@renderer/lib/single-voice";
 import {
   RotateCwIcon,
   Volume2Icon,
@@ -45,6 +46,7 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
   } = useDailySentence();
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const voiceTokenRef = useRef<ReturnType<typeof claimVoice>>(null);
   const stopAudio = () => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -52,6 +54,8 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
       audioRef.current.load();
       audioRef.current = null;
     }
+    releaseVoice(voiceTokenRef.current);
+    voiceTokenRef.current = null;
     setIsPlaying(false);
   };
   // 换一句/卸载时停掉上一句原声，避免旧音频串到新句上
@@ -68,9 +72,26 @@ export const SunnyBridgeDailySentence: React.FC<SunnyBridgeDailySentenceProps> =
       const audio = new Audio(currentSentence.audioUrl);
       audioRef.current = audio;
       setIsPlaying(true);
+      let started = false;
+      let fallbackDone = false;
+      const doFallback = () => {
+        // onerror 与 play().catch 双触发只回落一次；已出声绝不回落第二声
+        if (fallbackDone || started || audio.currentTime > 0.05) {
+          if (started && audioRef.current === audio) stopAudio();
+          return;
+        }
+        fallbackDone = true;
+        releaseVoice(voiceTokenRef.current);
+        voiceTokenRef.current = null;
+        if (audioRef.current === audio) fallbackSpeech();
+      };
+      voiceTokenRef.current = claimVoice(`daily|${currentSentence.audioUrl}`, () => stopAudio());
+      if (!voiceTokenRef.current) { setIsPlaying(false); return; }
+      audio.onplaying = () => { started = true; };
+      audio.ontimeupdate = () => { if (audio.currentTime > 0.05) started = true; };
       audio.onended = () => { if (audioRef.current === audio) stopAudio(); };
-      audio.onerror = () => { if (audioRef.current === audio) fallbackSpeech(); };
-      audio.play().catch(() => { if (audioRef.current === audio) fallbackSpeech(); });
+      audio.onerror = doFallback;
+      audio.play().catch(doFallback);
     } else {
       fallbackSpeech();
     }
