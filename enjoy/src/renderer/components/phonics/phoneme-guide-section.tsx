@@ -116,7 +116,7 @@ export function PhonemeLinkageCard({ anchor }: { anchor: PhonicsAnchorItem }) {
           {/* 🔗 与 1236 拼读练习词库联动推荐专区 */}
           <div className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-card border border-[#D3E4DE] shadow-none">
             <h3 className="text-sm font-black text-[#123B3C] dark:text-foreground mb-3">
-              对应练习词推荐
+              练习词
             </h3>
             {/* 联动单词积木卡片列表 */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -163,7 +163,7 @@ export function PhonemeLinkageCard({ anchor }: { anchor: PhonicsAnchorItem }) {
 
               {decodableWords.length === 0 && (
                 <div className="col-span-full py-8 text-center text-xs text-[#4E6B69] font-semibold">
-                  正在加载关联的 1,236 练习词库数据...
+                  加载中…
                 </div>
               )}
             </div>

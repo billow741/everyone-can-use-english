@@ -374,16 +374,10 @@ export const PhonemeSpellingPartnersSection: React.FC<PhonemeSpellingPartnersSec
           </span>
           <div>
             <h2 className="text-base font-black text-[#123B3C] dark:text-foreground">
-              常见拼写组合
+              拼写组合
             </h2>
-            <p className="hidden sm:block text-xs text-[#4E6B69] dark:text-muted-foreground">
-              发 {phonemeSymbol} 时常见的字母组合，点字母听纯音，点例词听整词。
-            </p>
           </div>
         </div>
-        <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE] text-xs font-bold self-start sm:self-auto shrink-0">
-          共 {partners.length} 种常见拼法
-        </span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -416,11 +410,6 @@ export const PhonemeSpellingPartnersSection: React.FC<PhonemeSpellingPartnersSec
                     explicitGrapheme={item.grapheme}
                   />
                 </div>
-                {item.note && (
-                  <div className="text-[11px] text-[#4E6B69] dark:text-muted-foreground truncate">
-                    {item.note}
-                  </div>
-                )}
               </div>
 
               <button

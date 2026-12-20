@@ -268,18 +268,9 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       >
         <Mic className="size-5 shrink-0 text-primary" strokeWidth={2} />
         <span className="name">发音纠错</span>
-        <span
-          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-            todayPronCount > 0
-              ? "bg-[#F2A93B]/15 text-[#96690A] border-[#F2A93B]/35"
-              : "bg-[#E7F2EF] text-[#0A5E5D] border-[#D3E4DE]"
-          }`}
-        >
-          {todayPronCount > 0 ? `今日 ${todayPronCount} 次` : "AI 纠错"}
-        </span>
+        {todayPronCount > 0 && (<span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-[#F2A93B]/15 text-[#96690A] border-[#F2A93B]/35 tabular-nums">{todayPronCount}</span>)}
       </Link>
 
-      <div className="sb-nav-label">学习资源</div>
       <Link
         to="/phonics/alphabet-song"
         className={`sb-nav-item ${currentTab === "phonemes" ? "active" : ""}`}
@@ -343,8 +334,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         <span className="name">英美漫游</span>
         <span className="lv sb-lv-a2">A2–B1</span>
       </Link>
-
-      <div className="sb-nav-label">工具</div>
       <Link
         to="/vocabulary"
         className={`sb-nav-item ${currentTab === "vocabulary" ? "active" : ""}`}
@@ -364,23 +353,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       <div className="spacer" />
 
       {!isCollapsed && (
-        <>
-          {/* 底部敢敢辅导横幅 / 推广卡 */}
-          <div className="mt-1.5 px-3 py-2 rounded-[14px] bg-[#F3FAF8] border border-[#D3E4DE] text-left select-none">
-            <div className="flex items-baseline justify-between gap-2 mb-0.5">
-              <div className="text-xs font-bold text-[#0A5E5D]">
-                敢敢专属伴学
-              </div>
-              <div className="text-[10px] text-ink-muted">
-                SunnyBridge 课后巩固
-              </div>
-            </div>
-            <p className="text-[11px] text-muted-foreground leading-snug">
-              每天 15 分钟，持续练好英语发音。
-            </p>
-          </div>
-
-          {/* 预约外教试听：次级描边入口，仅游客可见，正式学员态隐藏 */}
+        <>{/* 预约外教试听：次级描边入口，仅游客可见，正式学员态隐藏 */}
           {isGuest && (
             <button
               type="button"
@@ -398,7 +371,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
             <h3>本周学习</h3>
             {hasProgress ? (
               <>
-                <p>已坚持 <span className="tabular-nums">{activeCount}</span> 天 · 保持节奏！</p>
+                <p><span className="tabular-nums">{activeCount}</span> 天</p>
                 <div className="sb-week-dots">
                   {days.map((act, i) => (
                     <i key={i} className={act ? "" : "off"} />
@@ -407,7 +380,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
               </>
             ) : (
               <>
-                <p>今天开启第 1 步 · 完成 1 节即点亮今日</p>
                 <div className="sb-week-dots">
                   {days.map((_, i) => (
                     <i key={i} className="off" />
@@ -436,7 +408,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                 <span className="who truncate">{displayName}</span>
                 <span className="sb-user-sub">
                   <Award className="size-3 shrink-0" strokeWidth={2.2} />
-                  我的成就 · 本周学习 {activeCount} 天
+                  {activeCount} 天
                 </span>
               </span>
             )}

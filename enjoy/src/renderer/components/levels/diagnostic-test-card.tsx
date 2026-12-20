@@ -47,39 +47,22 @@ export const DiagnosticTestCard: React.FC<DiagnosticTestCardProps> = ({
         } border-[#D3E4DE] bg-white dark:bg-slate-900/50 p-4 sm:p-5 transition-all hover:border-[#0F7B7A] shadow-none cursor-pointer card-hover-lift ${className}`}
       >
         <div className="w-full">
-          <div className="flex items-center justify-between gap-1.5 flex-wrap mb-3">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#E7F2EF] dark:bg-slate-800 border border-[#D3E4DE] px-2.5 py-0.5 text-[10px] font-black text-[#123B3C] dark:text-slate-200 whitespace-nowrap shrink-0">
-              <StethoscopeIcon className="size-3 text-[#0F7B7A] shrink-0" />
-              <span>第 1 课 · 诊断</span>
-            </span>
-            <span
-              data-testid={isLive ? "diagnostic-live-badge" : "diagnostic-preparing-badge"}
-              className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#F2A93B]/15 border border-[#F2A93B]/40 text-[10px] font-black text-[#96690A] dark:text-amber-300 whitespace-nowrap shrink-0"
-            >
-              {isLive ? (lastResult ? "已测" : "可测") : "筹备中"}
-            </span>
-          </div>
-
           <div className="flex items-center gap-3 my-2">
             <div className="size-10 sm:size-11 rounded-[8px] bg-[#E7F2EF] dark:bg-slate-800 border border-[#D3E4DE] flex items-center justify-center text-[#0F7B7A] shrink-0">
               <StethoscopeIcon className="size-5" />
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-black text-[#123B3C] dark:text-slate-100 leading-snug">
-                {levelCode} 级别诊断测
+                {levelCode} 诊断测
               </h3>
-              <p className="text-xs text-[#4E6B69] dark:text-muted-foreground mt-0.5 leading-snug">
-                {isLive && lastResult
-                  ? `上次结论：${lastResult.recommendation}`
-                  : "专属发音与朗读能力诊断，只测不锁"}
-              </p>
+              {isLive && lastResult && (<p className="text-xs text-[#4E6B69] mt-0.5">{lastResult.recommendation}</p>)}
             </div>
           </div>
         </div>
 
         <div className="w-full mt-3 pt-2.5 border-t border-[#D3E4DE] dark:border-slate-800 flex items-center justify-between text-xs font-black text-[#96690A] dark:text-amber-300">
           <span className="whitespace-nowrap">
-            {isLive ? (lastResult ? "再测一次" : "开始诊断") : "内容分批上线"}
+            {isLive ? (lastResult ? "再测一次" : "开始诊断") : "筹备中"}
           </span>
           <ChevronRightIcon className="size-4 shrink-0 group-hover:translate-x-0.5 transition-transform" />
         </div>

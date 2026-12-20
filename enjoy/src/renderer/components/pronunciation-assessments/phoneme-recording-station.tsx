@@ -281,37 +281,10 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
 
   return (
     <Card className="rounded-[20px] border-[#D3E4DE] bg-white dark:bg-card shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] overflow-hidden">
-      <CardHeader className="hidden sm:block bg-[#E7F2EF]/60 dark:bg-slate-900/50 pb-3.5 border-b border-[#D3E4DE]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="size-8 rounded-[10px] bg-[#0F7B7A] text-white flex items-center justify-center text-sm font-black shadow-xs">
-              <MicIcon className="size-4" />
-            </span>
-            <div>
-              <CardTitle className="text-base sm:text-lg font-black text-[#123B3C] dark:text-foreground">
-                第 2 步 · 跟读录音与即时反馈
-              </CardTitle>
-              <p className="text-xs text-[#4E6B69] dark:text-muted-foreground mt-0.5">
-                选单音或例词，点开始录音跟着读，系统即时给出反馈
-              </p>
-            </div>
-          </div>
-          <Badge
-            variant="outline"
-            className="text-xs font-mono border-[#D3E4DE] bg-white text-[#0A5E5D] dark:text-emerald-300 self-start sm:self-auto"
-          >
-            真人发音比对
-          </Badge>
-        </div>
-      </CardHeader>
 
       <CardContent className="pt-4 sm:pt-5 pb-5 sm:pb-6 space-y-4 sm:space-y-5">
         {/* 1. 目标选择 Chip 栏（触控热区 >= 44px） */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="hidden sm:flex text-xs font-bold text-[#4E6B69] shrink-0 mr-1 items-center gap-1">
-            <FlameIcon className="size-3.5 text-[#96690A]" />
-            选择跟读目标：
-          </span>
           {combinedTargets.map((item, idx) => {
             const isSelected = item.word === currentTarget.word;
             return (
@@ -326,11 +299,6 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
                 }`}
               >
                 <span>{item.label}</span>
-                {item.translation && (
-                  <span className={`hidden sm:inline text-[10px] ${isSelected ? "text-white/90" : "text-[#4E6B69]"}`}>
-                    ({item.translation})
-                  </span>
-                )}
               </button>
             );
           })}
@@ -341,7 +309,7 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
               <Input
                 value={customInputText}
                 onChange={(e) => setCustomInputText(e.target.value)}
-                placeholder="输入发音/单词 (如 tr, train...)"
+                placeholder="输入单词"
                 autoFocus
                 className="h-11 w-44 text-base sm:text-xs rounded-[12px] px-3 bg-white border-[#0F7B7A]"
               />
@@ -384,15 +352,6 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
                 <span className="text-[10px] text-white/80">{currentTarget.ipa}</span>
               </div>
               <div>
-                <div className="hidden sm:block text-xs text-white/75">当前跟读目标</div>
-                <div className="hidden sm:flex text-sm font-bold text-white items-center gap-2 mt-0.5">
-                  <span>{currentTarget.label}</span>
-                  {currentTarget.translation && (
-                    <Badge variant="secondary" className="hidden sm:inline-flex text-[10px] px-1.5 py-0 bg-white/15 text-white border-white/20">
-                      {currentTarget.translation}
-                    </Badge>
-                  )}
-                </div>
                 <button
                   type="button"
                   onClick={handlePlayStandard}

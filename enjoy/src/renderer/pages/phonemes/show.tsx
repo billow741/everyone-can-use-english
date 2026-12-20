@@ -245,7 +245,6 @@ export default function PhonemeShow() {
                 <span className="font-bold text-[#96690A] dark:text-amber-300 font-mono">
                   {currentPhoneme.symbol}
                 </span>
-                <span className="hidden sm:inline text-[#4E6B69] ml-1">({currentPhoneme.category})</span>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -253,29 +252,7 @@ export default function PhonemeShow() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 sm:flex-wrap justify-end shrink-0">
-          <div className="hidden sm:flex items-center gap-1.5 mr-1">
-            <Link
-              to={`/phonemes/${prev.slug}`}
-              className="min-h-[44px] px-3 rounded-[10px] border border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] text-[#123B3C] text-xs font-bold inline-flex items-center gap-1"
-            >
-              <ArrowLeftIcon className="size-3.5" />
-              <span>{prev.symbol}</span>
-            </Link>
-            <Link
-              to={`/phonemes/${next.slug}`}
-              className="min-h-[44px] px-3 rounded-[10px] border border-[#D3E4DE] bg-[#F3FAF8] hover:bg-[#E7F2EF] text-[#123B3C] text-xs font-bold inline-flex items-center gap-1"
-            >
-              <span>{next.symbol}</span>
-              <ArrowRightIcon className="size-3.5" />
-            </Link>
-          </div>
-
-          <span className="sm:hidden">
-            <PhonemeSyncPill compact isSyncing={isSyncing} isOnline={isOnline} onClick={handleManualSync} />
-          </span>
-          <span className="hidden sm:inline-flex">
-            <PhonemeSyncPill isSyncing={isSyncing} isOnline={isOnline} onClick={handleManualSync} />
-          </span>
+          <PhonemeSyncPill compact isSyncing={isSyncing} isOnline={isOnline} onClick={handleManualSync} />
 
           {guideAnchor && (
           <Button
@@ -290,7 +267,6 @@ export default function PhonemeShow() {
             }`}
           >
             <StarIcon className={`size-4 sm:size-3.5 ${isMastered ? "fill-[#F2A93B] text-[#F2A93B]" : ""}`} />
-            <span className="hidden sm:inline">{isMastered ? "自评已标" : "标记自评"}</span>
           </Button>
           )}
         </div>
@@ -325,43 +301,18 @@ export default function PhonemeShow() {
             )}
 
             <div className="space-y-1.5 min-w-0">
-              <div className="hidden sm:flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E7F2EF] border border-[#D3E4DE] text-[#0A5E5D] text-xs font-black">
-                  <EarIcon className="size-3.5" />
-                  <span>第 1 步 · 听纯音与例词</span>
-                </span>
-                <Badge
-                  variant="outline"
-                  className="text-xs font-bold bg-[#E7F2EF] text-[#0A5E5D] border-[#D3E4DE] dark:bg-slate-800 dark:text-emerald-300"
-                >
-                  {currentPhoneme.groupName.includes(currentPhoneme.category)
-                    ? currentPhoneme.groupName
-                    : `${currentPhoneme.groupName} · ${currentPhoneme.category}`}
-                </Badge>
-                <Badge
-                  variant="outline"
-                  className="text-xs font-semibold bg-[#F3FAF8] text-[#123B3C] border-[#D3E4DE] dark:bg-slate-800 dark:text-slate-200"
-                >
-                  {currentPhoneme.voiced ? "声带振动（浊音）" : "声带不振（清音）"}
-                </Badge>
-              </div>
-
               <div className="flex items-baseline gap-2.5 flex-wrap">
                 <h1 className="text-2xl sm:text-3xl font-black text-[#123B3C] dark:text-foreground font-mono">
                   {currentPhoneme.symbol}
                 </h1>
                 {displayAnchor && (
                   <span className="text-sm sm:text-base font-bold text-[#4E6B69]">
-                    <span className="hidden sm:inline">代表字母 </span><strong className="text-[#123B3C] dark:text-foreground font-sans">{displayAnchor.letter}</strong>
+                    <strong className="text-[#123B3C] dark:text-foreground font-sans">{displayAnchor.letter}</strong>
                     {" · "}
-                    {displayAnchor.anchorWord}<span className="hidden sm:inline"> ({displayAnchor.anchorZh})</span>
+                    {displayAnchor.anchorWord}
                   </span>
                 )}
               </div>
-
-              <p className="hidden sm:block text-xs sm:text-sm text-[#4E6B69] dark:text-muted-foreground leading-relaxed">
-                {currentPhoneme.chineseExplanation}
-              </p>
             </div>
           </div>
 
@@ -388,9 +339,6 @@ export default function PhonemeShow() {
           {/* 核心示范词 */}
           <div className="lg:col-span-5 rounded-[14px] bg-[#F3FAF8] dark:bg-slate-900/60 border border-[#D3E4DE] p-3.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="hidden sm:block text-[11px] font-bold text-[#4E6B69] uppercase tracking-wide">
-                核心示范词（目标字母已高亮）
-              </div>
               <div className="flex items-baseline gap-2 flex-wrap mt-1">
                 <HighlightTargetLetters
                   word={currentPhoneme.sampleWord}
@@ -422,14 +370,13 @@ export default function PhonemeShow() {
               }`}
             >
               <Volume2Icon className="size-4" />
-              <span className="hidden sm:inline">听示范词</span>
             </button>
           </div>
 
           {/* 常用例词快听条 */}
           <div className="lg:col-span-7 rounded-[14px] bg-[#F3FAF8] dark:bg-slate-900/60 border border-[#D3E4DE] p-3.5">
             <div className="text-[11px] font-bold text-[#4E6B69] mb-2">
-              <span className="sm:hidden">例词</span><span className="hidden sm:inline">常用例词快听（点词听发音）</span>
+              例词
             </div>
             <div className="flex flex-wrap gap-2">
               {(currentPhoneme.practiceWords || []).map((pw) => {
@@ -494,15 +441,6 @@ export default function PhonemeShow() {
       {/* 次级区块 · 看（发音动画工作台降为次级，工程术语收进内部展开层）     */}
       {/* ================================================================ */}
       <section data-testid="phoneme-step-watch" className={`${step !== 3 ? "max-sm:hidden" : ""} space-y-2`}>
-        <div className="hidden sm:flex items-center gap-2 px-1">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E7F2EF] border border-[#D3E4DE] text-[#0A5E5D] text-xs font-black">
-            <EyeIcon className="size-3.5" />
-            <span>第 3 步 · 看口型与舌位</span>
-          </span>
-          <span className="text-xs text-[#4E6B69]">
-            查看口型与舌位示范
-          </span>
-        </div>
         <ArticulatoryTongueVisualizer
           phoneme={currentPhoneme.id}
           word={currentPhoneme.sampleWord}
@@ -529,19 +467,10 @@ export default function PhonemeShow() {
                 </span>
                 <div>
                   <CardTitle className="text-base sm:text-lg font-black text-[#123B3C] dark:text-foreground">
-                    <span className="sm:hidden">代表词</span><span className="hidden sm:inline">3 个代表词拼读拆解</span>
+                    代表词
                   </CardTitle>
-                  <p className="hidden sm:block text-xs text-[#4E6B69] mt-0.5">
-                    点字母块听纯音，点「整词」听连读
-                  </p>
                 </div>
               </div>
-              <Badge
-                variant="outline"
-                className="hidden sm:inline-flex text-xs font-mono border-[#D3E4DE] bg-white text-[#96690A] dark:text-amber-300 self-start sm:self-auto"
-              >
-                代表词拼读
-              </Badge>
             </div>
           </CardHeader>
           <CardContent className="pt-5 pb-6">
@@ -570,12 +499,6 @@ export default function PhonemeShow() {
                     </div>
 
                     <div className="mt-3.5 pt-3 border-t border-[#D3E4DE]">
-                      <div className="hidden sm:flex text-[11px] font-semibold text-[#4E6B69] mb-2 items-center justify-between">
-                        <span>音素拆解连读</span>
-                        <span className="text-[10px] text-[#96690A] font-mono font-bold">
-                          点击字母块试听
-                        </span>
-                      </div>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {bm.blocks.map((blk, kIdx) => {
                           const isTarget = blk.isTarget;
@@ -645,12 +568,6 @@ export default function PhonemeShow() {
                   </div>
 
                   <div className="pt-2">
-                    <div className="hidden sm:block p-2.5 rounded-[10px] bg-white dark:bg-slate-900/50 border border-[#D3E4DE] text-[11px] text-[#4E6B69] leading-relaxed">
-                      <span className="font-bold text-[#96690A] dark:text-amber-300 mr-1">
-                        拼读提示：
-                      </span>
-                      {bm.rule}
-                    </div>
                   </div>
                 </div>
               ))}

@@ -174,14 +174,8 @@ export default function ParentDashboardSection() {
     >
       <div className="flex items-center justify-between gap-2 flex-wrap px-3.5 py-2.5 rounded-[12px] bg-trust-blue text-white">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-bold text-white">学情报告摘要</span>
-          <span className="text-[11px] text-white/85 font-normal">
-            自评、证据、接触三轨分计，客观反映真实掌握度。
-          </span>
+          <span className="text-xs font-bold text-white">学习看板</span>
         </div>
-        <span className="text-[10px] px-2 py-0.5 rounded bg-white/15 text-white/95 whitespace-nowrap">
-          三轨分计
-        </span>
       </div>
 
       {/* 三轨分开计数 + 可拼读词（空态/有数据均分轨透明展示） */}
@@ -208,10 +202,6 @@ export default function ParentDashboardSection() {
           <div className="text-lg font-bold text-[#123B3C] font-mono tabular-nums mt-0.5">
             {evidenceLitCount} / 39
           </div>
-          <div className="text-[10px] text-[#4E6B69]">
-            ≥{EVIDENCE_STAR_MIN_ATTEMPTS}次且错误率≤50%
-            {evidenceInProgressCount > 0 ? ` · ${evidenceInProgressCount}音在练` : ""}
-          </div>
         </div>
 
         <div
@@ -222,35 +212,19 @@ export default function ParentDashboardSection() {
           <div className="text-lg font-bold text-[#123B3C] font-mono tabular-nums mt-0.5">
             {exposedPhonemeCount} / 39
           </div>
-          <div className="text-[10px] text-[#4E6B69]">
-            互动 {totalExposureInteractions} 次 · {exposedWordsCount} 词
-          </div>
         </div>
 
         <div
           data-testid="track-card-decodable"
           className="p-3 rounded-[12px] bg-trust-blue/5 border border-trust-blue/20 text-center"
         >
-          <div className="text-[11px] font-bold text-trust-blue">可拼读词量</div>
+          <div className="text-[11px] font-bold text-trust-blue">可拼读词</div>
           <div className="text-lg font-bold text-[#123B3C] font-mono tabular-nums mt-0.5">
             {decodableCount === null ? "…" : decodableCount}
           </div>
           
         </div>
       </div>
-
-      {/* 敢敢圆形头像落款 */}
-      <div className="pt-2 flex items-center justify-between gap-2 flex-wrap border-t border-[#D3E4DE] text-xs text-[#4E6B69]">
-        <div className="flex items-center gap-2">
-          <img
-            src="/assets/qiaobao_sunny240.png"
-            alt="敢敢"
-            className="size-6 rounded-full object-cover border border-[#D3E4DE]"
-          />
-          <span className="font-bold text-trust-blue">SunnyBridge 伴学指南</span>
-        </div>
-        
-      </div>
-    </div>
+</div>
   );
 }

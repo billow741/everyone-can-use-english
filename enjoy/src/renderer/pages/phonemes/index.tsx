@@ -476,12 +476,6 @@ export default function PhonemesIndex() {
             >
               学习看板 ↓
             </button>
-            <span>
-              当前分组：
-              <strong className="text-[#123B3C] dark:text-foreground ml-1">
-                {PHONICS_ISLAND_ZONES.find((z) => z.key === selectedZone)?.name} · 共 {filteredAnchors.length} 个音素
-              </strong>
-            </span>
           </div>
 
           {/* 实时搜索框 */}
@@ -490,7 +484,7 @@ export default function PhonemesIndex() {
             <Input
               type="text"
               aria-label="搜索音素、字母、单词或音标"
-              placeholder="搜字母、单词、音标或中文，如 cake / 短 a / θ"
+              placeholder="搜索"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 pr-11 h-11 text-base sm:text-xs rounded-[12px] bg-[#F3FAF8] dark:bg-background border-[#D3E4DE]"
@@ -673,16 +667,15 @@ export default function PhonemesIndex() {
 
 
       <div className="sm:hidden rounded-[16px] bg-white border border-[#D3E4DE] divide-y divide-[#D3E4DE]" data-testid="phoneme-bottom-entries">
-        <button type="button" data-testid="phoneme-entry-diagnostic" onClick={() => setBottomDiagOpen(true)} className="w-full min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">A0 诊断测 · 随时补做<span>›</span></button>
-        <button type="button" data-testid="phoneme-entry-extension" aria-expanded={showExtension} onClick={() => { const next = !showExtension; setShowExtension(next); if (next) scrollToSection("phoneme-extension"); }} className="w-full min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">扩展音 · 随查<span className={`transition-transform ${showExtension ? "rotate-90" : ""}`}>›</span></button>
+        <button type="button" data-testid="phoneme-entry-diagnostic" onClick={() => setBottomDiagOpen(true)} className="w-full min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">A0 诊断测<span>›</span></button>
+        <button type="button" data-testid="phoneme-entry-extension" aria-expanded={showExtension} onClick={() => { const next = !showExtension; setShowExtension(next); if (next) scrollToSection("phoneme-extension"); }} className="w-full min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">扩展音<span className={`transition-transform ${showExtension ? "rotate-90" : ""}`}>›</span></button>
         <button type="button" data-testid="phoneme-entry-dashboard" aria-expanded={showDashboard} onClick={() => { const next = !showDashboard; setShowDashboard(next); if (next) scrollToSection("parent-dashboard"); }} className="w-full min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">学习看板<span className={`transition-transform ${showDashboard ? "rotate-90" : ""}`}>›</span></button>
       </div>
 
       {/* 扩展区：查得到、不计亮点（字典评审 P1-1/P2-1/P2-2） */}
       <section id="phoneme-extension" data-testid="phoneme-extension" className={`${showExtension ? "block" : "hidden"} sm:block space-y-2.5 scroll-mt-4`}>
-        <div className="hidden sm:flex items-baseline gap-2 px-1 flex-wrap">
-          <h2 className="text-sm font-black text-[#123B3C] dark:text-foreground">扩展音 · 随查</h2>
-          <span className="text-[11px] text-[#4E6B69]">这几个音没有单独的卡，点开一样能查，不计亮点</span>
+        <div className="flex items-baseline gap-2 px-1 flex-wrap">
+          <h2 className="text-sm font-black text-[#123B3C] dark:text-foreground">扩展音</h2>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {EXTENSION_PHONEMES.map((ext) => (
@@ -696,14 +689,9 @@ export default function PhonemesIndex() {
                 <span className="text-lg font-black font-mono text-[#123B3C] dark:text-foreground">{ext.symbol}</span>
                 <span className="text-sm font-bold font-mono text-[#0A5E5D] dark:text-emerald-300">{ext.word}</span>
               </div>
-              <p className="text-[11px] text-[#4E6B69] mt-1 leading-snug">{ext.note}</p>
             </Link>
           ))}
         </div>
-        {/* 凡例一行（字典评审 P1-8） */}
-        <p className="hidden sm:block text-[11px] text-[#4E6B69] px-1 leading-relaxed">
-          凡例：音标按美音转写；卡片右上角黄点为自评（点按切换）、青点为练习达标，只计上方音素卡，扩展音不计。
-        </p>
       </section>
 
       {/* 学习看板（已并入本页，与 音素卡同一部分） */}
@@ -723,10 +711,9 @@ export default function PhonemesIndex() {
               </div>
             ))}
           </div>
-          <p className="mt-5 text-sm text-[#4E6B69]">只测不锁 · 结果用来看掌握情况</p>
           <div className="mt-auto space-y-3">
             <button type="button" data-testid="phoneme-diag-start" onClick={() => setDiagOpen(true)} className="w-full min-h-[52px] rounded-[14px] bg-[#F2A93B] text-[#123B3C] font-black">开始诊断</button>
-            <button type="button" data-testid="phoneme-diag-skip" onClick={dismissDiagIntro} className="w-full min-h-[52px] rounded-[14px] bg-white border border-[#D3E4DE] text-[#123B3C] font-black">先跳过，直接看音素卡</button>
+            <button type="button" data-testid="phoneme-diag-skip" onClick={dismissDiagIntro} className="w-full min-h-[52px] rounded-[14px] bg-white border border-[#D3E4DE] text-[#123B3C] font-black">先跳过</button>
           </div>
         </div>
       )}
