@@ -1,12 +1,4 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import {
-  AlertCircleIcon,
-  ArrowRightIcon,
-  CompassIcon,
-  MusicIcon,
-  LayersIcon,
-} from "lucide-react";
 import { PHONICS_ISLAND_39_ANCHORS } from "@renderer/lib/phoneme-anchors";
 import {
   getPhonemeMasteryMap,
@@ -24,19 +16,12 @@ import {
   EVIDENCE_STAR_MAX_ERROR_RATE,
 } from "@renderer/lib/level-registry";
 import {
-  RECOMMENDED_PHONEME_ORDER,
-  getTopRecommendedPhonemes,
-  isPhonemeLearnedOrLit,
-} from "@renderer/lib/phonics-route-config";
-import {
   getEvents,
   WORD_EXPOSURE_STORAGE_KEY,
 } from "@renderer/lib/learning-events";
 import { getClearCounts } from "@renderer/lib/clear-counts";
-import { PHONEME_COACHING_GUIDES } from "@renderer/lib/phonetics-coach";
 
 export default function ParentDashboardSection() {
-  const navigate = useNavigate();
   const [masteryMap, setMasteryMap] = useState<Record<string, boolean>>(() =>
     getPhonemeMasteryMap()
   );
@@ -99,10 +84,9 @@ export default function ParentDashboardSection() {
   const selfRatedCount = selfRatedAnchors.length;
 
   // 轨 2：证据计数（系统评测 ≥5 次且错误率 ≤50%）
-  const { evidenceLitCount, evidenceLitIds, evidenceInProgressCount } = useMemo(() => {
+  const { evidenceLitCount, evidenceInProgressCount } = useMemo(() => {
     let lit = 0;
     let inProg = 0;
-    const litSet = new Set<string>();
     for (const item of PHONICS_ISLAND_39_ANCHORS) {
       const cleanIpa = item.ipaSymbol.replace(/[\/\[\]]/g, "").toLowerCase().trim();
       const slug = (item.ipaSlug || "").toLowerCase().trim();
@@ -112,16 +96,12 @@ export default function ParentDashboardSection() {
       const errorRate = stat?.error_rate ?? 0;
       if (attempts >= EVIDENCE_STAR_MIN_ATTEMPTS && errorRate <= EVIDENCE_STAR_MAX_ERROR_RATE) {
         lit++;
-        litSet.add(id);
-        if (slug) litSet.add(slug);
-        if (cleanIpa) litSet.add(cleanIpa);
       } else if (attempts > 0) {
         inProg++;
       }
     }
     return {
       evidenceLitCount: lit,
-      evidenceLitIds: litSet,
       evidenceInProgressCount: inProg,
     };
   }, [evidenceMap]);
@@ -174,20 +154,6 @@ export default function ParentDashboardSection() {
     };
   }, [evidenceMap]);
 
-  // 按推荐顺序排列尚未学习（未自评且未证据达标）的音素
-  const pendingList = useMemo(() => {
-    const byId = new Map(PHONICS_ISLAND_39_ANCHORS.map((a) => [a.id, a]));
-    const ordered = RECOMMENDED_PHONEME_ORDER.map((id) => byId.get(id)).filter(
-      (a): a is NonNullable<typeof a> =>
-        Boolean(a) && !isPhonemeLearnedOrLit(a, masteryMap, evidenceLitIds)
-    );
-    return ordered;
-  }, [masteryMap, evidenceLitIds]);
-
-  const starterThree = useMemo(
-    () => getTopRecommendedPhonemes(3, masteryMap, evidenceLitIds),
-    [masteryMap, evidenceLitIds]
-  );
 
   useEffect(() => {
     let mounted = true;
@@ -200,10 +166,6 @@ export default function ParentDashboardSection() {
     };
   }, [selfRatedAnchors]);
 
-  const isEmptyState =
-    selfRatedCount === 0 &&
-    evidenceLitCount === 0 &&
-    exposedPhonemeCount === 0;
 
   return (
     <div
@@ -276,162 +238,6 @@ export default function ParentDashboardSection() {
           <div className="text-[10px] text-[#4E6B69]">按自评音素从 1,236 词库测算</div>
         </div>
       </div>
-
-      {isEmptyState ? (
-        <div
-          data-testid="parent-empty-coaching"
-          className="p-4 sm:p-5 rounded-[16px] bg-[#E7F2EF]/60 border border-[#D3E4DE] space-y-4 shadow-none"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 className="text-sm sm:text-base font-black text-[#123B3C] flex items-center gap-1.5">
-                <CompassIcon className="size-4 text-[#0F7B7A] shrink-0" />
-                <span>建议先练这 3 个音</span>
-              </h3>
-              <p className="text-xs text-[#4E6B69] mt-1 leading-relaxed">
-                当前暂无练习记录。按「短元音先行 + 高频起手音」先练熟这 3 个音，马上能拼出 at / sat 等真词：
-              </p>
-            </div>
-            <span className="text-[11px] font-bold text-[#0A5E5D] bg-white px-2.5 py-1 rounded-full border border-[#D3E4DE] self-start sm:self-auto whitespace-nowrap">
-              每日 8 分钟起步
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {starterThree.map((item, idx) => {
-              const cleanIpa = item.ipaSymbol.replace(/[\/\[\]]/g, "");
-              const guide =
-                PHONEME_COACHING_GUIDES[cleanIpa] ||
-                PHONEME_COACHING_GUIDES[item.ipaSlug] ||
-                PHONEME_COACHING_GUIDES[item.id];
-              const tip = guide?.tip || item.mnemonic;
-
-              return (
-                <Link
-                  key={item.id}
-                  to={`/phonemes/${item.ipaSlug}?anchor=${item.id}`}
-                  data-testid={`parent-starter-phoneme-${item.id}`}
-                  className="group rounded-[14px] bg-white border border-[#D3E4DE] hover:border-[#0F7B7A] p-3.5 flex flex-col justify-between gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-[#0F7B7A]"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE]">
-                        第 {idx + 1} 音
-                      </span>
-                      <span className="text-[11px] font-mono font-bold text-[#4E6B69]">
-                        {item.zoneName}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`size-12 rounded-[10px] bg-gradient-to-b ${item.colorBg} border border-[#D3E4DE] p-1 flex items-center justify-center shrink-0`}
-                      >
-                        <img
-                          src={item.imageUrl}
-                          alt={`${item.anchorWord} ${item.anchorZh}`}
-                          className="w-full h-full object-contain"
-                          loading="lazy"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-baseline gap-1.5 flex-wrap">
-                          <span className="text-xl font-black text-[#123B3C] leading-none">
-                            {item.letter}
-                          </span>
-                          <span className="text-xs font-mono font-black text-[#0A5E5D] bg-[#E7F2EF] px-1.5 py-0.5 rounded">
-                            {item.ipaSymbol}
-                          </span>
-                        </div>
-                        <div className="text-xs font-semibold text-[#4E6B69] truncate mt-1">
-                          {item.anchorWord} · {item.anchorZh}
-                        </div>
-                      </div>
-                    </div>
-
-                    <p className="text-[11px] text-[#4E6B69] leading-relaxed line-clamp-2">
-                      陪练要点：{tip}
-                    </p>
-                  </div>
-
-                  <div className="min-h-[44px] w-full px-3 py-2 rounded-[10px] bg-[#F2A93B] group-hover:bg-[#D69128] text-[#123B3C] text-xs font-black inline-flex items-center justify-center gap-1.5 transition-colors">
-                    <span>带孩子练 {item.letter}</span>
-                    <ArrowRightIcon className="size-3.5" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="pt-2 border-t border-[#D3E4DE] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-            <div className="text-[#4E6B69] leading-relaxed">
-              <strong className="text-[#123B3C]">练习 3 步：</strong>
-              听纯音模仿口型 → 跟读满 5 次达成证据星 → 去词族练习拼读巩固
-            </div>
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Link
-                to="/phonics/alphabet-song"
-                className="inline-flex items-center gap-1 min-h-[44px] px-3 py-2 rounded-[10px] bg-white hover:bg-[#F3FAF8] text-[#123B3C] border border-[#D3E4DE] font-bold text-xs"
-              >
-                <MusicIcon className="size-3.5 text-[#0F7B7A]" />
-                <span>先唱字母歌热身</span>
-              </Link>
-              <Link
-                to="/families"
-                className="inline-flex items-center gap-1 min-h-[44px] px-3 py-2 rounded-[10px] bg-white hover:bg-[#F3FAF8] text-[#123B3C] border border-[#D3E4DE] font-bold text-xs"
-              >
-                <LayersIcon className="size-3.5 text-[#0F7B7A]" />
-                <span>去词族练习</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="p-3.5 rounded-[14px] bg-white border border-[#D3E4DE]">
-          <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
-            <h3 className="text-xs font-black text-[#123B3C] flex items-center gap-1.5">
-              <AlertCircleIcon className="size-4 text-[#0F7B7A]" />
-              <span>
-                按推荐顺序待巩固音素 ({pendingList.length})
-              </span>
-            </h3>
-            <span className="text-[10px] text-[#4E6B69] font-semibold">
-              点标签直达音素详情 · 短元音与高频起手音排在前面
-            </span>
-          </div>
-
-          {pendingList.length === 0 ? (
-            <div className="p-4 rounded-[12px] bg-[#E7F2EF]/60 border border-[#D3E4DE] flex flex-col sm:flex-row items-center justify-between gap-3">
-              <span className="text-xs font-bold text-[#0A5E5D]">
-                39 个音素已全部完成自评或达标，可前往词族练习拼读巩固。
-              </span>
-              <Link
-                to="/families"
-                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
-              >
-                <span>去词族练习</span>
-                <ArrowRightIcon className="size-3.5" />
-              </Link>
-            </div>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {pendingList.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigate(`/phonemes/${item.ipaSlug}?anchor=${item.id}`)}
-                  className="min-h-[44px] px-3.5 py-2 text-xs font-mono font-bold tabular-nums bg-[#F3FAF8] hover:bg-[#E7F2EF] text-[#123B3C] border border-[#D3E4DE] rounded-[10px] transition-all cursor-pointer shadow-none hover:border-[#0F7B7A]"
-                >
-                  {item.letter}{" "}
-                  <span className="text-[#4E6B69] font-normal">
-                    {item.ipaSymbol}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
 
       {/* 敢敢圆形头像落款 */}
       <div className="pt-2 flex items-center justify-between gap-2 flex-wrap border-t border-[#D3E4DE] text-xs text-[#4E6B69]">
