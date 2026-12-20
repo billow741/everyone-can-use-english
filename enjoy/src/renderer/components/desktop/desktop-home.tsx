@@ -19,7 +19,7 @@ import {
   BookOpenCheck,
   ChevronRight,
 } from "lucide-react";
-import { AppSettingsProviderContext, usePronunciationCoach } from "@renderer/context";
+import { AppSettingsProviderContext } from "@renderer/context";
 import { DesktopSidebar } from "./desktop-sidebar";
 import { DesktopFooter } from "./desktop-footer";
 import {
@@ -30,7 +30,6 @@ import {
 } from "@renderer/lib/section-registry";
 import { DailyFableCard } from "@renderer/components/levels/daily-fable-card";
 import { useCardStagger } from "@renderer/lib/motion";
-import { useDailySentence } from "@renderer/lib/daily-sentence";
 import { HomeTaskCard, useHomeContinueData } from "@renderer/lib/home-continue";
 
 const DESKTOP_SECTION_ICONS: Record<SectionKey, React.ComponentType<any>> = {
@@ -41,6 +40,7 @@ const DESKTOP_SECTION_ICONS: Record<SectionKey, React.ComponentType<any>> = {
   voa: Radio,
   fables: Scroll,
   stories: BookMarked,
+  shadowing: Mic,
 };
 
 function getTaskCardIcon(id: HomeTaskCard["id"]) {
@@ -52,8 +52,6 @@ function getTaskCardIcon(id: HomeTaskCard["id"]) {
 
 export const DesktopHome: React.FC = () => {
   const { user } = useContext(AppSettingsProviderContext);
-  const { openAssessment } = usePronunciationCoach();
-  const { sentence: currentSentence } = useDailySentence();
   const sectionStats = useSectionStats();
   const sectionGridRef = useRef<HTMLDivElement>(null);
   useCardStagger(sectionGridRef, ".sb-cell", []);
@@ -81,26 +79,6 @@ export const DesktopHome: React.FC = () => {
   }, []);
 
   const displayName = user?.name?.trim() || (isGuest ? "学习者" : "学员");
-
-  const handleHeroFollowRead = () => {
-    const todayDate = dayjs().format("YYYY-MM-DD");
-    const quoteRef = currentSentence.id
-      ? `${currentSentence.id}#${todayDate}`
-      : `quote#${todayDate}`;
-    openAssessment({
-      referenceText: currentSentence.text,
-      translation: currentSentence.translation,
-      audioUrl: currentSentence.audioUrl,
-      phonicsFocus: currentSentence.phonicsFocus,
-      source: "quote",
-      contextTitle: "每日一句跟读",
-      archiveContext: {
-        source: "quote",
-        contextRef: quoteRef,
-      },
-    });
-  };
-
 
   const renderSectionCard = (key: SectionKey) => {
     const meta = SECTION_METAS[key];
@@ -186,16 +164,15 @@ export const DesktopHome: React.FC = () => {
                   </p>
                   <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
                     {heroCta.kind === "assessment" ? (
-                      <button
-                        type="button"
+                      <Link
+                        to="/shadowing"
                         data-testid="hero-primary-cta"
-                        onClick={handleHeroFollowRead}
-                        className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] active:scale-[0.98] text-[#123B3C] text-sm font-bold transition-colors cursor-pointer border-0 shadow-none"
+                        className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] active:scale-[0.98] text-[#123B3C] text-sm font-bold transition-colors no-underline shadow-none"
                       >
                         <Mic className="size-4" />
                         <span>{heroCta.label}</span>
                         <ArrowRight className="size-4" />
-                      </button>
+                      </Link>
                     ) : (
                       <Link
                         to={heroCta.link || "/phonemes/i_long"}

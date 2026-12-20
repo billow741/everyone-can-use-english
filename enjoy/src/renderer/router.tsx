@@ -16,7 +16,7 @@ import Profile from "./pages/profile";
 import User from "./pages/user";
 import Home from "./pages/home";
 import ContinuePage from "./pages/continue";
-import DailySentencePage from "./pages/daily-sentence";
+import ShadowingPage from "./pages/shadowing";
 import CompanionPage from "./pages/companion";
 import Community from "./pages/community";
 import StoryPreview from "./pages/story-preview";
@@ -79,10 +79,19 @@ export default createHashRouter([
         ),
       },
       {
+        path: "/shadowing",
+        element: (
+          <ProtectedPage>
+            <ShadowingPage />
+          </ProtectedPage>
+        ),
+      },
+      {
+        // 旧链接兼容：每日一句已并入跟读练习版块
         path: "/daily-sentence",
         element: (
           <ProtectedPage>
-            <DailySentencePage />
+            <ShadowingPage />
           </ProtectedPage>
         ),
       },

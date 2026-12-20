@@ -1,4 +1,4 @@
-// 阳光桥少儿英语 · 课程页：七版块瓷砖，一屏全见；说明下沉各版块目录页
+// 阳光桥少儿英语 · 课程页：八版块瓷砖，一屏全见；说明下沉各版块目录页
 import React, { useContext } from "react";
 import { Link } from "react-router-dom";
 import { SectionEntryCards } from "@renderer/components/sections";

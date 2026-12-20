@@ -1,5 +1,5 @@
-// 阳光桥少儿英语 · 七大资源版块总注册表 (Section Registry)
-// 单一数据源：统一登记 自然拼读 / 听故事 / 环球漫游 / 情景对话 / VOA听力 / 伊索寓言 / 绘本
+// 阳光桥少儿英语 · 八大资源版块总注册表 (Section Registry)
+// 单一数据源：统一登记 自然拼读 / 听故事 / 环球漫游 / 情景对话 / VOA听力 / 伊索寓言 / 绘本 / 跟读练习（2026-12-20 Roger 定新增，无级别体系，每日一句并入打卡）
 // 依据《工单 G · IA 翻转：资源先行七版块》（Roger 2026-11-12 亲批）
 
 import { useState, useEffect } from "react";
@@ -14,7 +14,8 @@ export type SectionKey =
   | "dialogues"
   | "voa"
   | "fables"
-  | "stories";
+  | "stories"
+  | "shadowing";
 
 export interface SectionVisual {
   image?: string;
@@ -31,7 +32,7 @@ export interface SectionMeta {
   levelStructure: string; // 各版块内部分级
   badge: string;
   badgeBg: string;
-  iconName: "Sparkles" | "Headphones" | "Compass" | "MessageCircle" | "Radio" | "Scroll" | "BookOpen";
+  iconName: "Sparkles" | "Headphones" | "Compass" | "MessageCircle" | "Radio" | "Scroll" | "BookOpen" | "Mic";
   status: "active" | "preparing";
   statusLabel?: string;
   summary: string;
@@ -39,7 +40,7 @@ export interface SectionMeta {
 }
 
 /**
- * 七版块元数据配置（依据工单 G 定案标准，严禁私自变更）
+ * 版块元数据配置（七版块依据工单 G 定案；跟读练习 2026-12-20 Roger 定新增）
  */
 export const SECTION_METAS: Record<SectionKey, SectionMeta> = {
   phonics: {
@@ -141,6 +142,19 @@ export const SECTION_METAS: Record<SectionKey, SectionMeta> = {
       gradient: "from-[#F2A93B] to-[#0F7B7A]",
     },
   },
+  shadowing: {
+    id: "shadowing",
+    name: "跟读练习",
+    route: "/shadowing",
+    dimension: "听原声、开口跟读，每天一句打卡。",
+    levelStructure: "860 句外教原声 · 无级别",
+    badge: "每日打卡",
+    badgeBg: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950 dark:text-amber-200",
+    iconName: "Mic",
+    status: "active",
+    summary: "860 句原声 · 每日一句打卡",
+    visual: { gradient: "from-[#F2A93B] via-[#E8833A] to-[#0F7B7A]" },
+  },
 };
 
 export const ORDERED_SECTIONS: SectionKey[] = [
@@ -151,12 +165,13 @@ export const ORDERED_SECTIONS: SectionKey[] = [
   "voa",
   "fables",
   "world",
+  "shadowing",
 ];
 
 /** 首页板块分组（网格与移动端列表用，侧栏不加） */
 export const SECTION_GROUPS: { title: string; keys: SectionKey[] }[] = [
   { title: "打基础 · 听读输入", keys: ["phonics", "listening", "stories"] },
-  { title: "练听说 · 每日积累", keys: ["dialogues", "voa", "fables"] },
+  { title: "练听说 · 每日积累", keys: ["dialogues", "voa", "fables", "shadowing"] },
   { title: "读世界 · 文化拓展", keys: ["world"] },
 ];
 
@@ -179,6 +194,7 @@ export function useSectionStats() {
     voa: { completed: 0, total: 96, label: "已听完 0/96 课（L1 52 · L2 29 · Anna 15）" },
     fables: { completed: 0, total: 143, label: "已听完 0/143 则（A1 73 · A2 70）" },
     stories: { completed: 0, total: 344, label: "344 册牛津全量" },
+    shadowing: { completed: 0, total: 1, label: "每日一句打卡 · 860 句" },
   }));
 
   useEffect(() => {
@@ -209,6 +225,15 @@ export function useSectionStats() {
           listeningDone += count;
         }
       }
+
+      // 4. 跟读练习：今日打卡状态（与每日一句同一打卡账本）
+      let shadowingDone = false;
+      try {
+        const raw = localStorage.getItem("sb_daily_loop_v1");
+        const now = new Date();
+        const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        shadowingDone = !!JSON.parse(raw || "{}")?.days?.[todayKey];
+      } catch { shadowingDone = false; }
 
       setStats({
         phonics: {
@@ -245,6 +270,11 @@ export function useSectionStats() {
           completed: 0,
           total: 344,
           label: "344 册（家庭 30 · 校园 314）",
+        },
+        shadowing: {
+          completed: shadowingDone ? 1 : 0,
+          total: 1,
+          label: shadowingDone ? "今日已打卡 · 860 句" : "今日待打卡 · 860 句",
         },
       });
     } catch (e) {

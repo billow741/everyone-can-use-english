@@ -1,7 +1,7 @@
 import { useIsDesktop } from "@renderer/hooks";
 import { DesktopHome, CompanionHomeEntry } from "@renderer/components";
 import React, { useContext, useMemo } from "react";
-import { AppSettingsProviderContext, usePronunciationCoach } from "@renderer/context";
+import { AppSettingsProviderContext } from "@renderer/context";
 import { Button } from "@renderer/components/ui";
 import { Link } from "react-router-dom";
 import {
@@ -9,15 +9,12 @@ import {
   ChevronRightIcon,
   BookMarkedIcon,
   CheckCircle2Icon,
-  ArrowRightIcon,
-  HeadphonesIcon,
   MicIcon,
   PlayIcon,
 } from "lucide-react";
 import { useDailySentence } from "@renderer/lib/daily-sentence";
 import { useDailyLoop } from "@renderer/lib/daily-loop";
 import { useHomeContinueData } from "@renderer/lib/home-continue";
-import dayjs from "@renderer/lib/dayjs";
 
 export default function Home() {
   const isDesktop = useIsDesktop();
@@ -26,8 +23,7 @@ export default function Home() {
   }
 
   const { user, EnjoyApp } = useContext(AppSettingsProviderContext);
-  const { openAssessment } = usePronunciationCoach();
-  const { sentence: currentSentence, index: dailyIndex, totalCount: dailyTotal } = useDailySentence();
+  const { index: dailyIndex, totalCount: dailyTotal } = useDailySentence();
   const { doneToday } = useDailyLoop();
 
   const {
@@ -47,25 +43,6 @@ export default function Home() {
     return "晚上好";
   }, []);
 
-  const handleHeroFollowRead = () => {
-    const todayDate = dayjs().format("YYYY-MM-DD");
-    const quoteRef = currentSentence.id
-      ? `${currentSentence.id}#${todayDate}`
-      : `quote#${todayDate}`;
-    openAssessment({
-      referenceText: currentSentence.text,
-      translation: currentSentence.translation,
-      audioUrl: currentSentence.audioUrl,
-      phonicsFocus: currentSentence.phonicsFocus,
-      source: "quote",
-      contextTitle: "每日一句跟读",
-      archiveContext: {
-        source: "quote",
-        contextRef: quoteRef,
-      },
-    });
-  };
-
   return (
     <div className="w-full relative pb-20 overflow-x-hidden">
       <div className="max-w-5xl mx-auto px-4 py-4 lg:px-8 space-y-3">
@@ -84,19 +61,9 @@ export default function Home() {
                 </span>
               </div>
 
-              <div className="pt-1">
-                {heroCta.kind === "assessment" ? (
-                  <button
-                    type="button"
-                    data-testid="hero-primary-cta"
-                    onClick={handleHeroFollowRead}
-                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] active:scale-[0.98] text-[#123B3C] text-sm font-bold transition-colors cursor-pointer border-0 shadow-none"
-                  >
-                    <MicIcon className="size-4" />
-                    <span>{heroCta.label}</span>
-                    <ArrowRightIcon className="size-4" />
-                  </button>
-                ) : (
+              {/* 游客态不在 hero 放跟读按钮：跟读入口只留下方「跟读练习」一行，避免与每日一句状态串扰 */}
+              {heroCta.kind === "link" && (
+                <div className="pt-1">
                   <Link
                     to={heroCta.link || "/phonemes/i_long"}
                     data-testid="hero-primary-cta"
@@ -105,8 +72,8 @@ export default function Home() {
                     <PlayIcon className="size-4 fill-[#123B3C]" />
                     <span>{heroCta.label}</span>
                   </Link>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             <div className="size-14 sm:size-16 shrink-0 rounded-full bg-[#E7F2EF] overflow-hidden">
@@ -165,14 +132,14 @@ export default function Home() {
 
         <div className="divide-y divide-[#D3E4DE] overflow-hidden rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 dark:divide-slate-800">
         <Link
-          to="/daily-sentence"
-          data-testid="mobile-daily-entry"
+          to="/shadowing"
+          data-testid="mobile-shadowing-entry"
           className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[#E7F2EF]/60 dark:hover:bg-slate-800/60"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]">
-            <HeadphonesIcon className="size-5" />
+            <MicIcon className="size-5" />
           </span>
-          <span className="text-sm font-bold text-[#123B3C] dark:text-slate-100 shrink-0">每日一句</span>
+          <span className="text-sm font-bold text-[#123B3C] dark:text-slate-100 shrink-0">跟读练习</span>
           <span className="min-w-0 flex-1 truncate text-right text-xs font-semibold text-[#4E6B69]">
             {doneToday ? "今日已打卡" : "今日待打卡"} · {dailyIndex + 1}/{dailyTotal}
           </span>

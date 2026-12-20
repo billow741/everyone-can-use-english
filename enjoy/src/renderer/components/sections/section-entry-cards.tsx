@@ -1,4 +1,4 @@
-// 阳光桥少儿英语 · 七大资源版块卡陈列组件 (Section Entry Cards)
+// 阳光桥少儿英语 · 八大资源版块卡陈列组件 (Section Entry Cards)
 // 复用于主页 (home.tsx) 与 课程页 (courses/index.tsx)
 // 依据工单 G · IA 翻转：资源先行七版块（Roger 2026-11-12 亲批）
 
@@ -20,6 +20,7 @@ import {
   RadioIcon,
   ScrollIcon,
   BookOpenIcon,
+  MicIcon,
   ChevronRightIcon,
   LayersIcon,
 } from "lucide-react";
@@ -32,6 +33,7 @@ const ICON_MAP = {
   Radio: RadioIcon,
   Scroll: ScrollIcon,
   BookOpen: BookOpenIcon,
+  Mic: MicIcon,
 };
 
 export interface SectionEntryCardsProps {
@@ -65,7 +67,7 @@ export const SectionEntryCards: React.FC<SectionEntryCardsProps> = ({
               to={meta.route}
               data-testid={`section-card-${key}`}
               className={`group relative flex flex-col justify-between gap-3 min-h-[104px] rounded-[14px] overflow-hidden p-3.5 bg-gradient-to-br ${meta.visual.gradient} text-white card-hover-lift ${
-                idx === 0 ? "col-span-2 md:col-span-1" : ""
+                idx === 0 || key === "shadowing" ? "col-span-2 md:col-span-1" : ""
               }`}
             >
               <span className="flex items-start justify-between gap-2">
