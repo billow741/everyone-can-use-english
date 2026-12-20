@@ -477,18 +477,6 @@ export default function PhonemeShow() {
           candidateTargets={recordingCandidates}
           chineseExplanation={currentPhoneme.chineseExplanation}
         />
-        <div className="flex justify-end">
-          <Link
-            to={`/pronunciation_assessments/new?text=${encodeURIComponent(
-              currentPhoneme.sampleWord
-            )}&source=phonics`}
-            className="min-h-[44px] px-4 py-2 rounded-[12px] bg-[#E7F2EF] hover:bg-[#D3E4DE] text-[#0A5E5D] border border-[#D3E4DE] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-          >
-            <MicIcon className="size-3.5" />
-            <span>发音纠错</span>
-            <ArrowRightIcon className="size-3.5" />
-          </Link>
-        </div>
       </section>
 
       {/* ================================================================ */}

@@ -281,7 +281,7 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
 
   return (
     <Card className="rounded-[20px] border-[#D3E4DE] bg-white dark:bg-card shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] overflow-hidden">
-      <CardHeader className="bg-[#E7F2EF]/60 dark:bg-slate-900/50 pb-3.5 border-b border-[#D3E4DE]">
+      <CardHeader className="hidden sm:block bg-[#E7F2EF]/60 dark:bg-slate-900/50 pb-3.5 border-b border-[#D3E4DE]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="size-8 rounded-[10px] bg-[#0F7B7A] text-white flex items-center justify-center text-sm font-black shadow-xs">
@@ -305,10 +305,10 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
         </div>
       </CardHeader>
 
-      <CardContent className="pt-5 pb-6 space-y-5">
+      <CardContent className="pt-4 sm:pt-5 pb-5 sm:pb-6 space-y-4 sm:space-y-5">
         {/* 1. 目标选择 Chip 栏（触控热区 >= 44px） */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-bold text-[#4E6B69] shrink-0 mr-1 flex items-center gap-1">
+          <span className="hidden sm:flex text-xs font-bold text-[#4E6B69] shrink-0 mr-1 items-center gap-1">
             <FlameIcon className="size-3.5 text-[#96690A]" />
             选择跟读目标：
           </span>
@@ -327,7 +327,7 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
               >
                 <span>{item.label}</span>
                 {item.translation && (
-                  <span className={`text-[10px] ${isSelected ? "text-white/90" : "text-[#4E6B69]"}`}>
+                  <span className={`hidden sm:inline text-[10px] ${isSelected ? "text-white/90" : "text-[#4E6B69]"}`}>
                     ({item.translation})
                   </span>
                 )}
@@ -384,11 +384,11 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
                 <span className="text-[10px] text-white/80">{currentTarget.ipa}</span>
               </div>
               <div>
-                <div className="text-xs text-white/75">当前跟读目标</div>
+                <div className="hidden sm:block text-xs text-white/75">当前跟读目标</div>
                 <div className="text-sm font-bold text-white flex items-center gap-2 mt-0.5">
                   <span>{currentTarget.label}</span>
                   {currentTarget.translation && (
-                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-white/15 text-white border-white/20">
+                    <Badge variant="secondary" className="hidden sm:inline-flex text-[10px] px-1.5 py-0 bg-white/15 text-white border-white/20">
                       {currentTarget.translation}
                     </Badge>
                   )}
@@ -399,7 +399,7 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
                   className="mt-1 min-h-[44px] px-2.5 -ml-2.5 rounded-[10px] inline-flex items-center gap-1.5 text-xs text-[#F2A93B] hover:bg-white/10 font-bold cursor-pointer transition-colors"
                 >
                   <Volume2Icon className={`size-3.5 ${isPlayingRef ? "animate-pulse" : ""}`} />
-                  <span>{isPlayingRef ? "正在示范中..." : "听标准发音示范"}</span>
+                  <span>{isPlayingRef ? "正在示范中..." : "听示范"}</span>
                 </button>
               </div>
             </div>
@@ -478,7 +478,7 @@ export const PhonemeRecordingStation: React.FC<PhonemeRecordingStationProps> = (
                   className="min-h-[48px] px-6 rounded-[14px] bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] font-black text-xs sm:text-sm gap-2 shadow-sm cursor-pointer"
                 >
                   <MicIcon className="size-4" />
-                  <span>点击开始跟读录音</span>
+                  <span>开始跟读</span>
                 </Button>
               )}
             </div>
