@@ -22,9 +22,6 @@ export default function CompanionPage() {
           <h1 className="text-xl font-bold text-[#123B3C] dark:text-slate-100">
             课后练习
           </h1>
-          <span className="inline-flex items-center rounded-full bg-[#F2A93B] px-2 py-0.5 text-[10px] font-bold text-[#123B3C]">
-            学伴核心
-          </span>
         </div>
 
         <CompanionSection />

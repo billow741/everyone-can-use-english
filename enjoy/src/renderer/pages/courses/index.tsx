@@ -34,9 +34,6 @@ export default function CoursesIndex() {
         <span className="text-sm font-bold text-[#123B3C] dark:text-slate-100">
           AI 发音纠错
         </span>
-        <span className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE]">
-          核心工具
-        </span>
         <ChevronRightIcon className="ml-auto size-5 shrink-0 text-[#4E6B69] transition-transform group-hover:translate-x-0.5" />
       </Link>
     </div>

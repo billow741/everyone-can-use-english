@@ -100,26 +100,21 @@ export const CompanionHomeEntry: React.FC<{ className?: string }> = ({
     <Link
       to="/companion"
       data-testid="companion-home-entry"
-      className={`group flex min-h-[76px] items-center gap-3.5 rounded-[14px] bg-gradient-to-r from-[#0A5E5D] to-[#0F7B7A] px-4 py-3.5 text-white no-underline shadow-none transition-transform active:scale-[0.99] ${className}`}
+      className={`group flex min-h-[88px] items-center gap-3.5 rounded-[18px] bg-gradient-to-r from-[#0A5E5D] to-[#0F7B7A] px-4 py-4 text-white no-underline shadow-none transition-transform active:scale-[0.99] ${className}`}
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-white/15 text-white">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-white/15 text-white">
         <ClipboardListIcon className="size-6" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="text-lg font-bold leading-tight">课后练习</span>
-          <span className="inline-flex items-center rounded-full bg-[#F2A93B] px-2 py-0.5 text-[10px] font-bold text-[#123B3C]">
-            学伴核心
-          </span>
-        </span>
+        <span className="block text-xl font-bold leading-tight">课后练习</span>
         <span
           data-testid="companion-home-entry-status"
-          className="mt-0.5 block truncate text-xs font-semibold text-white/85"
+          className="mt-1 block truncate text-[13px] font-semibold text-white/85"
         >
           {statusText}
         </span>
       </span>
-      <span className="inline-flex h-10 shrink-0 items-center gap-1 rounded-[12px] bg-[#F2A93B] px-3.5 text-sm font-bold text-[#123B3C] transition-colors group-hover:bg-[#FFBE55]">
+      <span className="inline-flex h-11 shrink-0 items-center gap-1 rounded-[12px] bg-[#F2A93B] px-4 text-sm font-bold text-[#123B3C] transition-colors group-hover:bg-[#FFBE55]">
         {ctaText}
         <ArrowRightIcon className="size-4" />
       </span>

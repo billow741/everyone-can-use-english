@@ -68,11 +68,11 @@ export default function Home() {
 
   return (
     <div className="w-full relative pb-20 overflow-x-hidden">
-      <div className="max-w-5xl mx-auto px-4 py-4 lg:px-8 space-y-4">
+      <div className="max-w-5xl mx-auto px-4 py-4 lg:px-8 space-y-3">
         {/* ========================================================================= */}
         {/* 1. 【Hero】：统一白底 + 圆形敢敢容器（不缩小）+ 唯一琥珀实心主行动 */}
         {/* ========================================================================= */}
-        <div className="relative overflow-hidden rounded-[14px] bg-white dark:bg-slate-900 border border-[#D3E4DE] text-[#123B3C] p-4 sm:p-5 shadow-none">
+        <div className="relative text-[#123B3C] px-1 pt-1">
           <div className="flex items-center justify-between gap-3.5">
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -90,7 +90,7 @@ export default function Home() {
                     type="button"
                     data-testid="hero-primary-cta"
                     onClick={handleHeroFollowRead}
-                    className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] active:scale-[0.98] text-[#123B3C] text-sm font-bold transition-colors cursor-pointer border-0 shadow-none"
+                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] active:scale-[0.98] text-[#123B3C] text-sm font-bold transition-colors cursor-pointer border-0 shadow-none"
                   >
                     <MicIcon className="size-4" />
                     <span>{heroCta.label}</span>
@@ -100,7 +100,7 @@ export default function Home() {
                   <Link
                     to={heroCta.link || "/phonemes/i_long"}
                     data-testid="hero-primary-cta"
-                    className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] active:scale-[0.98] text-[#123B3C] text-sm font-bold transition-colors shadow-none"
+                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] active:scale-[0.98] text-[#123B3C] text-sm font-bold transition-colors shadow-none"
                   >
                     <PlayIcon className="size-4 fill-[#123B3C]" />
                     <span>{heroCta.label}</span>
@@ -109,7 +109,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="size-16 sm:size-20 shrink-0 rounded-full border-2 border-[#D3E4DE] bg-[#E7F2EF] overflow-hidden">
+            <div className="size-14 sm:size-16 shrink-0 rounded-full bg-[#E7F2EF] overflow-hidden">
               <img
                 src="/assets/qiaobao_sunny240.png"
                 alt="吉祥物敢敢"
@@ -122,53 +122,52 @@ export default function Home() {
         {/* 课后练习：学伴核心功能，首页显眼常驻入口，点进 /companion 展开 */}
         <CompanionHomeEntry />
 
-        {/* 移动端首屏核心发音纠错入口 */}
+        <div className="grid grid-cols-2 gap-3">
         <Link
           to="/pronunciation_assessments"
           data-testid="mobile-pronunciation-entry"
-          className="group flex items-center justify-between gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 px-4 py-3 shadow-none hover:border-[#0F7B7A] transition-colors"
+          className="group flex min-h-[104px] flex-col items-start justify-between gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 px-4 py-3.5 shadow-none hover:border-[#0F7B7A] transition-colors"
         >
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex flex-col items-start gap-2.5 min-w-0">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]">
               <MicIcon className="size-5" />
             </span>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-[#123B3C] dark:text-slate-100">
                   AI 发音纠错
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE]">
-                  {todayPronunciationCount > 0
-                    ? `今日 ${todayPronunciationCount} 次`
-                    : "核心工具"}
-                </span>
+                {todayPronunciationCount > 0 && (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE]">
+                    今日 {todayPronunciationCount} 次
+                  </span>
+                )}
               </div>
             </div>
           </div>
-          <ChevronRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
 
         {/* 继续学：一行入口，点进二级页再展开（首页不展开） */}
         <Link
           to="/continue"
           data-testid="mobile-continue-entry"
-          className="group flex items-center gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 px-4 py-3.5 hover:border-[#0F7B7A] transition-colors"
+          className="group flex min-h-[104px] flex-col items-start justify-between gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 px-4 py-3.5 hover:border-[#0F7B7A] transition-colors"
         >
           <span className="size-2.5 rounded-full bg-[#F2A93B] shrink-0" />
           <span className="text-sm font-bold text-[#123B3C] dark:text-slate-100 shrink-0">
             {hasProgress ? "继续学" : "从第一步开始"}
           </span>
-          <span className="min-w-0 flex-1 truncate text-right text-xs font-semibold text-[#4E6B69]">
+          <span className="w-full min-w-0 truncate text-xs font-semibold text-[#4E6B69]">
             {continueCards[0]?.title}
           </span>
-          <ChevronRightIcon className="size-5 shrink-0 text-[#4E6B69] transition-transform group-hover:translate-x-0.5" />
         </Link>
+        </div>
 
-        {/* 每日一句：一行入口，原声/换一句/跟读在二级页 */}
+        <div className="divide-y divide-[#D3E4DE] overflow-hidden rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 dark:divide-slate-800">
         <Link
           to="/daily-sentence"
           data-testid="mobile-daily-entry"
-          className="group flex items-center gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 px-4 py-3.5 hover:border-[#0F7B7A] transition-colors"
+          className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[#E7F2EF]/60 dark:hover:bg-slate-800/60"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]">
             <HeadphonesIcon className="size-5" />
@@ -184,7 +183,7 @@ export default function Home() {
         <Link
           to="/fables"
           data-testid="mobile-fable-entry"
-          className="group flex items-center gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 px-4 py-3.5 hover:border-[#0F7B7A] transition-colors"
+          className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[#E7F2EF]/60 dark:hover:bg-slate-800/60"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]">
             <BookMarkedIcon className="size-5" />
@@ -193,6 +192,7 @@ export default function Home() {
           <span className="min-w-0 flex-1 truncate text-right text-xs font-semibold text-[#4E6B69]">每日一则</span>
           <ChevronRightIcon className="size-5 shrink-0 text-[#4E6B69] transition-transform group-hover:translate-x-0.5" />
         </Link>
+        </div>
 
         {/* ========================================================================= */}
         {/* 6. 【外教试听条】：降为次级描边按钮，仅游客态可见，正式学员态隐藏 */}
