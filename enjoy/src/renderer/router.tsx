@@ -25,6 +25,7 @@ import PronunciationAssessmentsIndex from "./pages/pronunciation-assessments/ind
 import PronunciationAssessmentsNew from "./pages/pronunciation-assessments/new";
 import PronunciationAssessmentsShow from "./pages/pronunciation-assessments/show";
 import AlphabetSongPage from "./pages/phonics/alphabet-song";
+import PhonicsIndex from "./pages/phonics/index";
 import PhonemesIndex from "./pages/phonemes/index";
 import PhonemesParentPage from "./pages/phonemes/parent";
 import FamiliesIndex from "./pages/families/index";
@@ -256,9 +257,13 @@ export default createHashRouter([
         ),
       },
       {
-        // 拼读积木工坊已下线（2026-11-06 词族乐园上线同批）：旧链接重定向到自然拼读页
+        // 自然拼读目录页（2026-12-20 Roger 定版）：字母歌/音素卡/词族三入口等大
         path: "/phonics",
-        element: <Navigate to="/phonemes" replace />,
+        element: (
+          <ProtectedPage>
+            <PhonicsIndex />
+          </ProtectedPage>
+        ),
       },
       {
         path: "/phonemes",

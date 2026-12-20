@@ -418,6 +418,7 @@ export default function PhonemesIndex() {
 
   return (
     <div className="min-h-full px-3 sm:px-4 pt-3 sm:pt-6 pb-44 min-[1280px]:pb-8 lg:px-8 max-w-7xl mx-auto space-y-3 sm:space-y-5">
+      <Link to="/phonics" data-testid="back-to-phonics" className="inline-flex items-center min-h-[44px] text-sm font-bold text-[#0A5E5D] dark:text-emerald-300">← 自然拼读</Link>
       {/* 控制台：音素分组 Tabs + 实时搜索（音素卡查询参考） */}
       <div className="space-y-2.5 sm:space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">

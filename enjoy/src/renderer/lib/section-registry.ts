@@ -46,7 +46,7 @@ export const SECTION_METAS: Record<SectionKey, SectionMeta> = {
   phonics: {
     id: "phonics",
     name: "自然拼读",
-    route: "/phonics/alphabet-song",
+    route: "/phonics",
     dimension: "听得出、拼得出，见词能读的地基功夫",
     levelStructure: "A0 专属（39 音素 · 82 词族）",
     badge: "A0 地基",
@@ -239,7 +239,7 @@ export function useSectionStats() {
         phonics: {
           completed: phonemeDone,
           total: 39,
-          label: `已达标 ${phonemeDone}/39 音素 · 82 词族`,
+          label: "字母歌 · 39 音素 · 82 词族",
         },
         listening: {
           completed: listeningDone,
