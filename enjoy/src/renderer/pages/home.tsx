@@ -1,8 +1,9 @@
 import { useIsDesktop } from "@renderer/hooks";
 import { DesktopHome, CompanionHomeEntry } from "@renderer/components";
 import React, { useContext, useMemo } from "react";
-import { AppSettingsProviderContext } from "@renderer/context";
-import { Button } from "@renderer/components/ui";
+import { AppSettingsProviderContext, usePronunciationCoach } from "@renderer/context";
+import { Button, toast } from "@renderer/components/ui";
+import dayjs from "@renderer/lib/dayjs";
 import { Link } from "react-router-dom";
 import {
   SparklesIcon,
@@ -13,7 +14,7 @@ import {
   SunIcon,
 } from "lucide-react";
 import { useDailySentence } from "@renderer/lib/daily-sentence";
-import { useDailyLoop } from "@renderer/lib/daily-loop";
+import { useDailyLoop, recordDailyLoop, DAILY_LOOP_PASS_SCORE } from "@renderer/lib/daily-loop";
 import { useHomeContinueData } from "@renderer/lib/home-continue";
 import { getAccountUsername } from "@renderer/lib/account-auth-service";
 
@@ -26,6 +27,27 @@ export default function Home() {
   const { user, EnjoyApp } = useContext(AppSettingsProviderContext);
   const { index: dailyIndex, sentence: dailySentence } = useDailySentence();
   const { doneToday, streak, weekDays, weekDoneCount } = useDailyLoop();
+  const { openAssessment } = usePronunciationCoach();
+  const startTodayShadow = () => {
+    const todayDate = dayjs().format("YYYY-MM-DD");
+    openAssessment({
+      referenceText: dailySentence.text,
+      translation: dailySentence.translation,
+      audioUrl: dailySentence.audioUrl,
+      phonicsFocus: dailySentence.phonicsFocus,
+      source: "quote",
+      contextTitle: "每日一句跟读",
+      archiveContext: { source: "quote", contextRef: dailySentence.id ? `${dailySentence.id}#${todayDate}` : `quote#${todayDate}` },
+      onSuccess: (assessment: any) => {
+        const result = typeof assessment?.result === "string" ? (() => { try { return JSON.parse(assessment.result); } catch { return null; } })() : assessment?.result;
+        if (result?.evaluationSource !== "simulated-fallback") {
+          const score = assessment?.pronunciationScore;
+          if (recordDailyLoop(score, dailySentence.id)) toast.success(`打卡完成！${Math.round(score)} 分，今日金句闭环达成`);
+          else if (typeof score === "number") toast.info(`本次 ${Math.round(score)} 分，达到 ${DAILY_LOOP_PASS_SCORE} 分即可打卡，再试一次`);
+        }
+      },
+    });
+  };
 
   const {
     isGuest,
@@ -135,10 +157,10 @@ export default function Home() {
               className="flex size-[46px] shrink-0 items-center justify-center rounded-full border border-[#F3DFAE] bg-white text-[#D97A16] cursor-pointer">
               <PlayIcon className="size-5" />
             </button>
-            <Link to="/shadowing" data-testid="mobile-today-sentence-shadow"
-              className="flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#F2A93B] text-[15px] font-extrabold text-[#123B3C]">
+            <button type="button" onClick={startTodayShadow} data-testid="mobile-today-sentence-shadow"
+              className="flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#F2A93B] text-[15px] font-extrabold text-[#123B3C] cursor-pointer">
               <MicIcon className="size-4" /> 开始跟读
-            </Link>
+            </button>
           </div>
         </section>
 
