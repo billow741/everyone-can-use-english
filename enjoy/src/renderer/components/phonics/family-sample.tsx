@@ -83,7 +83,7 @@ const AM_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "m"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "a + m = am · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + m = am",
   words: [
     { word: "ram", onset: "r" },
     { word: "jam", onset: "j" },
@@ -104,7 +104,7 @@ const AT_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "t"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "a + t = at · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + t = at",
   words: [
     { word: "cat", onset: "c" },
     { word: "hat", onset: "h" },
@@ -125,7 +125,7 @@ const AN_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "n"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "a + n = an · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + n = an",
   words: [
     { word: "can", onset: "c" },
     { word: "man", onset: "m" },
@@ -146,7 +146,7 @@ const AP_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "p"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "a + p = ap · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + p = ap",
   words: [
     { word: "cap", onset: "c" },
     { word: "map", onset: "m" },
@@ -167,7 +167,7 @@ const AD_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "d"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "a + d = ad · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + d = ad",
   words: [
     { word: "dad", onset: "d" },
     { word: "sad", onset: "s" },
@@ -188,7 +188,7 @@ const AG_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "g"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "a + g = ag · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + g = ag",
   words: [
     { word: "bag", onset: "b" },
     { word: "tag", onset: "t" },
@@ -210,7 +210,7 @@ const IT_FAMILY: FamilyConfig = {
   rimeLetters: ["i", "t"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "i + t = it · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "i + t = it",
   words: [
     { word: "sit", onset: "s" },
     { word: "hit", onset: "h" },
@@ -231,7 +231,7 @@ const IP_FAMILY: FamilyConfig = {
   rimeLetters: ["i", "p"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "i + p = ip · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "i + p = ip",
   words: [
     { word: "sip", onset: "s" },
     { word: "lip", onset: "l" },
@@ -252,7 +252,7 @@ const IN_FAMILY: FamilyConfig = {
   rimeLetters: ["i", "n"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "i + n = in · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "i + n = in",
   words: [
     { word: "pin", onset: "p" },
     { word: "win", onset: "w" },
@@ -273,7 +273,7 @@ const IG_FAMILY: FamilyConfig = {
   rimeLetters: ["i", "g"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "i + g = ig · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "i + g = ig",
   words: [
     { word: "pig", onset: "p" },
     { word: "big", onset: "b" },
@@ -294,7 +294,7 @@ const ID_FAMILY: FamilyConfig = {
   rimeLetters: ["i", "d"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "i + d = id · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "i + d = id",
   words: [
     { word: "kid", onset: "k" },
     { word: "lid", onset: "l" },
@@ -315,7 +315,7 @@ const IX_FAMILY: FamilyConfig = {
   rimeLetters: ["i", "x"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "i + x = ix · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "i + x = ix",
   words: [
     { word: "six", onset: "s" },
     { word: "mix", onset: "m" },
@@ -335,7 +335,7 @@ rime: "ot",
 rimeLetters: ["o", "t"],
 group: "short-vowel",
 badge: "短元音",
-blurb: "o + t = ot · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+blurb: "o + t = ot",
 words: [
 { word: "hot", onset: "h"},
 { word: "pot", onset: "p"},
@@ -356,7 +356,7 @@ rime: "op",
 rimeLetters: ["o", "p"],
 group: "short-vowel",
 badge: "短元音",
-blurb: "o + p = op · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+blurb: "o + p = op",
 words: [
 { word: "top", onset: "t"},
 { word: "mop", onset: "m"},
@@ -377,7 +377,7 @@ rime: "og",
 rimeLetters: ["o", "g"],
 group: "short-vowel",
 badge: "短元音",
-blurb: "o + g = og · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+blurb: "o + g = og",
 words: [
 { word: "dog", onset: "d"},
 { word: "log", onset: "l"},
@@ -398,7 +398,7 @@ rime: "ob",
 rimeLetters: ["o", "b"],
 group: "short-vowel",
 badge: "短元音",
-blurb: "o + b = ob · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+blurb: "o + b = ob",
 words: [
 { word: "job", onset: "j"},
 { word: "rob", onset: "r"},
@@ -419,7 +419,7 @@ rime: "ox",
 rimeLetters: ["o", "x"],
 group: "short-vowel",
 badge: "短元音",
-blurb: "o + x = ox · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+blurb: "o + x = ox",
 words: [
 { word: "fox", onset: "f"},
 { word: "box", onset: "b"},
@@ -439,7 +439,7 @@ rime: "et",
 rimeLetters: ["e", "t"],
 group: "short-vowel",
 badge: "短元音",
-blurb: "e + t = et · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+blurb: "e + t = et",
 words: [
 { word: "net", onset: "n"},
 { word: "wet", onset: "w"},
@@ -460,7 +460,7 @@ rime: "en",
 rimeLetters: ["e", "n"],
 group: "short-vowel",
 badge: "短元音",
-blurb: "e + n = en · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+blurb: "e + n = en",
 words: [
 { word: "hen", onset: "h"},
 { word: "pen", onset: "p"},
@@ -481,7 +481,7 @@ rime: "ed",
 rimeLetters: ["e", "d"],
 group: "short-vowel",
 badge: "短元音",
-blurb: "e + d = ed · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+blurb: "e + d = ed",
 words: [
 { word: "bed", onset: "b"},
 { word: "red", onset: "r"},
@@ -502,7 +502,7 @@ rime: "eg",
 rimeLetters: ["e", "g"],
 group: "short-vowel",
 badge: "短元音",
-blurb: "e + g = eg · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+blurb: "e + g = eg",
 words: [
 { word: "leg", onset: "l"},
 { word: "peg", onset: "p"},
@@ -522,7 +522,7 @@ const UN_FAMILY: FamilyConfig = {
   rimeLetters: ["u", "n"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "u + n = un · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "u + n = un",
   words: [
     { word: "sun", onset: "s" },
     { word: "run", onset: "r" },
@@ -548,7 +548,7 @@ const UT_FAMILY: FamilyConfig = {
   rimeLetters: ["u", "t"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "u + t = ut · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "u + t = ut",
   words: [
     { word: "nut", onset: "n" },
     { word: "cut", onset: "c" },
@@ -574,7 +574,7 @@ const UG_FAMILY: FamilyConfig = {
   rimeLetters: ["u", "g"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "u + g = ug · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "u + g = ug",
   words: [
     { word: "bug", onset: "b" },
     { word: "rug", onset: "r" },
@@ -600,7 +600,7 @@ const UB_FAMILY: FamilyConfig = {
   rimeLetters: ["u", "b"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "u + b = ub · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "u + b = ub",
   words: [
     { word: "tub", onset: "t" },
     { word: "cub", onset: "c" },
@@ -626,7 +626,7 @@ const UM_FAMILY: FamilyConfig = {
   rimeLetters: ["u", "m"],
   group: "short-vowel",
   badge: "短元音",
-  blurb: "u + m = um · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "u + m = um",
   words: [
     { word: "gum", onset: "g" },
     { word: "hum", onset: "h" },
@@ -651,7 +651,7 @@ const ACK_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "ck"],
   group: "ck",
   badge: "ck",
-  blurb: "a + ck = ack · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + ck = ack",
   words: [
     { word: "back", onset: "b" },
     { word: "pack", onset: "p" },
@@ -676,7 +676,7 @@ const ICK_FAMILY: FamilyConfig = {
   rimeLetters: ["i", "ck"],
   group: "ck",
   badge: "ck",
-  blurb: "i + ck = ick · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "i + ck = ick",
   words: [
     { word: "pick", onset: "p" },
     { word: "sick", onset: "s" },
@@ -702,7 +702,7 @@ const OCK_FAMILY: FamilyConfig = {
   rimeLetters: ["o", "ck"],
   group: "ck",
   badge: "ck",
-  blurb: "o + ck = ock · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "o + ck = ock",
   words: [
     { word: "rock", onset: "r" },
     { word: "sock", onset: "s" },
@@ -727,7 +727,7 @@ const UCK_FAMILY: FamilyConfig = {
   rimeLetters: ["u", "ck"],
   group: "ck",
   badge: "ck",
-  blurb: "u + ck = uck · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "u + ck = uck",
   words: [
     { word: "duck", onset: "d" },
     { word: "luck", onset: "l" },
@@ -752,7 +752,7 @@ const ING_FAMILY: FamilyConfig = {
   rimeLetters: ["i", "ng"],
   group: "nasal",
   badge: "鼻音尾",
-  blurb: "i + ng = ing · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "i + ng = ing",
   words: [
     { word: "sing", onset: "s" },
     { word: "ring", onset: "r" },
@@ -778,7 +778,7 @@ const ANG_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "ng"],
   group: "nasal",
   badge: "鼻音尾",
-  blurb: "a + ng = ang · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + ng = ang",
   words: [
     { word: "sang", onset: "s" },
     { word: "bang", onset: "b" },
@@ -804,7 +804,7 @@ const ONG_FAMILY: FamilyConfig = {
   rimeLetters: ["o", "ng"],
   group: "nasal",
   badge: "鼻音尾",
-  blurb: "o + ng = ong · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "o + ng = ong",
   words: [
     { word: "song", onset: "s" },
     { word: "long", onset: "l" },
@@ -829,7 +829,7 @@ const UNG_FAMILY: FamilyConfig = {
   rimeLetters: ["u", "ng"],
   group: "nasal",
   badge: "鼻音尾",
-  blurb: "u + ng = ung · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "u + ng = ung",
   words: [
     { word: "sung", onset: "s" },
     { word: "rung", onset: "r" },
@@ -854,7 +854,7 @@ const ISH_FAMILY: FamilyConfig = {
   rimeLetters: ["i", "sh"],
   group: "final",
   badge: "尾音",
-  blurb: "i + sh = ish · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "i + sh = ish",
   words: [
     { word: "fish", onset: "f" },
     { word: "wish", onset: "w" },
@@ -879,7 +879,7 @@ const ASH_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "sh"],
   group: "final",
   badge: "尾音",
-  blurb: "a + sh = ash · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + sh = ash",
   words: [
     { word: "cash", onset: "c" },
     { word: "dash", onset: "d" },
@@ -904,7 +904,7 @@ const ATH_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "th"],
   group: "final",
   badge: "尾音",
-  blurb: "a + th = ath · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + th = ath",
   words: [
     { word: "bath", onset: "b" },
     { word: "math", onset: "m" },
@@ -929,7 +929,7 @@ const ATCH_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "tch"],
   group: "final",
   badge: "尾音",
-  blurb: "a + tch = atch · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + tch = atch",
   words: [
     { word: "catch", onset: "c" },
     { word: "match", onset: "m" },
@@ -954,7 +954,7 @@ const ITCH_FAMILY: FamilyConfig = {
   rimeLetters: ["i", "tch"],
   group: "final",
   badge: "尾音",
-  blurb: "i + tch = itch · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "i + tch = itch",
   words: [
     { word: "ditch", onset: "d" },
     { word: "pitch", onset: "p" },
@@ -979,7 +979,7 @@ const INK_FAMILY: FamilyConfig = {
   rimeLetters: ["i", "nk"],
   group: "final",
   badge: "尾音",
-  blurb: "i + nk = ink · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "i + nk = ink",
   words: [
     { word: "pink", onset: "p" },
     { word: "sink", onset: "s" },
@@ -1004,7 +1004,7 @@ const ANK_FAMILY: FamilyConfig = {
   rimeLetters: ["a", "nk"],
   group: "final",
   badge: "尾音",
-  blurb: "a + nk = ank · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "a + nk = ank",
   words: [
     { word: "bank", onset: "b" },
     { word: "tank", onset: "t" },
@@ -1029,7 +1029,7 @@ const UNK_FAMILY: FamilyConfig = {
   rimeLetters: ["u", "nk"],
   group: "final",
   badge: "尾音",
-  blurb: "u + nk = unk · 五步流程：学韵脚 → 拼词 → 听辨 → 跟读 → 复习",
+  blurb: "u + nk = unk",
   words: [
     { word: "sunk", onset: "s" },
     { word: "dunk", onset: "d" },

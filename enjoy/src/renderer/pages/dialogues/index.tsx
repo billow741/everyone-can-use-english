@@ -28,7 +28,6 @@ import {
 } from "@renderer/lib/clear-counts";
 import { mapDialogueLevel } from "@renderer/lib/level-registry";
 import {
-  DIALOGUE_LEGEND_TEXT,
   DIALOGUE_LEVEL_GROUPS,
   estimateDialogueMinutes,
   findContinueLearningTarget,
@@ -298,12 +297,6 @@ export default function DialoguesIndex() {
                 </button>
               ))}
             </div>
-            <p
-              className="px-1 text-[11px] font-medium leading-relaxed text-[#4E6B69]"
-              data-testid="dialogue-stats-legend"
-            >
-              {DIALOGUE_LEGEND_TEXT}
-            </p>
           </div>
         )}
 

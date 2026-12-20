@@ -3535,21 +3535,6 @@ export default () => {
                   </div>
                 )}
 
-                {/* 模式教学提示（连读 / 精读各一句） */}
-                <div
-                  data-testid="mode-teaching-tips"
-                  className="rounded-md bg-canvas border border-hairline px-3 py-2 text-[11px] text-ink-muted space-y-1 text-left"
-                >
-                  <p className="flex items-start gap-1.5 leading-snug">
-                    <HeadphonesIcon className="size-3.5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-                    <span><strong className="text-ink">原声连读：</strong>适合先听整本原声、培养语感与连贯听力。</span>
-                  </p>
-                  <p className="flex items-start gap-1.5 leading-snug">
-                    <BookOpenIcon className="size-3.5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-                    <span><strong className="text-ink">逐页精读：</strong>适合逐句跟读纠错、点词查词与音素拆解。</span>
-                  </p>
-                </div>
-
                 {hasResumeProgress ? (
                   <div className="space-y-2.5 pt-1">
                     {/* 模式切换小胶囊 */}

@@ -189,5 +189,3 @@ export function collectDialogueReviewGroups(
   return { groups, total };
 }
 
-export const DIALOGUE_LEGEND_TEXT =
-  "星级：完成五步并答完角色台词点亮（完成 1★ · 均分 ≥70 分 2★ · ≥85 分 3★）｜ 奖牌：独立通关 🥉 2 次 · 🥈 5 次 · 🥇 10 次";

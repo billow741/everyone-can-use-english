@@ -22,7 +22,6 @@ import {
 import { useCardStagger } from "@renderer/lib/motion";
 import { DiagnosticTestCard } from "@renderer/components/levels/diagnostic-test-card";
 import {
-  DIALOGUE_LEGEND_TEXT,
   DIALOGUE_LEVEL_GROUPS,
   DialogueLevelKey,
   estimateDialogueMinutes,
@@ -322,9 +321,6 @@ export const DesktopDialogues: React.FC = () => {
               </div>
             </div>
           </div>
-          <p className="stats-legend" data-testid="dialogue-stats-legend">
-            {DIALOGUE_LEGEND_TEXT}
-          </p>
         </div>
 
         {/* 继续学习卡（Hero 下、筛选上；无进行中课时不渲染、不占位） */}

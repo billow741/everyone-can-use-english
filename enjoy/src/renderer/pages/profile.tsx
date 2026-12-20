@@ -960,16 +960,7 @@ export default () => {
                     />
                   ))}
                 </span>
-                <span className="sm:ml-auto text-xs font-medium text-muted-foreground tabular-nums">
-                  累计完成次数解锁：铜 2 次 · 银 5 次 · 金 10 次
-                </span>
               </div>
-              <p
-                data-testid="medal-rule-note"
-                className="text-[11px] text-muted-foreground pt-1.5 border-t border-[#D3E4DE]/60"
-              >
-                通关＝完成一节音素或对话课，累计解锁奖牌
-              </p>
             </div>
           );
         }
@@ -992,16 +983,7 @@ export default () => {
                 <MedalIcon tier="gold" />
                 <span>×{totals.gold}</span>
               </span>
-              <span className="sm:ml-auto text-xs font-medium text-muted-foreground">
-                累计完成次数解锁：铜 2 次 · 银 5 次 · 金 10 次
-              </span>
             </div>
-            <p
-              data-testid="medal-rule-note"
-              className="text-[11px] text-muted-foreground pt-1.5 border-t border-[#D3E4DE]/60"
-            >
-              通关＝完成一节音素或对话课，累计解锁奖牌
-            </p>
           </div>
         );
       })()}

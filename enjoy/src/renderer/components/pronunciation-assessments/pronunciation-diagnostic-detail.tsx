@@ -200,13 +200,13 @@ export const PronunciationDiagnosticDetail = (props: {
               </Badge>
             )}
           </div>
-          <p className="text-xs text-muted-foreground mt-1 pl-8">
-            {issueWords.length === 0
-              ? analyzedWords.length > 0 && analyzedWords.some((w) => typeof w.accuracy === "number")
+          {issueWords.length === 0 && (
+            <p className="text-xs text-muted-foreground mt-1 pl-8">
+              {analyzedWords.length > 0 && analyzedWords.some((w) => typeof w.accuracy === "number")
                 ? "本次发音清晰自然，未检测到需要重点纠偏的单词。"
-                : "这次没测到有效数据，重新读一遍"
-              : "敢敢已为你定位到需要练习的单词与音素，点击示范跟着慢慢读。"}
-          </p>
+                : "这次没测到有效数据，重新读一遍"}
+            </p>
+          )}
         </div>
 
         {/* 整句标准示范播放按钮 */}
