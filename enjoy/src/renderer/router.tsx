@@ -17,6 +17,7 @@ import User from "./pages/user";
 import Home from "./pages/home";
 import ContinuePage from "./pages/continue";
 import DailySentencePage from "./pages/daily-sentence";
+import CompanionPage from "./pages/companion";
 import Community from "./pages/community";
 import StoryPreview from "./pages/story-preview";
 import Notes from "./pages/notes";
@@ -82,6 +83,14 @@ export default createHashRouter([
         element: (
           <ProtectedPage>
             <DailySentencePage />
+          </ProtectedPage>
+        ),
+      },
+      {
+        path: "/companion",
+        element: (
+          <ProtectedPage>
+            <CompanionPage />
           </ProtectedPage>
         ),
       },

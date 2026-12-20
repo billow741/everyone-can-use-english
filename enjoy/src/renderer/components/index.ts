@@ -25,3 +25,4 @@ export * from "./desktop";
 export * from "./sunnybridge-daily-sentence";
 export * from "./companion-section";
 export * from "./companion-home-banner";
+export * from "./companion-home-entry";

@@ -1,6 +1,6 @@
 import React, { useContext, useMemo, useRef } from "react";
 import { SunnyBridgeDailySentence } from "../sunnybridge-daily-sentence";
-import { CompanionHomeBanner } from "../companion-home-banner";
+import { CompanionHomeEntry } from "../companion-home-entry";
 import { Link } from "react-router-dom";
 import dayjs from "dayjs";
 import {
@@ -216,7 +216,7 @@ export const DesktopHome: React.FC = () => {
                 </div>
               </div>
 
-              <CompanionHomeBanner />
+              <CompanionHomeEntry />
 
               {/* 2. 继续学 / 从第一步开始（两端同口径三卡：任务口径） */}
               <div data-testid="desktop-continue-section" className="space-y-3">

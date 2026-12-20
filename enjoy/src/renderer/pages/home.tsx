@@ -1,5 +1,5 @@
 import { useIsDesktop } from "@renderer/hooks";
-import { DesktopHome, CompanionHomeBanner } from "@renderer/components";
+import { DesktopHome, CompanionHomeEntry } from "@renderer/components";
 import React, { useContext, useMemo } from "react";
 import { AppSettingsProviderContext, usePronunciationCoach } from "@renderer/context";
 import { Button } from "@renderer/components/ui";
@@ -119,6 +119,9 @@ export default function Home() {
           </div>
         </div>
 
+        {/* 课后练习：学伴核心功能，首页显眼常驻入口，点进 /companion 展开 */}
+        <CompanionHomeEntry />
+
         {/* 移动端首屏核心发音纠错入口 */}
         <Link
           to="/pronunciation_assessments"
@@ -144,8 +147,6 @@ export default function Home() {
           </div>
           <ChevronRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
-
-        <CompanionHomeBanner />
 
         {/* 继续学：一行入口，点进二级页再展开（首页不展开） */}
         <Link
