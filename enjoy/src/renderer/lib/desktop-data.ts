@@ -5,6 +5,7 @@ import { getDialogueProgress, subscribeDialogueProgress } from "./dialogue-servi
 import { getFinishedLocal } from "./listening-sync";
 import { getUserCurriculumProgress } from "./curriculum-service";
 import { getUserTheaterProgress } from "./theater-service";
+import { getScopedKey } from "./phoneme-cloud-sync";
 
 /**
  * 真实计算用户累计星数（绝不硬编码）
@@ -75,28 +76,42 @@ export function useWeeklyActiveDays(): {
     // Collect dates that had activity from localStorage
     const activeDates = new Set<string>();
 
-    // 1. learning events
-    try {
-      const rawEvents = localStorage.getItem("sunnybridge_learning_events_v1");
-      if (rawEvents) {
-        const events = JSON.parse(rawEvents);
-        if (Array.isArray(events)) {
-          for (const ev of events) {
-            if (ev?.ts) {
-              activeDates.add(dayjs(ev.ts).format("YYYY-MM-DD"));
+    // 1. learning events（scoped 键 + 旧无后缀键兼容）
+    for (const key of [
+      getScopedKey("sunnybridge_learning_events_v1"),
+      "sunnybridge_learning_events_v1",
+    ]) {
+      try {
+        const rawEvents = localStorage.getItem(key);
+        if (rawEvents) {
+          const events = JSON.parse(rawEvents);
+          if (Array.isArray(events)) {
+            for (const ev of events) {
+              if (ev?.ts) {
+                activeDates.add(dayjs(ev.ts).format("YYYY-MM-DD"));
+              }
             }
           }
         }
+      } catch {}
+    }
+
+    // 2. 每日一句打卡账本 + 每日评测计数（历史天数一并计入）
+    try {
+      const rawLoop = localStorage.getItem("sb_daily_loop_v1");
+      if (rawLoop) {
+        const days = JSON.parse(rawLoop)?.days;
+        if (days && typeof days === "object") {
+          for (const d of Object.keys(days)) activeDates.add(d);
+        }
       }
     } catch {}
-
-    // 2. check today's tasks
-    const todayStr = now.format("YYYY-MM-DD");
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.includes(todayStr)) {
-        activeDates.add(todayStr);
-        break;
+      const m = k?.match(/^sb_daily_assessments_(\d{4}-\d{2}-\d{2})$/);
+      if (m) {
+        const num = parseInt(localStorage.getItem(k) || "0", 10);
+        if (Number.isFinite(num) && num > 0) activeDates.add(m[1]);
       }
     }
 
@@ -106,9 +121,9 @@ export function useWeeklyActiveDays(): {
     for (let i = 0; i < 7; i++) {
       const d = monday.add(i, "day");
       const dStr = d.format("YYYY-MM-DD");
-      // Day is active if recorded or if it is today and user has opened the app
+      // 只算真实打卡/活动日：今天没学不算 1 天
       const isPastOrToday = d.isBefore(now, "day") || d.isSame(now, "day");
-      const isActive = activeDates.has(dStr) || (d.isSame(now, "day"));
+      const isActive = activeDates.has(dStr);
       const dayActive = isPastOrToday && isActive;
       days.push(dayActive);
       if (dayActive) count++;
@@ -127,6 +142,7 @@ export interface RecentListeningItem {
   duration: number;
   currentTime: number;
   progressPercent: number;
+  updatedAt?: number;
 }
 
 const BOOK_LISTEN_TIMES_KEY = "sunnybridge_listening_book_times_v1";
@@ -172,12 +188,16 @@ function parseRecentListening(data: any): RecentListeningItem | null {
     return {
       book: data.book,
       chapter: data.chapter,
-      title: data.title || "The Tale of Peter Rabbit",
+      title: data.title || data.chapter,
       level: data.level || "a1",
       sentenceCount: data.sentenceCount || 57,
       duration: data.duration,
       currentTime: data.currentTime || 0,
       progressPercent: pct,
+      updatedAt:
+        typeof data.updatedAt === "number" && Number.isFinite(data.updatedAt)
+          ? data.updatedAt
+          : undefined,
     };
   }
   return null;
@@ -197,11 +217,29 @@ function readRecentByBook(): Record<string, any> {
  * 获取真实最近收听进度（全局，首页继续学用）
  */
 export function getRecentListening(): RecentListeningItem | null {
+  // 全局单条与按书记录取 updatedAt 最新的一条，避免旧记录盖新活动
+  const candidates: RecentListeningItem[] = [];
   try {
     const raw = localStorage.getItem("sunnybridge_listening_recent");
-    if (raw) return parseRecentListening(JSON.parse(raw));
+    if (raw) {
+      const item = parseRecentListening(JSON.parse(raw));
+      if (item) candidates.push(item);
+    }
   } catch {}
-  return null;
+  for (const data of Object.values(readRecentByBook())) {
+    const item = parseRecentListening(data);
+    if (item) candidates.push(item);
+  }
+  candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  return candidates[0] || null;
+}
+
+/** 最近收听所属版块名（首页/continue 标注用，播放器路由统一 /listening/:book/:chapter） */
+export function recentListeningSectionLabel(book: string): string {
+  if (book === "voa") return "VOA 慢速听力";
+  if (book === "fables") return "伊索寓言";
+  if (book === "world") return "英美漫游";
+  return "经典听读";
 }
 
 /**

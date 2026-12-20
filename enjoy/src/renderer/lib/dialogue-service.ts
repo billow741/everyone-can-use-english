@@ -151,7 +151,8 @@ export const updateDialogueBestScore = (
     current[lessonId] = {
       stars: existing?.stars || 0,
       bestScores: mergedScores,
-      completedAt: existing?.completedAt || new Date().toISOString(),
+      // completedAt 兼作最近活动时间（continue 排序用），每次出分刷新
+      completedAt: new Date().toISOString(),
     };
     localStorage.setItem(key, JSON.stringify(current));
     window.dispatchEvent(

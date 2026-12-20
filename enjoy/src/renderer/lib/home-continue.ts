@@ -13,7 +13,13 @@ import {
   DialogueProgressMap,
 } from "@renderer/lib/dialogue-service";
 import { getFinishedLocal } from "@renderer/lib/listening-sync";
-import { getRecentListening, RecentListeningItem } from "@renderer/lib/desktop-data";
+import {
+  getRecentListening,
+  recentListeningSectionLabel,
+  RecentListeningItem,
+} from "@renderer/lib/desktop-data";
+import { getSrsStore } from "@renderer/lib/vocab-srs";
+import { getScopedKey } from "@renderer/lib/phoneme-cloud-sync";
 import { useVocabularyCount } from "@renderer/lib/vocab-count";
 import { getStoredAccount, ACCOUNT_CHANGED_EVENT } from "@renderer/lib/account-auth-service";
 import {
@@ -34,6 +40,7 @@ export interface HomeTaskCard {
   tone: "amber" | "teal";
   hasProgress: boolean;
   priority: number;
+  updatedAt?: number;
 }
 
 export interface HeroPrimaryCta {
@@ -161,19 +168,36 @@ export function useHomeContinueData(user: UserType | null | undefined) {
 
   const dialogueTarget = useMemo(() => {
     if (!dialoguePack?.lessons?.length) return null;
+    // 进行中（练过未通关）按最近活动选，不被课序靠前未碰的课盖掉
+    let inProgress: {
+      lesson: (typeof dialoguePack.lessons)[number];
+      practiced: number;
+      total: number;
+      allDone: false;
+      updatedAt: number;
+    } | null = null;
+    let firstUnfinished: typeof inProgress = null;
     for (const lesson of dialoguePack.lessons) {
       const prog = dialogueProgress[lesson.lessonId];
       if (!prog || prog.stars === 0) {
         const practiced = prog ? Object.keys(prog.bestScores || {}).length : 0;
-        return {
+        const updatedAt = prog?.completedAt ? Date.parse(prog.completedAt) || 0 : 0;
+        const entry = {
           lesson,
           practiced,
           total: lesson.lines.length,
-          allDone: false,
+          allDone: false as const,
+          updatedAt,
         };
+        if (!firstUnfinished) firstUnfinished = entry;
+        if (practiced > 0 && (!inProgress || updatedAt > inProgress.updatedAt)) {
+          inProgress = entry;
+        }
       }
     }
-    return { lesson: null, practiced: 0, total: 0, allDone: true };
+    if (inProgress) return inProgress;
+    if (firstUnfinished) return firstUnfinished;
+    return { lesson: null, practiced: 0, total: 0, allDone: true, updatedAt: 0 };
   }, [dialoguePack, dialogueProgress]);
 
   const dialogueDoneCount = useMemo(
@@ -208,6 +232,30 @@ export function useHomeContinueData(user: UserType | null | undefined) {
   const continueCards = useMemo<HomeTaskCard[]>(() => {
     const firstPhoneme = ALL_39_PHONEMES[0];
     const targetPhoneme = nextPhoneme || firstPhoneme;
+    // 各版块最近活动时间（continue 按时间倒序用）
+    const phonicsUpdatedAt = (() => {
+      let latest = 0;
+      for (const key of [
+        getScopedKey("sunnybridge_learning_events_v1"),
+        "sunnybridge_learning_events_v1",
+      ]) {
+        try {
+          const events = JSON.parse(localStorage.getItem(key) || "[]");
+          if (Array.isArray(events)) {
+            for (const ev of events) {
+              if (ev?.ts && ev.ts > latest) latest = ev.ts;
+            }
+          }
+        } catch {}
+      }
+      return latest;
+    })();
+    const vocabUpdatedAt = Object.values(getSrsStore()).reduce((max, e) => {
+      const ts = e?.updatedAt ? Date.parse(e.updatedAt) || 0 : 0;
+      return Math.max(max, ts);
+    }, 0);
+    const dialogueUpdatedAt = dialogueTarget?.updatedAt || 0;
+    const listeningUpdatedAt = recentListening?.updatedAt || 0;
 
     // 1. 自然拼读任务卡（全 0 进度时作为第一步卡：第一个音素 + 预计时长 + 低门槛入口）
     const phonicsCard: HomeTaskCard =
@@ -221,6 +269,7 @@ export function useHomeContinueData(user: UserType | null | undefined) {
             tone: "amber",
             hasProgress: false,
             priority: 10,
+            updatedAt: phonicsUpdatedAt,
           }
         : nextPhoneme
         ? {
@@ -232,6 +281,7 @@ export function useHomeContinueData(user: UserType | null | undefined) {
             tone: "amber",
             hasProgress: true,
             priority: 2,
+            updatedAt: phonicsUpdatedAt,
           }
         : {
             id: "phonics",
@@ -242,6 +292,7 @@ export function useHomeContinueData(user: UserType | null | undefined) {
             tone: "amber",
             hasProgress: true,
             priority: 8,
+            updatedAt: phonicsUpdatedAt,
           };
 
     // 2. 情景对话任务卡
@@ -263,6 +314,7 @@ export function useHomeContinueData(user: UserType | null | undefined) {
           tone: "teal",
           hasProgress: false,
           priority: 20,
+          updatedAt: dialogueUpdatedAt,
         }
       : dialogueTarget && !dialogueTarget.allDone && dialogueTarget.lesson
       ? {
@@ -277,6 +329,7 @@ export function useHomeContinueData(user: UserType | null | undefined) {
           tone: "teal",
           hasProgress: true,
           priority: dialogueInProgress ? 0 : 4,
+          updatedAt: dialogueUpdatedAt,
         }
       : {
           id: "dialogues",
@@ -287,11 +340,29 @@ export function useHomeContinueData(user: UserType | null | undefined) {
           tone: "teal",
           hasProgress: true,
           priority: 9,
+          updatedAt: dialogueUpdatedAt,
         };
 
-    // 3. 第 3 张任务卡：优先显示待复习生词或进行中的听故事，全 0 进度时显示听故事入门任务
+    // 3. 第 3 张任务卡：待复习生词与续听按最近活动取新者，全 0 进度时显示听故事入门任务
     let thirdCard: HomeTaskCard;
-    if (vocabCount > 0) {
+    const listeningInProgress =
+      recentListening && recentListening.progressPercent < 100 ? recentListening : null;
+    if (
+      listeningInProgress &&
+      (vocabCount === 0 || listeningUpdatedAt >= vocabUpdatedAt)
+    ) {
+      thirdCard = {
+        id: "listening",
+        eyebrow: `${recentListeningSectionLabel(listeningInProgress.book)} · 续听`,
+        title: `《${listeningInProgress.title}》`,
+        subtitle: `进行中 · 已听 ${listeningInProgress.progressPercent}%`,
+        link: `/listening/${listeningInProgress.book}/${listeningInProgress.chapter}`,
+        tone: "teal",
+        hasProgress: true,
+        priority: 1,
+        updatedAt: listeningUpdatedAt,
+      };
+    } else if (vocabCount > 0) {
       thirdCard = {
         id: "vocabulary",
         eyebrow: "生词复习",
@@ -301,17 +372,7 @@ export function useHomeContinueData(user: UserType | null | undefined) {
         tone: "teal",
         hasProgress: true,
         priority: 3,
-      };
-    } else if (recentListening && recentListening.progressPercent < 100) {
-      thirdCard = {
-        id: "listening",
-        eyebrow: "经典听读 · 续听",
-        title: `《${recentListening.title}》`,
-        subtitle: `进行中 · 已听 ${recentListening.progressPercent}%`,
-        link: `/listening/${recentListening.book}/${recentListening.chapter}`,
-        tone: "teal",
-        hasProgress: true,
-        priority: 1,
+        updatedAt: vocabUpdatedAt,
       };
     } else {
       thirdCard = {
@@ -327,7 +388,14 @@ export function useHomeContinueData(user: UserType | null | undefined) {
     }
 
     const cards = [phonicsCard, dialogueCard, thirdCard];
-    cards.sort((a, b) => a.priority - b.priority);
+    // 有进度的卡按最近活动倒序（无时间戳回落 priority），入门卡排后按 priority
+    cards.sort((a, b) => {
+      if (a.hasProgress !== b.hasProgress) return a.hasProgress ? -1 : 1;
+      const at = a.updatedAt || 0;
+      const bt = b.updatedAt || 0;
+      if (at !== bt) return bt - at;
+      return a.priority - b.priority;
+    });
     return cards;
   }, [
     nextPhoneme,
@@ -347,20 +415,28 @@ export function useHomeContinueData(user: UserType | null | undefined) {
       };
     }
 
-    // 正式学员：带任务名的继续学习
-    if (dialogueTarget && !dialogueTarget.allDone && dialogueTarget.practiced > 0 && dialogueTarget.lesson) {
+    // 正式学员：带任务名的继续学习（对话进行中与续听取最近活动者）
+    const dialogueActive =
+      dialogueTarget && !dialogueTarget.allDone && dialogueTarget.practiced > 0 && dialogueTarget.lesson
+        ? dialogueTarget
+        : null;
+    const listeningActive =
+      recentListening && recentListening.progressPercent < 100 ? recentListening : null;
+    if (
+      listeningActive &&
+      (!dialogueActive || (listeningActive.updatedAt || 0) >= (dialogueActive.updatedAt || 0))
+    ) {
       return {
         kind: "link",
-        label: `继续学：情景对话《${dialogueTarget.lesson.sceneZh}》`,
-        link: `/dialogues/${dialogueTarget.lesson.lessonId}`,
+        label: `继续学：${recentListeningSectionLabel(listeningActive.book)}《${listeningActive.title}》`,
+        link: `/listening/${listeningActive.book}/${listeningActive.chapter}`,
       };
     }
-
-    if (recentListening && recentListening.progressPercent < 100) {
+    if (dialogueActive?.lesson) {
       return {
         kind: "link",
-        label: `继续学：${recentListening.title}`,
-        link: `/listening/${recentListening.book}/${recentListening.chapter}`,
+        label: `继续学：情景对话《${dialogueActive.lesson.sceneZh}》`,
+        link: `/dialogues/${dialogueActive.lesson.lessonId}`,
       };
     }
 

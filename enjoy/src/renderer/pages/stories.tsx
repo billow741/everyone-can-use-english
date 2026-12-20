@@ -2403,6 +2403,7 @@ export default () => {
             mode: readingMode,
             showShadowModal: Boolean(shadowSentenceModalData),
             closed: false,
+            uid: getPhonemeUserId(),
           })
         );
       } catch (_) {}
@@ -2414,27 +2415,13 @@ export default () => {
   useEffect(() => {
     if (!catalogLoaded) return;
 
-    let targetBookId = searchParams.get("bookId");
-    let targetPageStr = searchParams.get("page");
-    let targetShadowModal = searchParams.get("shadowModal") === "true";
-    let restoredMode: "page_tts" | "full_audio" = savedReadingMode || "page_tts";
+    const targetBookId = searchParams.get("bookId");
+    const targetPageStr = searchParams.get("page");
+    const targetShadowModal = searchParams.get("shadowModal") === "true";
+    const restoredMode: "page_tts" | "full_audio" = savedReadingMode || "page_tts";
 
-    if (!targetBookId) {
-      try {
-        const saved = sessionStorage.getItem("sb_last_read");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (!parsed.closed) {
-            targetBookId = parsed.bookId || parsed.slug;
-            targetPageStr = String(parsed.pageNum || 1);
-            targetShadowModal = Boolean(parsed.showShadowModal);
-            if (parsed.mode === "full_audio" || parsed.mode === "page_tts") {
-              restoredMode = parsed.mode;
-            }
-          }
-        }
-      } catch (_) {}
-    }
+    // 进页先到书架：不再凭 sessionStorage 自动重开上次的书，
+    // 续读走书架「继续阅读」横排（进度 lastReadAt 保留）；仅 URL 参数显式恢复。
 
     if (!targetBookId) return;
     const restoreKey = `${targetBookId}_${targetPageStr}_${targetShadowModal}`;
@@ -2442,10 +2429,7 @@ export default () => {
 
     const book = allStories.find(
       (b) =>
-        b.id === targetBookId ||
-        b.slug === targetBookId ||
-        b.title === targetBookId ||
-        b.title.includes(targetBookId)
+        b.id === targetBookId || b.slug === targetBookId || b.title === targetBookId
     );
     // 阅读器已打开同一本书：不要重复恢复开书，
     // 否则 handleOpenBookReader 里的 stopAllReadingAudios 会打断正在播的原声并从头重播

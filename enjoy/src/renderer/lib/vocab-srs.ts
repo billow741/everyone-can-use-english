@@ -393,7 +393,7 @@ export function removeSrsEntry(meaningId: string): void {
 }
 
 export function gradeMeaning(
-  meaning: { id: string; word: string },
+  meaning: { id: string; word: string; source?: string },
   grade: SrsGrade
 ): SrsEntry {
   const now = Date.now();
@@ -420,7 +420,9 @@ export function gradeMeaning(
     lastGrade: grade,
     updatedAt: new Date(now).toISOString(),
     ...(shelvedUntil !== undefined ? { shelvedUntil } : {}),
-    ...(prev?.source !== undefined ? { source: prev.source } : {}),
+    ...((meaning.source ?? prev?.source) !== undefined
+      ? { source: meaning.source ?? prev?.source }
+      : {}),
     ...(prev?.crmClassId !== undefined ? { crmClassId: prev.crmClassId } : {}),
   };
   if (!prev) {

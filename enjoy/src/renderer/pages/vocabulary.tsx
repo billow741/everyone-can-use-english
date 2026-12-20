@@ -72,10 +72,10 @@ import type { Catalog } from "./listening/types";
 export interface AggregatedVocabItem {
   id: string;
   word: string;
-  source: "dialogue" | "listening" | "companion";
+  source: "dialogue" | "listening" | "companion" | "oxford" | "vocab";
   sourceLabel: string;
-  sources?: Array<"dialogue" | "listening" | "companion">;
-  sourceLabels?: Array<"对话课" | "听力" | "课后生词">;
+  sources?: Array<"dialogue" | "listening" | "companion" | "oxford" | "vocab">;
+  sourceLabels?: Array<"对话课" | "听力" | "课后生词" | "牛津阅读" | "生词本">;
   levelLabel: string; // 'A1' | 'A2' | 'B1' | '未分级'
   originTitle: string;
   route: string;
@@ -248,7 +248,7 @@ export default function VocabularyPage() {
     getFavWordsLocal()
   );
   const [sourceFilter, setSourceFilter] = useState<
-    "all" | "dialogue" | "listening" | "companion"
+    "all" | "dialogue" | "listening" | "companion" | "oxford" | "vocab"
   >("all");
   const [aggSearch, setAggSearch] = useState("");
   const [aggSort, setAggSort] = useState<"due" | "az" | "leech">("due");
@@ -327,7 +327,64 @@ export default function VocabularyPage() {
         continue;
       }
 
-      // 匹配对话课包中的课时与级别（整词边界匹配，大小写不敏感）
+      // 按条目真实来源标注；无来源的存量条目归「生词本」，不再默认对话课
+      const rawSource = String(entry.source || "").toLowerCase();
+      if (rawSource === "oxford_reader" || rawSource === "oxford" || rawSource === "story") {
+        list.push({
+          id: `oxford-${entry.id || wordClean}`,
+          word: wordClean,
+          source: "oxford",
+          sourceLabel: "牛津阅读",
+          levelLabel: "未分级",
+          originTitle: "牛津分级阅读",
+          route: "/stories",
+          extra: extraStatus,
+          isLeech: isLeechEntry(entry),
+          meaningId: entry.id,
+          dueAt,
+          lapses,
+          shelvedDaysLeft,
+        });
+        continue;
+      }
+      if (rawSource === "listening") {
+        list.push({
+          id: `listening-srs-${entry.id || wordClean}`,
+          word: wordClean,
+          source: "listening",
+          sourceLabel: "听力",
+          levelLabel: "未分级",
+          originTitle: "经典听读",
+          route: "/listening",
+          extra: extraStatus,
+          isLeech: isLeechEntry(entry),
+          meaningId: entry.id,
+          dueAt,
+          lapses,
+          shelvedDaysLeft,
+        });
+        continue;
+      }
+      if (rawSource !== "dialogue") {
+        list.push({
+          id: `vocab-${entry.id || wordClean}`,
+          word: wordClean,
+          source: "vocab",
+          sourceLabel: "生词本",
+          levelLabel: "未分级",
+          originTitle: "生词本",
+          route: "/vocabulary",
+          extra: extraStatus,
+          isLeech: isLeechEntry(entry),
+          meaningId: entry.id,
+          dueAt,
+          lapses,
+          shelvedDaysLeft,
+        });
+        continue;
+      }
+
+      // 真对话课来源：匹配课包中的课时与级别（整词边界匹配，大小写不敏感）
       const wordRegex = new RegExp(`\\b${escapeRegExp(wordClean)}\\b`, "i");
       let matchedLesson: import("@renderer/lib/dialogue-service").DialogueLesson | null = null;
       if (dialoguePack?.lessons) {
@@ -411,14 +468,15 @@ export default function VocabularyPage() {
 
   // 合并同词多来源（按 word 小写去重合并，保留首个来源的 route）
   const mergedAllItems = useMemo<AggregatedVocabItem[]>(() => {
-    const combined = [...dialogueItems, ...listeningItems];
+    // 听力收藏在前：同词合并保留真实听力跳转，不被 SRS 条目影子覆盖
+    const combined = [...listeningItems, ...dialogueItems];
     const byWord = new Map<string, AggregatedVocabItem>();
 
     for (const item of combined) {
       const key = item.word.trim().toLowerCase();
       if (!key) continue;
       const existing = byWord.get(key);
-      const itemLabel = item.sourceLabel as "对话课" | "听力" | "课后生词";
+      const itemLabel = item.sourceLabel as "对话课" | "听力" | "课后生词" | "牛津阅读" | "生词本";
       if (!existing) {
         byWord.set(key, {
           ...item,
@@ -430,7 +488,7 @@ export default function VocabularyPage() {
       const nextSources = existing.sources ? [...existing.sources] : [existing.source];
       const nextLabels = existing.sourceLabels
         ? [...existing.sourceLabels]
-        : [existing.sourceLabel as "对话课" | "听力" | "课后生词"];
+        : [existing.sourceLabel as "对话课" | "听力" | "课后生词" | "牛津阅读" | "生词本"];
       if (!nextSources.includes(item.source)) {
         nextSources.push(item.source);
         nextLabels.push(itemLabel);
@@ -476,6 +534,20 @@ export default function VocabularyPage() {
     () =>
       mergedAllItems.filter((item) =>
         (item.sources || [item.source]).includes("listening")
+      ),
+    [mergedAllItems]
+  );
+  const oxfordItems = useMemo(
+    () =>
+      mergedAllItems.filter((item) =>
+        (item.sources || [item.source]).includes("oxford")
+      ),
+    [mergedAllItems]
+  );
+  const vocabOnlyItems = useMemo(
+    () =>
+      mergedAllItems.filter((item) =>
+        (item.sources || [item.source]).includes("vocab")
       ),
     [mergedAllItems]
   );
@@ -814,7 +886,14 @@ export default function VocabularyPage() {
 
   const handleGrade = (grade: SrsGrade) => {
     if (!currentReview || reviewCardSide !== "back") return;
-    const entry = gradeMeaning(currentReview, grade);
+    const lookupSource =
+      (currentReview as any)?.lookups?.[0]?.sourceType ||
+      (currentReview as any)?.lookups?.[0]?.source_type ||
+      undefined;
+    const entry = gradeMeaning(
+      { ...currentReview, source: lookupSource },
+      grade
+    );
     if (isShelvedEntry(entry)) {
       setSessionShelvedWords((prev) =>
         prev.includes(currentReview.word) ? prev : [...prev, currentReview.word]
@@ -1166,6 +1245,26 @@ export default function VocabularyPage() {
                   }`}
                 >
                   听力收藏词 ({listeningOnlyItems.length})
+                </button>
+                <button
+                  onClick={() => setSourceFilter("oxford")}
+                  className={`px-3.5 py-2 rounded-2xl text-[13px] font-bold transition-all shadow-none ${
+                    sourceFilter === "oxford"
+                      ? "bg-sun-orange text-white"
+                      : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
+                  }`}
+                >
+                  牛津阅读 ({oxfordItems.length})
+                </button>
+                <button
+                  onClick={() => setSourceFilter("vocab")}
+                  className={`px-3.5 py-2 rounded-2xl text-[13px] font-bold transition-all shadow-none ${
+                    sourceFilter === "vocab"
+                      ? "bg-sun-orange text-white"
+                      : "bg-warm-paper text-ink border border-sand-border hover:bg-white"
+                  }`}
+                >
+                  生词本 ({vocabOnlyItems.length})
                 </button>
               </div>
 

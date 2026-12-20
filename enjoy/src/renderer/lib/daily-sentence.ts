@@ -13,17 +13,35 @@ export const getDefaultDailyIndex = (): number => {
   return dayOfYear % (TMM_CURATED_EXERCISES.length || 1);
 };
 
+const todayKey = (): string => {
+  const now = new Date();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${m}-${d}`;
+};
+
+// 手动切句只影响当天：存 {date,index}，非今天（含旧版无日期纯下标）回落日序轮换
 export const getStoredDailyIndex = (): number => {
-  const val = localStorage.getItem(STORAGE_KEY);
-  if (val !== null && !isNaN(parseInt(val, 10))) {
-    return parseInt(val, 10) % TMM_CURATED_EXERCISES.length;
-  }
+  try {
+    const val = localStorage.getItem(STORAGE_KEY);
+    if (val) {
+      const parsed = JSON.parse(val);
+      if (
+        parsed &&
+        parsed.date === todayKey() &&
+        typeof parsed.index === "number" &&
+        Number.isFinite(parsed.index)
+      ) {
+        return ((parsed.index % TMM_CURATED_EXERCISES.length) + TMM_CURATED_EXERCISES.length) % TMM_CURATED_EXERCISES.length;
+      }
+    }
+  } catch {}
   return getDefaultDailyIndex();
 };
 
 export const setStoredDailyIndex = (index: number): void => {
   const safeIdx = (index + TMM_CURATED_EXERCISES.length) % TMM_CURATED_EXERCISES.length;
-  localStorage.setItem(STORAGE_KEY, safeIdx.toString());
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: todayKey(), index: safeIdx }));
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: safeIdx }));
 };
 
