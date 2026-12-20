@@ -37,15 +37,60 @@ const ICON_MAP = {
 export interface SectionEntryCardsProps {
   className?: string;
   grouped?: boolean;
+  variant?: "cards" | "tiles";
 }
 
 export const SectionEntryCards: React.FC<SectionEntryCardsProps> = ({
   className = "",
   grouped = false,
+  variant = "cards",
 }) => {
   const stats = useSectionStats();
   const cardsRef = useRef<HTMLDivElement>(null);
   useCardStagger(cardsRef, "a[data-testid^='section-card-']", []);
+
+  if (variant === "tiles") {
+    return (
+      <div
+        ref={cardsRef}
+        className={`grid grid-cols-2 md:grid-cols-3 gap-3 ${className}`}
+      >
+        {ORDERED_SECTIONS.map((key, idx) => {
+          const meta = SECTION_METAS[key];
+          const IconComponent = ICON_MAP[meta.iconName] || BookOpenIcon;
+          const stat = stats[key];
+          return (
+            <Link
+              key={key}
+              to={meta.route}
+              data-testid={`section-card-${key}`}
+              className={`group relative flex flex-col justify-between gap-3 min-h-[104px] rounded-[14px] overflow-hidden p-3.5 bg-gradient-to-br ${meta.visual.gradient} text-white card-hover-lift ${
+                idx === 0 ? "col-span-2 md:col-span-1" : ""
+              }`}
+            >
+              <span className="flex items-start justify-between gap-2">
+                <span className="flex size-8 items-center justify-center rounded-2xl bg-white/[0.55] border border-white/65 text-[#0F7B7A]">
+                  <IconComponent className="size-4" />
+                </span>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/[0.55] border border-white/65 text-[#33514F]">
+                  {meta.badge}
+                </span>
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1 text-base font-extrabold drop-shadow-sm">
+                  {meta.name}
+                  <ChevronRightIcon className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                </span>
+                <span className="mt-0.5 block truncate text-[11px] font-bold text-white/90">
+                  {stat?.label || meta.summary}
+                </span>
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <div className={`space-y-4 ${className}`}>

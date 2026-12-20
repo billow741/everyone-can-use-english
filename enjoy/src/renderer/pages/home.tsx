@@ -1,14 +1,12 @@
 import { useIsDesktop } from "@renderer/hooks";
-import { DesktopHome, SunnyBridgeDailySentence, CompanionHomeBanner } from "@renderer/components";
+import { DesktopHome, CompanionHomeBanner } from "@renderer/components";
 import React, { useContext, useMemo } from "react";
 import { AppSettingsProviderContext, usePronunciationCoach } from "@renderer/context";
 import { Button } from "@renderer/components/ui";
 import { Link } from "react-router-dom";
 import {
   SparklesIcon,
-  AwardIcon,
   ChevronRightIcon,
-  MessageCircleIcon,
   BookMarkedIcon,
   CheckCircle2Icon,
   ArrowRightIcon,
@@ -17,17 +15,9 @@ import {
   PlayIcon,
 } from "lucide-react";
 import { useDailySentence } from "@renderer/lib/daily-sentence";
-import { SectionEntryCards } from "@renderer/components/sections";
-import { DailyFableCard } from "@renderer/components/levels/daily-fable-card";
-import { HomeTaskCard, useHomeContinueData } from "@renderer/lib/home-continue";
+import { useDailyLoop } from "@renderer/lib/daily-loop";
+import { useHomeContinueData } from "@renderer/lib/home-continue";
 import dayjs from "@renderer/lib/dayjs";
-
-function getMobileTaskIcon(id: HomeTaskCard["id"]) {
-  if (id === "phonics") return AwardIcon;
-  if (id === "dialogues") return MessageCircleIcon;
-  if (id === "vocabulary") return BookMarkedIcon;
-  return HeadphonesIcon;
-}
 
 export default function Home() {
   const isDesktop = useIsDesktop();
@@ -37,7 +27,8 @@ export default function Home() {
 
   const { user, EnjoyApp } = useContext(AppSettingsProviderContext);
   const { openAssessment } = usePronunciationCoach();
-  const { sentence: currentSentence } = useDailySentence();
+  const { sentence: currentSentence, index: dailyIndex, totalCount: dailyTotal } = useDailySentence();
+  const { doneToday } = useDailyLoop();
 
   const {
     isGuest,
@@ -55,9 +46,6 @@ export default function Home() {
     if (hour < 18) return "下午好";
     return "晚上好";
   }, []);
-
-  const userName =
-    user?.name || (isGuest ? "学习者" : `学员_${user?.id?.slice(-4) || ""}`);
 
   const handleHeroFollowRead = () => {
     const todayDate = dayjs().format("YYYY-MM-DD");
@@ -89,18 +77,12 @@ export default function Home() {
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-[22px] sm:text-2xl font-bold tracking-tight text-[#123B3C] dark:text-slate-100 leading-tight">
-                  {greeting}，{userName}。
+                  {greeting}
                 </h1>
                 <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE]">
-                  当前主修 · {currentLevelMeta.title}
+                  {currentLevelMeta.title}
                 </span>
               </div>
-
-              <p className="text-xs sm:text-sm text-[#4E6B69] leading-relaxed">
-                {!hasProgress
-                  ? "先花 3 分钟体验跟读，轻松迈出第一步。"
-                  : "今天从哪里开始练习？"}
-              </p>
 
               <div className="pt-1">
                 {heroCta.kind === "assessment" ? (
@@ -158,95 +140,58 @@ export default function Home() {
                     : "核心工具"}
                 </span>
               </div>
-              <p className="text-xs text-[#4E6B69] truncate">
-                逐词打分与音素纠音 · 随时开口练标准发音
-              </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-0.5 text-xs font-bold text-[#0F7B7A] shrink-0">
-            <span>去练习</span>
-            <ChevronRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </span>
+          <ChevronRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
 
         <CompanionHomeBanner />
 
-        {/* ========================================================================= */}
-        {/* 2. 【继续学 / 从第一步开始】：两端同口径三卡 */}
-        {/* ========================================================================= */}
-        <div data-testid="mobile-continue-section" className="space-y-3">
-          <div className="flex items-center justify-between gap-2 px-1">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="size-2.5 rounded-full bg-[#F2A93B] shrink-0" />
-              <h2 className="text-base font-bold text-[#123B3C] dark:text-slate-100 truncate">
-                {hasProgress ? "继续学 · 接着上次的地方" : "从第一步开始"}
-              </h2>
-            </div>
-            <span className="text-xs font-semibold text-[#4E6B69] shrink-0">
-              {hasProgress
-                ? `当前级别：${currentLevelMeta.name} (${currentLevelMeta.code})`
-                : "选一个 3 分钟小任务"}
-            </span>
-          </div>
+        {/* 继续学：一行入口，点进二级页再展开（首页不展开） */}
+        <Link
+          to="/continue"
+          data-testid="mobile-continue-entry"
+          className="group flex items-center gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 px-4 py-3.5 hover:border-[#0F7B7A] transition-colors"
+        >
+          <span className="size-2.5 rounded-full bg-[#F2A93B] shrink-0" />
+          <span className="text-sm font-bold text-[#123B3C] dark:text-slate-100 shrink-0">
+            {hasProgress ? "继续学" : "从第一步开始"}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-right text-xs font-semibold text-[#4E6B69]">
+            {continueCards[0]?.title}
+          </span>
+          <ChevronRightIcon className="size-5 shrink-0 text-[#4E6B69] transition-transform group-hover:translate-x-0.5" />
+        </Link>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {continueCards.map((card) => {
-              const Icon = getMobileTaskIcon(card.id);
-              const isAmber = card.tone === "amber";
-              return (
-                <Link
-                  key={card.id}
-                  to={card.link}
-                  data-testid={`continue-card-${card.id}`}
-                  className="group flex items-center gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 p-3.5 shadow-none card-hover-lift hover:border-[#0F7B7A]"
-                >
-                  <span
-                    className={`flex size-10 shrink-0 items-center justify-center rounded-md border ${
-                      isAmber
-                        ? "bg-[#F2A93B]/15 border-[#F2A93B]/35 text-[#96690A]"
-                        : "bg-[#E7F2EF] border-[#D3E4DE] text-[#0F7B7A]"
-                    }`}
-                  >
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span
-                      className={`block text-[11px] font-bold ${
-                        isAmber ? "text-[#96690A]" : "text-[#0A5E5D]"
-                      }`}
-                    >
-                      {card.eyebrow}
-                    </span>
-                    <span className="block truncate text-sm font-bold text-[#123B3C] dark:text-slate-100">
-                      {card.title}
-                    </span>
-                    <span className="block text-xs text-[#4E6B69] truncate">
-                      {card.subtitle}
-                    </span>
-                  </span>
-                  <ChevronRightIcon className="size-4 shrink-0 text-[#4E6B69] group-hover:text-[#0F7B7A] transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+        {/* 每日一句：一行入口，原声/换一句/跟读在二级页 */}
+        <Link
+          to="/daily-sentence"
+          data-testid="mobile-daily-entry"
+          className="group flex items-center gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 px-4 py-3.5 hover:border-[#0F7B7A] transition-colors"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]">
+            <HeadphonesIcon className="size-5" />
+          </span>
+          <span className="text-sm font-bold text-[#123B3C] dark:text-slate-100 shrink-0">每日一句</span>
+          <span className="min-w-0 flex-1 truncate text-right text-xs font-semibold text-[#4E6B69]">
+            {doneToday ? "今日已打卡" : "今日待打卡"} · {dailyIndex + 1}/{dailyTotal}
+          </span>
+          <ChevronRightIcon className="size-5 shrink-0 text-[#4E6B69] transition-transform group-hover:translate-x-0.5" />
+        </Link>
 
-        {/* ========================================================================= */}
-        {/* 3. 【今日金句】：每日魔法金句跟读棚 */}
-        {/* ========================================================================= */}
-        <div id="daily-sentence-studio">
-          <SunnyBridgeDailySentence />
-        </div>
-
-        {/* ========================================================================= */}
-        {/* 4. 【学习版块】：七大核心资源目录 */}
-        {/* ========================================================================= */}
-        <SectionEntryCards grouped />
-
-        {/* ========================================================================= */}
-        {/* 5. 【伊索「每日一则」】 */}
-        {/* ========================================================================= */}
-        <DailyFableCard ctaVariant="secondary" />
+        {/* 伊索寓言：一行入口 */}
+        <Link
+          to="/fables"
+          data-testid="mobile-fable-entry"
+          className="group flex items-center gap-3 rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 px-4 py-3.5 hover:border-[#0F7B7A] transition-colors"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]">
+            <BookMarkedIcon className="size-5" />
+          </span>
+          <span className="text-sm font-bold text-[#123B3C] dark:text-slate-100 shrink-0">伊索寓言</span>
+          <span className="min-w-0 flex-1 truncate text-right text-xs font-semibold text-[#4E6B69]">每日一则</span>
+          <ChevronRightIcon className="size-5 shrink-0 text-[#4E6B69] transition-transform group-hover:translate-x-0.5" />
+        </Link>
 
         {/* ========================================================================= */}
         {/* 6. 【外教试听条】：降为次级描边按钮，仅游客态可见，正式学员态隐藏 */}
@@ -259,7 +204,7 @@ export default function Home() {
             <div className="flex items-center gap-2.5 text-[#4E6B69] text-center sm:text-left">
               <CheckCircle2Icon className="size-4 text-[#0F7B7A] shrink-0" />
               <span className="font-semibold text-[#123B3C] dark:text-slate-100">
-                SunnyBridge 英国牛津原版分级体系 · 1对1 专属固定欧美外教课后辅导与纠音
+                1对1 固定外教
               </span>
             </div>
             <Button
