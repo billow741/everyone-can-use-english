@@ -46,5 +46,17 @@ export const useDailyLoop = () => {
   }, []);
   const today = dayjs().format("YYYY-MM-DD");
   const todayRecord = state.days[today];
-  return { doneToday: !!todayRecord, todayScore: todayRecord?.score, streak: computeStreak(state.days) };
+  const monday = dayjs().startOf("day").subtract((dayjs().day() + 6) % 7, "day");
+  const weekDays = ["一", "二", "三", "四", "五", "六", "日"].map((label, i) => {
+    const d = monday.add(i, "day");
+    const key = d.format("YYYY-MM-DD");
+    return { label, date: key, done: !!state.days[key], isToday: key === today };
+  });
+  return {
+    doneToday: !!todayRecord,
+    todayScore: todayRecord?.score,
+    streak: computeStreak(state.days),
+    weekDays,
+    weekDoneCount: weekDays.filter((d) => d.done).length,
+  };
 };

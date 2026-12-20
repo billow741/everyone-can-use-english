@@ -10,6 +10,9 @@ import {
   BookMarkedIcon,
   CheckCircle2Icon,
   MicIcon,
+  PlayIcon,
+  CheckIcon,
+  SunIcon,
 } from "lucide-react";
 import { useDailySentence } from "@renderer/lib/daily-sentence";
 import { useDailyLoop } from "@renderer/lib/daily-loop";
@@ -23,8 +26,8 @@ export default function Home() {
   }
 
   const { user, EnjoyApp } = useContext(AppSettingsProviderContext);
-  const { index: dailyIndex, totalCount: dailyTotal } = useDailySentence();
-  const { doneToday } = useDailyLoop();
+  const { index: dailyIndex, totalCount: dailyTotal, sentence: dailySentence } = useDailySentence();
+  const { doneToday, streak, weekDays, weekDoneCount } = useDailyLoop();
 
   const {
     isGuest,
@@ -149,6 +152,47 @@ export default function Home() {
           <ChevronRightIcon className="size-5 shrink-0 text-[#4E6B69] transition-transform group-hover:translate-x-0.5" />
         </Link>
         </div>
+
+
+        {/* 今日一句：真实句库+外教原声，直达跟读打卡 */}
+        <section data-testid="mobile-today-sentence" className="rounded-[14px] border border-[#F3DFAE] bg-[#FFF7E8] dark:bg-slate-900 dark:border-slate-800 p-4">
+          <div className="flex items-center gap-1.5">
+            <SunIcon className="size-4 text-[#D97A16]" />
+            <h2 className="text-sm font-bold text-[#8A5A12] dark:text-amber-300">今日一句</h2>
+            <span className="ml-auto text-[11px] font-semibold text-[#B07D2B]">第 {dailyIndex + 1} 句{doneToday ? " · 今日已打卡" : ""}</span>
+          </div>
+          <p className="mt-2.5 text-[19px] font-bold leading-snug text-[#123B3C] dark:text-slate-100">{dailySentence.text}</p>
+          {dailySentence.translation && <p className="mt-1.5 text-[13px] text-[#4E6B69] dark:text-slate-400">{dailySentence.translation}</p>}
+          <div className="mt-3.5 flex gap-2.5">
+            <button type="button" aria-label="听原声" data-testid="mobile-today-sentence-play"
+              onClick={() => { if (dailySentence.audioUrl) { const a = new Audio(dailySentence.audioUrl); a.play().catch(() => {}); } }}
+              className="flex size-[46px] shrink-0 items-center justify-center rounded-full border border-[#F3DFAE] bg-white text-[#D97A16] cursor-pointer">
+              <PlayIcon className="size-5" />
+            </button>
+            <Link to="/shadowing" data-testid="mobile-today-sentence-shadow"
+              className="flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#F2A93B] text-[15px] font-extrabold text-[#123B3C]">
+              <MicIcon className="size-4" /> 开始跟读
+            </Link>
+          </div>
+        </section>
+
+        {/* 本周打卡：每日一句打卡真实记录 */}
+        <section data-testid="mobile-week-checkin" className="rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 dark:border-slate-800 p-4">
+          <div className="flex items-baseline">
+            <h2 className="text-sm font-bold text-[#123B3C] dark:text-slate-100">本周打卡</h2>
+            <span className="ml-auto text-xs font-semibold text-[#4E6B69]">已学 <b className="text-sm text-[#0F7B7A]">{weekDoneCount}</b> 天 · 连打卡 {streak} 天</span>
+          </div>
+          <div className="mt-3.5 flex justify-between text-center">
+            {weekDays.map((d) => (
+              <div key={d.date} className="flex flex-col items-center gap-1.5">
+                <small className={`text-[11px] font-semibold ${d.isToday ? "text-[#D97A16]" : "text-[#7A8B89]"}`}>{d.label}</small>
+                <span className={`flex size-[34px] items-center justify-center rounded-full text-sm ${
+                  d.done ? "bg-[#0F7B7A] text-white" : d.isToday ? "bg-[#F2A93B] font-extrabold text-[#123B3C] ring-[3px] ring-[#FBE3B9]" : "bg-[#EDF3F1] text-[#B9C8C5] dark:bg-slate-800"
+                }`}>{d.done ? <CheckIcon className="size-4" /> : d.isToday ? "今" : "·"}</span>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* ========================================================================= */}
         {/* 6. 【外教试听条】：降为次级描边按钮，仅游客态可见，正式学员态隐藏 */}
