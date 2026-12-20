@@ -6,8 +6,6 @@ import { Button } from "@renderer/components/ui";
 import { Link } from "react-router-dom";
 import {
   SparklesIcon,
-  ChevronRightIcon,
-  BookMarkedIcon,
   CheckCircle2Icon,
   MicIcon,
   PlayIcon,
@@ -26,7 +24,7 @@ export default function Home() {
   }
 
   const { user, EnjoyApp } = useContext(AppSettingsProviderContext);
-  const { index: dailyIndex, totalCount: dailyTotal, sentence: dailySentence } = useDailySentence();
+  const { index: dailyIndex, sentence: dailySentence } = useDailySentence();
   const { doneToday, streak, weekDays, weekDoneCount } = useDailyLoop();
 
   const {
@@ -121,38 +119,6 @@ export default function Home() {
           </span>
         </Link>
         </div>
-
-        <div className="divide-y divide-[#D3E4DE] overflow-hidden rounded-[14px] border border-[#D3E4DE] bg-white dark:bg-slate-900 dark:divide-slate-800">
-        <Link
-          to="/shadowing"
-          data-testid="mobile-shadowing-entry"
-          className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[#E7F2EF]/60 dark:hover:bg-slate-800/60"
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]">
-            <MicIcon className="size-5" />
-          </span>
-          <span className="text-sm font-bold text-[#123B3C] dark:text-slate-100 shrink-0">跟读练习</span>
-          <span className="min-w-0 flex-1 truncate text-right text-xs font-semibold text-[#4E6B69]">
-            {doneToday ? "今日已打卡" : "今日待打卡"} · {dailyIndex + 1}/{dailyTotal}
-          </span>
-          <ChevronRightIcon className="size-5 shrink-0 text-[#4E6B69] transition-transform group-hover:translate-x-0.5" />
-        </Link>
-
-        {/* 伊索寓言：一行入口 */}
-        <Link
-          to="/fables"
-          data-testid="mobile-fable-entry"
-          className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[#E7F2EF]/60 dark:hover:bg-slate-800/60"
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#E7F2EF] border border-[#D3E4DE] text-[#0F7B7A]">
-            <BookMarkedIcon className="size-5" />
-          </span>
-          <span className="text-sm font-bold text-[#123B3C] dark:text-slate-100 shrink-0">伊索寓言</span>
-          <span className="min-w-0 flex-1 truncate text-right text-xs font-semibold text-[#4E6B69]">每日一则</span>
-          <ChevronRightIcon className="size-5 shrink-0 text-[#4E6B69] transition-transform group-hover:translate-x-0.5" />
-        </Link>
-        </div>
-
 
         {/* 今日一句：真实句库+外教原声，直达跟读打卡 */}
         <section data-testid="mobile-today-sentence" className="rounded-[14px] border border-[#F3DFAE] bg-[#FFF7E8] dark:bg-slate-900 dark:border-slate-800 p-4">
