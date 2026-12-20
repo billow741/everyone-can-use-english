@@ -7,6 +7,7 @@ import { HotKeysSettingsProviderContext } from "@renderer/context";
 import { Sentence } from "@renderer/components";
 import {
   findPhonicsWord,
+  displayPhonicsToken,
   PhonicsWord,
 } from "@renderer/lib/open-phonics-service";
 import { PhonicsWordBlendingModal } from "@renderer/components/phonics/phonics-word-blending-modal";
@@ -157,7 +158,7 @@ const FrontSide = (props: {
           <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-400/40 shadow-2xs">
               <span>自然拼读 第 {phonicsWord.phase} 阶 · 第 {phonicsWord.lesson} 课</span>
-              <span className="font-mono opacity-70">({phonicsWord.sounds.join(" · ")})</span>
+              <span className="font-mono opacity-70">({phonicsWord.sounds.map(displayPhonicsToken).join(" · ")})</span>
             </span>
             {onOpenBlending && (
               <Button
@@ -256,7 +257,7 @@ const BackSide = (props: {
           <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-400/40 shadow-2xs">
               <span>自然拼读 第 {phonicsWord.phase} 阶 · 第 {phonicsWord.lesson} 课</span>
-              <span className="font-mono opacity-70">({phonicsWord.sounds.join(" · ")})</span>
+              <span className="font-mono opacity-70">({phonicsWord.sounds.map(displayPhonicsToken).join(" · ")})</span>
             </span>
             {onOpenBlending && (
               <Button

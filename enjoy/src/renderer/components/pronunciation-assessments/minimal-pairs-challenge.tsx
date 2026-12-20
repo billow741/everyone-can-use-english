@@ -132,7 +132,7 @@ export const MinimalPairsChallenge: React.FC<MinimalPairsChallengeProps> = ({
   const playWordDirect = async (word: string) => {
     setIsQuizAudioPlaying(true);
     try {
-      await playStandardTts(word, { rate: playbackSpeed });
+      await playStandardTts(word, { rate: playbackSpeed === 1.0 ? "-5%" : "-25%" });
     } catch (e) {
       console.warn("Quiz audio error:", e);
     } finally {
@@ -162,7 +162,7 @@ export const MinimalPairsChallenge: React.FC<MinimalPairsChallengeProps> = ({
   const playWord = async (word: string) => {
     setPlayingWord(word);
     try {
-      await playStandardTts(word, { rate: playbackSpeed });
+      await playStandardTts(word, { rate: playbackSpeed === 1.0 ? "-5%" : "-25%" });
     } catch (e) {
       console.warn("TTS play failed:", e);
     } finally {
@@ -182,7 +182,7 @@ export const MinimalPairsChallenge: React.FC<MinimalPairsChallengeProps> = ({
     try {
       // 1. 播放 word1 (当前音标)
       setPlayingWord(pair.word1);
-      await playStandardTts(pair.word1, { rate: playbackSpeed });
+      await playStandardTts(pair.word1, { rate: playbackSpeed === 1.0 ? "-5%" : "-25%" });
       setPlayingWord(null);
 
       // 2. 停顿 500ms
@@ -190,7 +190,7 @@ export const MinimalPairsChallenge: React.FC<MinimalPairsChallengeProps> = ({
 
       // 3. 播放 word2 (对比音标)
       setPlayingWord(pair.word2);
-      await playStandardTts(pair.word2, { rate: playbackSpeed });
+      await playStandardTts(pair.word2, { rate: playbackSpeed === 1.0 ? "-5%" : "-25%" });
       setPlayingWord(null);
     } catch (err) {
       console.warn("Pair compare playback interrupted:", err);
@@ -209,7 +209,7 @@ export const MinimalPairsChallenge: React.FC<MinimalPairsChallengeProps> = ({
 
     setIsQuizAudioPlaying(true);
     try {
-      await playStandardTts(wordToPlay, { rate: playbackSpeed });
+      await playStandardTts(wordToPlay, { rate: playbackSpeed === 1.0 ? "-5%" : "-25%" });
     } catch (e) {
       console.warn("Quiz audio error:", e);
     } finally {

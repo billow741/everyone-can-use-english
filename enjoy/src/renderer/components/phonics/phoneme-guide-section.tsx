@@ -19,6 +19,7 @@ import {
 import {
   getDecodableWordsForIpaSlug,
   getDecodableWordsForGrapheme,
+  displayPhonicsToken,
   PhonicsWord,
 } from "@renderer/lib/open-phonics-service";
 import { PhonicsWordBlendingModal } from "@renderer/components/phonics/phonics-word-blending-modal";
@@ -95,21 +96,33 @@ export function PhonemeParentTips({ anchor }: { anchor: PhonicsAnchorItem }) {
 
 export function PhonemeLinkageCard({ anchor }: { anchor: PhonicsAnchorItem }) {
   const [decodableWords, setDecodableWords] = useState<PhonicsWord[]>([]);
+  const [linkageLoaded, setLinkageLoaded] = useState(false);
   const [activeBlendingWord, setActiveBlendingWord] = useState<PhonicsWord | null>(null);
 
   useEffect(() => {
     let mounted = true;
+    setLinkageLoaded(false);
     const GRAPHEME_ANCHORS = new Set(["qu", "x", "wh"]);
     const fetcher = GRAPHEME_ANCHORS.has(anchor.id)
       ? getDecodableWordsForGrapheme(anchor.id, 16)
       : getDecodableWordsForIpaSlug(anchor.ipaSlug, 16);
-    fetcher.then((words) => {
-      if (mounted) setDecodableWords(words);
-    });
+    fetcher
+      .then((words) => {
+        if (mounted) setDecodableWords(words);
+      })
+      .catch(() => {
+        if (mounted) setDecodableWords([]);
+      })
+      .finally(() => {
+        if (mounted) setLinkageLoaded(true);
+      });
     return () => {
       mounted = false;
     };
   }, [anchor.id, anchor.ipaSlug]);
+
+  // 加载完仍无联动词：整卡隐藏，不留永久「加载中…」（th 清音卡实测）
+  if (linkageLoaded && decodableWords.length === 0) return null;
 
   return (
     <div>
@@ -144,7 +157,7 @@ export function PhonemeLinkageCard({ anchor }: { anchor: PhonicsAnchorItem }) {
                       {w.word}
                     </div>
                     <div className="text-xs font-mono font-semibold text-[#4E6B69]">
-                      {w.sounds.join(" - ")}
+                      {w.sounds.map(displayPhonicsToken).join(" - ")}
                     </div>
                   </div>
 
@@ -161,7 +174,7 @@ export function PhonemeLinkageCard({ anchor }: { anchor: PhonicsAnchorItem }) {
                 );
               })}
 
-              {decodableWords.length === 0 && (
+              {!linkageLoaded && decodableWords.length === 0 && (
                 <div className="col-span-full py-8 text-center text-xs text-[#4E6B69] font-semibold">
                   加载中…
                 </div>

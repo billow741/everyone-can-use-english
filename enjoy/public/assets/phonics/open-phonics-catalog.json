@@ -2431,7 +2431,7 @@
         "n",
         "o",
         "r",
-        "th"
+        "th (unvoiced)"
       ]
     },
     {
@@ -4343,7 +4343,7 @@
       "sounds": [
         "p",
         "a",
-        "th"
+        "th (unvoiced)"
       ]
     },
     {
@@ -5268,7 +5268,7 @@
       "phase": 3,
       "lesson": 57,
       "sounds": [
-        "th",
+        "th (unvoiced)",
         "ing"
       ]
     },
@@ -5648,7 +5648,7 @@
       "sounds": [
         "w",
         "er",
-        "th"
+        "th (unvoiced)"
       ]
     },
     {
@@ -5724,7 +5724,7 @@
       "phase": 3,
       "lesson": 63,
       "sounds": [
-        "th",
+        "th (unvoiced)",
         "ir",
         "d"
       ]
@@ -6596,7 +6596,7 @@
       "phase": 4,
       "lesson": 78,
       "sounds": [
-        "th",
+        "th (unvoiced)",
         "i",
         "nk"
       ]
@@ -7530,7 +7530,7 @@
       "sounds": [
         "f",
         "ai",
-        "th"
+        "th (unvoiced)"
       ]
     },
     {
@@ -7913,7 +7913,7 @@
       "sounds": [
         "m",
         "ou",
-        "th"
+        "th (unvoiced)"
       ]
     },
     {
@@ -8021,7 +8021,7 @@
       "sounds": [
         "s",
         "ou",
-        "th"
+        "th (unvoiced)"
       ]
     },
     {
@@ -8071,7 +8071,7 @@
       "sounds": [
         "y",
         "ou",
-        "th"
+        "th (unvoiced)"
       ]
     },
     {
@@ -9307,7 +9307,7 @@
       "sounds": [
         "cl",
         "o",
-        "th"
+        "th (unvoiced)"
       ]
     },
     {
@@ -9975,7 +9975,7 @@
       "sounds": [
         "tr",
         "oo",
-        "th"
+        "th (unvoiced)"
       ]
     },
     {
@@ -11461,7 +11461,7 @@
       "phase": 6,
       "lesson": 118,
       "sounds": [
-        "th",
+        "th (unvoiced)",
         "aw"
       ]
     },
@@ -11876,7 +11876,7 @@
       "phase": 6,
       "lesson": 122,
       "sounds": [
-        "th",
+        "th (unvoiced)",
         "r",
         "ew"
       ]
@@ -12559,7 +12559,7 @@
       "phase": 7,
       "lesson": 129,
       "sounds": [
-        "th",
+        "th (unvoiced)",
         "u",
         "mb"
       ]
@@ -13269,7 +13269,7 @@
       "phase": 7,
       "lesson": 137,
       "sounds": [
-        "th",
+        "th (unvoiced)",
         "a",
         "nk",
         "f",

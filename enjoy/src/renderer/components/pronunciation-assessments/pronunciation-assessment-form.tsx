@@ -61,6 +61,7 @@ import {
   PhonicsWord,
   playPhonicsTokenSound,
   getPhonicsTokenIpa,
+  displayPhonicsToken,
 } from "@renderer/lib/open-phonics-service";
 
 const LISTENING_ABBREV_WORDS = new Set([
@@ -659,7 +660,7 @@ export const PronunciationAssessmentForm = (props?: {
                       </span>
                       {phonicsWord.sounds && phonicsWord.sounds.length > 0 && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-2xl text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800">
-                          核心音：{phonicsWord.sounds.join(" · ")}
+                          核心音：{phonicsWord.sounds.map(displayPhonicsToken).join(" · ")}
                         </span>
                       )}
                       {phonicsWord.note && (

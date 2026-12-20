@@ -484,6 +484,11 @@ export const PHONICS_TOKEN_TO_IPA_MAP: Record<string, string> = {
   sk: "sk",
 };
 
+// 积木符号的界面展示名：内部区分清浊的 'th (unvoiced)' 只显 'th'
+export function displayPhonicsToken(token: string): string {
+  return token.replace(/\s*\(unvoiced\)$/, "");
+}
+
 // 获取拼读积木的标准音标字符串 (例如 s -> /s/, i -> /ɪ/, t -> /t/)
 export function getPhonicsTokenIpa(token: string): string {
   if (!token) return "";

@@ -11,6 +11,7 @@ import {
   playPhonicsWordSound,
   isPhonicsVowel,
   isDigraphOrMultiLetter,
+  displayPhonicsToken,
 } from "@renderer/lib/open-phonics-service";
 import {
   Volume2Icon,
@@ -494,7 +495,7 @@ export const PhonicsBlendingPanel: React.FC<PhonicsBlendingPanelProps> = ({
 
                     {/* 字素大字 */}
                     <span className="text-2xl sm:text-3xl font-black tracking-wide">
-                      {token}
+                      {displayPhonicsToken(token)}
                     </span>
 
                     {/* 角色标识：元音 vs 辅音 */}
