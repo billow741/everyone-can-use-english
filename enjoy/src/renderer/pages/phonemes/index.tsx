@@ -125,6 +125,11 @@ export default function PhonemesIndex() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [diagOpen, setDiagOpen] = useState(false);
   const [bottomDiagOpen, setBottomDiagOpen] = useState(false);
+  const [showExtension, setShowExtension] = useState(false);
+  const [showDashboard, setShowDashboard] = useState(false);
+  const scrollToSection = (id: string) => {
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
   const diagIntroKey = () => `sb_phoneme_diag_intro_v1:${getPhonemeUserId()}`;
   const [diagIntro, setDiagIntro] = useState<boolean>(() => {
     try {
@@ -463,13 +468,14 @@ export default function PhonemesIndex() {
         <div className={`${searchOpen ? "flex" : "hidden"} sm:flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3 bg-white dark:bg-card p-2.5 sm:p-3 rounded-[14px] border border-[#D3E4DE] shadow-none`}>
           <div className="hidden sm:flex items-center gap-2 text-xs font-semibold text-[#4E6B69] dark:text-muted-foreground">
             <CompassIcon className="size-4 text-[#0F7B7A] shrink-0" />
-            <a
-              href="#parent-dashboard"
+            <button
+              type="button"
               data-testid="parent-dashboard-anchor"
+              onClick={() => { setShowDashboard(true); scrollToSection("parent-dashboard"); }}
               className="inline-flex items-center min-h-[44px] px-2 -my-2 rounded-[10px] font-bold text-[#0A5E5D] dark:text-emerald-300 hover:bg-[#E7F2EF] transition-colors shrink-0"
             >
               学习看板 ↓
-            </a>
+            </button>
             <span>
               当前分组：
               <strong className="text-[#123B3C] dark:text-foreground ml-1">
@@ -668,13 +674,13 @@ export default function PhonemesIndex() {
 
       <div className="sm:hidden rounded-[16px] bg-white border border-[#D3E4DE] divide-y divide-[#D3E4DE]" data-testid="phoneme-bottom-entries">
         <button type="button" data-testid="phoneme-entry-diagnostic" onClick={() => setBottomDiagOpen(true)} className="w-full min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">A0 诊断测 · 随时补做<span>›</span></button>
-        <a href="#phoneme-extension" data-testid="phoneme-entry-extension" className="min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">扩展音 · 随查<span>›</span></a>
-        <a href="#parent-dashboard" data-testid="phoneme-entry-dashboard" className="min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">学习看板<span>›</span></a>
+        <button type="button" data-testid="phoneme-entry-extension" aria-expanded={showExtension} onClick={() => { const next = !showExtension; setShowExtension(next); if (next) scrollToSection("phoneme-extension"); }} className="w-full min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">扩展音 · 随查<span className={`transition-transform ${showExtension ? "rotate-90" : ""}`}>›</span></button>
+        <button type="button" data-testid="phoneme-entry-dashboard" aria-expanded={showDashboard} onClick={() => { const next = !showDashboard; setShowDashboard(next); if (next) scrollToSection("parent-dashboard"); }} className="w-full min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">学习看板<span className={`transition-transform ${showDashboard ? "rotate-90" : ""}`}>›</span></button>
       </div>
 
       {/* 扩展区：查得到、不计亮点（字典评审 P1-1/P2-1/P2-2） */}
-      <section id="phoneme-extension" data-testid="phoneme-extension" className="space-y-2.5 scroll-mt-4">
-        <div className="flex items-baseline gap-2 px-1 flex-wrap">
+      <section id="phoneme-extension" data-testid="phoneme-extension" className={`${showExtension ? "block" : "hidden"} sm:block space-y-2.5 scroll-mt-4`}>
+        <div className="hidden sm:flex items-baseline gap-2 px-1 flex-wrap">
           <h2 className="text-sm font-black text-[#123B3C] dark:text-foreground">扩展音 · 随查</h2>
           <span className="text-[11px] text-[#4E6B69]">这几个音没有单独的卡，点开一样能查，不计亮点</span>
         </div>
@@ -701,7 +707,7 @@ export default function PhonemesIndex() {
       </section>
 
       {/* 学习看板（已并入本页，与 音素卡同一部分） */}
-      <div id="parent-dashboard" className="scroll-mt-4">
+      <div id="parent-dashboard" className={`${showDashboard ? "block" : "hidden"} sm:block scroll-mt-4`}>
         <ParentDashboardSection />
       </div>
 
