@@ -6,11 +6,8 @@ import gsap from "gsap";
 import {
   PlayIcon,
   PauseIcon,
-  CheckCircle2Icon,
-  ArrowRightIcon,
   SearchIcon,
   FlameIcon,
-  StarIcon,
   BookOpenIcon,
   MicIcon,
   AwardIcon,
@@ -46,10 +43,6 @@ import {
   EVIDENCE_STAR_MIN_ATTEMPTS,
   EVIDENCE_STAR_MAX_ERROR_RATE,
 } from "@renderer/lib/level-registry";
-import {
-  getRecommendedNextPhoneme,
-  RECOMMENDED_PHONEME_ORDER_RATIONALE,
-} from "@renderer/lib/phonics-route-config";
 import {
   PHONICS_ISLAND_ZONES,
   PHONICS_ISLAND_39_ANCHORS,
@@ -88,7 +81,7 @@ const SEARCH_ALIASES: Record<string, string[]> = {
   th_voiced: ["th", "齿间", "浊辅音"],
 };
 
-// 字典评审 P1-1/P2-1/P2-2：扩展区条目（可查、不编号、不计星标；条目数据现成）
+// 字典评审 P1-1/P2-1/P2-2：扩展区条目（可查、不编号、不计亮点；条目数据现成）
 const EXTENSION_PHONEMES = [
   { slug: "uh", symbol: "/ʊ/", word: "book", note: "短圆唇音，如 book、look、good" },
   { slug: "aw_dip", symbol: "/aʊ/", word: "cow", note: "合双元音，如 cow、house、now" },
@@ -152,7 +145,7 @@ export default function PhonemesIndex() {
   const navigate = useNavigate();
   const [masteryMap, setMasteryMap] = useState<Record<string, boolean>>(() => getPhonemeMasteryMap());
 
-  // 双轨星展示层（工单 C · 决策 1）：证据星聚合端点数据
+  // 证据亮点数据：练习达标聚合端点
   const [evidenceStats, setEvidenceStats] = useState<any[]>([]);
 
   useEffect(() => {
@@ -411,32 +404,9 @@ export default function PhonemesIndex() {
       .map((r) => r.item);
   }, [filteredAnchors, searchQuery]);
 
-  // 证据星已达标集合（供推荐路径条判断未学优先，只引导不锁卡）
-  const evidenceLitIds = useMemo(() => {
-    const lit = new Set<string>();
-    for (const item of PHONICS_ISLAND_39_ANCHORS) {
-      const cleanIpa = item.ipaSymbol.replace(/[\/\[\]]/g, "").toLowerCase().trim();
-      const slug = (item.ipaSlug || "").toLowerCase().trim();
-      const id = (item.id || "").toLowerCase().trim();
-      const stat = evidenceMap.get(cleanIpa) || evidenceMap.get(slug) || evidenceMap.get(id);
-      const attempts = stat?.attempts ?? 0;
-      const errorRate = stat?.error_rate ?? 0;
-      if (attempts >= EVIDENCE_STAR_MIN_ATTEMPTS && errorRate <= EVIDENCE_STAR_MAX_ERROR_RATE) {
-        lit.add(id);
-        if (slug) lit.add(slug);
-        if (cleanIpa) lit.add(cleanIpa);
-      }
-    }
-    return lit;
-  }, [evidenceMap]);
-
   useEffect(() => {
     if (diagIntro && Object.values(masteryMap).some(Boolean)) setDiagIntro(false);
   }, [masteryMap, diagIntro]);
-
-  const recommendedNextAnchor = useMemo(() => {
-    return getRecommendedNextPhoneme(masteryMap, evidenceLitIds);
-  }, [masteryMap, evidenceLitIds]);
 
   return (
     <div className="min-h-full px-3 sm:px-4 pt-3 sm:pt-6 pb-44 min-[1280px]:pb-8 lg:px-8 max-w-7xl mx-auto space-y-3 sm:space-y-5">
@@ -533,65 +503,6 @@ export default function PhonemesIndex() {
         </div>
       </div>
 
-      {/* 推荐路径引导条：在字母序网格上叠加「推荐顺序」引导（只引导不锁卡） */}
-      <div
-        data-testid="recommended-path-bar"
-        className="rounded-[16px] bg-white dark:bg-card border border-[#D3E4DE] p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 shadow-[0_1px_3px_rgba(18,59,60,0.03)]"
-      >
-        {recommendedNextAnchor ? (
-          <>
-            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E7F2EF] border border-[#D3E4DE] text-[#0A5E5D] text-[11px] font-black whitespace-nowrap shrink-0">
-                <CompassIcon className="size-3.5 text-[#0F7B7A]" />
-                <span>推荐顺序</span>
-              </span>
-              <div className="min-w-0">
-                <div className="text-xs sm:text-sm font-bold text-[#123B3C] dark:text-foreground">
-                  <span>建议先练：</span>
-                  <span className="font-black text-[#0A5E5D] dark:text-emerald-300 mx-1">
-                    {recommendedNextAnchor.letter} {recommendedNextAnchor.ipaSymbol}
-                  </span>
-                  <span className="text-[#4E6B69] font-medium">
-                    · {recommendedNextAnchor.anchorWord} ({recommendedNextAnchor.anchorZh})
-                  </span>
-                </div>
-                <p className="hidden sm:block text-[11px] text-[#4E6B69] mt-0.5 leading-snug">
-                  {RECOMMENDED_PHONEME_ORDER_RATIONALE} · 下方保持字母序，可任意点选
-                </p>
-              </div>
-            </div>
-            <Link
-              to={`/phonemes/${recommendedNextAnchor.ipaSlug}?anchor=${recommendedNextAnchor.id}`}
-              data-testid="recommended-next-link"
-              className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-sm sm:text-xs font-black transition-colors whitespace-nowrap shrink-0 self-stretch sm:self-auto"
-            >
-              <span>直达 {recommendedNextAnchor.letter} 详情</span>
-              <ArrowRightIcon className="size-3.5" />
-            </Link>
-          </>
-        ) : (
-          <>
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#DFF5E9] border border-[#0F7B7A]/30 text-[#0A5E5D] text-[11px] font-black shrink-0">
-                <CheckCircle2Icon className="size-3.5 text-[#0F7B7A]" />
-                <span>推荐顺序</span>
-              </span>
-              <p className="text-xs sm:text-sm font-bold text-[#123B3C] dark:text-foreground">
-                39 个音素已全部完成自评或达标，可前往词族练习巩固。
-              </p>
-            </div>
-            <Link
-              to="/families"
-              data-testid="recommended-next-link"
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[12px] bg-[#0F7B7A] hover:bg-[#0A5E5D] text-white text-xs font-black transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
-            >
-              <span>去词族练习</span>
-              <ArrowRightIcon className="size-3.5" />
-            </Link>
-          </>
-        )}
-      </div>
-
       {/* 🎴 音素卡网格（发音区第一位：A0 诊断测入口；其后为字母音音素卡） */}
         <div className="grid grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-4.5">
           <div className="hidden sm:block"><DiagnosticTestCard levelCode="A0" className="h-full" /></div>
@@ -608,9 +519,6 @@ export default function PhonemesIndex() {
             const errorRate = stat?.error_rate ?? 0;
             const isBelowThreshold = attempts < EVIDENCE_STAR_MIN_ATTEMPTS;
             const isLit = !isBelowThreshold && errorRate <= EVIDENCE_STAR_MAX_ERROR_RATE;
-            const remaining = Math.max(1, EVIDENCE_STAR_MIN_ATTEMPTS - attempts);
-            const isRecommendedNext = recommendedNextAnchor?.id === item.id;
-            const hasProgress = Boolean(isMastered || attempts > 0);
 
             return (
               <div key={item.id} className="relative group">
@@ -619,8 +527,6 @@ export default function PhonemesIndex() {
                   className={`w-full text-left relative rounded-[20px] border transition-all duration-150 cursor-pointer px-2 sm:px-3 pb-2 sm:pb-3 pt-8 sm:pt-10 flex flex-col overflow-hidden bg-white dark:bg-card select-none shadow-none ${
                     isMastered
                       ? "border-[#0F7B7A] bg-[#E7F2EF]/40"
-                      : isRecommendedNext
-                      ? "border-[#0F7B7A]/60 bg-[#F3FAF8]/70 hover:border-[#0F7B7A]"
                       : "border-[#D3E4DE] hover:border-[#0F7B7A]"
                   } ${isPlaying ? "ring-2 ring-[#0F7B7A]" : ""}`}
                 >
@@ -629,7 +535,7 @@ export default function PhonemesIndex() {
                     type="button"
                     data-testid={`card-image-btn-${item.id}`}
                     onClick={(e) => handleEnterAnchor(e, item)}
-                    aria-label={`进入音素详情：${item.letter} ${item.ipaSymbol} (${item.anchorWord} ${item.anchorZh})${isRecommendedNext ? "，建议先练" : ""}`}
+                    aria-label={`进入音素详情：${item.letter} ${item.ipaSymbol} (${item.anchorWord} ${item.anchorZh})`}
                     className={`w-full h-16 sm:h-32 rounded-[8px] bg-gradient-to-b ${item.colorBg} flex items-center justify-center p-2 relative shadow-inner border border-black dark:border-white overflow-hidden group/pic cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-2`}
                   >
                     <div className="w-full h-full flex flex-col items-center justify-center relative">
@@ -662,17 +568,6 @@ export default function PhonemesIndex() {
                     </div>
                   </button>
 
-                  {/* 推荐顺序弱标记（仅「下一个建议」卡片，置于图下避免与右上角双轨星胶囊在小屏重叠） */}
-                  {isRecommendedNext && (
-                    <div className="mt-2 flex justify-center">
-                      <span
-                        data-testid="recommended-next-badge"
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E7F2EF] border border-[#0F7B7A]/35 text-[10px] font-bold text-[#0A5E5D] whitespace-nowrap"
-                      >
-                        建议先练
-                      </span>
-                    </div>
-                  )}
 
                   {/* 音素文字区：点击只播纯音，不跳转 */}
                   <button
@@ -705,128 +600,46 @@ export default function PhonemesIndex() {
                     </div>
                   </button>
 
-                  {/* 证据星进度口径（只在有进度时显示，避免无进度空标签噪声；未达标显示 x/5 小字） */}
-                  {hasProgress && (
-                    <div className="hidden sm:block mt-1 text-center select-none text-[10px] sm:text-[11px]">
-                      {isLit ? (
-                        <span className="font-bold text-[#0F7B7A] dark:text-sky-400 inline-flex items-center gap-1">
-                          <StarIcon className="size-3 fill-[#0F7B7A] text-[#0F7B7A]" />
-                          <span>证据达标（{attempts} 次）</span>
-                        </span>
-                      ) : isBelowThreshold ? (
-                        attempts > 0 ? (
-                          <span
-                            title={`跟读满 ${EVIDENCE_STAR_MIN_ATTEMPTS} 次且错误率 ≤50% 即达标，当前 ${attempts}/${EVIDENCE_STAR_MIN_ATTEMPTS} 次`}
-                            className="font-mono font-semibold text-[#4E6B69] dark:text-slate-400 inline-flex items-center gap-1"
-                          >
-                            <span>证据 {attempts}/{EVIDENCE_STAR_MIN_ATTEMPTS}</span>
-                          </span>
-                        ) : null
-                      ) : (
-                        <span className="font-semibold text-[#D9553F] dark:text-rose-400/90 inline-flex items-center gap-1">
-                          <span>待复测 · 已练 {attempts} 次</span>
-                        </span>
-                      )}
-                    </div>
-                  )}
                 </div>
 
-                {/* 双轨星展示层：只在有进度时显示（无进度不显示空标签）；证据星未达标显示 x/5 小字 */}
-                {(
-                  <div
-                    data-testid={`dual-star-pill-${item.id}`}
-                    className={`absolute right-1.5 sm:right-3 top-1.5 sm:top-2 z-20 items-center gap-0.5 sm:gap-1 rounded-full bg-white/95 dark:bg-slate-900/95 py-0.5 px-1.5 sm:px-2 shadow-xs border border-[#D3E4DE] backdrop-blur-xs select-none whitespace-nowrap ${hasProgress ? "flex" : "hidden max-sm:flex"}`}
+                {/* 自评/证据亮点：黄点=自评（点按切换），青点=练习达标；无文字标签 */}
+                <div
+                  data-testid={`status-dots-${item.id}`}
+                  className="absolute right-2 sm:right-3 top-2 sm:top-2.5 z-20 flex items-center gap-1 select-none"
+                >
+                  <button
+                    type="button"
+                    data-star-btn={item.id}
+                    data-testid={`self-dot-${item.id}`}
+                    aria-label={isMastered ? `取消标记 ${item.letter} 自评` : `标记 ${item.letter} 自评`}
+                    title={isMastered ? "自评已点亮，点击取消" : "自评未点亮，点击标记"}
+                    onClick={(e) => handleToggleMastery(e, item)}
+                    className="relative size-6 -m-1 inline-flex items-center justify-center cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-[#F2A93B]"
                   >
-                    {/* 1. 证据星（系统端点实时聚合：≥5 次且错误率≤50% 点亮；样本<5 显示 x/5） */}
-                    {isLit ? (
-                      <span
-                        title={`证据星（系统已点亮）：评测 ${attempts} 次，错误率 ${Math.round(errorRate * 100)}%`}
-                        className="order-3 flex items-center gap-0.5 text-[10px] font-bold cursor-help"
-                      >
-                        <StarIcon className="size-3.5 fill-[#0F7B7A] text-[#0F7B7A]" />
-                        <span className="text-[9px] text-[#0A5E5D] dark:text-emerald-300 font-black">
-                          证据
-                        </span>
-                      </span>
-                    ) : isBelowThreshold ? (
-                      attempts === 0 ? (
-                      <span title="证据星（练习达标自动点亮）" className="order-3 flex items-center gap-0.5 text-[10px] font-bold cursor-help">
-                        <StarIcon className="size-3.5 fill-slate-100 text-slate-400" />
-                        <span className="text-[9px] text-[#4E6B69] font-black">证据</span>
-                      </span>
-                      ) : (
-                      <span
-                        title={`还需跟读评测 ${remaining} 次（当前 ${attempts}/${EVIDENCE_STAR_MIN_ATTEMPTS} 次）且错误率 ≤50% 点亮证据星`}
-                        className="order-3 flex items-center gap-1 text-[10px] font-bold cursor-help text-[#96690A] dark:text-amber-300"
-                      >
-                        <span className="inline-block size-1.5 rounded-full bg-[#F2A93B]" />
-                        <span className="text-[9px] font-mono font-black tabular-nums">
-                          {attempts}/{EVIDENCE_STAR_MIN_ATTEMPTS}
-                        </span>
-                      </span>
-                      )
-                    ) : (
-                      <span
-                        title={`证据星（待复测）：评测 ${attempts} 次，错误率 ${Math.round(errorRate * 100)}%（需 ≤50%）`}
-                        className="order-3 flex items-center gap-0.5 text-[10px] font-bold cursor-help text-[#D9553F] dark:text-rose-400"
-                      >
-                        <span className="text-[9px] font-black">
-                          待复测
-                        </span>
-                      </span>
-                    )}
-
-                    {/* 细分割线 */}
-                    <span className="order-2 h-3 w-px bg-[#D3E4DE] dark:bg-slate-700 mx-0.5" />
-
-                    {/* 2. 自评星（现有手动星标，数据与点亮逻辑原样不动，扩大触控热区 >=24px 高） */}
-                    <button
-                      type="button"
-                      data-star-btn={item.id}
-                      aria-label={isMastered ? `取消标记 ${item.letter} 自评星` : `标记 ${item.letter} 自评星`}
-                      title={isMastered ? "自评星（手动已点亮，点击取消）" : "自评星（手动未点亮，点击标记）"}
-                      onClick={(e) => handleToggleMastery(e, item)}
-                      className="order-1 relative flex items-center gap-0.5 min-h-6 py-1 px-1 text-[10px] font-bold cursor-pointer"
+                    <span
+                      data-star-burst={item.id}
+                      className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-visible"
+                      aria-hidden="true"
                     >
-                      <span className="relative inline-flex items-center justify-center">
-                        {/* 光晕与粒子层（Motion Prompt #166 & #003） */}
-                        <span
-                          data-star-burst={item.id}
-                          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-visible"
-                          aria-hidden="true"
-                        >
-                          <span
-                            data-star-ring={item.id}
-                            className="absolute size-4 rounded-full border border-[#F2A93B] opacity-0 pointer-events-none scale-50"
-                          />
-                          <span data-star-dot="0" className="absolute size-1 rounded-full bg-[#F2A93B] opacity-0 pointer-events-none" />
-                          <span data-star-dot="1" className="absolute size-1 rounded-full bg-[#E8930C] opacity-0 pointer-events-none" />
-                          <span data-star-dot="2" className="absolute size-1 rounded-full bg-[#F2A93B] opacity-0 pointer-events-none" />
-                          <span data-star-dot="3" className="absolute size-1 rounded-full bg-[#96690A] opacity-0 pointer-events-none" />
-                          <span data-star-dot="4" className="absolute size-1 rounded-full bg-[#F2A93B] opacity-0 pointer-events-none" />
-                          <span data-star-dot="5" className="absolute size-1 rounded-full bg-[#E8930C] opacity-0 pointer-events-none" />
-                        </span>
-                        <span data-star-target={item.id} className="inline-flex items-center justify-center">
-                          <StarIcon
-                            data-star-icon={item.id}
-                            className={`size-3.5 transition-colors ${
-                              isMastered
-                                ? "fill-[#F2A93B] text-[#96690A] filter drop-shadow-xs"
-                                : "fill-slate-100 text-slate-400 dark:fill-slate-800 dark:text-slate-600"
-                            }`}
-                          />
-                        </span>
-                      </span>
-                      <span
-                        className={`text-[9px] ${
-                          isMastered ? "text-[#96690A] dark:text-amber-300 font-black" : "text-[#4E6B69]"
-                        }`}
-                      >
-                        自评
-                      </span>
-                    </button>
-                  </div>
-                )}
+                      <span data-star-ring={item.id} className="absolute size-4 rounded-full border border-[#F2A93B] opacity-0 pointer-events-none scale-50" />
+                      <span data-star-dot="0" className="absolute size-1 rounded-full bg-[#F2A93B] opacity-0 pointer-events-none" />
+                      <span data-star-dot="1" className="absolute size-1 rounded-full bg-[#E8930C] opacity-0 pointer-events-none" />
+                      <span data-star-dot="2" className="absolute size-1 rounded-full bg-[#F2A93B] opacity-0 pointer-events-none" />
+                      <span data-star-dot="3" className="absolute size-1 rounded-full bg-[#96690A] opacity-0 pointer-events-none" />
+                      <span data-star-dot="4" className="absolute size-1 rounded-full bg-[#F2A93B] opacity-0 pointer-events-none" />
+                      <span data-star-dot="5" className="absolute size-1 rounded-full bg-[#E8930C] opacity-0 pointer-events-none" />
+                    </span>
+                    <span
+                      data-star-target={item.id}
+                      className={`size-[2px] rounded-full transition-colors ${isMastered ? "bg-[#F2A93B]" : "bg-slate-300 dark:bg-slate-600"}`}
+                    />
+                  </button>
+                  <span
+                    data-testid={`evidence-dot-${item.id}`}
+                    title={isLit ? `练习已达标：评测 ${attempts} 次，错误率 ${Math.round(errorRate * 100)}%` : isBelowThreshold ? (attempts > 0 ? `练习进度 ${attempts}/${EVIDENCE_STAR_MIN_ATTEMPTS} 次，达标后青点点亮` : "练习达标后青点点亮") : `待复测：评测 ${attempts} 次，错误率 ${Math.round(errorRate * 100)}%（需 ≤50%）`}
+                    className={`size-[2px] rounded-full ${isLit ? "bg-[#0F7B7A]" : !isBelowThreshold ? "bg-[#D9553F]" : attempts > 0 ? "bg-[#0F7B7A]/40" : "bg-slate-300 dark:bg-slate-600"}`}
+                  />
+                </div>
               </div>
             );
           })}
@@ -859,11 +672,11 @@ export default function PhonemesIndex() {
         <a href="#parent-dashboard" data-testid="phoneme-entry-dashboard" className="min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">学习看板<span>›</span></a>
       </div>
 
-      {/* 扩展区：查得到、不计星标（字典评审 P1-1/P2-1/P2-2） */}
+      {/* 扩展区：查得到、不计亮点（字典评审 P1-1/P2-1/P2-2） */}
       <section id="phoneme-extension" data-testid="phoneme-extension" className="space-y-2.5 scroll-mt-4">
         <div className="flex items-baseline gap-2 px-1 flex-wrap">
           <h2 className="text-sm font-black text-[#123B3C] dark:text-foreground">扩展音 · 随查</h2>
-          <span className="text-[11px] text-[#4E6B69]">这几个音没有单独的卡，点开一样能查，不计星标</span>
+          <span className="text-[11px] text-[#4E6B69]">这几个音没有单独的卡，点开一样能查，不计亮点</span>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {EXTENSION_PHONEMES.map((ext) => (
@@ -883,7 +696,7 @@ export default function PhonemesIndex() {
         </div>
         {/* 凡例一行（字典评审 P1-8） */}
         <p className="hidden sm:block text-[11px] text-[#4E6B69] px-1 leading-relaxed">
-          凡例：音标按美音转写；星标分自评星（手动点亮）与证据星（练习达标），只计上方音素卡，扩展音不计。
+          凡例：音标按美音转写；卡片右上角黄点为自评（点按切换）、青点为练习达标，只计上方音素卡，扩展音不计。
         </p>
       </section>
 
@@ -904,7 +717,7 @@ export default function PhonemesIndex() {
               </div>
             ))}
           </div>
-          <p className="mt-5 text-sm text-[#4E6B69]">只测不锁 · 结果用来排「建议先练」</p>
+          <p className="mt-5 text-sm text-[#4E6B69]">只测不锁 · 结果用来看掌握情况</p>
           <div className="mt-auto space-y-3">
             <button type="button" data-testid="phoneme-diag-start" onClick={() => setDiagOpen(true)} className="w-full min-h-[52px] rounded-[14px] bg-[#F2A93B] text-[#123B3C] font-black">开始诊断</button>
             <button type="button" data-testid="phoneme-diag-skip" onClick={dismissDiagIntro} className="w-full min-h-[52px] rounded-[14px] bg-white border border-[#D3E4DE] text-[#123B3C] font-black">先跳过，直接看音素卡</button>
