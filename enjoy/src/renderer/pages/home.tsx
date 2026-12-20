@@ -10,11 +10,11 @@ import {
   BookMarkedIcon,
   CheckCircle2Icon,
   MicIcon,
-  PlayIcon,
 } from "lucide-react";
 import { useDailySentence } from "@renderer/lib/daily-sentence";
 import { useDailyLoop } from "@renderer/lib/daily-loop";
 import { useHomeContinueData } from "@renderer/lib/home-continue";
+import { getAccountUsername } from "@renderer/lib/account-auth-service";
 
 export default function Home() {
   const isDesktop = useIsDesktop();
@@ -32,8 +32,10 @@ export default function Home() {
     currentLevelMeta,
     todayPronunciationCount,
     continueCards,
-    heroCta,
   } = useHomeContinueData(user);
+
+  const displayName =
+    getAccountUsername() || user?.name?.trim() || (isGuest ? "学习者" : "学员");
 
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
@@ -53,27 +55,14 @@ export default function Home() {
           <div className="flex items-center justify-between gap-3.5">
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-[22px] sm:text-2xl font-bold tracking-tight text-[#123B3C] dark:text-slate-100 leading-tight">
-                  {greeting}
+                <h1 className="min-w-0 truncate text-[22px] sm:text-2xl font-bold tracking-tight text-[#123B3C] dark:text-slate-100 leading-tight">
+                  {greeting}，{displayName}
                 </h1>
                 <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E7F2EF] text-[#0A5E5D] border border-[#D3E4DE]">
                   {currentLevelMeta.title}
                 </span>
               </div>
 
-              {/* 游客态不在 hero 放跟读按钮：跟读入口只留下方「跟读练习」一行，避免与每日一句状态串扰 */}
-              {heroCta.kind === "link" && (
-                <div className="pt-1">
-                  <Link
-                    to={heroCta.link || "/phonemes/i_long"}
-                    data-testid="hero-primary-cta"
-                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] active:scale-[0.98] text-[#123B3C] text-sm font-bold transition-colors shadow-none"
-                  >
-                    <PlayIcon className="size-4 fill-[#123B3C]" />
-                    <span>{heroCta.label}</span>
-                  </Link>
-                </div>
-              )}
             </div>
 
             <div className="size-14 sm:size-16 shrink-0 rounded-full bg-[#E7F2EF] overflow-hidden">
