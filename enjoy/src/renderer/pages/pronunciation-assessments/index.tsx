@@ -1,6 +1,5 @@
 import { useIsDesktop } from "@renderer/hooks";
 import { DesktopPronunciation } from "@renderer/components";
-import dayjs from "dayjs";
 import { useEffect, useState, useContext, useRef, useMemo } from "react";
 import { AppSettingsProviderContext } from "@renderer/context";
 import {
@@ -31,28 +30,8 @@ import {
 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { t } from "i18next";
-import {
-  PronunciationAssessmentCard,
-  SunnyBridgeDailySentence,
-} from "@renderer/components";
-import { useDailySentence } from "@renderer/lib/daily-sentence";
-import { getWordPhonetics } from "@renderer/lib/phonetics-coach";
+import { PronunciationAssessmentCard } from "@renderer/components";
 import { ALL_39_PHONEMES } from "@renderer/lib/phoneme-data";
-import { usePronunciationCoach } from "@renderer/context";
-
-const ROGER_SENTENCE_IPA_OVERRIDES: Record<string, string> = {
-  of: "əv",
-  course: "ˈkɔːrs",
-};
-
-// 兜底今日挑战金句
-const TODAY_CHALLENGE = {
-  text: "The brave little lion always speaks English with confidence!",
-  translation: "勇敢的小狮子总是自信满满地说英语！",
-  topic: "自信口语 · 勇气爆发",
-  phonicsFocus: "/br/ & /l/ 辅音连缀 · 双元音 /aɪ/",
-  audioUrl: "/assets/audio/today_challenge.mp3",
-};
 
 // 预设默认易混淆高频音标（若用户尚无评测记录时展示）
 const DEFAULT_FOCUS_PHONEMES = [
@@ -74,8 +53,6 @@ export default function PronunciationAssessmentsIndex() {
   const [searchParams] = useSearchParams();
   const selectId = searchParams.get("selectId");
 
-  const { openAssessment } = usePronunciationCoach();
-
   const [assessments, setAssessments] = useState<PronunciationAssessmentType[]>([]);
 
   const [deleting, setDeleting] = useState<PronunciationAssessmentType | null>(null);
@@ -83,75 +60,6 @@ export default function PronunciationAssessmentsIndex() {
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [orderBy, setOrderBy] = useState<string>("createdAtDesc");
   const [selectedPhoneme, setSelectedPhoneme] = useState<string | null>(null);
-
-  const { sentence: currentSentence } = useDailySentence();
-
-  // 单词音标映射缓存
-  const [wordIpaMap, setWordIpaMap] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    let alive = true;
-    fetch("/assets/tmm-dialogues/word-ipa.json")
-      .then((r) => (r.ok ? r.json() : {}))
-      .catch(() => ({}))
-      .then((data) => {
-        if (alive && data) setWordIpaMap(data);
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  // 练习句与音标：与桌面端口径一致
-  const sentenceIpa = useMemo(() => {
-    if (!currentSentence?.text) return "";
-    const words = currentSentence.text.match(/[A-Za-z][A-Za-z']*/g) || [];
-    const ipas: string[] = [];
-    for (const w of words) {
-      const lower = w.toLowerCase();
-      let ipa = "";
-      if (ROGER_SENTENCE_IPA_OVERRIDES[lower]) {
-        ipa = ROGER_SENTENCE_IPA_OVERRIDES[lower];
-      } else {
-        const coachResult = getWordPhonetics(lower);
-        if (coachResult && coachResult.ipa) {
-          ipa = coachResult.ipa;
-        } else if (wordIpaMap[lower]) {
-          ipa = wordIpaMap[lower];
-        } else {
-          ipa = w;
-        }
-      }
-      const cleaned = ipa
-        .replace(/^\/+|\/+$/g, "")
-        .replace(/ʊə/g, "ʊ")
-        .replace(/ʊɹ/g, "ʊr");
-      ipas.push(cleaned);
-    }
-    if (ipas.length === 0) return "";
-    return `/${ipas.join(" ")}/`;
-  }, [currentSentence, wordIpaMap]);
-
-  // 今日目标练习数（与桌面端同数据源 sb_daily_assessments_YYYY-MM-DD）
-  const todayKey = useMemo(() => "sb_daily_assessments_" + dayjs().format("YYYY-MM-DD"), []);
-  const [todayPracticeCount, setTodayPracticeCount] = useState<number>(() => {
-    try {
-      const val = localStorage.getItem(todayKey);
-      return val ? parseInt(val, 10) || 0 : 0;
-    } catch {
-      return 0;
-    }
-  });
-
-  const recordPracticeDone = () => {
-    setTodayPracticeCount((prev) => {
-      const nextCount = prev + 1;
-      try {
-        localStorage.setItem(todayKey, String(nextCount));
-      } catch {}
-      return nextCount;
-    });
-  };
 
   // 发音成长足迹分页状态与容器引用
   const [historyPage, setHistoryPage] = useState<number>(1);
@@ -304,29 +212,6 @@ export default function PronunciationAssessmentsIndex() {
     }
   }, [selectId]);
 
-  // 若 URL 带有 practice=true 则直接唤起全局纠错舱
-  useEffect(() => {
-    const isPractice = searchParams.get("practice") === "true";
-    const textParam = searchParams.get("text");
-    const audioParam = searchParams.get("audioUrl") || "";
-    if (isPractice && textParam) {
-      openAssessment({
-        referenceText: textParam,
-        audioUrl: audioParam,
-        source: "correction",
-        contextTitle: "跟读练习",
-        archiveContext: {
-          source: "correction",
-          contextRef: `practice#${Date.now()}`,
-        },
-        onSuccess: () => {
-          fetchAssessments();
-          recordPracticeDone();
-        },
-      });
-    }
-  }, [searchParams]);
-
   const handleDelete = async (assessment: PronunciationAssessmentType) => {
     try {
       await EnjoyApp.pronunciationAssessments.destroy(assessment.id);
@@ -363,11 +248,6 @@ export default function PronunciationAssessmentsIndex() {
     }
     return pages;
   }, [totalHistoryPages, currentHistoryPage]);
-
-  // 今日目标环形进度 (周长 188.5)
-  const goalFraction = Math.min(1, todayPracticeCount / 10);
-  const dashOffset = 188.5 * (1 - goalFraction);
-  const goalPct = Math.round(goalFraction * 100);
 
   return (
     <div className="min-h-full px-4 py-5 sm:py-6 lg:px-8 max-w-5xl mx-auto space-y-6 sm:space-y-8 pb-20">
@@ -411,57 +291,7 @@ export default function PronunciationAssessmentsIndex() {
         )}
       </div>
 
-      {/* 核心板块 1：每日练习句（与桌面端共享组件 SunnyBridgeDailySentence） */}
-      <div id="daily-sentence-studio">
-        <SunnyBridgeDailySentence
-          variant="pronunciation"
-          ipa={sentenceIpa}
-          onAssessmentSuccess={() => {
-            fetchAssessments();
-            recordPracticeDone();
-          }}
-        />
-      </div>
-
-      {/* 今日目标环形卡 */}
-      <div className="rounded-[20px] bg-white dark:bg-slate-900 border border-[#D3E4DE] dark:border-slate-700 px-5 py-4 flex items-center justify-between shadow-xs">
-        <div>
-          <h2 className="text-[17px] font-extrabold text-[#123B3C] dark:text-foreground">
-            今日目标
-          </h2>
-          <p className="mt-1 text-[13.5px] text-[#4E6B69] dark:text-muted-foreground">
-            {todayPracticeCount} / 10 次练习
-          </p>
-        </div>
-        <div className="relative w-[72px] h-[72px] shrink-0">
-          <svg width="72" height="72" viewBox="0 0 72 72" className="-rotate-90">
-            <circle
-              cx="36"
-              cy="36"
-              r="30"
-              fill="none"
-              stroke="#D3E4DE"
-              strokeWidth="7"
-            />
-            <circle
-              cx="36"
-              cy="36"
-              r="30"
-              fill="none"
-              stroke="#0F7B7A"
-              strokeWidth="7"
-              strokeLinecap="round"
-              strokeDasharray="188.5"
-              strokeDashoffset={dashOffset}
-            />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-[#0F7B7A]">
-            {goalPct}%
-          </div>
-        </div>
-      </div>
-
-      {/* 核心板块 2：发音能力全维诊断看板 & 靶向薄弱音标攻克 */}
+      {/* 板块 1：发音能力全维诊断看板 & 靶向薄弱音标攻克 */}
       <div className="p-5 sm:p-6 rounded-3xl bg-[#F3FAF8] border border-[#D3E4DE] shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#D3E4DE] pb-3">
           <div className="flex items-center gap-2.5">
@@ -611,7 +441,7 @@ export default function PronunciationAssessmentsIndex() {
         </div>
       </div>
 
-      {/* 核心板块 3：发音成长足迹 (真实评测历史记录) */}
+      {/* 板块 2：发音成长足迹 (真实评测历史记录) */}
       <div
         id="pronunciation-growth-footprint"
         ref={historySectionRef}
@@ -687,32 +517,8 @@ export default function PronunciationAssessmentsIndex() {
               还没有发音评测记录
             </h3>
             <p className="text-xs text-muted-foreground max-w-sm mx-auto mb-4">
-              完成一次发音评测后，即可生成诊断报告。
+              在各学习项目里跟读练习后，评测记录会汇总到这里生成诊断报告。
             </p>
-            <Button
-              size="sm"
-              className="bg-[#F2A93B] hover:bg-[#E0992E] text-[#123B3C] font-bold rounded-md text-xs cursor-pointer"
-              onClick={() => {
-                const todayDate = dayjs().format("YYYY-MM-DD");
-                openAssessment({
-                  referenceText: TODAY_CHALLENGE.text,
-                  translation: TODAY_CHALLENGE.translation,
-                  audioUrl: TODAY_CHALLENGE.audioUrl,
-                  source: "quote",
-                  contextTitle: "每日一句跟读挑战",
-                  archiveContext: {
-                    source: "quote",
-                    contextRef: `today_challenge#${todayDate}`,
-                  },
-                  onSuccess: () => {
-                    fetchAssessments();
-                    recordPracticeDone();
-                  },
-                });
-              }}
-            >
-              立即跟读每日一句
-            </Button>
           </div>
         ) : (
           <div className="space-y-4">
