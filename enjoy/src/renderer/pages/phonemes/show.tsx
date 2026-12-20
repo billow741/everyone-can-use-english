@@ -96,6 +96,8 @@ export default function PhonemeShow() {
   const [playingPureSound, setPlayingPureSound] = useState(false);
   const [playingWord, setPlayingWord] = useState<string | null>(null);
   const [playingBlock, setPlayingBlock] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
+  useEffect(() => { setStep(0); }, [id]);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
 
@@ -313,7 +315,7 @@ export default function PhonemeShow() {
       {/* ================================================================ */}
       <section
         data-testid="phoneme-step-listen"
-        className="relative overflow-hidden rounded-[20px] bg-white dark:bg-card border border-[#D3E4DE] p-4 sm:p-6 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] space-y-5"
+        className={`${step !== 0 ? "max-sm:hidden" : ""} relative overflow-hidden rounded-[20px] bg-white dark:bg-card border border-[#D3E4DE] p-4 sm:p-6 shadow-[0_1px_3px_rgba(18,59,60,0.04),0_4px_12px_rgba(18,59,60,0.05)] space-y-5`}
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5 sm:gap-4">
@@ -482,7 +484,7 @@ export default function PhonemeShow() {
       {/* ================================================================ */}
       {/* 首屏任务 2 · 跟（录音反馈入口，紧跟「听」之后）                   */}
       {/* ================================================================ */}
-      <section data-testid="phoneme-step-speak" className="space-y-2.5">
+      <section data-testid="phoneme-step-speak" className={`${step !== 1 ? "max-sm:hidden" : ""} space-y-2.5`}>
         <PhonemeRecordingStation
           phoneme={currentPhoneme.id}
           sampleWord={currentPhoneme.sampleWord}
@@ -506,16 +508,18 @@ export default function PhonemeShow() {
       {/* ================================================================ */}
       {/* 新增「拼写搭档」区（该音素常见拼写字母组合 ＋ 高亮示范词）         */}
       {/* ================================================================ */}
+      <div className={step !== 2 ? "max-sm:hidden" : ""}>
       <PhonemeSpellingPartnersSection
         phonemeId={currentPhoneme.id}
         phonemeSlug={currentPhoneme.slug}
         phonemeSymbol={currentPhoneme.symbol}
       />
+      </div>
 
       {/* ================================================================ */}
       {/* 次级区块 · 看（发音动画工作台降为次级，工程术语收进内部展开层）     */}
       {/* ================================================================ */}
-      <section data-testid="phoneme-step-watch" className="space-y-2">
+      <section data-testid="phoneme-step-watch" className={`${step !== 3 ? "max-sm:hidden" : ""} space-y-2`}>
         <div className="flex items-center gap-2 px-1">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E7F2EF] border border-[#D3E4DE] text-[#0A5E5D] text-xs font-black">
             <EyeIcon className="size-3.5" />
@@ -542,7 +546,7 @@ export default function PhonemeShow() {
 
       {/* 🧩 自然拼读 3 大核心代表词与拆解拼读 */}
       {currentPhoneme.benchmarkWords && currentPhoneme.benchmarkWords.length > 0 && (
-        <Card className="rounded-[20px] border-[#D3E4DE] bg-white dark:bg-card shadow-none overflow-hidden">
+        <Card className={`${step !== 2 ? "max-sm:hidden" : ""} rounded-[20px] border-[#D3E4DE] bg-white dark:bg-card shadow-none overflow-hidden`}>
           <CardHeader className="bg-[#E7F2EF]/60 dark:bg-slate-900/50 pb-3.5 border-b border-[#D3E4DE]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
@@ -682,9 +686,10 @@ export default function PhonemeShow() {
       )}
 
       {/* 1,236 词库联动（可解码词练习） */}
-      {displayAnchor && <PhonemeLinkageCard anchor={displayAnchor} />}
+      <div className={step !== 3 ? "max-sm:hidden" : ""}>{displayAnchor && <PhonemeLinkageCard anchor={displayAnchor} />}</div>
 
       {/* 最小对立体实战辨析 */}
+      <div className={step !== 3 ? "max-sm:hidden" : ""}>
       <MinimalPairsChallenge key={`mp-${currentPhoneme.id}`} phoneme={currentPhoneme} />
       {(currentPhoneme.extraMinimalPairs || []).map((group) => (
         <MinimalPairsChallenge
@@ -693,9 +698,10 @@ export default function PhonemeShow() {
           pairGroup={group}
         />
       ))}
+      </div>
 
       {/* 页尾单条导流：去练这个音的词族（字典评审 P1-7，核心区不放导流） */}
-      <div className="flex justify-center pt-1 pb-2">
+      <div className={`${step !== 3 ? "max-sm:hidden" : ""} flex justify-center pt-1 pb-2`}>
         <Link
           to="/families"
           data-testid="phoneme-to-families"
@@ -704,6 +710,31 @@ export default function PhonemeShow() {
           <span>去练这个音的词族</span>
           <ArrowRightIcon className="size-3.5" />
         </Link>
+      </div>
+
+      <div data-testid="phoneme-step-bar" className="fixed inset-x-0 bottom-0 z-50 sm:hidden bg-white/95 backdrop-blur border-t border-[#D3E4DE] px-4 pt-3 pb-5">
+        <div className="flex items-center gap-3 mb-3">
+          <span data-testid="phoneme-step-progress" className="text-xs font-black text-[#0A5E5D] tabular-nums">{step + 1}/4</span>
+          <div className="flex-1 h-2 rounded-full bg-[#E7F2EF] overflow-hidden">
+            <div className="h-full rounded-full bg-[#0F7B7A] transition-all" style={{ width: `${(step + 1) * 25}%` }} />
+          </div>
+          <span className="text-xs font-bold text-[#4E6B69]">{["听", "跟", "拼", "看"][step]}</span>
+        </div>
+        {step < 3 ? (
+          <div className="flex gap-2.5">
+            {step > 0 && (
+              <button type="button" data-testid="phoneme-step-prev" onClick={() => setStep(step - 1)} className="min-h-[52px] px-4 rounded-[14px] border border-[#D3E4DE] bg-white font-black text-[#123B3C]">上一步</button>
+            )}
+            <button type="button" data-testid="phoneme-step-skip" onClick={() => setStep(step + 1)} className="min-h-[52px] px-4 rounded-[14px] border border-[#D3E4DE] bg-white font-black text-[#4E6B69]">跳过</button>
+            <button type="button" data-testid="phoneme-step-next" onClick={() => setStep(step + 1)} className="flex-1 min-h-[52px] rounded-[14px] bg-[#F2A93B] font-black text-[#123B3C]">下一步</button>
+          </div>
+        ) : (
+          <div className="flex gap-2.5">
+            <button type="button" data-testid="phoneme-step-prev" onClick={() => setStep(2)} className="min-h-[52px] px-4 rounded-[14px] border border-[#D3E4DE] bg-white font-black text-[#123B3C]">上一步</button>
+            <Link to={`/phonemes/${next.slug}`} data-testid="phoneme-step-next-phoneme" className="min-h-[52px] px-4 rounded-[14px] border border-[#D3E4DE] bg-white font-black text-[#123B3C] inline-flex items-center">下一个音</Link>
+            <Link to="/families" data-testid="phoneme-step-families" className="flex-1 min-h-[52px] rounded-[14px] bg-[#0F7B7A] text-white font-black inline-flex items-center justify-center">去练这个音的词族</Link>
+          </div>
+        )}
       </div>
     </div>
   );

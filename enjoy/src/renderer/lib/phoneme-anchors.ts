@@ -40,7 +40,7 @@ export const PHONICS_ISLAND_ZONES: {
 }[] = [
   {
     key: "all",
-    name: "全部岛屿",
+    name: "全部",
     count: 41,
     icon: "🗺️",
     badge: "39 音通关",
@@ -48,7 +48,7 @@ export const PHONICS_ISLAND_ZONES: {
   },
   {
     key: "consonants",
-    name: "辅音岛",
+    name: "辅音",
     count: 26,
     icon: "🏝️",
     badge: "26 辅音",
@@ -56,7 +56,7 @@ export const PHONICS_ISLAND_ZONES: {
   },
   {
     key: "short_vowels",
-    name: "短元音湾",
+    name: "短元音",
     count: 5,
     icon: "🏖️",
     badge: "5 短元音",
@@ -64,7 +64,7 @@ export const PHONICS_ISLAND_ZONES: {
   },
   {
     key: "long_vowels",
-    name: "长元音峰",
+    name: "长元音",
     count: 5,
     icon: "⛰️",
     badge: "5 长元音",
@@ -72,7 +72,7 @@ export const PHONICS_ISLAND_ZONES: {
   },
   {
     key: "r_controlled",
-    name: "r 音谷",
+    name: "r 音",
     count: 5,
     icon: "🌲",
     badge: "5 r音",

@@ -1,4 +1,5 @@
 import { DiagnosticTestCard } from "@renderer/components/levels/diagnostic-test-card";
+import { DiagnosticDialog, readDiagnosticResult } from "@renderer/lib/diagnostic-test";
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
@@ -128,6 +129,23 @@ export default function PhonemesIndex() {
     window.addEventListener(CLEAR_COUNTS_EVENT, f);
     return () => window.removeEventListener(CLEAR_COUNTS_EVENT, f);
   }, []);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [diagOpen, setDiagOpen] = useState(false);
+  const [bottomDiagOpen, setBottomDiagOpen] = useState(false);
+  const diagIntroKey = () => `sb_phoneme_diag_intro_v1:${getPhonemeUserId()}`;
+  const [diagIntro, setDiagIntro] = useState<boolean>(() => {
+    try {
+      if (localStorage.getItem(diagIntroKey())) return false;
+      if (readDiagnosticResult("A0")) return false;
+      if (Object.values(getPhonemeMasteryMap()).some(Boolean)) return false;
+      if (Object.keys(getClearCounts().phonemes || {}).length > 0) return false;
+      return true;
+    } catch { return false; }
+  });
+  const dismissDiagIntro = () => {
+    try { localStorage.setItem(diagIntroKey(), "1"); } catch {}
+    setDiagIntro(false);
+  };
   const [selectedZone, setSelectedZone] = useState<PhonicsIslandZone>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [playingAnchorId, setPlayingAnchorId] = useState<string | null>(null);
@@ -412,18 +430,29 @@ export default function PhonemesIndex() {
     return lit;
   }, [evidenceMap]);
 
+  useEffect(() => {
+    if (diagIntro && Object.values(masteryMap).some(Boolean)) setDiagIntro(false);
+  }, [masteryMap, diagIntro]);
+
   const recommendedNextAnchor = useMemo(() => {
     return getRecommendedNextPhoneme(masteryMap, evidenceLitIds);
   }, [masteryMap, evidenceLitIds]);
 
   return (
     <div className="min-h-full px-3 sm:px-4 pt-3 sm:pt-6 pb-44 min-[1280px]:pb-8 lg:px-8 max-w-7xl mx-auto space-y-3 sm:space-y-5">
-      <Link to="/phonics" data-testid="back-to-phonics" className="inline-flex items-center min-h-[44px] text-sm font-bold text-[#0A5E5D] dark:text-emerald-300">← 自然拼读</Link>
+      <div className="flex items-center justify-between gap-2">
+        <Link to="/phonics" data-testid="back-to-phonics" className="inline-flex items-center min-h-[44px] text-sm font-bold text-[#0A5E5D] dark:text-emerald-300">← 自然拼读</Link>
+        <span className="sm:hidden text-base font-black text-[#123B3C]">音素卡</span>
+        <button type="button" data-testid="phoneme-search-toggle" aria-label="搜索音素" onClick={() => setSearchOpen((v) => !v)} className="sm:hidden size-11 inline-flex items-center justify-center rounded-[12px] border border-[#D3E4DE] bg-white text-[#0A5E5D]">
+          <SearchIcon className="size-5" />
+        </button>
+        <span className="hidden sm:block" />
+      </div>
       {/* 控制台：音素分组 Tabs + 实时搜索（音素卡查询参考） */}
       <div className="space-y-2.5 sm:space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           {/* 4 大岛区 Tabs（触控热区 ≥44px） */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" data-testid="zone-chips-bar">
+          <div className="flex items-center gap-1.5 sm:gap-2 sm:overflow-x-auto pb-1 scrollbar-none" data-testid="zone-chips-bar">
             {PHONICS_ISLAND_ZONES.map((zone) => {
               const isActive = selectedZone === zone.key;
               const zoneMastered = PHONICS_ISLAND_39_ANCHORS.filter(
@@ -437,13 +466,13 @@ export default function PhonemesIndex() {
                   type="button"
                   data-testid={`zone-chip-${zone.key}`}
                   onClick={() => setSelectedZone(zone.key)}
-                  className={`min-h-[44px] px-4 py-2.5 rounded-[12px] text-xs font-bold transition-all whitespace-nowrap flex items-center gap-2 cursor-pointer shadow-none shrink-0 ${
+                  className={`min-h-[44px] flex-1 sm:flex-none justify-center px-1.5 sm:px-4 py-2.5 rounded-[12px] text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1 sm:gap-2 cursor-pointer shadow-none shrink-0 ${
                     isActive
                       ? "bg-[#0F7B7A] text-white"
                       : "bg-white hover:bg-[#E7F2EF] text-[#123B3C] border border-[#D3E4DE]"
                   }`}
                 >
-                  <span className={`size-2 rounded-full shrink-0 ${isActive ? "bg-white" : "bg-[#0F7B7A]"}`} />
+                  <span className={`hidden sm:block size-2 rounded-full shrink-0 ${isActive ? "bg-white" : "bg-[#0F7B7A]"}`} />
                   <span>{zone.name}</span>
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold tabular-nums ${
@@ -452,7 +481,7 @@ export default function PhonemesIndex() {
                         : "bg-[#E7F2EF] text-[#123B3C]"
                     }`}
                   >
-                    {zoneMastered}/{zone.count}
+                    <span className="sm:hidden">{zone.count}</span><span className="hidden sm:inline">{zoneMastered}/{zone.count}</span>
                   </span>
                 </button>
               );
@@ -461,15 +490,15 @@ export default function PhonemesIndex() {
         </div>
 
         {/* 辅助状态条与搜索栏 */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3 bg-white dark:bg-card p-2.5 sm:p-3 rounded-[14px] border border-[#D3E4DE] shadow-none">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#4E6B69] dark:text-muted-foreground">
+        <div className={`${searchOpen ? "flex" : "hidden"} sm:flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3 bg-white dark:bg-card p-2.5 sm:p-3 rounded-[14px] border border-[#D3E4DE] shadow-none`}>
+          <div className="hidden sm:flex items-center gap-2 text-xs font-semibold text-[#4E6B69] dark:text-muted-foreground">
             <CompassIcon className="size-4 text-[#0F7B7A] shrink-0" />
             <a
               href="#parent-dashboard"
               data-testid="parent-dashboard-anchor"
               className="inline-flex items-center min-h-[44px] px-2 -my-2 rounded-[10px] font-bold text-[#0A5E5D] dark:text-emerald-300 hover:bg-[#E7F2EF] transition-colors shrink-0"
             >
-              家长看板 ↓
+              学习看板 ↓
             </a>
             <span>
               当前分组：
@@ -480,7 +509,7 @@ export default function PhonemesIndex() {
           </div>
 
           {/* 实时搜索框 */}
-          <div className="relative sm:w-72">
+          <div className="relative w-full sm:w-72">
             <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[#4E6B69]" aria-hidden="true" />
             <Input
               type="text"
@@ -526,7 +555,7 @@ export default function PhonemesIndex() {
                     · {recommendedNextAnchor.anchorWord} ({recommendedNextAnchor.anchorZh})
                   </span>
                 </div>
-                <p className="text-[11px] text-[#4E6B69] mt-0.5 leading-snug">
+                <p className="hidden sm:block text-[11px] text-[#4E6B69] mt-0.5 leading-snug">
                   {RECOMMENDED_PHONEME_ORDER_RATIONALE} · 下方保持字母序，可任意点选
                 </p>
               </div>
@@ -534,7 +563,7 @@ export default function PhonemesIndex() {
             <Link
               to={`/phonemes/${recommendedNextAnchor.ipaSlug}?anchor=${recommendedNextAnchor.id}`}
               data-testid="recommended-next-link"
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-xs font-black transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-[12px] bg-[#F2A93B] hover:bg-[#D69128] text-[#123B3C] text-sm sm:text-xs font-black transition-colors whitespace-nowrap shrink-0 self-stretch sm:self-auto"
             >
               <span>直达 {recommendedNextAnchor.letter} 详情</span>
               <ArrowRightIcon className="size-3.5" />
@@ -564,8 +593,8 @@ export default function PhonemesIndex() {
       </div>
 
       {/* 🎴 音素卡网格（发音区第一位：A0 诊断测入口；其后为字母音音素卡） */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4.5">
-          <DiagnosticTestCard levelCode="A0" />
+        <div className="grid grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-4.5">
+          <div className="hidden sm:block"><DiagnosticTestCard levelCode="A0" className="h-full" /></div>
           {displayAnchors.map((item) => {
             const isMastered =
               !!masteryMap[item.id] ||
@@ -587,7 +616,7 @@ export default function PhonemesIndex() {
               <div key={item.id} className="relative group">
                 <div
                   data-phoneme-card={item.id}
-                  className={`w-full text-left relative rounded-[20px] border transition-all duration-150 cursor-pointer px-3 pb-3 pt-9 sm:pt-10 flex flex-col overflow-hidden bg-white dark:bg-card select-none shadow-none ${
+                  className={`w-full text-left relative rounded-[20px] border transition-all duration-150 cursor-pointer px-2 sm:px-3 pb-2 sm:pb-3 pt-8 sm:pt-10 flex flex-col overflow-hidden bg-white dark:bg-card select-none shadow-none ${
                     isMastered
                       ? "border-[#0F7B7A] bg-[#E7F2EF]/40"
                       : isRecommendedNext
@@ -601,7 +630,7 @@ export default function PhonemesIndex() {
                     data-testid={`card-image-btn-${item.id}`}
                     onClick={(e) => handleEnterAnchor(e, item)}
                     aria-label={`进入音素详情：${item.letter} ${item.ipaSymbol} (${item.anchorWord} ${item.anchorZh})${isRecommendedNext ? "，建议先练" : ""}`}
-                    className={`w-full h-24 sm:h-32 rounded-[8px] bg-gradient-to-b ${item.colorBg} flex items-center justify-center p-2 relative shadow-inner border border-black dark:border-white overflow-hidden group/pic cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-2`}
+                    className={`w-full h-16 sm:h-32 rounded-[8px] bg-gradient-to-b ${item.colorBg} flex items-center justify-center p-2 relative shadow-inner border border-black dark:border-white overflow-hidden group/pic cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F7B7A] focus-visible:outline-offset-2`}
                   >
                     <div className="w-full h-full flex flex-col items-center justify-center relative">
                       {(() => {
@@ -655,12 +684,12 @@ export default function PhonemesIndex() {
                   >
                     {/* 大字母 + 音素符号（清晰按音扫卡：如 a /æ/） */}
                     <div className="flex items-center justify-center gap-2 flex-wrap">
-                      <span className="text-2xl sm:text-3xl font-black font-sans tracking-tight text-[#123B3C] dark:text-foreground group-hover:text-[#96690A] transition-colors leading-none">
+                      <span className="text-lg sm:text-3xl font-black font-sans tracking-tight text-[#123B3C] dark:text-foreground group-hover:text-[#96690A] transition-colors leading-none">
                         {item.letter}
                       </span>
                       <span
                         data-testid="card-phoneme-symbol"
-                        className="px-2 py-0.5 rounded-[8px] bg-[#E7F2EF] dark:bg-slate-800 border border-[#D3E4DE] font-mono text-xs sm:text-sm font-black text-[#0A5E5D] dark:text-emerald-300 leading-tight"
+                        className="px-1 sm:px-2 py-0.5 rounded-[8px] bg-[#E7F2EF] dark:bg-slate-800 border border-[#D3E4DE] font-mono text-[10px] sm:text-sm font-black text-[#0A5E5D] dark:text-emerald-300 leading-tight"
                       >
                         {item.ipaSymbol}
                       </span>
@@ -669,7 +698,7 @@ export default function PhonemesIndex() {
                     {/* 锚点词 + 中文释义 */}
                     <div
                       data-testid="card-anchor-label"
-                      className="w-full mt-1.5 text-center text-xs sm:text-sm font-bold text-[#123B3C] dark:text-slate-100 truncate"
+                      className="w-full mt-1.5 text-center text-[11px] sm:text-sm font-bold text-[#123B3C] dark:text-slate-100 truncate"
                     >
                       <span className="font-mono">{item.anchorWord}</span>
                       <span className="text-[#4E6B69] dark:text-slate-400 font-medium"> · {item.anchorZh}</span>
@@ -678,7 +707,7 @@ export default function PhonemesIndex() {
 
                   {/* 证据星进度口径（只在有进度时显示，避免无进度空标签噪声；未达标显示 x/5 小字） */}
                   {hasProgress && (
-                    <div className="mt-1 text-center select-none text-[10px] sm:text-[11px]">
+                    <div className="hidden sm:block mt-1 text-center select-none text-[10px] sm:text-[11px]">
                       {isLit ? (
                         <span className="font-bold text-[#0F7B7A] dark:text-sky-400 inline-flex items-center gap-1">
                           <StarIcon className="size-3 fill-[#0F7B7A] text-[#0F7B7A]" />
@@ -703,16 +732,16 @@ export default function PhonemesIndex() {
                 </div>
 
                 {/* 双轨星展示层：只在有进度时显示（无进度不显示空标签）；证据星未达标显示 x/5 小字 */}
-                {hasProgress && (
+                {(
                   <div
                     data-testid={`dual-star-pill-${item.id}`}
-                    className="absolute right-2.5 sm:right-3 top-2 z-20 flex items-center gap-1 rounded-full bg-white/95 dark:bg-slate-900/95 py-0.5 px-2 shadow-xs border border-[#D3E4DE] backdrop-blur-xs select-none whitespace-nowrap"
+                    className={`absolute right-1.5 sm:right-3 top-1.5 sm:top-2 z-20 items-center gap-0.5 sm:gap-1 rounded-full bg-white/95 dark:bg-slate-900/95 py-0.5 px-1.5 sm:px-2 shadow-xs border border-[#D3E4DE] backdrop-blur-xs select-none whitespace-nowrap ${hasProgress ? "flex" : "hidden max-sm:flex"}`}
                   >
                     {/* 1. 证据星（系统端点实时聚合：≥5 次且错误率≤50% 点亮；样本<5 显示 x/5） */}
                     {isLit ? (
                       <span
                         title={`证据星（系统已点亮）：评测 ${attempts} 次，错误率 ${Math.round(errorRate * 100)}%`}
-                        className="flex items-center gap-0.5 text-[10px] font-bold cursor-help"
+                        className="order-3 flex items-center gap-0.5 text-[10px] font-bold cursor-help"
                       >
                         <StarIcon className="size-3.5 fill-[#0F7B7A] text-[#0F7B7A]" />
                         <span className="text-[9px] text-[#0A5E5D] dark:text-emerald-300 font-black">
@@ -720,19 +749,26 @@ export default function PhonemesIndex() {
                         </span>
                       </span>
                     ) : isBelowThreshold ? (
+                      attempts === 0 ? (
+                      <span title="证据星（练习达标自动点亮）" className="order-3 flex items-center gap-0.5 text-[10px] font-bold cursor-help">
+                        <StarIcon className="size-3.5 fill-slate-100 text-slate-400" />
+                        <span className="text-[9px] text-[#4E6B69] font-black">证据</span>
+                      </span>
+                      ) : (
                       <span
                         title={`还需跟读评测 ${remaining} 次（当前 ${attempts}/${EVIDENCE_STAR_MIN_ATTEMPTS} 次）且错误率 ≤50% 点亮证据星`}
-                        className="flex items-center gap-1 text-[10px] font-bold cursor-help text-[#96690A] dark:text-amber-300"
+                        className="order-3 flex items-center gap-1 text-[10px] font-bold cursor-help text-[#96690A] dark:text-amber-300"
                       >
                         <span className="inline-block size-1.5 rounded-full bg-[#F2A93B]" />
                         <span className="text-[9px] font-mono font-black tabular-nums">
                           {attempts}/{EVIDENCE_STAR_MIN_ATTEMPTS}
                         </span>
                       </span>
+                      )
                     ) : (
                       <span
                         title={`证据星（待复测）：评测 ${attempts} 次，错误率 ${Math.round(errorRate * 100)}%（需 ≤50%）`}
-                        className="flex items-center gap-0.5 text-[10px] font-bold cursor-help text-[#D9553F] dark:text-rose-400"
+                        className="order-3 flex items-center gap-0.5 text-[10px] font-bold cursor-help text-[#D9553F] dark:text-rose-400"
                       >
                         <span className="text-[9px] font-black">
                           待复测
@@ -741,7 +777,7 @@ export default function PhonemesIndex() {
                     )}
 
                     {/* 细分割线 */}
-                    <span className="h-3 w-px bg-[#D3E4DE] dark:bg-slate-700 mx-0.5" />
+                    <span className="order-2 h-3 w-px bg-[#D3E4DE] dark:bg-slate-700 mx-0.5" />
 
                     {/* 2. 自评星（现有手动星标，数据与点亮逻辑原样不动，扩大触控热区 >=24px 高） */}
                     <button
@@ -750,7 +786,7 @@ export default function PhonemesIndex() {
                       aria-label={isMastered ? `取消标记 ${item.letter} 自评星` : `标记 ${item.letter} 自评星`}
                       title={isMastered ? "自评星（手动已点亮，点击取消）" : "自评星（手动未点亮，点击标记）"}
                       onClick={(e) => handleToggleMastery(e, item)}
-                      className="relative flex items-center gap-0.5 min-h-6 py-1 px-1 text-[10px] font-bold cursor-pointer"
+                      className="order-1 relative flex items-center gap-0.5 min-h-6 py-1 px-1 text-[10px] font-bold cursor-pointer"
                     >
                       <span className="relative inline-flex items-center justify-center">
                         {/* 光晕与粒子层（Motion Prompt #166 & #003） */}
@@ -817,8 +853,14 @@ export default function PhonemesIndex() {
       )}
 
 
+      <div className="sm:hidden rounded-[16px] bg-white border border-[#D3E4DE] divide-y divide-[#D3E4DE]" data-testid="phoneme-bottom-entries">
+        <button type="button" data-testid="phoneme-entry-diagnostic" onClick={() => setBottomDiagOpen(true)} className="w-full min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">A0 诊断测 · 随时补做<span>›</span></button>
+        <a href="#phoneme-extension" data-testid="phoneme-entry-extension" className="min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">扩展音 · 随查<span>›</span></a>
+        <a href="#parent-dashboard" data-testid="phoneme-entry-dashboard" className="min-h-[52px] px-4 flex items-center justify-between text-sm font-bold text-[#123B3C]">学习看板<span>›</span></a>
+      </div>
+
       {/* 扩展区：查得到、不计星标（字典评审 P1-1/P2-1/P2-2） */}
-      <section data-testid="phoneme-extension" className="space-y-2.5">
+      <section id="phoneme-extension" data-testid="phoneme-extension" className="space-y-2.5 scroll-mt-4">
         <div className="flex items-baseline gap-2 px-1 flex-wrap">
           <h2 className="text-sm font-black text-[#123B3C] dark:text-foreground">扩展音 · 随查</h2>
           <span className="text-[11px] text-[#4E6B69]">这几个音没有单独的卡，点开一样能查，不计星标</span>
@@ -840,7 +882,7 @@ export default function PhonemesIndex() {
           ))}
         </div>
         {/* 凡例一行（字典评审 P1-8） */}
-        <p className="text-[11px] text-[#4E6B69] px-1 leading-relaxed">
+        <p className="hidden sm:block text-[11px] text-[#4E6B69] px-1 leading-relaxed">
           凡例：音标按美音转写；星标分自评星（手动点亮）与证据星（练习达标），只计上方音素卡，扩展音不计。
         </p>
       </section>
@@ -849,6 +891,28 @@ export default function PhonemesIndex() {
       <div id="parent-dashboard" className="scroll-mt-4">
         <ParentDashboardSection />
       </div>
+
+      {diagIntro && !diagOpen && (
+        <div data-testid="phoneme-diag-intro" className="fixed inset-0 z-50 sm:hidden bg-[#F3FAF8] flex flex-col px-5 pt-6 pb-8">
+          <button type="button" data-testid="phoneme-diag-close" aria-label="跳过诊断" onClick={dismissDiagIntro} className="self-end size-11 inline-flex items-center justify-center rounded-full border border-[#D3E4DE] bg-white text-[#4E6B69] text-lg">✕</button>
+          <h2 className="mt-6 text-2xl font-black text-[#123B3C] leading-snug">先测一测，<br />从哪儿开始练？</h2>
+          <div className="mt-8 space-y-3">
+            {["听一听", "读一读", "看建议"].map((t, i) => (
+              <div key={t} className="flex items-center gap-3 rounded-[16px] bg-white border border-[#D3E4DE] px-4 min-h-[56px]">
+                <span className="size-8 rounded-full bg-[#0F7B7A] text-white inline-flex items-center justify-center font-black">{i + 1}</span>
+                <span className="font-bold text-[#123B3C]">{t}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-5 text-sm text-[#4E6B69]">只测不锁 · 结果用来排「建议先练」</p>
+          <div className="mt-auto space-y-3">
+            <button type="button" data-testid="phoneme-diag-start" onClick={() => setDiagOpen(true)} className="w-full min-h-[52px] rounded-[14px] bg-[#F2A93B] text-[#123B3C] font-black">开始诊断</button>
+            <button type="button" data-testid="phoneme-diag-skip" onClick={dismissDiagIntro} className="w-full min-h-[52px] rounded-[14px] bg-white border border-[#D3E4DE] text-[#123B3C] font-black">先跳过，直接看音素卡</button>
+          </div>
+        </div>
+      )}
+      <DiagnosticDialog level="A0" open={diagOpen} onClose={() => { setDiagOpen(false); if (readDiagnosticResult("A0")) dismissDiagIntro(); }} onSaved={() => dismissDiagIntro()} />
+      <DiagnosticDialog level="A0" open={bottomDiagOpen} onClose={() => setBottomDiagOpen(false)} />
 
     </div>
   );
